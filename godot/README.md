@@ -1970,6 +1970,69 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - Numbers to turn: `data/town_window.json` (size of the picture, strips, how softly one follows the other, the words).
 - Picture of the drawings: `docs/progress/adam-feedback-2026-12-29/book3-drawings.jpg`; six years in one window: `docs/progress/adam-feedback-2026-12-30/window-row.jpg`.
 
+## v1.564 · More tools and cards without a stop
+- **More tools and cards without a stop.** The Pier tool, the house boxes, the production screen, the cards of the town, the dock, the trade post and the store house, the New town page and saving no longer make the picture stand still.
+- **Pier.** How deep the water is round the town is worked out beside the game before the tool is taken.
+- **Boxes.** The houses wait unseen while the boxes are shown, so they are back at once. Before, all of them were built again.
+- **Saving** is written down beside the game. "Saved" appears when it has really been written. A save that is broken off halfway never takes the place of a good one: it is written under another name first.
+- Leaving for a new game or another save waits until the save is written, and stays in the town if it could not be written.
+- **Production screen**: the list is there at once, the side of the chosen good one picture later. **House card**: the photo of the house comes two pictures after the card.
+- **Picking places for a store on the map**: the map turns grey when the shapes of all places are ready, a few pictures after the click.
+- What is shown in the end is the same as before (14 pictures of cards, boxes, town and pier compared with v1.550: only the version number and what moves by itself differ).
+- Still longer than wished: the boxes, when the snap setting of the zone tool was changed just before. The plots are then planned again in one go.
+- Checks: tests/save_safe_test.gd ends the game by force in the middle of saving; tests/qa/boxes_same.gd and tests/qa/depth_same.gd compare what is drawn.
+- **On Adam's PC** (his timing test, late town, High): the Pier tool 1.0 s before, 0.08 s now; picking a place for a store 0.48 and 0.08; boxes 0.22 and 0.05; saving 0.22 and 0.05. Of 56 things tried, 21 stopped the picture for more than 0.1 s, now 1.
+
+## v1.565 · The far island's walls in the book
+- A drawing in the town's book of a town on another island shows its terrace walls too, wherever you are when it is made. Before, they were missing while you were far away.
+- The drawing now borrows the way of the town's window (WINDOW1): the far island is shown whole for one picture, on a layer that your own view does not see. Both use the same few lines, and never at the same moment.
+- Not timed on a real graphics card yet. The estimate for a GTX 1050 Ti is 8 to 15 thousandths of a second, once for each drawing.
+- Checks: tests/book_drawings_test.gd, tests/town_window_test.gd, tests/town_book_test.gd; tests/qa/book_drawings.gd in a real town (45 checks).
+
+## v1.566 · Loading a big town: up to speed sooner
+- After you load a big town the game should run at its usual speed at once. Until now it could be slow for more than a minute, with the clock standing still. The likely cause was found: the game threw away all the ways of the people that were saved with the town, because Git on Windows changes the line ends of our files. It now looks only at the words in a file. **Put right on 30 Dec, after two more tests on your PC:** a town saved there keeps all its ways, but it did so before this version too: its clock stands for about 1 second after a load, with v1.550 and with this one. The ways are lost, and looked for again, when a town is loaded for the first time after a new version, or comes from another computer. That is the case this version makes quicker.
+- After a new version the ways do have to be found again, once. That takes about half as long now.
+- After a load the people are back on the lanes sooner.
+- Fewer small stutters in big towns. The top bar, the list of who is on the road and the drawing after a change in town now do their work in small parts, spread over several pictures.
+- Nothing looks different and every number of the game is the same.
+- **On Adam's PC** (271 families, High, 1x, against v1.550): in the first 20 seconds after loading 62 and 60 ms a picture, in the next 25 seconds 61 and **48**, after that 47 and 47: there his graphics card sets the pace. The late town is the same as before. A town saved on his own PC gains nothing more: it was quick already.
+
+## v1.567 · The light by day, two rounds further
+- **The light by day, two rounds further.** Your target picture is still the aim, and the first new light (v1.559) is the start.
+- **No rose in the shade any more.** After the violet was gone, shade still leaned to plum. Now it is a plain warm brown-grey, all day, on plaster, stone and grass.
+- **The sea has its blue back in the morning.** Its own colours are set apart from the rest of the picture now, so the town can be softer without the sea turning grey.
+- **A town in the hill's shade early in the day is lighter:** about halfway back to how light it was before v1.559, and colours are a little stronger again.
+- **From about 14:00 to 16:30 the shade is lighter.** At 15:00 the hill already covers whole towns while the light was still set for noon. That was too dark; it now glides over.
+- **Late afternoon:** the shade a little lighter once more, colours a little stronger; sunny walls as before.
+- **Noon** keeps its brightness. From half past five in the evening to about half past six in the morning nothing changes.
+- **Both older lights are one click away:** Test tools, Look: "Light: before 30 December" and "Light: v1.559". F2 or moving a slider brings today's light back.
+- **If you had kept slider numbers of your own, the game has forgotten them once more**, because they were set on top of the light before.
+- It costs the graphics card nothing: only numbers changed.
+
+## v1.568 · A new land: the real Vernazza
+- **You can begin a game on the real ground of Vernazza**, one of the five towns of the Cinque Terre. **Menu, "New game: Vernazza".** The game closes and opens again by itself, then you stand there. "New game: Capraia" brings you back.
+- **Nothing you had has changed.** A new game still starts on Capraia, and all four islands are as they were, to the last number.
+- **It is the real place, at its real size:** the harbour behind its hook of rock, the castle's rock (34 metres high), the flat ground behind the harbour, the valley where the main street runs, and the steep slopes on both sides.
+- **Why Vernazza and not Riomaggiore:** of the three towns I measured it is the only one with a real harbour and flat ground right behind it, so boats, a piazza and the first houses have room.
+- **What is made up:** the back. The real mountain goes on up to 800 metres; here it drops into the sea over a wall of rock, and a low ridge closes the valley. So it is an island. The two rocks out in the bay are left out.
+- **It lies where Capraia lies**, with Giannutri, Palmaria and Gorgona around it as always. There is room for about a third more families than on Capraia.
+- **It can really be played.** A town was played there from the first well: 52 families after 46 days, a trading ship in the harbour, a boat out to Palmaria.
+- **I chose** the three springs, the woods, the quarries, the clay, the fishing grounds and where vines and lemons grow.
+- **Each saved town knows its land.** Load a Capraia town while you are on Vernazza and the game opens again on Capraia, and the other way round.
+- The heights come from the Region of Liguria's own height map (free to use, also in a game that is sold; the Region is named in the credits).
+- **A little heavier to draw than Capraia**, because there is twice as much land: about 10% from the usual height, 20% when all of it is in view. Capraia itself costs what it did.
+- Pictures: `docs/progress/adam-feedback-2026-12-30/vernazza-1-real-and-game.jpg` and `vernazza-2-town.jpg`.
+
+## v1.569 · Sea monsters on the old chart
+- **Sea monsters on the old sea chart.** Beside each island that nobody has been to yet lies a monster. Chart the island and its monster fades away.
+- There are six, drawn as on the charts of about 1540 to 1600: a sea serpent, a whale with two spouts, a sea horse, a great octopus, a giant lobster and a sea hog.
+- Two pictures are always there, also when everything is charted: a pair of dolphins and a crowned siren with two tails. In two corners a head blows the wind.
+- Same pen, ink and paper as before, with a thin wash of colour. All of it is drawn as lines by the chart's own tool, nothing is copied.
+- Which monsters you have, where they lie and which way they look belongs to your game: they stay the same and are kept in the save. Another game has others.
+- Nothing lies under a name, a coast, a route or a ship. When a boat sails over a monster, it dives and comes up again behind it. A new route over its place sends it to another one.
+- They stand towards you when you turn the chart, as the towns do.
+- To change them: `data/sea_chart.json`, part `beasts` (size, how near to the island, how strong the ink). The drawings: `tools/seachart/beasts.py`. After a change to an island's coast run `tools/seachart/draw_chart.py`: it also works out anew where the sea is free.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -12,6 +12,8 @@ const Spot := preload("res://scripts/book_spot.gd")
 const Eye := preload("res://scripts/book_eye.gd")
 const Pen := preload("res://scripts/book_pen.gd")
 const DIR := "user://saves/drawings"
+const MARK := 1 << 18                       # seen by the player's camera only (WINDOW1)
+const NEAR := 1 << 19                       # seen by the small views only: by the window's and by this one's
 
 static var _tidied := false                # (once each time the game is opened)
 
@@ -30,6 +32,7 @@ var _spots := []
 var _tries := 0
 var _vp: SubViewport
 var _eye
+var _isles := []                            # what isles_near changed for the look
 var _since := 0
 var _thread: Thread
 var _stop := [false]
@@ -89,7 +92,7 @@ func _look() -> void:
 			return
 		if not _begin(W):
 			_none("it is not there")
-	elif state == "wait" and good_now(f) and all_up(f):
+	elif state == "wait" and good_now(f) and all_up(f) and (f.terrace_view == null or isles_free(f.terrace_view.main)):
 		if shows(_e) == "boat" and not _still_there():
 			_wait_for_boat()
 		else:
@@ -231,6 +234,7 @@ func _process(_d: float) -> void:
 					state = "wait"
 					set_process(false)
 		"take":
+			_put_isles_back()                                  # (the look itself was painted with the last picture)
 			if _eye.got.size() > 0:
 				_draw()
 			elif _eye.went_wrong or Engine.get_process_frames() - _since > 400:
@@ -262,6 +266,8 @@ func _take() -> void:
 	var s: Dictionary = _spots[_tries]
 	var size: Array = C().town.size if _S.kind == "town" else C().near.size
 	_open_eye(Vector2i(size[0], size[1]), s.eye, s.aim, s.lens)
+	if f.terrace_view != null:
+		_isles = isles_near(f.terrace_view.main, f.cam, s.eye, s.aim)
 	_since = Engine.get_process_frames()
 	state = "take"
 	set_process(true)
@@ -278,7 +284,7 @@ func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void:
 	_vp.msaa_3d = f.get_viewport().msaa_3d                      # (as the game's own picture, so that the card has all its programs ready)
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var cam := Camera3D.new()
-	cam.cull_mask = f.cam.cull_mask
+	cam.cull_mask = (f.cam.cull_mask | NEAR) & ~MARK
 	cam.fov = lens
 	cam.near = 0.5
 	cam.far = 1500.0
@@ -296,7 +302,56 @@ func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void:
 	cam.current = true
 
 
+## An island far from the player is drawn as one rough piece, without its terrace walls (main_land.gd, _far_islands). For a small view at `eye` it has its full shape, on a layer the player's camera does not
+## see. What was changed, for isles_back. (Shared with the window, window_eye.gd.)
+static func isles_near(m, cam: Camera3D, eye: Vector3, aim: Vector3) -> Array:
+	var out := []
+	for o in m.other_islands:
+		if o.is_near:
+			continue
+		var d := INF
+		for p: Vector3 in [eye, aim]:
+			var q: Vector2 = (Vector2(p.x, p.z) - o.at).abs() - Vector2(o.half, o.half)
+			d = minf(d, Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length())
+		if d >= float(Island.sea.far.near_within):
+			continue
+		var L := []
+		for g: VisualInstance3D in o.near.find_children("*", "VisualInstance3D", true, false):
+			L.append([g, g.layers])
+			g.layers = NEAR
+		for g: VisualInstance3D in ([o.far] if o.far is VisualInstance3D else []) + o.far.find_children("*", "VisualInstance3D", true, false):
+			L.append([g, g.layers])
+			g.layers = MARK
+		o["window"] = true                                      # (_far_islands leaves it alone)
+		o.near.visible = true
+		out.append([o, L])
+	if not out.is_empty():
+		cam.cull_mask &= ~NEAR
+	return out
+
+
+static func isles_back(changed: Array) -> void:
+	for e in changed:
+		e[0].erase("window")
+		if is_instance_valid(e[0].near):
+			e[0].near.visible = e[0].is_near
+		for q in e[1]:
+			if is_instance_valid(q[0]):
+				q[0].layers = q[1]
+
+
+## Does nobody hold an island just now? (Never two at once: the second would put back what the first had changed.)
+static func isles_free(m) -> bool:
+	return not m.other_islands.any(func(o) -> bool: return o.has("window"))
+
+
+func _put_isles_back() -> void:
+	isles_back(_isles)
+	_isles = []
+
+
 func _shut_eye() -> void:
+	_put_isles_back()
 	if _eye != null:
 		_eye.want = false
 		_eye.let_go()
