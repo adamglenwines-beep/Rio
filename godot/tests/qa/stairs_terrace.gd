@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_height.gd"
 ## ST2 and TH1 together (29 Dec 2026): the player's own stairs, in every shape, at a terrace whose height is changed: half way through the masons' work, finished, taken back with Ctrl+Z,
 ## saved and loaded; stairs that are being built or changed just then; and that only one of the two plans is ever open.
-##   --play --plotdraw --askplots --qa=res://tests/qa/stairs_terrace.gd [--do=shapes,works,plans,ramp,save] or --do=pics --out=DIR [--nopics]      (save goes last: it loads a game)
+##   --play --plotdraw --askplots --qa=res://tests/qa/stairs_terrace.gd [--with=pots,lamp,shrine,arch] [--do=shapes,works,plans,ramp,save] or --do=pics --out=DIR [--nopics]      (save goes last: it loads a game)
 ## Lines begin with "Tool"; the last says how many were not right.
 const Shape := preload("res://scripts/stair_shape.gd")
 const Works := preload("res://scripts/step_works.gd")
@@ -11,6 +11,7 @@ const SETS := [
 	[["right", "grand", "open"], ["l_right", "grand", "wall"], ["straight", "grand", "open"]],
 	[["left", "normal", "open"], ["u_left", "normal", "wall"], ["u_right", "narrow", "open"]],
 	[["right", "normal", "wall"], ["u_left", "grand", "rail"], ["l_left", "narrow", "open"]],
+	[["spiral_left", "normal", "wall"], ["spiral_right", "narrow", "rail"], ["spiral_right", "grand", "open"]],      # (ST3)
 ]
 var K_ := 0
 var told := [0, 0]                                         # what the terrace's plan said of his stairs
@@ -48,6 +49,9 @@ func _put_at(s: float, sh: Array, stand: bool) -> Dictionary:
 		return {}
 	for w in [["go", sh[0]], ["wide", sh[1]], ["sides", sh[2]], ["go", sh[0]]]:
 		S().plan.choose(w[0], w[1])
+	for k in QA.arg("with", "").split(",", false):                 # (ST4: --with=pots,lamp,shrine,arch: these on them too)
+		if not S().plan.picked("with", k):
+			S().plan.choose("with", k)
 	var now: Dictionary = S().plan.now.sh
 	if [now.go, now.wide, now.sides] != sh:
 		print("Tool: no room for %s at %s: %s (%s)" % [sh, s, now, f.note])
@@ -126,17 +130,24 @@ func _held(marks: Array, when: String) -> void:
 			back = (F.land.at as Vector2) - (F.land.out as Vector2) * 0.6
 		var up: float = PlotField.height(back.x, back.y)
 		var end: Vector2 = (foot[0] as Vector2) + (foot[1] as Vector2) * 0.3
+		if F.has("round"):                                           # (ST3: one leaves the last step in the middle of it, not at the outer edge)
+			end = (parts[-1].top as Vector2) + (foot[1] as Vector2) * 0.5
 		var low: float = PlotField.height(end.x, end.y)
 		var gap := 0.0                                             # from one part to the next
-		for i in range(1, parts.size()):
+		for i in range(1, parts.size() if not F.has("round") else 1):
 			gap = maxf(gap, absf(float(parts[i].y) - float(parts[i - 1].low)))
 		var seen := false
 		for k in drawn:
-			seen = seen or k == hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), StoneWall.style])
+			seen = seen or k == hash([F.top, F.way, F.y, F.low, F.n, F.get("land"), F.get("shape"), F.get("arch"), StoneWall.style])
 		var steps := 0
 		for p in parts:
 			steps += int(p.n) if int(p.n) > 1 else 0
 		check(absf(up - float(F.y)) < 0.16 and absf(low - float(F.low)) < 0.36 and gap < 0.21 and seen, "%s: %s: %d steps from %.2f down to %.2f; ground behind %.2f, before the foot %.2f, between parts %.2f%s" % [when, _name(mk), F.n, F.y, F.low, up, low, gap, "" if seen else ", NOT DRAWN SO"])
+		if QA.arg("with", "") != "":                                # ST4: what stands on them goes with them
+			var with_ := str((F.get("shape", {}) as Dictionary).get("with", ""))
+			var A: Dictionary = F.get("arch", {})
+			var fine: bool = A.is_empty() or absf(float(A.up) - float(F.y) - 0.05) < 0.01 and A.ends.all(func(e): return e.kind == "wall" and float(F.y) + 0.05 >= float(A.ys) or float(e.bot) < float(A.y0) - 0.3)
+			check(fine, "%s: %s: on them %s%s" % [when, _name(mk), with_, "" if A.is_empty() else ", the arch from %.2f to %.2f, sides %s" % [A.y0, A.yt, A.ends.map(func(e): return e.kind)]])
 
 
 func _look_of(marks: Array) -> Array:
@@ -148,7 +159,7 @@ func _look_of(marks: Array) -> Array:
 # ---- every shape: up, back, down, back, down and all the way up
 func _do_shapes() -> void:
 	var tried := 0
-	for set_ in SETS:
+	for set_ in (SETS if not QA.has("spirals") else [SETS[-1]]):      # (--spirals: only those round a post)
 		await _terrace_new()
 		var marks := []
 		for i in 3:
@@ -206,8 +217,8 @@ func _do_shapes() -> void:
 			check(S().plan.open() and S().plan.now.kind == "own", "%s: opened on the new height" % _name(mk))
 			await P._in_press("Stairs_bin")
 			check(not S().Own.made.any(func(o): return is_same(o, mk)), "%s: the bin takes them away" % _name(mk))
-	print("Tool: %d flights of 12 had room" % tried)
-	check(tried >= 9, "most shapes had room")
+	print("Tool: %d flights of %d had room" % [tried, 3 if QA.has("spirals") else SETS.size() * 3])
+	check(tried >= (2 if QA.has("spirals") else 11), "most shapes had room")
 
 
 # ---- stairs that are being built, and that are being changed, while the terrace grows and sinks

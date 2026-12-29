@@ -10,11 +10,13 @@ const Own := preload("res://scripts/own_stairs.gd")
 const Shape := preload("res://scripts/stair_shape.gd")
 const Works := preload("res://scripts/step_works.gd")
 const Buttons := preload("res://scripts/stair_buttons.gd")
+const Extras := preload("res://scripts/stair_extras.gd")
 const PANEL := "StairsPanel"
 
 var t                                      # the tool (StairsTool)
-var pick := {"go": "", "wide": "normal", "sides": "open"}      # what he picked last; go "" = none yet
+var pick := {"go": "", "wide": "normal", "sides": "open", "steep": "usual", "with": ""}      # what he picked last; go "" = none yet
 var now := {}                              # what is open: {"kind": "new" / "own" / "works", "E": the edge, "F": the flight as it is seen, "sh": its shape, "m": the mark (own, works), "w"}
+var want := ""                             # ST4: what he wants on the open stairs, also what has no room in the shape they have now
 var skip := []                             # the heads of the flight that is being changed: it is not in its own way
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
@@ -30,7 +32,7 @@ func open() -> bool:
 
 ## Has he picked nothing yet that the game would not pick by itself?
 func auto() -> bool:
-	return pick.go == "" and pick.wide == "normal" and pick.sides == "open"
+	return pick.go == "" and Shape.alike(pick.merged({"go": "straight"}, true), Shape.usual())
 
 
 ## The shapes tried at an edge, the best first.
@@ -41,7 +43,7 @@ func wants() -> Array:
 		gos.push_front(pick.go)
 	for wide in ([pick.wide, "normal"] if pick.wide != "normal" else ["normal"]):
 		for go in gos:
-			var sh := {"go": go, "wide": wide, "sides": pick.sides}
+			var sh: Dictionary = Shape.full(pick.merged({"go": go, "wide": wide}, true))
 			if not out.has(sh):
 				out.append(sh)
 	return out
@@ -50,7 +52,8 @@ func wants() -> Array:
 static func shape_at(F: Dictionary) -> Dictionary:
 	var sh: Dictionary = F.get("shape", F.get("look", Shape.usual())).duplicate()
 	sh.erase("n1")
-	return sh
+	sh.erase("arch_at")
+	return Shape.full(sh)
 
 
 # ------------------------------------------------------------------ clicks
@@ -91,11 +94,12 @@ func _other(F: Dictionary) -> Dictionary:
 	if not F.has("edge") or not str(F.why) in ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"]:
 		return {}
 	_look()
-	for go: String in Shape.GO:
-		var G: Dictionary = t._flight(F.edge, 0.0, 0, {"go": go, "wide": "normal", "sides": pick.sides})
-		if not G.is_empty() and str(G.get("why", "stone")) == "stone":
-			_done()
-			return G
+	for steep: String in [str(pick.steep)] + Shape.STEEP.filter(func(k): return k != str(pick.steep)):      # (ST4: steeper or gentler ones only where none so steep as his last fit)
+		for go: String in Shape.GO:
+			var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal", "steep": steep}, true)))
+			if not G.is_empty() and str(G.get("why", "stone")) == "stone":
+				_done()
+				return G
 	_done()
 	return {}
 
@@ -103,6 +107,7 @@ func _other(F: Dictionary) -> Dictionary:
 func begin(F: Dictionary) -> void:
 	skip = []
 	now = {"kind": "new", "E": F.edge, "F": F, "sh": shape_at(F), "m": {}}
+	want = str(pick["with"])
 	t.f.note = ""
 	_show()
 
@@ -111,6 +116,7 @@ func begin_own(F: Dictionary) -> void:
 	skip = []
 	now = {"kind": "works" if F.has("works") else "own", "E": {}, "F": F, "sh": t.shape_of(F.own), "m": F.own, "w": F.get("works", {})}
 	if now.kind == "own":
+		want = str(now.sh.get("with", ""))
 		now.w = Works.of_mark(F.own)                                 # (being changed, or made into a ramp: it can only be taken away, or that be stopped)
 		if not now.w.is_empty():
 			now.kind = "works"
@@ -126,20 +132,31 @@ func begin_own(F: Dictionary) -> void:
 	_show()
 
 
-## Another shape, width or side.
+## Is this picture the one that is picked?
+func picked(what: String, k: String) -> bool:
+	return Extras.has(str(now.sh.get("with", "")), k) if what == "with" else str(now.sh[what]) == k
+
+
+## Another shape, width or side, or (ST4) something on them, put there or taken away.
 func choose(what: String, k: String) -> void:
 	if not open() or now.kind == "works":
 		return
 	var sh: Dictionary = now.sh.duplicate()
 	sh.erase("n1")
+	sh.erase("arch_at")
+	if what == "with":                                             # ST4: on or off; what he wants stays wanted while a shape has no room for it
+		want = Extras.put(want, k, not Extras.has(str(sh.get("with", "")), k))
+		k = want
+	else:
+		sh["with"] = want
 	sh[what] = k
 	var F := _fit(sh)
 	if F.is_empty() or str(F.get("why", "stone")) != "stone":
 		t._say(Own.words(str(F.get("why", "deep"))) if str(F.get("why", "")) != "stone" else t.say(F))
 		return
-	pick[what] = k
-	if what == "sides" or what == "wide":                          # (the way they go is his only once he picked that)
+	if what != "with":                                             # (ST4: the next stairs begin bare again)
 		pick[what] = k
+	sh["with"] = str((F.get("shape", {}) as Dictionary).get("with", ""))      # (what has room)
 	now.sh = sh
 	now.F = F if now.kind != "own" or not same(sh) else _standing()
 	_show()
@@ -155,7 +172,7 @@ func _standing() -> Dictionary:
 ## Is this the shape the open stairs have already?
 func same(sh: Dictionary) -> bool:
 	var was: Dictionary = t.shape_of(now.m)
-	return Shape.GO.has(sh.go) and str(sh.go) == str(was.go) and str(sh.wide) == str(was.wide) and str(sh.sides) == str(was.sides)
+	return Shape.alike(sh, was)
 
 
 func changed() -> bool:
@@ -232,7 +249,8 @@ func close() -> void:
 
 func clear() -> void:
 	close()
-	pick = {"go": "", "wide": "normal", "sides": "open"}
+	pick = {"go": "", "wide": "normal", "sides": "open", "steep": "usual", "with": ""}
+	want = ""
 
 
 func _after() -> void:
@@ -268,7 +286,7 @@ func _fit(sh: Dictionary) -> Dictionary:
 	t.patience_ms = was
 	_done()
 	if F.has("n"):
-		F["stone"] = Own.stone_for(int(F.n), float(Shape.cfg().wide[sh.wide]))
+		F["stone"] = Own.stone_for(int(F.n), float(Shape.cfg().wide[sh.wide])) + Extras.stone(F.get("shape", {}))
 	if now.kind == "own" and str(F.get("why", "")) == "stone":
 		F.erase("why")
 	return F
@@ -284,8 +302,15 @@ func step() -> bool:
 		fits = {}
 		if _ground_moved():
 			return true
-	for what: String in ["go", "wide"]:
-		for k: String in (Shape.GO if what == "go" else Shape.WIDE):
+	if not fits.has("with arch"):                                  # ST4: all four at once
+		var _fn := FreezeLog.now()
+		_look()
+		fits.merge(t.extras_for(now.E, now.sh), true)
+		_done()
+		FreezeLog.fine("stairs: does a shape fit", _fn)
+		return false
+	for what: String in ["go", "wide", "steep"]:
+		for k: String in {"go": Shape.GO, "wide": Shape.WIDE, "steep": Shape.STEEP}[what]:
 			var id := what + " " + k
 			if fits.has(id):
 				continue
@@ -294,6 +319,7 @@ func step() -> bool:
 				continue
 			var sh: Dictionary = now.sh.duplicate()
 			sh.erase("n1")
+			sh["with"] = ""                                               # (ST4: what stands on them never keeps a shape from fitting)
 			sh[what] = k
 			var _fn := FreezeLog.now()
 			_look()
@@ -321,7 +347,7 @@ func _ground_moved() -> bool:
 	if E.is_empty():
 		closes()
 		return true
-	if absf(float(E.y) - float(now.E.y)) < 0.01 and (E.top as Vector2).distance_to(now.E.top) < 0.01:
+	if absf(float(E.y) - float(now.E.y)) < 0.01 and (E.top as Vector2).distance_to(now.E.top) < (0.25 if now.kind == "new" else 0.01):      # (ST3: looked up again, a spot on a bent wall comes out a hand beside: the plan was shut the moment it opened)
 		return false
 	if now.E.has("n"):
 		E["n"] = now.E.n
@@ -339,6 +365,17 @@ func _ground_moved() -> bool:
 
 
 # ------------------------------------------------------------------ what is seen
+
+## The ground they take, in words, and beside it that of straight ones (ST3).
+func ground_words() -> String:
+	var W: Dictionary = Shape.cfg().words
+	if not now.has("F") or not now.F.has("n"):
+		return ""
+	var m2 := roundi(Shape.area(now.F))
+	var S: Dictionary = t.sizes(str(now.F.own.on if now.F.has("own") else now.F.on), now.sh)
+	var straight := int(now.F.n) * float(S.tread) * float(S.half) * 2.0      # (straight ones with as many steps)
+	return str(W.ground) % m2 if str(now.sh.go) == "straight" else str(W.ground_two) % [m2, roundi(straight)]
+
 
 func shown() -> Dictionary:
 	return now.F

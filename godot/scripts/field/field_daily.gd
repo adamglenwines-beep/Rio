@@ -1470,7 +1470,6 @@ func _day_told_all() -> void:
 				Keeping.live(Towns.book(ktid), Salting.less(LiveFish.towns[ktid], LiveFish.there(LiveFish.towns[ktid])))
 	_fn = FreezeLog.fine("what is left keeps", _fn)
 	records_day()                                           # P1: every town writes the day down
-	TownBookFacts.day(self)                                   # BOOK1: and what is worth telling goes into its book
 	_fn = FreezeLog.fine("records", _fn)
 	_day_note = note                                        # K1: every family's day is worked out again each rent day, not only at an arrival or a new building
 	_sites_due = services.any(HarbourSite.waits) or Terraces.at_work           # W1: in that look, after the houses have had theirs, the quays, piers and breakwalls still being built get what is left
@@ -1519,7 +1518,6 @@ func arrival_wait(tid: int) -> float:
 ## Families arrive now: {town id: how many} (the clock, or a scripted game).
 func arrive(coming: Dictionary) -> void:
 	FreezeLog.cause("a family arriving")
-	TownBookFacts.arriving(coming)                            # BOOK1
 	if Towns.on:                                              # G7: each new home costs the town stone and wood
 		var can := {}
 		for tid in coming:
