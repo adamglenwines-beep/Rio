@@ -76,7 +76,7 @@ was not what could be added but what was missing. What it must not become is in 
 - **On the evening** the processor needs 1.4 to 1.5 thousandths of a second a picture instead of 0.8 to 0.9: the people 1.0 to 1.1 (before 0.3), the lights and lanterns 0.4 to 0.5
   (before 0.55 to 0.6). So 0.6 to 0.7 more. Who only looks about is worked out in every second picture, farther off in every third.
 - **For the graphics card** at most 17 calls more of 1,300 to 5,200, and about as many triangles as before (mostly within 1 in 100, once 4 in 100 more). Its time on Adam's GTX 1050 Ti is not measured.
-- **On other days:** `evening.res` (3.6 MB) is not even read in.
+- **On other days:** `evening.res` (4.3 MB) is not even read in.
 - **The rules:** a day and night in `late` and in `town270` with and without the evening, compared again: the same, part by part.
 
 **The first go**, measured on 29 Dec 2026 in the save `late`, with 64 people, 47 lights on the water and 53 lanterns:
