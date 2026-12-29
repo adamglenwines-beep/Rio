@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cok4wi1jg0ypt"
+path="res://.godot/imported/shade_map_work.glsl-f265a3ae5fb5f977d7f2687023522d89.res"
+
+[deps]
+
+source_file="res://shaders/shade_map_work.glsl"
+dest_files=["res://.godot/imported/shade_map_work.glsl-f265a3ae5fb5f977d7f2687023522d89.res"]
+
+[params]
+
