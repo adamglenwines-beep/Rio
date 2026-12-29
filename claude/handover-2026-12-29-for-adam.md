@@ -388,12 +388,13 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FIRST1:** the mend went out before his PC tried it, because it is a plain fault and his PC was off. The way of closing on Windows itself is not tested.
 - **PAIR1:** in 2 of 34 test days the following camera still jumps (0.2 and 0.6 m). People of different houses can still overlap for a moment. Walks for water, to a stall or to pick something can still cut through the corner of a house: going round is possible and changes only which way these people are seen to walk. Offered, not built.
 - **FOOD1:** in the town of 271 families two days cost about 13 per cent more computing, mostly redrawing houses that grow sooner. Not yet timed on his PC.
-- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at only at 8:00 and 12:15. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
+- **LIGHT1:** the open sea is a little greyer in the morning, and a town in the hill's shade early in the day is darker than before. Your own town was looked at from 8:00 to 16:40: at 15:00 its shade is a little darker than before, at the other hours it is not. Two older faults were found on the way (Test tools): "New stonework" gives a script error, and the open light sliders cover the button "Dusk".
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- **The four newcomers (NEW1):** [one page, mostly pictures](../docs/reports/newcomer.md). All four got stuck at the very first step, because the goal box names the wrong tool. **May I mend that, and let the goal box speak of what the town lacks instead of lemons?** Nothing is built for it.
 - O12: do you want a warning on an arrow when goods wait for a carrier? (Asked once you have judged the first version.)
 - **C++:** my advice is to leave it on its side branch until O15 has shown what it brings in a town of hundreds of families. Agreed?
 - **O11:** your town will grow faster from about day 45, with a hungrier spell around days 50 to 70 unless you add fishers. Is that welcome? If not, fewer families can arrive or a fishing family can land more.
@@ -509,6 +510,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.558 | EXE1 | Opus 5.6, medium | 10 / 84 | 1.4 | 1 | **278,000** |
 | no version | GUIDE1 | Opus 5.6, medium | 6 / 71 | 1.0 | 1 | **295,000** |
 | v1.559 | LIGHT1 | Opus 5.6, high | 8 / 108 | 2.3 | 1 | **337,000** |
+| not out yet | LIGHT2, step 1: the timing test | Opus 5.6, high | 8 / 81 | 1.0 | 1 | **257,000** |
+| no version | NEW1, four newcomers | Opus 5.6, medium | 31 / 197 | 7.6 | 1 | 241,000 |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
