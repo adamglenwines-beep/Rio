@@ -108,6 +108,17 @@ The card's time for a picture at High in the made town `late`, in ms: v1.537 aga
 
 Most of it comes from bigger triangles far off (3.2 at 120 m, 10 right out) and from painting the sea last (2.4 close by). The softer shadows of v1.539 come on top of this.
 
+## The lighter ground (GROUND5, tests 048 and 049, his PC, 29 December 2026)
+The card's time for a picture at High in the made town `late`, in ms: v1.538 against the same with the lighter ground.
+
+| | before | after |
+|---|---|---|
+| usual height, 60 m | 42.8 | 42.9 |
+| close by, 22 m | 36.4 | **34.4** |
+| from high up, 120 m | 49.8 | 50.0 |
+
+Close by most of it comes from working the ground out once instead of twice from 10 m on (1.4). Two offers were timed too and are not worth it: plainer far copies of the open ground 0.6 at the usual height and nothing elsewhere; bump pictures packed smaller 0.1. The cloud had promised half of the ground's work close by; his card gave 4.8 to 2.9.
+
 ## Best first
 
 | | Step | Brings | What he would see | How sure |
