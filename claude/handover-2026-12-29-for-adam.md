@@ -638,4 +638,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.570 | Decorations | [before and after](../docs/progress/adam-feedback-2026-12-30/deco1-before-after.jpg), [the pieces](../docs/progress/adam-feedback-2026-12-30/deco1-pieces.jpg) | Bunting more faded and frayed; the pieces as on the sheet Gemini refined, if you say so |
 | v1.571 | The trading post's card | [old and new](../docs/progress/adam-feedback-2026-12-30/trade1-card.jpg) | A small picture of what the ship takes away |
 | v1.572 | The evening of lights | [people](../docs/progress/adam-feedback-2026-12-30/feast2-1-people.jpg), [old and new](../docs/progress/adam-feedback-2026-12-30/feast2-1-people-old-new.jpg), [the lights drift](../docs/progress/adam-feedback-2026-12-30/feast2-2-lights-drifting.jpg), [the last light](../docs/progress/adam-feedback-2026-12-30/feast2-2-the-last-light.jpg) | Sitting down softer; workers go round the people |
+| v1.573 | The goal box | [before and now](../docs/progress/adam-feedback-2026-12-30/goal-box.jpg) | The message away from the big hammer |
 <!-- looks rows end -->
