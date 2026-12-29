@@ -1657,7 +1657,7 @@ godot/scripts/facade.gd:424 static func expand_bay(id: String, u: float, v: floa
 ```
 
 ## godot/scripts/fault_report.gd
-22.4 KB, 584 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
+22.3 KB, 584 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
 ```
 godot/scripts/fault_report.gd:40 static func ready() -> void
 godot/scripts/fault_report.gd:47 static func start(m: Node3D, f: PlotField) -> FaultReport
@@ -2982,7 +2982,7 @@ godot/scripts/founding.gd:94 static func eat(b: Dictionary, hungry: int) -> int
 ```
 
 ## godot/scripts/freeze_log.gd
-10.9 KB, 253 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
+10.8 KB, 253 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
 ```
 godot/scripts/freeze_log.gd:41 static func ready() -> void
 godot/scripts/freeze_log.gd:47 static func _on_pre_draw() -> void
@@ -4573,41 +4573,41 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-72.0 KB, 1467 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+71.7 KB, 1465 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
-godot/scripts/main.gd:230 func play(file: String) -> Object
-godot/scripts/main.gd:239 func _tex(name: String) -> Texture2D
-godot/scripts/main.gd:245 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
-godot/scripts/main.gd:274 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
-godot/scripts/main.gd:286 func _set_parallax(mode: int) -> void
-godot/scripts/main.gd:292 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
-godot/scripts/main.gd:308 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
-godot/scripts/main.gd:324 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
-godot/scripts/main.gd:399 func _plot_field(wall_shader: Shader) -> void
-godot/scripts/main.gd:666 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:685 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:694 func _materials() -> void
-godot/scripts/main.gd:754 func _environment() -> void
-godot/scripts/main.gd:823 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:838 func _shadow_reach() -> void
-godot/scripts/main.gd:857 func _apply_time() -> void
-godot/scripts/main.gd:962 func _sky_paint() -> void
-godot/scripts/main.gd:975 func _sky_seen() -> bool
-godot/scripts/main.gd:984 func _corner_shade() -> void
-godot/scripts/main.gd:997 func _rebuild() -> void
-godot/scripts/main.gd:1005 func _set_time(h: float) -> void
-godot/scripts/main.gd:1010 func _process(delta: float) -> void
-godot/scripts/main.gd:1054 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1067 func _apply_lighting() -> void
-godot/scripts/main.gd:1095 func _say_switches() -> void
-godot/scripts/main.gd:1102 func _ui() -> void
-godot/scripts/main.gd:1355 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1396 func _palette_env() -> void
-godot/scripts/main.gd:1417 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1425 func _palette_sky() -> void
-godot/scripts/main.gd:1443 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1458 func _exit_tree() -> void
+godot/scripts/main.gd:228 func play(file: String) -> Object
+godot/scripts/main.gd:237 func _tex(name: String) -> Texture2D
+godot/scripts/main.gd:243 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
+godot/scripts/main.gd:272 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
+godot/scripts/main.gd:284 func _set_parallax(mode: int) -> void
+godot/scripts/main.gd:290 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
+godot/scripts/main.gd:306 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
+godot/scripts/main.gd:322 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
+godot/scripts/main.gd:397 func _plot_field(wall_shader: Shader) -> void
+godot/scripts/main.gd:664 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:683 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:692 func _materials() -> void
+godot/scripts/main.gd:752 func _environment() -> void
+godot/scripts/main.gd:821 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:836 func _shadow_reach() -> void
+godot/scripts/main.gd:855 func _apply_time() -> void
+godot/scripts/main.gd:960 func _sky_paint() -> void
+godot/scripts/main.gd:973 func _sky_seen() -> bool
+godot/scripts/main.gd:982 func _corner_shade() -> void
+godot/scripts/main.gd:995 func _rebuild() -> void
+godot/scripts/main.gd:1003 func _set_time(h: float) -> void
+godot/scripts/main.gd:1008 func _process(delta: float) -> void
+godot/scripts/main.gd:1052 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1065 func _apply_lighting() -> void
+godot/scripts/main.gd:1093 func _say_switches() -> void
+godot/scripts/main.gd:1100 func _ui() -> void
+godot/scripts/main.gd:1353 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1394 func _palette_env() -> void
+godot/scripts/main.gd:1415 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1423 func _palette_sky() -> void
+godot/scripts/main.gd:1441 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1456 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
