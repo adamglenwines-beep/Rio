@@ -7,6 +7,7 @@ extends Node3D
 ## one of the soft shine round them, one of their shine on the water, one mesh of ropes a town, and three real lights without shadow.
 
 var field: PlotField
+var btn: Button = null                 # Test tools, Look: every evening is that evening
 var sea: Sea = null
 var jobs: Array[Callable] = []         # what is still to be worked out
 var made_us := 0                       # how long that took, all together (for the report)
@@ -70,6 +71,7 @@ func _clear() -> void:
 func _process(_delta: float) -> void:
 	if Records.today != _seen:
 		_seen = Records.today
+		say.call_deferred()
 		var was := _today
 		_today = Feast.is_day(_seen)
 		if was and (not _today or not _next.is_empty() or not Feast.plans.is_empty()):   # (the next morning: all of it is gone)
@@ -84,6 +86,34 @@ func _process(_delta: float) -> void:
 	_plan()
 	_draw()
 	frame_us = Time.get_ticks_usec() - t0
+
+
+# ---------------------------------------------------------------- the button in Test tools
+
+## Adam looks at it on any evening he likes. Put in by light_sliders.gd, below its own two.
+func put_button(page: Node, at: int) -> void:
+	Feast.ready()
+	btn = Button.new()
+	btn.name = "FeastButton"
+	btn.tooltip_text = str(Feast.cfg.words.tip)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.pressed.connect(_pressed)
+	btn.visibility_changed.connect(say)                        # (a church may have come since, or another town is looked at)
+	page.add_child(btn)
+	page.move_child(btn, at)
+	say()
+
+
+func _pressed() -> void:
+	Feast.by_button(not bool(Feast.cfg.every_evening))
+	if Feast.is_day(Records.today) != _today:                  # (if it is that evening anyway, nothing is made anew)
+		_seen = -1
+	say()
+
+
+func say() -> void:
+	if btn != null and is_instance_valid(btn):
+		btn.text = " %s " % Feast.button_words(field, Towns.active)
 
 
 # ---------------------------------------------------------------- working it out
@@ -164,6 +194,7 @@ func _ready_now() -> void:
 		return
 	Feast.plans = _next
 	_next = {}
+	say()
 	_clear()
 	for tid in Feast.plans:
 		var P: Dictionary = Feast.plans[tid]

@@ -22,6 +22,7 @@ func _init() -> void:
 	RealCarry.on = true
 	RealCarry.apply()
 	when()
+	button()
 	the_night()
 	walking()
 	lights()
@@ -40,6 +41,57 @@ func when() -> void:
 	Feast.cfg.every_evening = true
 	ok(range(1, 20).all(func(d): return Feast.is_day(d)), "to look at it: every evening")
 	Feast.cfg.every_evening = false
+
+
+## The button in Test tools.
+func button() -> void:
+	var f := FakeTown.new()
+	Records.today = 20
+	Coin.clock = 100.0
+	ok(not Feast.is_day(20) and Feast.button_words(f, 0).ends_with(": off"), "off, and week 20 is not its week")
+	Feast.by_button(true)
+	ok(Feast.is_day(20) and Feast.is_day(21), "switched on in the morning: this evening, and the next")
+	ok(Feast.button_words(f, 0).ends_with("on, but no church or chapel here"), Feast.button_words(f, 0))
+	f.services = [{"kind": "chapel", "at": Vector2.ZERO, "town": 0, "site": {}}]
+	ok(Feast.why_not(f, 0) == "no_church" and not Feast.may(f, 0), "one still being built is none")
+	f.services = [{"kind": "chapel", "at": Vector2.ZERO, "town": 0}, {"kind": "dock", "at": Vector2(9, 0), "town": 0}]
+	Play.homes = {"a": 3}
+	Play.home_town = {"a": 0}
+	ok(Feast.button_words(f, 0).ends_with("on, but fewer than 4 families here") and not Feast.may(f, 0), Feast.button_words(f, 0))
+	Play.homes = {"a": 4}
+	ok(Feast.button_words(f, 0).ends_with(": on") and Feast.may(f, 0), Feast.button_words(f, 0))
+	Feast.plans = {0: {"front": {"spots": []}}}
+	ok(Feast.button_words(f, 0).ends_with("on, but no room by the water here"), Feast.button_words(f, 0))
+	Feast.plans = {0: {"front": {"spots": range(20)}, "ways": {}}}
+	ok(Feast.button_words(f, 0).ends_with("on, but nobody lives near the water here"), Feast.button_words(f, 0))
+	Feast.plans = {}
+	Feast.by_button(false)
+	ok(not Feast.is_day(20) and Feast.is_day(23), "off again: only the one of the year")
+	Coin.clock = Feast.bell() + 1.0
+	Feast.by_button(true)
+	ok(not Feast.is_day(20) and Feast.is_day(21) and Feast.button_words(f, 0).ends_with(": on, from tomorrow"), "after the bell: from tomorrow: " + Feast.button_words(f, 0))
+	Records.today = 21
+	ok(Feast.button_words(f, 0).ends_with(": on"), "and the next day it is simply on")
+	Records.today = 23
+	Feast.by_button(false)
+	Feast.by_button(true)
+	ok(Feast.is_day(23) and Feast.button_words(f, 0).ends_with(": on"), "the evening of the year is not lost by it")
+	Records.today = 20
+	Feast.by_button(false)
+	Feast.by_button(true)
+	Feast.forget()
+	ok(Feast.cfg.every_evening and Feast.is_day(20), "a new game or a load leaves it on")
+	Feast.known = {0: {"day": 20, "from": 0.0, "rest": true}, 1: {"day": 23, "from": 0.0, "rest": true}}
+	ok(Feast.for_book(0, 20).is_empty() and not Feast.for_book(1, 23).is_empty(), "the book writes of the evening of the year only")
+	Feast.forget()
+	Feast.by_button(false)
+	Play.homes = {}
+	Play.home_town = {}
+	Coin.clock = 0.0
+
+
+class FakeTown:
+	var services := []
 
 
 func the_night() -> void:

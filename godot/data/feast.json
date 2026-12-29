@@ -33,6 +33,12 @@
  "papers": [[0.86, 0.78, 0.60], [0.84, 0.66, 0.42], [0.72, 0.34, 0.24], [0.86, 0.80, 0.70]], "flame": [1.0, 0.58, 0.22], "strength": 1.7, "halo_m": 0.95, "halo": 0.34, "halo_far": 0.006, "shine": 0.55,
  "lamps": 3, "lamp_energy": 0.65, "lamp_range": 10.0, "lamp_high": 2.6
 },
+"words": {
+ "about": "The button in Test tools, Look (below the light's), and what it says: is it on, and if there will be nothing to see in the town he looks at, why.",
+ "button": "Lights on the water: this evening", "on": "on", "off": "off", "tomorrow": "on, from tomorrow", "but": "on, but {why}",
+ "tip": "Every evening is the evening on which lights are set on the water, until you switch it off. They begin after the evening bell. Switched on after the bell: from the next evening on. Not saved, and the town's book does not write of it.",
+ "no_church": "no church or chapel here", "few": "fewer than {n} families here", "no_room": "no room by the water here", "nobody_near": "nobody lives near the water here", "old_rules": "not with the old rules"
+},
 "ms": 2.5,
 "about_ms": "So many thousandths of a second at most are spent in one picture on working out who goes where (that afternoon, or after a load)."
 }

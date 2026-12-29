@@ -11,6 +11,7 @@ extends RefCounted
 ##   "lines"   [{"at": Vector3, "t", "out", "seed"}], "ropes": [PackedVector3Array]
 
 static var cfg := {}
+static var not_on := -1               # the button (Test tools) was switched on after that week's bell: not on that evening any more
 static var plans := {}                 # town -> its plan, on that day only
 static var known := {}                 # town -> {"day", "rest": was nobody seen carrying anything that evening, "from": the second from which it was looked at}: for the town's book
 
@@ -28,6 +29,7 @@ static func ready() -> void:
 static func forget() -> void:
 	plans = {}
 	known = {}
+	not_on = -1                                                # (the button stays as it is: every_evening)
 
 
 # ---------------------------------------------------------------- when
@@ -44,7 +46,40 @@ static func is_week(day: int) -> bool:
 
 static func is_day(day: int) -> bool:
 	ready()
-	return bool(cfg.on) and RealCarry.on and (bool(cfg.every_evening) or is_week(day))
+	return bool(cfg.on) and RealCarry.on and (bool(cfg.every_evening) and day != not_on or is_week(day))
+
+
+## The button in Test tools: every evening is that evening, or only the one of the year. After the bell it counts from the next day on.
+static func by_button(on_: bool) -> void:
+	ready()
+	cfg.every_evening = on_
+	not_on = Records.today if on_ and Coin.clock >= bell() else -1
+
+
+## Why there will be nothing to see in town `tid` however much it is switched on: the key of a word in cfg.words; "" = there will be, as far as is known yet.
+static func why_not(f, tid: int) -> String:
+	ready()
+	if not bool(cfg.on) or not RealCarry.on:
+		return "old_rules"
+	if not f.services.any(func(s): return int(s.get("town", 0)) == tid and str(s.kind) in cfg.churches and not s.has("site")):
+		return "no_church"
+	if Play.families(tid) < int(cfg.families):
+		return "few"
+	var P: Dictionary = plans.get(tid, {})
+	if middle(f, tid) == Vector2.INF or not P.is_empty() and (P.front.spots as Array).size() < int(cfg.front.least):
+		return "no_room"
+	return "nobody_near" if P.has("ways") and (P.ways as Dictionary).is_empty() else ""
+
+
+## What the button says.
+static func button_words(f, tid: int) -> String:
+	ready()
+	var W: Dictionary = cfg.words
+	var now := str(W.off)
+	if bool(cfg.every_evening):
+		var why := why_not(f, tid)
+		now = str(W.but).format({"why": str(W[why]).format({"n": int(cfg.families)})}) if why != "" else str(W.tomorrow if not_on == Records.today and not is_day(Records.today) else W.on)
+	return "%s: %s" % [W.button, now]
 
 
 ## The second of the day at which the evening bell rings.
@@ -78,7 +113,7 @@ static func rnd(what) -> float:
 
 ## Does the church of that town stand, and do enough families live there?
 static func may(f, tid: int) -> bool:
-	return Play.families(tid) >= int(cfg.families) and f.services.any(func(s): return int(s.get("town", 0)) == tid and str(s.kind) in cfg.churches and not s.has("site"))
+	return not why_not(f, tid) in ["old_rules", "no_church", "few"]
 
 
 ## The harbour's pieces that stand: quays, docks and piers.

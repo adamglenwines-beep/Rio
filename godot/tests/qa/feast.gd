@@ -5,6 +5,7 @@ extends RefCounted
 ##   --way=rules: only plays the day and night at a fixed picture time and prints what the game's rules made of it, one word a part: run it once like this and once with --nofeast, both with
 ##                 --fixed-fps 10 before the "--": the words have to be the same.
 ##   --way=close --at=537.2: closed by the window's cross at that second of the day (then the ways are being worked out; 606 = the lights are on the water). It says when it closes and when it is gone.
+##   --way=button [--out=DIR]: the button in Test tools, with real clicks, on an evening that is not the year's one (--qasave=late: the day after); needs a window of 1280 x 720 (xvfb).
 const QA := preload("res://tests/qa/qa.gd")
 const SLOT := "feasttest"
 static var stage := 0
@@ -46,6 +47,9 @@ func run(main) -> void:
 		await _until(float(QA.arg("at", "606")))
 		print("Feast: closing at %.1f, %d jobs left, %d people out" % [Coin.clock, f.feast.jobs.size(), f.feast._folk.filter(func(e): return e[4]).size()])
 		(Engine.get_main_loop() as SceneTree).root.close_requested.emit()
+		return
+	if QA.arg("way") == "button":
+		await (_button() if stage == 0 else _button_after_load())
 		return
 	if stage == 0:
 		await _evening()
@@ -219,3 +223,101 @@ func _rules() -> void:
 			print("Rules: sorted ways/land/%s: %d %s" % [k, L.size(), str(L).md5_text().left(10)])
 	print("Rules: played from week %d to %d" % [day, Records.today])
 	m.get_tree().quit()
+
+
+# ---------------------------------------------------------------- the button
+
+func _click(c: Control) -> void:
+	var at := c.get_global_rect().get_center()
+	for down in [null, true, false]:
+		var ev: InputEventMouse = InputEventMouseMotion.new() if down == null else InputEventMouseButton.new()
+		if down != null:
+			(ev as InputEventMouseButton).button_index = MOUSE_BUTTON_LEFT
+			(ev as InputEventMouseButton).pressed = down
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		await _frames(2)
+
+
+func _open_look() -> Button:
+	var u: GameUI = f.game_ui
+	u.set_test(true)
+	u.test_tabs.current_tab = u.test_tabs.get_node("Look").get_index()
+	await _frames(6)
+	return f.feast.btn
+
+
+func _button() -> void:
+	if DisplayServer.get_name() == "headless":
+		m.get_window().size = Vector2i(1280, 720)
+	Growth.speed = "fastest"
+	while Feast.is_week(Records.today) or Coin.clock > 400.0:   # (`late` stands at the year's own evening: the day after it)
+		await _frames(1)
+	await _until(300.0)
+	Growth.speed = "slow"
+	await _frames(10)
+	var day := Records.today
+	ok(not Feast.is_day(day) and f.feast.get_child_count() == 0, "week %d has no such evening" % day)
+	var b := await _open_look()
+	ok(b.get_index() == b.get_parent().get_node("LightBeforeButton").get_index() + 1 and b.text.ends_with(": off "), "it stands below the light's: %s" % b.text)
+	f.feast.longest_us = 0
+	await _click(b)
+	ok(Feast.is_day(day) and b.text.ends_with(": on "), "a click in the afternoon: %s" % b.text)
+	var n := 0
+	while (Feast.plans.is_empty() or not f.feast.jobs.is_empty()) and n < 3000:
+		n += 1
+		await _frames(1)
+	ok(not Feast.plans.is_empty() and n > 20, "the plan for this evening is made, in %d pictures" % n)
+	print("Feast: by the button in week %d: worked out in %d pictures, the longest piece %.1f ms" % [day, n, f.feast.longest_us / 1000.0])
+	if QA.arg("out") != "":
+		m.get_viewport().disable_3d = false
+		var img: Image = await QA.snap(m, QA.arg("out") + "/button-whole.jpg", 2)
+		var rect := b.get_global_rect().grow_individual(60.0, 130.0, 260.0, 130.0)
+		img = img.get_region(Rect2i(rect).intersection(Rect2i(Vector2i.ZERO, img.get_size())))
+		img.resize(img.get_width() * 2, img.get_height() * 2, Image.INTERPOLATE_CUBIC)
+		img.save_jpg(QA.arg("out") + "/button.jpg", 0.92)
+		m.get_viewport().disable_3d = true
+	f.game_ui.set_test(false)
+	await _until(Feast.bell() + 60.0)
+	Growth.speed = "slow"
+	await _frames(20)
+	var folk := 0
+	for tid in Feast.plans:
+		folk += _look_at(tid, Feast.plans[tid])
+	ok(folk >= 10 and f.feast._folk.any(func(e): return e[4]), "they come: %d" % folk)
+	_drawn()
+	await _until(Feast.bell() + 172.0)
+	ok(Records.today == day and not f.feast._folk.any(func(e): return e[4]), "and they are home before dawn")
+	Growth.speed = "paused"
+	b = await _open_look()
+	await _click(b)
+	await _frames(3)
+	ok(b.text.ends_with(": off ") and f.feast.get_child_count() == 0 and Feast.plans.is_empty() and not f.movers.more.is_valid(), "a click takes it all away: %s" % b.text)
+	await _click(b)
+	await _frames(40)
+	ok(b.text.ends_with(": on, from tomorrow ") and f.feast.get_child_count() == 0 and f.feast.jobs.is_empty(), "after the bell it counts from tomorrow: %s" % b.text)
+	Growth.speed = "fastest"
+	while Records.today == day or Coin.clock < 200.0:
+		await _frames(1)
+	ok(b.text.ends_with(": on ") and not Feast.plans.is_empty(), "the next day it is there: %s" % b.text)
+	for tid in TownBook.books:
+		for e in TownBook.entries(tid):
+			ok(str(e.kind) != "feast" or Feast.is_week(int(e.week)), "the town's book does not write of it: %s" % e)
+	Growth.speed = "paused"
+	SaveGame.save(f, SLOT)
+	stage = 3
+	f.load_game(SLOT)
+
+
+func _button_after_load() -> void:
+	await _frames(40)
+	var b := await _open_look()
+	ok(bool(Feast.cfg.every_evening) and b.text.ends_with(": on ") and Feast.is_day(Records.today), "a load leaves it on: %s" % b.text)
+	f.new_game()
+	await _frames(10)
+	f.feast.say()
+	ok(bool(Feast.cfg.every_evening) and b.text.ends_with(": on, but no church or chapel here "), "a new game too, and it says why there is nothing to see: %s" % b.text)
+	_drop_save()
+	print("Feast: %d checks, %d failed: %s" % [checks, fails, "PASS" if fails == 0 else "FAIL"])
+	m.get_tree().quit(1 if fails > 0 else 0)
