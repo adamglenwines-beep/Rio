@@ -143,7 +143,7 @@ func walking() -> void:
 
 
 func lights() -> void:
-	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0}
+	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0, "seed": 0.3}
 	ok(float(Feast.light_at(q, 570.0 - float(Feast.cfg.water.hand_s))[2]) < 0.001 and float(Feast.light_at(q, 569.9)[2]) > 0.9 and float(Feast.light_at(q, 569.9)[1]) == 0.0, "lit in the hand, just before it is set")
 	ok((Feast.light_at(q, 570.0)[0] as Vector2).distance_to(q.from) < 0.01, "put down where they stand")
 	var was: Vector2 = q.from
@@ -160,6 +160,29 @@ func lights() -> void:
 	ok(float(Feast.light_at(q, 691.0)[2]) == 0.0 and float(Feast.light_at(q, 640.0)[2]) == 1.0, "it burns until it is burnt down")
 	var a := Feast.light_at(q, 612.3)
 	ok(a == Feast.light_at(q.duplicate(true), 612.3), "where it is hangs on the clock alone: after a load it is there again")
+	# the breeze (FEAST2)
+	q["flow"] = float(Feast.cfg.water.flow_m)
+	q["wind"] = 1.3
+	var near := q.duplicate()
+	near.from = Vector2(10.8, 5.0)
+	was = q.from
+	fast = 0.0
+	var apart := [INF, 0.0]
+	for i in 230:
+		var t := 570.0 + i * 0.5
+		var p: Vector2 = Feast.light_at(q, t)[0]
+		fast = maxf(fast, p.distance_to(was) * 2.0)
+		was = p
+		var d := p.distance_to(Feast.light_at(near, t)[0])
+		apart = [minf(apart[0], d), maxf(apart[1], d)]
+	ok(fast < 1.0, "with the breeze, too, it drifts: %.2f m a second at most" % fast)
+	ok(apart[0] < 0.75 and apart[1] > 0.85 and apart[1] < 2.0, "two beside each other come closer and part, but stay together: %.2f to %.2f m" % apart)
+	ok(Feast.light_at(q, 640.0) == Feast.light_at(q.duplicate(true), 640.0), "and that, too, hangs on the clock alone")
+	var P := {"lights": [q, {"far": 5.0, "seed": 0.9, "out": 600.0}, {"far": 20.0, "seed": 0.1, "out": 600.0}]}
+	Feast._last_one(P)
+	ok(absf(float(q.out) - Feast.bell() - float(Feast.cfg.times.last)) < 0.01 and float(P.lights[1].out) == 600.0, "one that is far out burns longest")
+	ok(Feast.bell() + float(Feast.cfg.times.last) < float(Coin.cfg.rent.every_seconds) and float(Feast.cfg.times.last) > float(Feast.cfg.times.burnt[1]), "until just before dawn, after all the others")
+	ok(Feast._in_a_hull([[Vector2(0, 0), Vector2(0, 1), 3.0, 1.0]], Vector2(1.3, 2.0), 0.45) and not Feast._in_a_hull([[Vector2(0, 0), Vector2(0, 1), 3.0, 1.0]], Vector2(1.6, 0.0), 0.45), "none drifts into a boat that lies there")
 
 
 ## What they do while they stand there (FEAST2): four beside each other at a quay's edge, one of them a child that sets a light.
