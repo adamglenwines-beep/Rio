@@ -22,6 +22,7 @@ var _look := 0.0
 var _seen := false                        # there were gulls to be seen in the last picture
 var _eye := Vector3.INF
 var _houses := {}                         # square -> how high the houses and buildings in it are
+var _houses_were := {}
 var _ground_of := -1
 var _todo := []                           # buildings whose height is still to be asked
 var _near_boats := []                     # what floats near a flock
@@ -129,13 +130,15 @@ func _all(delta: float) -> void:
 	if _look <= 0.0:
 		_look = 0.4
 		_boats(mid)
-	_heights()
+		_heights()
+	elif not _todo.is_empty():
+		_buildings()
 	_perches(mid, delta)
 	_tell(dt, delta)
 	rules.times = GameClock.times()
 	var ready := _todo.is_empty()
 	for k in rules.flocks.keys():                              # (nobody comes to a boat before it is known what stands round it)
-		if not rules.birds.any(func(b): return b.home == k) and not (ready and rules.knows(rules.flocks[k].at, 700)):
+		if not rules.has(k) and not (ready and rules.knows(rules.flocks[k].at, 700)):
 			rules.flocks.erase(k)
 			ready = false
 	rules.step(dt, not _seen or jumped)
@@ -256,7 +259,7 @@ func _tell(dt: float, _delta: float) -> void:
 static func _free_side(boat: Node3D) -> float:
 	if not boat.has_meta(&"sailing"):
 		return 0.0
-	var s: Sailing = (boat.get_meta(&"sailing") as SailingBoat).sail
+	var s: Sailing = (boat.get_meta(&"sailing") as SailingBoat).rule
 	return 0.0 if s.open < 0.05 else (-1.0 if s.side > 0.0 else 1.0)
 
 
@@ -264,9 +267,10 @@ static func _free_side(boat: Node3D) -> float:
 
 ## How high the houses and buildings are, square by square. Looked at again when something was built or pulled down; the buildings a few a picture.
 func _heights() -> void:
-	var now := hash([f.plots.houses.size(), f.services.size(), f.house_nodes.size(), f._live_sig])
+	var now := hash([f.plots.houses.size(), f.services.size(), f.plots.houses.map(func(h): return h.get("floors", 2)), f.services.map(func(s): return [s.at, s.has("site"), s.get("level", 1)])])
 	if now != _ground_of and _todo.is_empty():
 		_ground_of = now
+		_houses_were = _houses
 		_houses = {}
 		for h in f.plots.houses:
 			var box := Rect2(h.poly[0], Vector2.ZERO)
@@ -276,7 +280,12 @@ func _heights() -> void:
 		for n in f.services_node.get_children():
 			if n is Node3D and n.has_meta("svc_at"):
 				_todo.append(n)
-		rules.new_ground()
+		_todo.push_front(null)
+	_buildings()
+
+
+## The buildings, a few a picture. (The room that was known counts until all of them are done.)
+func _buildings() -> void:
 	var since := Time.get_ticks_usec()
 	while not _todo.is_empty():
 		var n = _todo.pop_back()
@@ -285,7 +294,7 @@ func _heights() -> void:
 				var box: AABB = c.global_transform * (c as GeometryInstance3D).get_aabb()
 				if box.size.x < 60.0 and box.size.z < 60.0 and box.end.y > 1.6:
 					_stands(Rect2(box.position.x, box.position.z, box.size.x, box.size.z), box.end.y)
-		if _todo.is_empty():
+		if _todo.is_empty() and _houses != _houses_were:
 			rules.new_ground()
 		if Time.get_ticks_usec() - since > 500:
 			break

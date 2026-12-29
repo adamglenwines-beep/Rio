@@ -70,6 +70,9 @@ var wind := Vector2(0, 1)               # where the wind blows to
 var pushed := 0                         # how often one had to be held off a mast or a hull (for the tests)
 var _floor := {}                        # corner of the grid -> how low one may fly there
 var _tops := {}                         # square -> what `top` said
+var _until := 0
+var _had := []
+var _has := {}                          # flock or perch -> how many it had at the last look
 var _next := {}                         # flock -> [seconds until one drops to the water, until one hangs in the wind, the clock of its chance]
 
 
@@ -110,10 +113,16 @@ static func by_day(hour: float) -> bool:
 
 func forget() -> void:
 	birds = []
+	_has = {}
+	_had = []
 	flocks = {}
 	perches = {}
 	_next = {}
 	new_ground()
+
+
+func has(key: String) -> bool:
+	return int(_has.get(key, 0)) > 0
 
 
 func new_ground() -> void:
@@ -172,40 +181,58 @@ func _corner(c: Vector2i) -> float:
 	return h
 
 
-## Is this spot in a hull, a sail or a mast? How it comes out of it: the way to the side (0 = it is in none). by: metres of room more.
-func _held(p: Vector3, by := 0.0) -> Vector2:
+## Is this spot in a hull, a sail or a mast? The shortest way out of it, to the side or up (zero = it is in none). by: metres of room more.
+func _held(p: Vector3, by := 0.0) -> Vector3:
 	for s in solids:
 		var d := Vector2(p.x, p.z) - (s.at as Vector2)
 		if absf(d.x) > 13.0 or absf(d.y) > 13.0:
 			continue
 		var K: Dictionary = cfg.keep.get(s.kind, cfg.keep.other)
 		var bow: Vector2 = s.bow
+		var port := Vector2(bow.y, -bow.x)
+		var r := float(K.sail[0]) + by
 		if p.y < float(K.sail[1]) + by and float(K.sail[0]) > 0.0:
 			var m := d - bow * float(K.mast)
-			var r := float(K.sail[0]) + by
-			var free := float(s.get("free", 0.0))                  # beside the mast on the side where the sail is not (2: it is not set, both sides)
-			var beside := m.dot(Vector2(bow.y, -bow.x))
-			beside = absf(beside) if free == 2.0 else beside * free
-			if m.length() < r and not (p.y > 5.5 and beside > 1.7 + by * 0.3):
-				return m.normalized() * (r - m.length()) if m.length() > 0.01 else Vector2(bow.y, -bow.x) * r
+			var far := m.length()
+			if far < r:
+				var up := float(K.sail[1]) + by - p.y
+				var out := r - far
+				var way := (m / far if far > 0.01 else port) * out
+				var free := float(s.get("free", 0.0))                # beside the mast on the side where the sail is not there is room, from 5.5 metres up (2: no sail is set, both sides)
+				if free != 0.0:
+					var beside := m.dot(port)
+					if free == 2.0:
+						free = 1.0 if beside >= 0.0 else -1.0
+					var free_way := port * free * maxf(0.0, 1.7 + by * 0.3 - beside * free)
+					var there := Vector3(free_way.x, maxf(0.0, 5.5 - p.y), free_way.y)      # (into that room, by the shortest way)
+					if there == Vector3.ZERO:
+						continue
+					if there.length() < minf(up, out):
+						return there
+				return Vector3(0, up, 0) if up < out else Vector3(way.x, 0, way.y)
 		if p.y < float(K.hull[2]) + by:
 			var along := d.dot(bow)
-			var side := Vector2(bow.y, -bow.x)
-			var across := d.dot(side)
-			var L := float(K.hull[0]) + by
-			var W := float(K.hull[1]) + by
-			if absf(along) < L and absf(across) < W:
-				if W - absf(across) < L - absf(along):
-					return side * (W - absf(across)) * (1.0 if across >= 0.0 else -1.0)
-				return bow * (L - absf(along)) * (1.0 if along >= 0.0 else -1.0)
-	return Vector2.ZERO
+			var across := d.dot(port)
+			var a := float(K.hull[0]) + by - absf(along)
+			var c := float(K.hull[1]) + by - absf(across)
+			if a > 0.0 and c > 0.0:
+				var up := float(K.hull[2]) + by - p.y
+				if up < minf(a, c):
+					return Vector3(0, up, 0)
+				var way := port * c * (1.0 if across >= 0.0 else -1.0) if c < a else bow * a * (1.0 if along >= 0.0 else -1.0)
+				return Vector3(way.x, 0, way.y)
+	return Vector3.ZERO
 
 
 # ---------------------------------------------------------------- who there is
 
 ## So many seconds go by. at_once: the camera has only just come here: they are there already.
 func step(dt: float, at_once := false) -> void:
-	_muster(at_once)
+	_until -= 1
+	if _until <= 0 or at_once or _had != [flocks.size(), perches.size()]:      # (who has come and who should go: every sixth picture, and at once when a boat or a perch has come or gone)
+		_until = 6
+		_had = [flocks.size(), perches.size()]
+		_muster(at_once)
 	if dt <= 0.0:
 		return
 	dt = minf(dt, 0.1)
@@ -227,6 +254,7 @@ func step(dt: float, at_once := false) -> void:
 ## Each boat has as many as it should, each perch its own; whoever has no boat and no perch any more goes.
 func _muster(at_once: bool) -> void:
 	var has := {}
+	_has = has
 	for b in birds:
 		if b.mode == "gone" or b.mode == "rise" and not b.sits:
 			continue
@@ -245,6 +273,7 @@ func _muster(at_once: bool) -> void:
 		var F: Dictionary = flocks[key]
 		for no in range(int(has.get(key, 0)), int(F.n)):
 			birds.append(_comes(key, F, no, at_once))
+			has[key] = no + 1
 	for key in perches:
 		if not has.has(key):
 			birds.append(_sitter(key, at_once))
@@ -284,8 +313,7 @@ func _place(b: Bird, F: Dictionary, at_once: bool) -> void:
 			best = q
 	var at: Vector2 = F.at + best
 	b.pos = Vector3(at.x, maxf(least + 1.0, b.rng.randf_range(cfg.fly.high[0], cfg.fly.high[1]) + (0.0 if at_once else 5.0)), at.y)
-	var out := _held(b.pos, 0.6)
-	b.pos += Vector3(out.x, 0, out.y)
+	b.pos += _held(b.pos, 0.6)
 	b.yaw = atan2(-best.x, -best.y) + (b.sense * 1.4 if at_once else 0.0)
 	b.carry = F.vel
 	_point(b, F)
@@ -396,7 +424,7 @@ func _turns(key: String, dt: float) -> void:
 			var bow: Vector2 = F.bow
 			for i in 5:
 				var q := -bow * (float(K.hull[0]) + rng.randf_range(cfg.dip.behind[0], cfg.dip.behind[1])) + Vector2(bow.y, -bow.x) * rng.randf_range(-5.0, 5.0)
-				if low(F.at + q) < 0.6 and _held(Vector3(F.at.x + q.x, 0.4, F.at.y + q.y), 1.0) == Vector2.ZERO:
+				if low(F.at + q) < 0.6 and _held(Vector3(F.at.x + q.x, 0.4, F.at.y + q.y), 1.0) == Vector3.ZERO:
 					b.goal = Vector3(q.x, 0.0, q.y)
 					b.mode = "dip"
 					b.t = 7.0
@@ -528,12 +556,12 @@ func _fly(b: Bird, dt: float) -> void:
 	b.pos += Vector3(sin(b.yaw) * b.v + b.carry.x, b.vy, cos(b.yaw) * b.v + b.carry.y) * dt
 	at = Vector2(b.pos.x, b.pos.z)
 	var room := low(at)
-	b.pos.y = maxf(b.pos.y, room if room > 1.0 else sea)
-	_hold_off(b)
+	b.pos.y = maxf(b.pos.y, maxf(sea, room - 1.0 + smoothstep(1.0, 3.0, room)))
+	_hold_off(b, dt)
 	# its wings
 	b.beats -= dt
 	b.glide -= dt
-	if b.vy > 0.7 or b.v < b.cruise - 1.2 or touch:
+	if b.vy > 1.2 or b.v < b.cruise - 1.2 or touch:
 		b.beats = maxf(b.beats, 0.35)
 	if b.beats <= 0.0 and b.glide <= 0.0:
 		b.beats = b.rng.randi_range(cfg.fly.bout[0], cfg.fly.bout[1]) / float(cfg.fly.beats)
@@ -572,18 +600,22 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 			var h := low(p) + 0.8
 			b.want_y = maxf(b.want_y, h)
 		var out := _held(Vector3(p.x, y, p.y), 1.4)
-		if out != Vector2.ZERO:
-			var side := out.dot(Vector2(dir.y, -dir.x))            # (+ = to its left)
+		if out != Vector3.ZERO:
+			if out.y > 0.0:                                         # (over it is the shorter way)
+				b.want_y = maxf(b.want_y, y + out.y + 0.6)
+				if out.y < 2.0 + b.vy:
+					break
+			var side := Vector2(out.x, out.z).dot(Vector2(dir.y, -dir.x)) if out.y == 0.0 else b.sense      # (+ = to its left)
 			b.lean = (1.0 if side >= 0.0 else -1.0) * (1.0 if s < 1.2 else 0.8)
 			break
 
 
 ## Never in a hull, a sail or a mast, whatever it wanted.
-func _hold_off(b: Bird) -> void:
+func _hold_off(b: Bird, dt: float) -> void:
 	var out := _held(b.pos)
-	if out != Vector2.ZERO:
+	if out != Vector3.ZERO:
 		pushed += 1
-		b.pos += Vector3(out.x, 0, out.y)
+		b.pos += out.limit_length(maxf(5.0, out.length() * 14.0) * dt)
 
 
 ## It stands in the wind beside the mast, and drifts a little.
@@ -603,7 +635,7 @@ func _hang(b: Bird, dt: float) -> void:
 	b.carry = b.carry.lerp(F.vel, 1.0 - exp(-dt * 2.0))
 	b.vel += ((want - b.pos) * 1.1 - b.vel * 2.0) * dt
 	b.pos += (b.vel + Vector3(b.carry.x, 0, b.carry.y)) * dt
-	_hold_off(b)
+	_hold_off(b, dt)
 	b.pos.y = maxf(b.pos.y, low(Vector2(b.pos.x, b.pos.z)))
 	var off := wrapf(atan2(-wind.x, -wind.y) - b.yaw, -PI, PI)
 	var fast := Vector2(b.vel.x, b.vel.z).length()
