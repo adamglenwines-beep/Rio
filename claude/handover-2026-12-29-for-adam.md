@@ -584,4 +584,5 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.555 | People walk side by side | [before and now](../docs/progress/adam-feedback-2026-12-28/pair1-side-by-side.jpg) | A little less even, so that they look less drilled |
 | v1.557 | The Food row of a fishing house | [before and now](../docs/progress/adam-feedback-2026-12-29/food1-fishing-house.jpg) | Nothing |
 | v1.558 | The program's picture (icon): the game's own house | [the picture](../godot/ui/borgo.png) | Another house, or the harbour |
+| v1.559 | The light by day | [the whole day](../docs/progress/adam-feedback-2026-12-30/light1-the-day.jpg), [morning](../docs/progress/adam-feedback-2026-12-30/light1-morning-8.jpg), [noon](../docs/progress/adam-feedback-2026-12-30/light1-noon.jpg), [late](../docs/progress/adam-feedback-2026-12-30/light1-late-1640.jpg) | A little more colour in the morning, for the sea |
 <!-- looks rows end -->
