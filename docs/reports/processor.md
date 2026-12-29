@@ -100,5 +100,5 @@ All on the last state of this branch, with v1.553 merged in, unless it says othe
 - Closing the game early, 60 tries (five ways out, six moments, two towns): always gone within 3 seconds.
 
 ## What falls short
-- **His PC has measured nothing of what is new since v1.550, and never town630.** The aim of 1 picture in 10 under 35 ms for 271 families stood at 36.5 there with v1.550. I expect it to be met now, but only his PC can say so.
+- **His PC, 30 Dec (tests 069, 070; v1.550 against this, High, 1x).** 271 families: 61.7 and 59.9 ms a picture in the first 20 s after loading, 61.4 and 47.8 in the next 25, then 47.1 and 47.1: the card holds it there. Longest stop in those 45 s: 252 and 198 ms. At Low, 1 picture in 10 took over 36.9 and 33.7 ms: the aim of 35 is met. Late town: the same within the noise (42.4 and 42.3). Saved in the cloud, both towns lost their ways on his PC, so the gain for a town saved there is not in these numbers (tests 075, 076). Never timed there: town630.
 - The picture check on town270 still says "2 faults" when terrace walls are pulled down. v1.546 says the same. It is six corners in the paving of one piazza, drawn 0.03 mm apart (rounding). Nobody can see it.
