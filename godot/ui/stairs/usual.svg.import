@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qp6d6y5s8tj"
-path="res://.godot/imported/pots.svg-a3b23e11333e1969274f6fcdf9447c77.ctex"
+uid="uid://02e47tvyj14y"
+path="res://.godot/imported/usual.svg-16640dec3fcafa90bee35d6a2e1bd585.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/stairs/pots.svg"
-dest_files=["res://.godot/imported/pots.svg-a3b23e11333e1969274f6fcdf9447c77.ctex"]
+source_file="res://ui/stairs/usual.svg"
+dest_files=["res://.godot/imported/usual.svg-16640dec3fcafa90bee35d6a2e1bd585.ctex"]
 
 [params]
 

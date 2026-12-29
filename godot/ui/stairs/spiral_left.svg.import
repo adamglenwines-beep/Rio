@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gmi23icqy2x8"
-path="res://.godot/imported/arch.svg-6e33ed09515a89d92b9948012405afe5.ctex"
+uid="uid://ye2p4fhjxsfc"
+path="res://.godot/imported/spiral_left.svg-f98cfc4e457e8eb15356ce9d6dcae231.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/stairs/arch.svg"
-dest_files=["res://.godot/imported/arch.svg-6e33ed09515a89d92b9948012405afe5.ctex"]
+source_file="res://ui/stairs/spiral_left.svg"
+dest_files=["res://.godot/imported/spiral_left.svg-f98cfc4e457e8eb15356ce9d6dcae231.ctex"]
 
 [params]
 
