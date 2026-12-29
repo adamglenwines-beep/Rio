@@ -1024,6 +1024,10 @@ func _update() -> void:
 	_words_update()
 
 
+func update_soon() -> void:
+	_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+
+
 ## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
 func _words_update() -> void:
 	_words_clock()
@@ -1358,7 +1362,7 @@ func _each_picture(delta: float) -> void:
 			update()
 		else:
 			visible = not hidden
-			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+			update_soon()
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
