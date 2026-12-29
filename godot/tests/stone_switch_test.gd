@@ -8,8 +8,12 @@ func _init() -> void:
 	var was: Dictionary = LaneStone.cfg.duplicate(true)
 	var l := LaneStone.new()
 	l.reset()
-	var ok: bool = not was.is_empty() and LaneStone.cfg == was and LaneStone.cfg.has("paving") and LaneStone.cfg.has("stairs")
+	var fails := 0
+	for good in [not was.is_empty() and LaneStone.cfg == was, LaneStone.cfg.has("paving"), LaneStone.cfg.has("stairs")]:
+		fails += 0 if good else 1
 	if l.get("root") is Node:
 		l.root.free()
-	print("stone_switch_test: %s" % ("passed, 0 failed" if ok else "1 failed: the lanes' numbers are gone after the switch"))
-	quit(0 if ok else 1)
+	if fails > 0:
+		print("FAIL: the lanes' numbers are gone after the switch")
+	print("stone_switch_test: 3 checks, %d failed" % fails)
+	quit(1 if fails > 0 else 0)
