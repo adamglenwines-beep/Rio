@@ -195,6 +195,7 @@ func follow(P: Dictionary) -> void:
 	_arm_v = 0.0
 	_aim_v = Vector3.ZERO
 	_cam.led = self
+	_put = []
 	_look()
 	_go_to_them()
 	LastActs.did("goes with somebody")
