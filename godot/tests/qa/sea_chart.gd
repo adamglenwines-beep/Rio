@@ -140,6 +140,8 @@ func state() -> Dictionary:
 		if x == c:
 			continue
 		todo.append_array(x.get_children())
+		if x.name.begins_with("Movers_"):
+			continue                                           # (one for each step of the people's walk, shown while somebody is in that step: it changes by itself)
 		if x is Node3D:
 			var g := x as GeometryInstance3D
 			d[x.get_instance_id()] = [x.visible, g.layers if g else 0, g.cast_shadow if g else 0, g.material_override.get_instance_id() if g and g.material_override else 0, g.transparency if g else 0.0, x.process_mode]
