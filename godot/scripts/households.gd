@@ -1457,6 +1457,11 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 	return out
 
 
+## W2, COT2: is this house held at this level by its water: on rainwater alone, or a cottage (Cottages.capped: for good)?
+func water_capped(id: String, level: int) -> bool:
+	return Cottages.capped(id, level) or Cisterns.capped(str(water_from.get(id, {}).get("by", "")), level)
+
+
 ## F2 (v1.212): a house of a trade with its own top level (trades.json fleet.level_most: a fishing house
 ## stops at 4) is held there, whatever its needs.
 static func trade_capped(function: String, level: int) -> bool:
@@ -1483,7 +1488,7 @@ func step(town: Dictionary) -> Array:
 	for id in by_house:
 		var fams: Array = by_house[id]
 		var hl := house_level_of(str(id))
-		if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+		if water_capped(str(id), hl):                          # W2: rainwater only, or COT2 a cottage: no higher
 			continue
 		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
