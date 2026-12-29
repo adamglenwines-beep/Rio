@@ -13,6 +13,10 @@
 		"card_none": "No home draws from it yet; it can take {most}. Homes a well reaches use the well.",
 		"card_cap": "Homes on rainwater alone stop at level {n}.",
 		"card_off": "Cisterns are switched off (Test tools).",
+		"worth_well": "A well reaches here: homes round it would not use the cistern.",
+		"worth_lane": "No lane is near: nobody could fetch its water.",
+		"worth_room": "No room for homes near here.",
+		"worth_food": "Too far from the market: homes here could not walk to the food stalls.",
 		"line_in": "In reach of a cistern with room ({n} effort; the limit is {lim}). Homes here live on rainwater and stop at level {lv}."
 	}
 }

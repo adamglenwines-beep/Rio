@@ -245,7 +245,6 @@ var _ways_wanted := []
 @abstract func window_facts_all() -> void
 @abstract func refresh(replan := true, by_parts := false) -> void
 @abstract func refresh_soon(replan := false) -> void
-@abstract func _life_step() -> void
 @abstract func soon() -> bool
 @abstract func show_now(s: Dictionary) -> void
 @abstract func walk_facts() -> Dictionary
@@ -259,11 +258,11 @@ var _ways_wanted := []
 @abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
-@abstract func spots_stale() -> Array
 @abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
 @abstract func house_capped(id: String, level: int) -> bool
+@abstract func capped_words(id: String) -> String
 @abstract func town_cobble(s: Dictionary) -> Material
 @abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
 @abstract func _carry_place(key: String, _tid: int) -> String
@@ -356,7 +355,6 @@ var _ways_wanted := []
 @abstract func click_ways(held := false) -> bool
 @abstract func looking_for_ways() -> bool
 @abstract func look_on() -> void
-@abstract func shade_ahead() -> void
 @abstract func crowded(waited := 0) -> bool
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
@@ -416,7 +414,7 @@ var _ways_wanted := []
 @abstract func _f2_key_buildings() -> String
 @abstract func old_town() -> bool
 @abstract func finish_steps() -> void
-@abstract func town_on_map(at: Vector2, with_sites := false) -> int
+@abstract func town_on_map(at: Vector2, with_sites := false, hks = null) -> int
 @abstract func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array
 @abstract func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary
 @abstract func _drop_cottages(s: Dictionary) -> void

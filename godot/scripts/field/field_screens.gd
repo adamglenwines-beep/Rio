@@ -65,9 +65,18 @@ var suggest_btn: Button                     # P1: the Test tools setting
 var live_btn: Button                        # L2: the live fish switch
 
 
-## The marking is shown while the Roads or the Approve plots tool is picked.
+## The marking along the lanes is shown while the Roads tool is picked. (COT2: with the plots in hand the ground itself is shown, well_shown.)
 func water_shown() -> bool:
-	return WaterLine.on() and (tool == "draw" or tool == "approve")
+	return WaterLine.on() and tool == "draw"
+
+
+## COT2: what the ground shows (WellGroundView): "plots" = where no well reaches, "cistern" = where one goes; "" = nothing.
+func well_shown() -> String:
+	if not WaterLine.on() or not Towns.on or land != "island":
+		return ""
+	if tool == "zone" or tool == "approve":
+		return "plots"
+	return "cistern" if tool == "place" and place_kind == Cisterns.KIND and Cisterns.on() else ""
 
 
 ## The hover line: what the nearest marked lane stretch says ("" = the mouse is not near a lane).
@@ -117,9 +126,7 @@ func show_town(tid: int, jump := false) -> void:
 	if jump and jump_to.is_valid() and bool(Towns.book(tid).placed):
 		jump_to.call(Towns.book(tid).at)
 		_cam_town = tid
-	if game_ui and soon():                                    # (tool stops: the bar follows in the next pictures, a part in each)
-		game_ui.update_parts()
-	elif game_ui:
+	if game_ui:
 		game_ui.update()
 
 
@@ -620,7 +627,7 @@ func _frame_time(delta: float) -> void:
 ## The families' numbers changed: the top bar is told.
 func _households_panel() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 
 
 ## B4: must the game ask "a new town, or a second well"? Only for a well, in the game proper, on a free spring
@@ -1370,6 +1377,8 @@ func tool_hint() -> String:
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
 		var wh := water_hint(_hover) if _hover_ok else ""
 		t += "\n" + (wh if wh != "" else str(WaterLine.cfg.words.legend))
+	elif well_view != null and well_shown() == "plots":        # COT2
+		t += "\n" + well_view.words()
 	if note != "":
 		t += "\n" + note
 	return t
@@ -1377,7 +1386,7 @@ func tool_hint() -> String:
 
 func _status() -> void:
 	if game_ui:
-		game_ui.update_soon()
+		game_ui.update.call_deferred()
 	var s := plots.summary()
 	var t := ""
 	if tool == "draw":
