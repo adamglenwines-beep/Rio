@@ -144,7 +144,7 @@ static var across := Callable()
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
 	var cum := PackedFloat32Array([0.0])
 	for i in range(1, path.size()):
-		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]))
+		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i - 1]))      # (ST3: slower on a spiral)
 	var speed := speed_of(kind)
 	var far := maxf(0.5, cum[cum.size() - 1] - short)         # v1.278: they stop a step or two before the well or the stall, not in it
 	var t0 := secs(start)

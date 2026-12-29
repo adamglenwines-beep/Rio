@@ -251,7 +251,6 @@ static func _shader(from: Shader) -> Shader:
 	code = code.substr(0, head) + "\nuniform float lay_laid = 2.0;\nuniform float lay_was = 2.0;\nuniform float lay_upto = 2.0;\nuniform float lay_grow = 0.01;\nuniform float lay_drop = 0.2;\nuniform float lay_small = 0.6;\n" + code.substr(head)
 	var sh := Shader.new()
 	sh.code = code
-	sh.set_meta("made_by", ["quay_laying", "_shader", name])   # (FIRST1: how the list of data/first_draw.json gets one)
 	_shaders[name] = sh
 	return sh
 
