@@ -17,7 +17,7 @@ func run(m_) -> void:
 	m.get_viewport().disable_3d = true
 	for i in 6:
 		await m.get_tree().process_frame
-	if QA.has("qasave"):
+	if (QA.arg("qasave", "") != ""):
 		await _late()
 	else:
 		await _small()
@@ -73,7 +73,7 @@ func _frames(n: int) -> void:
 func _snap(name: String) -> void:
 	var was := Growth.speed
 	Growth.speed = "paused"
-	m.get_viewport().disable_3d = QA.has("qasave")          # (the late town: the cards alone; its houses take the cloud minutes a picture)
+	m.get_viewport().disable_3d = (QA.arg("qasave", "") != "")          # (the late town: the cards alone; its houses take the cloud minutes a picture)
 	await QA.snap(m, "%s/%s.png" % [out, name], 6)
 	m.get_viewport().disable_3d = true
 	Growth.speed = was
