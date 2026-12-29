@@ -8,17 +8,13 @@
  "step": 1.0,
  "wall_about": "N20 (27 Dec 2026): the ground is read as it is shown now, with terraces, levelled piazzas and quays. By a terrace two spots whose heights differ by more than the first number (metres) and the second for each metre between them lie on two sides of its wall: they are not smoothed into one another. A piazza's edge is smoothed as the hill is, as the road itself is laid over it.",
  "wall": [0.3, 0.7],
- "part": 16,
- "part_about": "Tool stops (29 Dec 2026): what was built since the last look is worked in by squares of this many cells, one after the other, so that no picture has to wait for all of it.",
  "shade": {
   "green": [0.30, 0.75, 0.32, 0.42],
   "amber": [0.96, 0.70, 0.18, 0.46],
   "red": [0.82, 0.24, 0.18, 0.40],
   "cell": 2,
   "piece": 64,
-  "lift": 0.35,
-  "picture_ms": 15.0,
-  "picture_about": "Tool stops (29 Dec 2026): how many ms of each picture may go into laying the shading, when the tool is picked or something was built. What is nearest to the middle of the picture comes first."
+  "lift": 0.35
  },
  "words": {
   "climb": "Too steep for a cart: this stretch climbs 1 m in %.1f m (the red part). A cart road may climb 1 m in 5 m at most. Go across the slope instead of up it.",
