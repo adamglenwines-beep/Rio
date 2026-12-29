@@ -75,10 +75,12 @@ func _all() -> Array:
 			if w.seen: out.append([OneDay.by_walk(f, t), Vector3(w.at.x - w.dir.y * side, w.y, w.at.y + w.dir.x * side)])
 	for c in f.live_view.carriers:
 		if str(c.ld.who) in ["mule", "cart"] or float(c.ld.arrive) < hour + 0.06: continue
-		var w: Dictionary = f.live_view.where_load(c.ld, LiveFish.towns[c.tid], hour).get("w", {})
+		var W: Dictionary = f.live_view.where_load(c.ld, LiveFish.towns[c.tid], hour)
+		var w: Dictionary = W.get("w", {})
 		if w.is_empty(): continue
-		var by: float = f.live_view._figure(str(c.ld.who), str(c.carrier), [c.ld.left, c.ld.arrive, c.back], "", 0, str(c.ld.who) == "handcart").g.aside
+		var by: float = f.live_view._figure(str(c.ld.who), str(c.carrier), [c.ld.left, c.ld.arrive, c.back], "", 0, str(c.ld.who) == "handcart").g.aside + float(W.by)
 		if w.has("room"): by = minf(by, lerpf(w.room[1 if w.back else 0][int(w.i) - 1], w.room[1 if w.back else 0][int(w.i)], float(w.u)))
+		if w.has("room") and by < 0.0: by = maxf(by, -lerpf(w.room[0 if w.back else 1][int(w.i) - 1], w.room[0 if w.back else 1][int(w.i)], float(w.u)))
 		out.append([V.person(c), Vector3(w.at.x - w.dir.y * by, w.y, w.at.y + w.dir.x * by)])
 	return out
 

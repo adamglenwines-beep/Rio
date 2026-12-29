@@ -615,6 +615,9 @@ func _walk_all(_delta: float) -> void:
 		if w.has("room"):                                     # W1: off the stalls and walls, as everybody else
 			var room: PackedFloat32Array = w.room[1 if bool(w.back) else 0]
 			out_by = minf(out_by, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+			if out_by < 0.0:                                    # (PAIR1)
+				room = w.room[0 if bool(w.back) else 1]
+				out_by = maxf(out_by, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var f := 0
 		var look: Color = g.look

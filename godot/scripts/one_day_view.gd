@@ -87,9 +87,10 @@ func under(pos: Vector2) -> Dictionary:
 	var near := []                                             # [what, w (as Movers.where), how far to the side, a child?]
 	for c in f.live_view.carriers:
 		if not str(c.ld.who) in ["mule", "cart"] and _close(c.at, pos, cam):
-			var w: Dictionary = f.live_view.where_load(c.ld, LiveFish.towns[c.tid], hour).get("w", {})
+			var W: Dictionary = f.live_view.where_load(c.ld, LiveFish.towns[c.tid], hour)
+			var w: Dictionary = W.get("w", {})
 			if not w.is_empty():
-				near.append([c, w, float(f.live_view._figure(str(c.ld.who), str(c.carrier), [c.ld.left, c.ld.arrive, c.back], "", 0, str(c.ld.who) == "handcart").g.aside), str(c.ld.who) == "child"])
+				near.append([c, w, float(f.live_view._figure(str(c.ld.who), str(c.carrier), [c.ld.left, c.ld.arrive, c.back], "", 0, str(c.ld.who) == "handcart").g.aside) + float(W.by), str(c.ld.who) == "child"])
 	if LiveFish.on() and RealCarry.on:
 		for q in f.angling().walking(hour):
 			var w: Dictionary = f.live_view.where_load(q[1], q[0], hour).get("w", {})
@@ -109,6 +110,9 @@ func under(pos: Vector2) -> Dictionary:
 		if w.has("room") or e[0].has("room"):
 			var room: PackedFloat32Array = (w.room if w.has("room") else e[0].room)[1 if bool(w.back) else 0]
 			side = minf(side, lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+			if side < 0.0 and w.has("room"):
+				room = w.room[0 if bool(w.back) else 1]
+				side = maxf(side, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-w.dir.y, w.dir.x) * side
 		var feet := Vector3(at.x, float(w.y), at.y)
 		var tall := float(K.tall_child if e[3] else K.tall)
