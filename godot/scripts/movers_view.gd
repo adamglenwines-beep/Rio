@@ -563,6 +563,7 @@ func _room(path: PackedVector2Array, half: float, walls: Dictionary) -> Array:
 ## or not the other people are switched on. [{"kind": people / child / mule / cart, "w": as Movers.where gives, "aside",
 ## "look", "tall", "who", "step"}]
 var guests: Array = []
+var more := Callable()                 # FEAST1: (this, how near is near, squared) -> how many: who draws people of their own with these meshes, on one evening a year
 var _some := false                     # somebody was drawn in the last frame
 
 
@@ -575,7 +576,7 @@ func _process(_delta: float) -> void:
 func _walk_all(_delta: float) -> void:
 	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
-	visible = (on or not folk.is_empty() or not guests_quick.is_empty())
+	visible = (on or not folk.is_empty() or not guests_quick.is_empty() or more.is_valid())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
 	if on and dirty and not _building and (not PlotField.spread or (field.live_view == null or field.live_view._late < 8000) and field._steps.is_empty() and field._plans_left.is_empty() and field.live_planned != Engine.get_process_frames() and not field.crowded(_waits)):   # v1.278: once the town itself has been drawn (V3: and not in the very picture in which the live fish got its new plan)
@@ -585,7 +586,7 @@ func _walk_all(_delta: float) -> void:
 		FreezeLog.fine("who walks where today (first town)", _fn)
 	elif on and dirty and not _building:
 		_waits += 1
-	if trips.is_empty() and folk.is_empty() and guests_quick.is_empty() and not _some:   # E2: when nobody is left (a new game) the last ones are taken away first
+	if trips.is_empty() and folk.is_empty() and guests_quick.is_empty() and not _some and not more.is_valid():   # E2: when nobody is left (a new game) the last ones are taken away first
 		return
 	var t0 := Time.get_ticks_usec()
 	var now := Coin.clock                                    # v1.277: seconds, so that nobody runs when the night goes by quickly
@@ -618,6 +619,8 @@ func _walk_all(_delta: float) -> void:
 			_draw_walker(w, n, w.good if w.why != 2 else ("water_empty" if w.out_yet(now) else "water"), near_sq, w.n if w.kind == "cart" and w.out_yet(now) else -1)   # (a cart: full on the way out, unloaded half way through its stop)
 	for w in guests_quick:                                    # the live carriers
 		_draw_walker(w, w.n, w.good, near_sq, w.n if w.kind == "cart" else -1)
+	if more.is_valid():                                       # FEAST1
+		_out["people"] = int(_out["people"]) + int(more.call(self, near_sq))
 	for g in folk:                                         # RC3: the live carriers
 		var w: Dictionary = g.w
 		var kind: String = g.kind
