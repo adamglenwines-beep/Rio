@@ -38,8 +38,8 @@ func forget() -> void:
 	_quicks.clear()
 	_slow.clear()
 	_known = []
+	_all_in = false
 	_decks = {}
-	_group = []
 	_pulled = {}
 
 
@@ -104,17 +104,13 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var late := false                                          # (O4)
 	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(way)):
 		late = _late > int(float(cfg.ways_ms) * 1000.0) and _paths_were.has(key) and _ways_were.has(way)
-	if can_wait and not late and _late > int(float(cfg.ways_new_ms) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
+	if can_wait and not late and _late > int(float(cfg.ways_new_ms if _all_in else cfg.get("ways_load_ms", 20.0)) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
 		return {}
 	var _t := Time.get_ticks_usec()
 	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b) if not cart else field.cart_way(a, b)
 	var p: PackedVector2Array = _paths_were[key] if late else _paths[key]
-	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes, "behind": 0.0, "by": 0.0}
-	if foot and str(ld.who) in Abreast.FOLK:                  # PAIR1: those who set out together, each in his own place; a child on its own a little behind its adult
-		var A := _in_group(T, str(ld.get("carrier", ld.get("id", ""))), R.from, ld.left, R.child)
-		R.behind = A[0]
-		R.by = A[1]
+	var R := {"left": float(ld.left), "arrive": float(ld.arrive), "from": str(ld.from), "to": str(ld.to), "a": a, "b": b, "p": p, "foot": foot, "late": late, "deck": "", "child": str(ld.who) == "child", "pushes": pushes}
 	if NewTime.on:                                             # T1: an even pace in real time, by day and by night
 		R["sets_out"] = NewTime.real_at(R.left)
 		R["takes"] = maxf(0.0001, NewTime.real_at(R.arrive) - float(R.sets_out))
@@ -124,24 +120,6 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 		if str(ld.who) in ["person", "child"]:
 			R.deck = R.from if str(ld.from).begins_with("land:") else R.to
 	return R
-
-
-var _group := []                       # [the picture, the town, Abreast.doors, {door: Abreast.places}]: who sets out together, looked up when somebody's ride is made
-## PAIR1: his place among those who set out from there in the same moment: [metres behind, metres to the side].
-func _in_group(T: Dictionary, carrier: String, from: String, left: float, child: bool) -> Array:
-	var now := Engine.get_process_frames()
-	var door := Abreast.door_of(from)
-	var key := [carrier, left]
-	if _group.is_empty() or int(_group[0]) != now or not is_same(_group[1], T) or not (_group[2].get(door, {}) as Dictionary).has(key):   # (not in it: the rules have sent him off since, in this very picture)
-		_group = [now, T, Abreast.doors([T.get("loads", []), T.get("returns", [])]), {}]
-	var D: Dictionary = _group[2].get(door, {})
-	if not D.has(key):
-		return Abreast.spot(1 if child else 0, float(cfg.child_behind_m), float(cfg.abreast.side_m))
-	if not _group[3].has(door):
-		var day := NewTime._day()
-		var pace := Movers.speed_of("people")
-		_group[3][door] = Abreast.places(D, func(hour: float) -> float: return NewTime.real_at(hour, day) * pace, cfg)
-	return Abreast.spot(int(_group[3][door][key]), float(cfg.child_behind_m), float(cfg.abreast.side_m))
 
 
 ## Where he is at that hour: {"at", "w"}. RC3: where on the way, which way he faces and how far he has walked, for the figure.
@@ -160,14 +138,14 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 			var far := float(W.len)
 			var joins := minf(float(Berthing.cfg.fade.joins), far * 0.5)
 			u = StepAshore.sets_off(u * far, joins) / far if str(R.from).begins_with("land:") else 1.0 - StepAshore.sets_off((1.0 - u) * far, joins) / far
-		if R.behind > 0.0:                                     # a child walks a little behind its adult, and who sets out with others in his own place among them
-			u = maxf(0.0, u - R.behind / maxf(1.0, float(W.len)))
+		if R.child:                                            # a child walks a little behind its adult
+			u = maxf(0.0, u - float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, float(W.len)))
 		var w := Movers.where(W, u)
 		if W.has("room"):
 			w["room"] = W.room
 		if R.pushes and W.has("ys"):                             # HC2: how much higher the ground is under the wheels before him than at his feet
 			w["ahead"] = _high(W, float(w.walked) + float(CartLoads.cfg.truck.ahead_m)) - float(w.y)
-		return {"at": w.at, "w": w, "by": R.by}
+		return {"at": w.at, "w": w}
 	var p: PackedVector2Array = R.p
 	return {"at": BoatRoutes.along(p, u).at if p.size() >= 2 else (R.a as Vector2).lerp(R.b, u)}
 
@@ -277,8 +255,6 @@ func _empty_handed(R: Dictionary, r: Dictionary, tid: Variant, hour: float, gues
 	if not w.is_empty():
 		if not R.has("g"):
 			R["g"] = _figure(str(r.who), str(r.carrier), [R.left, R.arrive, true], "", 0, R.pushes)
-			R.g.g.aside += R.by
-			R.g["by"] = R.by
 			R["tid"] = tid
 		guests.append(_guest(R.g, w))
 		_out.append(R)
@@ -299,6 +275,7 @@ func _looked_over(hour: float) -> bool:
 	if now == _known and hour < _next_h and hour >= _last_h and _turn % _look_every != 0 and not _some_late:
 		_last_h = hour
 		return false
+	_all_in = _all_in or not _some_late and not _known.is_empty()      # (the last time through nobody was missing)
 	_last_h = hour
 	_known = now
 	_next_h = INF
@@ -309,6 +286,7 @@ func _looked_over(hour: float) -> bool:
 var _look_every := 64                  # (each time takes as long as the rest of the picture together, so not oftener than is of use)
 var _some_late := false                # somebody is still on his old way, or waits for his new one (O4): asked again in the next picture
 var _known := []
+var _all_in := false                  # just after a load: has everybody been found his way once? Until then more is done in a picture, so that the town is soon full again
 var _next_h := INF
 var _last_h := INF
 var _quicks: Array[Walker] = []        # who only walks along, in this list
@@ -358,8 +336,6 @@ func _figure_of(R: Dictionary, ld: Dictionary, tid: Variant) -> void:
 	if R.has("g"):
 		return
 	R["g"] = _figure(str(ld.who), str(ld.get("carrier", ld.id)), [R.left, R.arrive, false], R.load, R.load_n, R.pushes)
-	R.g.g.aside += R.by
-	R.g["by"] = R.by
 	if R.has("mix") and WhoCarries.rolls(str(ld.who)):          # O6: a mixed load is seen in the cart
 		R.g.g["mix"] = R.mix
 	R["tid"] = tid
@@ -389,6 +365,11 @@ func _quick(R: Dictionary, hour: float, ends: float) -> bool:
 		_made_quick(R)
 	var w: Walker = R.quick
 	w.end = ends if ends > -INF else INF
+	_moves_on(w, hour)
+	return true
+
+
+func _moves_on(w: Walker, hour: float) -> void:
 	_quicks.append(w)
 	if field.movers.due(w):
 		if hour != _hour_for:
@@ -399,6 +380,17 @@ func _quick(R: Dictionary, hour: float, ends: float) -> bool:
 		field.movers.placed(w)
 	if not w.hidden:
 		field.movers.guests_quick.append(w)
+
+
+## FPS2: somebody else has come or gone, and the list is made again. He only walks along and is on the same leg as before: then he is put in the list as he is. True: that is done.
+## (Everybody is looked at in full in every eighth of these pictures, and in all of them when there is a new plan.)
+func _as_he_was(R: Dictionary, ld: Dictionary, hour: float, ends: float) -> bool:
+	if not R.has("quick") or R.deck != "" or (R.no + _turn) % 8 == 0 or R.arrive != ld.arrive or R.left != ld.left or R.to != ld.to or R.from != ld.from:
+		return false
+	R.seen = _turn
+	(R.quick as Walker).end = ends
+	_moves_on(R.quick, hour)
+	_out_quick.append(R)
 	return true
 
 
@@ -418,7 +410,7 @@ func _made_quick(R: Dictionary) -> void:
 	w.no = int(R.no)
 	w.start = float(R.sets_out)
 	w.walks = float(R.takes)
-	w.beat = R.behind / maxf(1.0, w.length)                    # a child walks a little behind its adult
+	w.beat = float(cfg.get("child_behind_m", 0.9)) / maxf(1.0, w.length) if R.child else 0.0   # a child walks a little behind its adult
 	field.movers.dress(w, true)
 	R["quick"] = w
 
@@ -558,6 +550,7 @@ func _follow(_delta: float) -> void:
 	var strolling := []                                       # (out shopping: never a number)
 	var listed := numbers or not RealCarry.on
 	var again := listed or not live_good or _looked_over(hour)   # FPS2: (false: the list of who is under way is the one of the last picture, and only those who walk are moved on)
+	var same := not listed and live_good and NewTime.on and _plans == LiveFish.plans    # (somebody has come or gone; the others go on as they were)
 	_out = []
 	if again:
 		_out_quick = []
@@ -571,6 +564,8 @@ func _follow(_delta: float) -> void:
 		for ld in (_as_seen(T, hour) if live_good else []):
 			if NewTime.on and not RealCarry.on and str(ld.get("good", "")) != Track.good and not ld.get("items", []).any(func(b): return LiveFish.food_of(b) == Track.good):
 				continue                                          # T5: only the crates of the food shown
+			if same and _as_he_was(rides.get(ld.id, NOBODY), ld, hour, INF):
+				continue
 			var R := _ride_of(ld.id, ld, T, true, rides)
 			if R.is_empty():
 				continue
@@ -602,6 +597,8 @@ func _follow(_delta: float) -> void:
 				if float(r.left) > hour or float(r.arrive) <= hour:   # (H1: back already: the rules take it off their list only when something else happens)
 					if float(r.left) > hour:
 						_next_h = minf(_next_h, float(r.left))
+					continue
+				if same and _as_he_was(rides.get(r.carrier, NOBODY), r, hour, float(r.arrive)):
 					continue
 				var R := _ride_of(r.carrier, r, TR, true, rides)
 				if R.is_empty():
@@ -844,20 +841,10 @@ func to_the_boat(hid: String, H: BeachHaulShow, boy: bool) -> Dictionary:
 			break
 		p.remove_at(p.size() - 1)
 	var side := -1.0 if boy else 1.0
-	var by: Array = C.round_bow
-	var o := H.own(p[-1]) if p.size() > 0 else Vector2.ZERO
-	var first := p.size()
 	for q in C.past_bow:
 		p.append(H.on_map(Vector2(float(q[0]) * side, float(q[1]))))
 	p.append(H.holds(boy))
-	if first == 0 or o.x * side >= 0.0 or o.y >= float(by[1]):
-		return _way(key, p)
-	var more := -p[first - 1].distance_to(p[first])           # PAIR1: round the bow, not over it; he sets out when he would have without it
-	p.insert(first, H.on_map(Vector2(-side * float(by[0]), float(by[1]))))
-	more += p[first - 1].distance_to(p[first]) + p[first].distance_to(p[first + 1])
-	var W := _way(key, p)
-	W["far"] = maxf(0.5, float(W.len) - more)
-	return W
+	return _way(key, p)
 
 
 ## RC3: each live carrier as one of the game's walking figures (MoversView draws them). A family's child keeps to its
@@ -868,7 +855,7 @@ func _figure(who: String, carrier: String, trip: Array, good: String, n: int, pu
 	var rc := absf(float(hash(carrier) % 1000)) / 1000.0
 	var g := {"kind": kind, "aside": 0.0 if kind == "cart" else lerpf(0.2, 0.7, rf), "look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0),
 		"who": "woman" if rc < 0.4 else "man", "tall": float(cfg.get("child_tall", 0.66)) if kind == "child" else (lerpf(0.95, 1.04, rc) if kind == "people" else 1.0), "step": rc,
-		"good": good, "n": n, "id": carrier}
+		"good": good, "n": n}
 	if pushes:                                                # HC1: with his hand cart, far enough aside for a mule to pass
 		g["cart"] = true
 		g["aside"] = 0.5
@@ -936,7 +923,7 @@ func _comes_ashore(g: Dictionary, it: Dictionary) -> void:
 	_afoot[key] = [now, much]
 	g["seen"] = much
 	if g.kind == "child" and not bool(it.trip[2]):
-		g.aside = float(g.aside) - maxf(0.0, float(F.beside) + float(it.get("by", 0.0))) * (1.0 - smoothstep(0.0, float(F.joins), float(g.w.walked)))
+		g.aside = float(g.aside) - float(F.beside) * (1.0 - smoothstep(0.0, float(F.joins), float(g.w.walked)))
 
 
 var _pulled := {}

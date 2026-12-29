@@ -401,7 +401,7 @@ func _music_row(mb: Control) -> void:
 			panel.visible = false)
 
 
-const HEARD := {"game": 4, "built": 3, "music": 2, "sound": 1}      # these first
+const HEARD := {"music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
@@ -428,8 +428,8 @@ func _credits_panel() -> PanelContainer:
 	for e in all:
 		if not bool(e.in_game):
 			continue
-		var lines := PackedStringArray([str(e.what)])
-		for k in ["who", "work", "licence", "notice", "url", "note"]:
+		var lines := PackedStringArray([str(e.what), str(e.who)])
+		for k in ["work", "licence", "notice", "url", "note"]:
 			if e.has(k):
 				lines.append(str(e[k]))
 		var l := style_label(Label.new(), "quiet")
@@ -1016,6 +1016,27 @@ func _update() -> void:
 	_words_update()
 
 
+## FPS2: the same, when nobody is waiting for it (the rules have gone on, something has been drawn again): a part in each picture, as twice a second. With a tool in the hand or a window
+## open it is all done at once, as before.
+func update_soon() -> void:
+	if not _calm() or not visible or hidden or not field.soon():
+		update.call_deferred()
+		return
+	_more_parts = not _parts_left.is_empty()
+	if not _more_parts:
+		_parts_left = _all_parts()
+
+
+func _calm() -> bool:
+	return not (tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select")
+
+
+func _all_parts() -> Array:
+	_more_parts = false
+	_tick = 0.0
+	return [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+
+
 ## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
 func _words_update() -> void:
 	_words_clock()
@@ -1343,14 +1364,16 @@ func _each_picture(delta: float) -> void:
 	_tick += delta
 	if not _parts_left.is_empty():
 		(_parts_left.pop_front() as Callable).call()
+		if _parts_left.is_empty() and _more_parts:              # (asked for once more while it was being done)
+			_parts_left = _all_parts()
 	if _tick > 0.5:
 		_tick = 0.0
-		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+		if not _calm():
 			_parts_left = []
 			update()
 		else:
 			visible = not hidden
-			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+			_parts_left = _all_parts()
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1476,6 +1499,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _more_parts := false
 var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
