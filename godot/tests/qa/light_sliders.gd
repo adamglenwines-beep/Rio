@@ -252,6 +252,10 @@ func _clicks() -> void:
 	ok(s.panel.visible and _now()[0] == m.sun.light_energy, "the panel is back")
 	await _click(s.panel.find_child("Close", true, false))
 	ok(not s.panel.visible and is_equal_approx(m.time_h, 16.0), "closed: the sun goes back to its hour")
+	s.open()                                                   # FAULTS4: it lay over the Time tab's Dusk
+	m.field.game_ui.set_test(true)
+	ok(not s.panel.visible, "the Test tools opened: it steps aside")
+	m.field.game_ui.set_test(false)
 	await _drag_nothing()
 	var t0 := Time.get_ticks_usec()
 	for i in 200:
