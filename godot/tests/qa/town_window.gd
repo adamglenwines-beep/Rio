@@ -111,7 +111,8 @@ static func _far_apart(a: Image, b: Image) -> Array:          # how much two pic
 
 
 func _same() -> void:
-	var tid := int(Towns.ids()[0])
+	var ids := Towns.ids()
+	var tid := int(ids[int(QA.arg("win", "0"))])
 	QA.prep(m, 10.0)
 	m.sun_follows = true
 	_hour(float(QA.arg("hour", "10")))
@@ -133,8 +134,7 @@ func _same() -> void:
 	print("WINDOW: the player's picture before and after: %s" % [_far_apart(game, again)])
 	m.cloud_shadows.visible = true
 	# while the player is far away, close to the ground, on another island if there is one
-	var ids := Towns.ids()
-	var away: Vector2 = Towns.book(ids[-1]).at if ids.size() > 1 else Towns.book(tid).at + Vector2(300, 300)
+	var away: Vector2 = Towns.book(ids[-1] if ids[-1] != tid else ids[0]).at if ids.size() > 1 else Towns.book(tid).at + Vector2(300, 300)
 	QA.look(m, Vector3(away.x, PlotField.height(away.x, away.y), away.y), 40.0, -30.0, 25.0)
 	await QA.snap(m, "")
 	var a := await _grab()

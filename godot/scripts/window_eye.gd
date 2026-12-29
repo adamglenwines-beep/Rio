@@ -20,7 +20,7 @@ static var _tidied := false                 # (once each time the game is opened
 
 var m                                       # main.gd
 var f                                       # the field
-var state := ""                             # "" nothing to do, "take" band after band, "wait" for the card, "write"
+var state := ""                             # "" nothing to do, "ready" the signs are put aside, "take" band after band, "wait" for the card, "write"
 var pace := 0.0                             # the longest part of its work that one picture of the game had to carry, in ms (tests)
 var log_ := []                              # what became of each (tests)
 var _tid := -1
@@ -38,6 +38,7 @@ var _result := [null]
 var _gone := {}                             # town -> the day it did not work: not again on that day
 var _plan := {}
 var _isles := []
+var _todo := []                             # where signs are still to be looked for
 var _of := [0, 0, 0]                        # which pictures are still wanted (a number that goes up with each)
 
 
@@ -71,6 +72,7 @@ func forget() -> void:
 	_gone = {}
 	state = ""
 	HillGrass.also = Vector3.INF
+	Sea.also = Vector3.INF
 
 
 # ---------------------------------------------------------------- when
@@ -82,6 +84,10 @@ func _process(_d: float) -> void:
 			if TownWindow.of.is_empty():
 				return
 			_look()
+		"ready":
+			if _marks():
+				state = "take"
+				_next_band()
 		"take":
 			_next_band()
 		"wait":
@@ -105,6 +111,7 @@ func _look() -> void:
 		return
 	var s := t if t >= 0 else TownWindow.due(T, day, hour, float(C().early))
 	HillGrass.also = TownWindow.now(s).view.eye if s >= 0 else Vector3.INF
+	Sea.also = HillGrass.also
 
 
 ## Is the town shown as it is, does everything stand, and holds nobody a tool over it?
@@ -124,7 +131,6 @@ func _begin(tid: int) -> void:
 	var V: Dictionary = _row.view
 	var W: Array = C().size
 	var high := int(W[1]) / int(C().bands)
-	_marks()
 	_plan = SunReach.plan(V.dist, -float(V.pitch), deg_to_rad(V.lens), V.ground) if SunReach.on() else SunReach.close_plan()
 	_plan.wider = float(Quality.numbers("soft").get("wider", 1.0))
 	_far_isles(V)
@@ -157,15 +163,20 @@ func _begin(tid: int) -> void:
 	add_child(_vp)
 	_cam.global_transform = Transform3D(Basis(Vector3.UP, V.yaw) * Basis(Vector3.RIGHT, V.pitch), V.eye)
 	_cam.current = true
-	state = "take"
 	_since = Engine.get_process_frames()
 	if not RenderingServer.frame_pre_draw.is_connected(_before):
 		RenderingServer.frame_pre_draw.connect(_before)
 		RenderingServer.frame_post_draw.connect(_after)
-	_next_band()
+	_todo = m.get_children() + f.get_children()
+	state = "ready"
 
 
 func _next_band() -> void:
+	if not _bands.is_empty() and _bands[-1] == null:            # (nothing is painted just now, the game's window is put away for instance)
+		if absf(f.live_hour() - float(_row.hour)) > 3.0 * float(C().late):
+			_shut()                                             # (then on another day)
+			state = ""
+		return
 	var n := int(C().bands)
 	if _k >= n:
 		state = "wait"
@@ -186,55 +197,26 @@ func _next_band() -> void:
 
 ## Just before the game's picture is painted: the lights are told how far their shadows reach in this view. (This view is painted first; as soon as it is done, _lights gives them back what the player's own has.)
 func _before() -> void:
-	if state != "take" or _vp == null:
+	if state != "take" or _vp == null or _bands.is_empty() or _bands[-1] != null:
 		return
-	var was := [[], []]
-	var i := 0
-	for l: DirectionalLight3D in [m.sun, m.moon]:
-		was[i] = _light_now(l)
-		_give(l.get_base(), _light_as(l, was[i], _plan))
-		i += 1
-	_glance.was = was
+	var L: Array = [m.sun, m.moon]
+	_glance.was = L.map(func(l): return LIGHT.map(func(k): return l.get(k)))
+	SunReach.give(m.sun, _plan, m._sun_blur, 0.04 * float(_plan.lift_sun))
+	SunReach.give(m.moon, _plan, 2.0, 0.1 * float(_plan.lift_moon))
 	_glance.want = true
 
 
-const PARAMS := {&"reach": RenderingServer.LIGHT_PARAM_SHADOW_MAX_DISTANCE, &"s1": RenderingServer.LIGHT_PARAM_SHADOW_SPLIT_1_OFFSET, &"s2": RenderingServer.LIGHT_PARAM_SHADOW_SPLIT_2_OFFSET,
-	&"s3": RenderingServer.LIGHT_PARAM_SHADOW_SPLIT_3_OFFSET, &"fade": RenderingServer.LIGHT_PARAM_SHADOW_FADE_START, &"blur": RenderingServer.LIGHT_PARAM_SHADOW_BLUR, &"bias": RenderingServer.LIGHT_PARAM_SHADOW_BIAS}
-
-
-static func _light_now(l: DirectionalLight3D) -> Dictionary:
-	return {"reach": l.directional_shadow_max_distance, "s1": l.directional_shadow_split_1, "s2": l.directional_shadow_split_2, "s3": l.directional_shadow_split_3, "fade": l.directional_shadow_fade_start,
-		"blur": l.shadow_blur, "bias": l.shadow_bias, "mode": l.directional_shadow_mode, "mask": l.shadow_caster_mask}
-
-
-## The same light with this plan (SunReach.give, for one view).
-func _light_as(l: DirectionalLight3D, now: Dictionary, p: Dictionary) -> Dictionary:
-	var o := now.duplicate()
-	var is_sun: bool = l == m.sun
-	o.reach = p.reach
-	o.fade = p.fade
-	o.mode = DirectionalLight3D.SHADOW_ORTHOGONAL if p.one else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	if not p.one:
-		o.s1 = p.rings[0]
-		o.s2 = p.rings[1]
-		o.s3 = p.rings[2]
-	o.mask = SunReach.casters(p) & ~MARK
-	o.blur = (m._sun_blur if is_sun else 2.0) * float(p.soft) * float(p.wider)
-	o.bias = 0.04 * float(p.lift_sun) if is_sun else 0.1 * float(p.lift_moon)
-	return o
-
-
-static func _give(light: RID, o: Dictionary) -> void:
-	for k in PARAMS:
-		RenderingServer.light_set_param(light, PARAMS[k], o[String(k)])
-	RenderingServer.light_directional_set_shadow_mode(light, o.mode)
-	RenderingServer.light_set_shadow_caster_mask(light, o.mask)
+const LIGHT: Array[StringName] = [&"directional_shadow_max_distance", &"directional_shadow_split_1", &"directional_shadow_split_2", &"directional_shadow_split_3", &"directional_shadow_fade_start",
+	&"shadow_blur", &"shadow_bias", &"directional_shadow_mode", &"shadow_caster_mask"]
 
 
 static func _lights(was: Array, sun, moon) -> void:
-	if is_instance_valid(sun) and is_instance_valid(moon):
-		_give(sun.get_base(), was[0])
-		_give(moon.get_base(), was[1])
+	for i in 2:
+		var l = [sun, moon][i]
+		if is_instance_valid(l):
+			for k in LIGHT.size():
+				if l.get(LIGHT[k]) != was[i][k]:
+					l.set(LIGHT[k], was[i][k])
 
 
 ## The picture of the game is painted, and with it this band: the card is asked for it, and nobody waits.
@@ -244,11 +226,8 @@ func _after() -> void:
 	if _glance.want:                                            # (nothing was painted, a hidden window for instance: the lights go back all the same)
 		_glance.want = false
 		_lights(_glance.was, m.sun, m.moon)
-		if state == "take" and not _bands.is_empty() and _bands[-1] == null:
-			_bands.pop_back()
-			_k -= 1
 		return
-	if state != "take" or _bands.is_empty() or _bands[-1] != null:
+	if _bands.is_empty() or _bands[-1] != null:
 		return
 	var at := _bands.size() - 1
 	_bands[at] = 0                                              # (asked for)
@@ -335,15 +314,21 @@ func _shut() -> void:
 
 # ---------------------------------------------------------------- what is not to be in it, and what is
 
-## Signs, icons and the outlines of plots stand on a layer of their own from now on; new ones come over with the next picture.
-func _marks() -> void:
-	for kind in ["Label3D", "Sprite3D"]:
-		for n in m.find_children("*", kind, true, false):
-			if n.no_depth_test:
-				n.layers = MARK
+## Signs, icons and the outlines of plots stand on a layer of their own from now on; new ones come over with the next picture. A little in each picture of the game; true when all are done.
+func _marks() -> bool:
+	var t0 := Time.get_ticks_usec()
+	while not _todo.is_empty():
+		var top = _todo.pop_back()
+		if is_instance_valid(top) and top != f:
+			for n in [top] + top.find_children("*", "Label3D", true, false) + top.find_children("*", "Sprite3D", true, false):
+				if (n is Label3D or n is SpriteBase3D) and n.no_depth_test:
+					n.layers = MARK
+		if Time.get_ticks_usec() - t0 > float(C().ms) * 1000.0:
+			return false
 	for n in [f.empty_mi, f.preview_mi, m.cloud_shadows]:
 		if n != null:
 			n.layers = MARK
+	return true
 
 
 ## An island far from the player is drawn as one rough piece (main_land.gd, _far_islands). For the window it has its full shape, on a layer the player's camera does not see.

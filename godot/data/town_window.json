@@ -6,6 +6,8 @@
  "bands": 10,
  "over": 24,
  "good": 0.88,
+ "ms_about": "ms: before the first band the signs are put aside, for so long in one picture of the game at most.",
+ "ms": 1.0,
  "when_about": "late: it may begin so many hours of the clock after its hour, else it waits for the next day of the season. early: so many hours before, the grass near the window is laid if the player looks elsewhere. again: when it could not be written down, so many days later.",
  "late": 0.15,
  "early": 1.2,
