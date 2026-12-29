@@ -1,0 +1,21 @@
+{
+ "about": "L1: piazza levelling. A well's piazza on sloping ground is built as a flat platform: the rules read the platform's height inside `margin` metres beyond the piazza's rim, a stone retaining wall holds the downhill side (and the cut on the uphill side), and a flight of steps goes down where the drop is `steps_from` metres or more. The height is the average of the ground under the piazza unless the player raises or lowers it (well pop-up, `nudge` metres a press, never beyond the highest or lowest ground under it). Cost in stone = the average height the ground has to be raised or cut (metres) x stone_per_metre, rounded; ground that needs less than free_under metres on average is levelled for nothing; never more than stone_most. The first well of a game is levelled for nothing (the town has no stone yet). above_sea: metres over the sea below which the Lower button does not take a piazza, or the waves come up through its paving (the crests by the shore reach 1.0 to 1.3 m; where the ground is lower than this on average, it may go down to that average). What stands on a piazza goes up and down with it: a well always, anything else whose foot is no more than stands_within metres off the paving (a building half on the slope beside it, on a stone base of its own, stays).",
+ "margin": 1.0,
+ "stone_per_metre": 10.0,
+ "free_under": 0.15,
+ "stone_most": 40,
+ "nudge": 0.5,
+ "above_sea": 1.3,
+ "stands_within": 0.25,
+ "steps_from": 1.0,
+ "wall_from": 0.35,
+ "wall_thick": 0.5,
+ "parapet": 0.0,
+ "step_rise": 0.18,
+ "step_tread": 0.32,
+ "step_width": 2.4,
+ "about_fronts": "KA7: where a house stands right behind the edge of a piazza that was cut into the slope, the house holds the hill back: no wall there, the paving runs up to the house, and the wall ends against the house's corner. behind = how far behind the levelled edge the house front may stand at most. high = a house whose floor is no more than this over the piazza belongs to it; one that stands higher counts only where its front is less than high_behind behind the edge, and not at all from high_most up. low = nor one whose floor lies this far under it. paved_under = how far the paving runs in under the front. cut_under = how far behind the front, under the house, the hill is not drawn (seen from the piazza's middle; a big door lies half a metre deep, and a house may stand at an angle). on = a front goes on along the same house to its corner even where the house stands up to this far behind the edge, unless a lane passes right before it. run_out = where the hill is too low for a wall (wall_from), or the front stops in the middle of a house and the hill is no higher than run_high there, no stones end the paving (they would stand before a door): over at least run_out metres along the house, or run_slope times the height, the paving rises to the hill. run_in = over how many metres it does so at its outer edge. gap = between two houses closer together than this the wall runs straight from one to the other.",
+ "fronts": {"behind": 2.4, "high": 0.7, "high_behind": 0.25, "high_most": 2.6, "low": 0.35, "paved_under": 0.4, "cut_under": 1.8, "on": 4.5, "run_out": 1.5, "run_slope": 2.5, "run_high": 0.8, "run_in": 0.6, "gap": 2.6},
+ "about_site_ground": "N38 (27 Dec 2026): the bare levelled earth of a piazza until its paving lies (scripts/site_ground.gd). over = metres it reaches past the levelled ground, so that no gap is left at the cut edge of the hill; beyond = so many metres further on it goes under the hill's own ground, `under` metres down, because the cut edge is ragged and wider before a terrace wall; colour = of the earth; lip = metres inside the levelled ground where a bank up to the hill begins, so that it covers the hill's cut edge. lies = metres it lies over the ground there. lean_up = metres a bank up to the hill leans back for each metre it is high, most_up = at the most so many metres; lean_down = the same for a bank that goes down to the hill, most_down = how far out it may run. soft = metres from the foot of a bank over which its pebbles grow fewer.",
+ "site_ground": {"over": 0.45, "beyond": 1.5, "under": 0.05, "colour": [0.655, 0.56, 0.455], "lies": 0.06, "lip": 0.35, "lean_up": 0.4, "most_up": 1.6, "lean_down": 1.2, "most_down": 7.0, "soft": 1.0}
+}
