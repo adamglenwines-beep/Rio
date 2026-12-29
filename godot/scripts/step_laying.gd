@@ -8,8 +8,6 @@ var low := 0.0                             # how high it is at its foot (y = at 
 var half := 1.0
 var one := 0.05                            # the share of the way one step or one row of paving takes
 var _B: Dictionary
-const ARCH := 20                           # ST4: a stone of the arch over the stairs: from its foot up, both sides together
-var arch := [0.0, 1.0, 0.3, 0.97]          # its lowest and highest stone, and when it is begun and closed
 
 
 ## line = its middle, from the foot to the head; one_ = metres of a step.
@@ -33,8 +31,6 @@ func number(turn_: float) -> float:
 
 
 func turn(at: Vector3, what: int, _up := 1.0) -> float:
-	if what == ARCH:
-		return lerpf(arch[2], arch[3], clampf((at.y - float(arch[0])) / maxf(0.1, float(arch[1]) - float(arch[0])), 0.0, 1.0)) + 0.012 * fposmod(sin(at.x * 12.9898 + at.z * 78.233) * 43758.5453, 1.0)
 	var p := Vector2(at.x, at.z)
 	var a := _line.get_closest_offset(p)
 	var c := _line.sample_baked(a)
