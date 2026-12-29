@@ -21,7 +21,7 @@ What the graphics card needs for a picture at High, paused, in ms. Two equal run
 - **v1.496 against the newest version at that time,** at 1x and High: 10 to 12 pictures a second instead of 9 to 10 in the town of 271 families, 8 to 9 instead of 7 to 8 in that of 633.
 - **Godot 4.8 (v1.533) costs his card more than 4.7.2 (v1.532):** 56 against 50 ms in the late town (two runs each), 59 against 52.5 in the town of 271 families. The processor's part is about the same or a little shorter. It is nearly all in the softest shadow edges: see "What Godot 4.8 does slower" below.
 
-## What the surfaces cost, at each height (SURF1, his PC, 29 December 2026, tests 033 to 038)
+## What the surfaces cost, at each height (SURF1, his PC, 29 December 2026, tests 033 to 040)
 Two made towns at High, paused, v1.533 on Godot 4.8. In ms of the graphics card: how much a picture gets quicker when one kind of surface is painted plain grey, with the same shapes and shadows. So this is all that its paint costs, and the most that a simpler surface could ever save. First number `late` (123 families), second town270 (271). Two equal runs differ by up to 0.4 (close by in `late` 0.9).
 
 | Painted plain grey | close by (22 m) | usual height (60 m) | from high up (120 m) | zoomed right out |
@@ -57,7 +57,16 @@ Tests 037 and 038, the same towns. Roofs, open ground and walls that further off
 - The surfaces leave out most of their fine work by distance already, and asking "how far is this dot?" costs about what is saved.
 - Two of the thirteen shortcuts for the open ground did not take on his PC (a fault of the test). The ground's figure may be a little low; that does not change the answer.
 ### Nobody drawn at all
-@@PEOPLE@@
+Tests 039 and 040, usual height, about ten in the morning. The most that any simpler person could ever save in drawing. They still walk and work; only drawing them stops.
+
+| | people | card, paused | whole picture at 1x |
+|---|---|---|---|
+| `late` | 113 | 0.6 ms of 43.5 | 0.5 to 0.9 of 44.9 |
+| town270 | 279 | 0.6 ms of 45.3 | 0.7 of 46.2 (second turn; in the first the game was still settling) |
+
+- **Simpler people are not worth making.** Leaving out mules and carts as well brings nothing more that can be seen.
+- What people cost the processor by walking and working is another matter: see `big-towns.md`.
+
 ### What Godot 4.8 does slower
 The card's own clock inside one picture, the made town `late` at High, in ms:
 
