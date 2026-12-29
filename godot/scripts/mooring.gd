@@ -1020,7 +1020,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 			var stem := BigBoats.round_stem(boat, 0.0)
 			_rope(st, BigBoats.bitt(boat, true, 0.0) * k, inv, stem, k, true)
 			a = stem
-		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
+		_rope(st, a * k, inv, Vector3(sp.float.x, float(sp.get("under", 0.1)), sp.float.y), k)   # (LH1: at anchor: down into the water)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
 	mi.mesh = st.commit() if toss == null else toss.at_rest(Transform3D(Basis(Vector3.UP, float(sp.yaw)) * Basis.from_scale(boat.scale), Vector3(sp.at.x, 0.0, sp.at.y)))
@@ -1031,7 +1031,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 	boat.add_child(mi)
 	if big != null:
 		big.rest_on(mi, Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)))
-	if sp.how == "buoy":
+	if sp.how == "buoy" and not sp.has("under"):
 		_buoy_ropes[sp.float] = mi
 
 
