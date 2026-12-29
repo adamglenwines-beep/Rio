@@ -1,5 +1,5 @@
-AT='/home/user/wt/spiral'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral'
-LIMIT=2640
+AT='/home/user/wt/dress'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-dress'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2600' '/tmp/claude-0/s/694582732614/scratchpad/spiral/turns2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/spiral/turns2.sh' '--qasave=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/dress/p9.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-dress' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_dress_shots.gd' '--qasave=late' '--stairshots=/tmp/claude-0/s/694582732614/scratchpad/dress/p9' '--set=pad:straight:normal:wall:arch+pots+lamp,pad:l_left:normal:wall:arch+pots+lamp+shrine')
