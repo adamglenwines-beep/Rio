@@ -79,6 +79,7 @@ var passes := 0                            # how often the points have been work
 var looks := 0
 var _foot := false                          # the foot of the walls has been told that there are no dark corners
 var why := ""                              # what is wrong, if anything
+var _told := {}                            # the shaders' numbers, as they were last told
 # the materials
 var _todo := []                            # nodes to look at
 var _fresh := []                           # nodes that have just come
@@ -543,6 +544,7 @@ func _tell_lights(yes: bool) -> void:
 	for l: DirectionalLight3D in [main.sun, main.moon, main.fill, main.bounce]:
 		if is_instance_valid(l):
 			l.layers = LIT if yes else 1
+	_told = {}
 	if not yes and _globals:
 		RenderingServer.global_shader_parameter_set(&"sm_fill", Vector4.ZERO)
 		RenderingServer.global_shader_parameter_set(&"sm_sky", Vector4.ZERO)
@@ -556,15 +558,14 @@ static func _lin(c: Color, k: float) -> Vector3:
 
 ## Every picture: the light of this hour, for the copies.
 func _tell() -> void:
-	var R := RenderingServer
 	var fw: Vector3 = main.fill.global_transform.basis.z.normalized()
 	var bw: Vector3 = main.bounce.global_transform.basis.z.normalized()
 	var f := _lin(main.fill.light_color, main.fill.light_energy)
 	var b := _lin(main.bounce.light_color, main.bounce.light_energy)
-	R.global_shader_parameter_set(&"sm_fill", Vector4(f.x, f.y, f.z, 1.0))
-	R.global_shader_parameter_set(&"sm_bounce", Vector4(b.x, b.y, b.z, 0.0))
-	R.global_shader_parameter_set(&"sm_fill_way", Vector4(fw.x, fw.y, fw.z, 1.0 / float(cfg.box.edge)))
-	R.global_shader_parameter_set(&"sm_bounce_way", Vector4(bw.x, bw.y, bw.z, 1.0 / float(cfg.box.below)))
+	_say_one(&"sm_fill", Vector4(f.x, f.y, f.z, 1.0))
+	_say_one(&"sm_bounce", Vector4(b.x, b.y, b.z, 0.0))
+	_say_one(&"sm_fill_way", Vector4(fw.x, fw.y, fw.z, 1.0 / float(cfg.box.edge)))
+	_say_one(&"sm_bounce_way", Vector4(bw.x, bw.y, bw.z, 1.0 / float(cfg.box.below)))
 	var e: Environment = main.env
 	var a := _lin(e.ambient_light_color, e.ambient_light_energy)
 	var sky := (a + f * maxf(fw.y, 0.0)) * float(cfg.sky)
@@ -572,12 +573,18 @@ func _tell() -> void:
 	var day := smoothstep(float(cfg.day[0]), float(cfg.day[1]), h)
 	var was: float = main.base.bounce * smoothstep(-0.08, 0.22, h)      # (what the hour alone would give the bounce: main.gd _apply_time; what is left is the shade's own numbers and his slider)
 	var s: Vector3 = _lin(main.sun.light_color, main.sun.light_energy if main.sun.visible else 0.0) * float(cfg.sun) * (main.bounce.light_energy / maxf(was, 0.0001))
-	R.global_shader_parameter_set(&"sm_sky", Vector4(sky.x, sky.y, sky.z, weight * day))
-	R.global_shader_parameter_set(&"sm_sun", Vector4(s.x, s.y, s.z, 0.0))
+	_say_one(&"sm_sky", Vector4(sky.x, sky.y, sky.z, weight * day))
+	_say_one(&"sm_sun", Vector4(s.x, s.y, s.z, 0.0))
 	_left = 1.0 - weight * day * _inside()
 	if (_left <= 0.0) != _foot:
 		_foot = _left <= 0.0
 		preload("res://scripts/soft_foot.gd").corners(Quality.corners() and not _foot)      # (without the dark corners the foot of the walls makes its own shade close by too: V10)
+
+
+func _say_one(what: StringName, v: Vector4) -> void:
+	if _told.get(what) != v:
+		_told[what] = v
+		RenderingServer.global_shader_parameter_set(what, v)
 
 
 ## Does he look at the box? 1 inside it, 0 well outside.
