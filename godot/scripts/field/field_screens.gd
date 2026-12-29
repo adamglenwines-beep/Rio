@@ -1358,6 +1358,8 @@ func tool_hint() -> String:
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
 			t = quays().hint()
+		elif own_plots().on():                                  # YARD1
+			t = own_plots().hint()
 		elif PressYard.as_use(place_kind) != "":                # O2
 			PressYard.ready()
 			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)

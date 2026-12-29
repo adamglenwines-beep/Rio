@@ -956,6 +956,7 @@ func _look_blocks() -> Array:                                    # (called with 
 		if s.has("site") or s.has("pools") or Towns.is_stall(str(s.kind)) or Towns.has_piazza(str(s.kind)) or (cfg.houses.free as Array).has(str(s.kind)):
 			continue
 		list.append(PackedVector2Array(PlotField.service_shape(s)))
+	list.append_array(f.gaps().fences())                       # YARD1: the low wall round a building's plot: in at the gate
 	for h in f.plots.houses:
 		if _stands(h):
 			list.append(PackedVector2Array(h.poly))

@@ -1311,7 +1311,10 @@ func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dict
 	for c in cs:
 		var dist := effort_map([Cisterns.KIND], [c])
 		for k in far.size():
-			asks[k].e.append(over(dist, at[far[k].id]))
+			if not c.has("own_plot"):
+				asks[k].e.append(over(dist, at[far[k].id]))
+			else:                                                     # YARD1: the cistern on a cottage's own plot is for that cottage, a few steps from its door
+				asks[k].e.append(effort(far[k].at, float(far[k].get("y", 0.0)), c.at, float(c.get("y", 0.0))) if str(far[k].id) == str(c.own_plot.get("home", "")) else INF)
 	var got := Cisterns.share(asks, cs.size())
 	for k in far.size():
 		var h: Dictionary = far[k]
