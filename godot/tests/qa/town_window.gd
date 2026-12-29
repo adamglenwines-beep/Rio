@@ -410,7 +410,7 @@ func _play() -> void:
 	TownWindow.choose(tid, v.view_now(), float(QA.arg("hour", "10")), Records.today)
 	var R := TownWindow.now(tid)
 	m.get_viewport().disable_3d = true
-	f.set_speed("10")
+	f.set_speed("fastest")
 	var days := []
 	var hours := []
 	await _until(func():
