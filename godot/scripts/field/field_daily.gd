@@ -32,9 +32,15 @@ func cistern_houses(s: Dictionary) -> Array:
 	return households.cistern_fed.get(str(s.at), [])
 
 
-## W2: is this house on rainwater alone, and at the level where that holds it?
+## W2: is this house on rainwater alone, and at the level where that holds it? (COT2: or a cottage, which never goes past it)
 func house_capped(id: String, level: int) -> bool:
-	return Cisterns.capped(str(households.water_from.get(id, {}).get("by", "")), level)
+	return households.water_capped(id, level)
+
+
+## The words for it, as a sentence.
+func capped_words(id: String) -> String:
+	var t := Cottages.say("capped", {"n": Cisterns.level_most()}) if Cottages.is_id(id) else Cisterns.say("capped", {"n": Cisterns.level_most()})
+	return t.left(1).to_upper() + t.substr(1) + "."
 
 
 ## O1 (v1.215): where a house touches a piazza or piazzetta: {"at": the point of the piazza's edge in front of
@@ -1049,7 +1055,7 @@ func _households_needs() -> void:
 	var _fn := FreezeLog.now()
 	if BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
-			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
+			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)) or Cottages.capped(str(wid), int(BuildingWorks.list[wid].level) - 1):   # (COT2: begun before the rule)
 				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
 			elif BuildingWorks.done(str(wid)):                    # paid for and built: the house moves up, even if a need has gone short since
 				households.house_levels[str(wid)] = maxi(households.house_level_of(str(wid)), mini(int(BuildingWorks.list[wid].level), Households.top_level()))
@@ -1277,12 +1283,7 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 	var _fn := FreezeLog.now()
 	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
 	_fn = FreezeLog.fine("rules: builders", _fn)
-	var began := (GameClock.day() if day_ends else Coin.clock) - seconds
-	Lighthouse.look(self, began)                              # LH1: who keeps the light,
-	LieOff.look(self, began)                                  # and which boats wait for daylight
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
-	if day_ends:
-		LieOff.dawn(self)
 	_fn = FreezeLog.fine("rules: boats at sea", _fn)
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
