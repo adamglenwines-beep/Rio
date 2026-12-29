@@ -1,5 +1,5 @@
 AT='/home/user/wt/spiral'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral'
-LIMIT=2400
+LIMIT=2040
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/spiral/panel.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_shapes_shots.gd' '--qasave=late' '--stairshots=/tmp/claude-0/s/694582732614/scratchpad/spiral/panel' '--set=terrace:left:normal:wall:steep,lane:l_left:normal:wall:gentle' '--high')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2000' '/tmp/claude-0/s/694582732614/scratchpad/spiral/j_dress.log' 'env' 'XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-spiral' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/stair_dress.gd' '--qasave=late')
