@@ -1,6 +1,6 @@
-AT='/home/user/wt/bake'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-bake'
-LIMIT=3000
+AT='/home/user/wt/food1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-food1'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/bake/quit2-town270.log' 'env' 'MORE=' 'J=2' 'bash' 'tools/run/quit_check.sh' 'town270')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/food1/games3.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/food1/games3.sh')
 export QUIET='1500'

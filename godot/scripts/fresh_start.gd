@@ -885,6 +885,96 @@ func _stall_for(tid: int, trade: String) -> bool:
 	return false
 
 
+## FOOD1: what the player keeps back for the step he waits for (the step's "keep", {good: n}): {} = nothing.
+var _kept := {}
+var _kept_days := 0
+
+## A boat that he waits for costs wood, and houses and workshops take every log as it comes. So he keeps that much back, with what the game gives
+## him for it: the town's reserve (the workshops leave it alone), and no click on a house whose upgrade would take of it. Only until the boat is ordered.
+func _keep_back(plan: Array) -> void:
+	var want: Dictionary = plan[step_i].get("keep", {}) if step_i < plan.size() and blocked.begins_with("cannot order") else {}
+	if not OS.get_cmdline_user_args().has("--freshkeep"):
+		want = {}
+	_kept_days += 0 if want.is_empty() else 1
+	if want == _kept:
+		return
+	var b := Towns.book(int(towns[0]))
+	for g in want if not want.is_empty() else _kept:
+		while Limits.reserve(b, str(g)) != int(want.get(g, 0)):
+			if Limits.change_reserve(b, str(g), signi(int(want.get(g, 0)) - Limits.reserve(b, str(g)))) == 0 and want.has(g):
+				break
+	print("Fresh start: day %d: %s keeps back %s" % [day, str(b.name), str(want) if not want.is_empty() else "nothing any more"])
+	_kept = want
+
+
+## FOOD1: one number of the data files changed for this game: "file/key/key=number".
+func _try_number(what: String) -> void:
+	for c in [Coin, Trades, Households]:
+		c.ready()
+	var keys := what.get_slice("=", 0).split("/")
+	var at: Dictionary = {"coin": Coin.cfg, "trades": Trades.cfg, "households": Households.cfg}[keys[0]]
+	for i in range(1, keys.size() - 1):
+		at = at[keys[i]]
+	assert(at.has(keys[-1]))
+	print("Fresh start: TRYING %s = %s (it is %s)" % [what.get_slice("=", 0), what.get_slice("=", 1), str(at[keys[-1]])])
+	at[keys[-1]] = float(what.get_slice("=", 1))
+
+
+## The ready houses of a town that leave alone what is kept back. Returns how many moved up.
+func _approve_but(tid: int) -> int:
+	var n := 0
+	for id in field.ready_houses(tid):
+		if not Upgrades.ready.has(id):
+			continue
+		var cost: Dictionary = field.upgrade_price(str(id), int(Upgrades.ready[id].level)).cost
+		var stock: Dictionary = Towns.book(tid).stock
+		if _kept.keys().all(func(g): return int(cost.get(g, 0)) == 0 or int(stock.get(g, 0)) - int(cost[g]) >= int(_kept[g])):
+			n += 1 if field.approve_upgrade(str(id)) == "" else 0
+	return n
+
+
+## FOOD1: where the first town's coin came from and went, ten days at a time and over its last days, what the trading ship took, and the fishing houses.
+var _shipped := {}                  # good -> units the ship took of the first town
+var _ship_seen: Variant = null      # its last call that was counted
+func _coin_words(home: int) -> void:
+	var spans := {}
+	var last := {}
+	var days: Array = Records.days.get(home, [])
+	for i in days.size():
+		var by: Dictionary = (days[i].goods.get("coin", {}) as Dictionary).get("by", {})
+		var S: Dictionary = spans.get_or_add(int(days[i].day) / 10 * 10, {})
+		for k in by:
+			S[k] = int(S.get(k, 0)) + int(by[k])
+			if i >= days.size() - 10:
+				last[k] = int(last.get(k, 0)) + int(by[k])
+	print("Fresh start: coin of %s, ten days at a time: %s; the last ten days: %s" % [str(Towns.book(home).name), JSON.stringify(spans), JSON.stringify(last)])
+	var coin := {}
+	for g in _shipped:
+		coin[g] = "%d for %.0f" % [_shipped[g], _shipped[g] * float(TradePost.cfg.goods[g].sell)]
+	print("Fresh start: the trading ship took: %s; wood was kept back on %d days" % [str(coin), _kept_days])
+	var boats := []
+	for h in field.plots.houses:
+		var hid: String = field.house_id(h)
+		if h.kind != "annex" and str(field.house_fn.get(hid, "")) == "fishing":
+			boats.append("%s level %d" % [str(Towns.book(int(h.get("town", 0))).name).left(5), int(h.get("level", 1))])
+	print("Fresh start: the fishing houses: %s" % str(boats))
+
+
+## FOOD1: how many families of all towns want 2 or 3 kinds of food, and how many have them. (Not part of the word that compares two runs.)
+var _food_seen: PackedStringArray = []
+func _food_day() -> void:
+	var n := {"food2": [0, 0], "food3": [0, 0]}
+	var all := 0
+	for tid in Towns.ids():
+		for fam in field.fams_by.get(tid, []):
+			all += 1
+			for need in n:
+				if fam.needs.has(need):
+					n[need][1] += 1
+					n[need][0] += 1 if bool(fam.needs[need].met) else 0
+	_food_seen.append("d%d of %d families, 2 kinds %d of %d, 3 kinds %d of %d" % [day, all, n.food2[0], n.food2[1], n.food3[0], n.food3[1]])
+
+
 ## While the next step waits (for coin, say), the player still does what is free: later
 ## steps that give a house a trade or approve more plots, up to the next step that waits for
 ## something to happen. Done steps are marked so they are not done twice.
@@ -930,6 +1020,11 @@ func _record() -> void:
 			_town_level_seen[tid] = tl
 			print("Fresh start: day %d: %s reaches town level %d" % [day, str(row.towns[tid].name), tl])
 	curve.append(row)
+	var L: Dictionary = TradePost.of(Towns.book(int(towns[0]))).last   # FOOD1: what the ship took, call by call
+	if not is_same(L, _ship_seen):
+		_ship_seen = L
+		for g in L.get("sold", {}):
+			_shipped[g] = int(_shipped.get(g, 0)) + int(L.sold[g])
 	for w2 in Records.latest_idle(Towns.ids()):               # P3: which reasons came up, on how many days, with one example each
 		var rk := str(w2.reason)
 		if not _reasons.has(rk):
@@ -965,6 +1060,13 @@ func run(f: PlotField, days_most := -1) -> bool:
 			return _broke()
 		field.get_viewport().disable_3d = not OS.get_cmdline_user_args().has("--freshlook")   # the picture is not needed for the clicks, and is most of the time without a good graphics card
 		Engine.time_scale = 0.0                               # the clock stands still while he clicks: the days go by below, so the same clicks give the same game on a slow computer and on a fast one
+	OwnFood.on = not OS.get_cmdline_user_args().has("--freshfoodold")   # FOOD1: old against new: makers of food eat only their own
+	var play_on := 0                                          # FOOD1: --freshon=N: so many days longer after the plan is done, to see what the coin does then
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--freshon="):
+			play_on = int(a.trim_prefix("--freshon="))
+		if a.begins_with("--freshtry="):                      # and --freshtry=coin/upkeep/crowd_extra=0.6: one number of the rules other than it is, in this game only
+			_try_number(a.trim_prefix("--freshtry="))
 	var plan: Array = cfg.plan
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var ticks := int(cfg.ticks_per_day)
@@ -997,6 +1099,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 			blocked = ""
 			step_i += 1
 			last_done_day = day
+		_keep_back(plan)
 		_reflex()
 		if drawn:                                               # C1
 			await _more_room()
@@ -1026,7 +1129,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 		for tid in Towns.ids():                                 # M6: the player approves every ready house, each day
 			var was_ready: int = field.ready_houses(tid).size()
 			if was_ready > 0 and not ("--noapprove" in OS.get_cmdline_user_args()):   # --noapprove: for pictures of ready houses
-				var moved: int = field.approve_all_upgrades(tid)
+				var moved: int = field.approve_all_upgrades(tid) if _kept.is_empty() or tid != int(towns[0]) else _approve_but(tid)
 				approved_ups += moved
 				if moved < was_ready:
 					refused_ups += 1
@@ -1051,10 +1154,12 @@ func run(f: PlotField, days_most := -1) -> bool:
 		if _camp != null:                                       # what the camp's boat has brought home so far
 			_camp.outpost["brought_all"] = int(_camp.outpost.get("brought_all", 0)) + int(_camp.outpost.get("last", {}).get("made", 0))
 		_record()
+		if day % 26 == 0:                                        # (half a year: a day of the game is a week)
+			_food_day()
 		if step_i >= plan.size():
 			after += 1
-			if after > int(cfg.coin.days_after):
-				if (cfg.marks as Dictionary).keys().all(func(k): return marks.has(k)) or after > int(cfg.coin.days_after) + int(cfg.coin.days_more):
+			if after > int(cfg.coin.days_after) + play_on:
+				if (cfg.marks as Dictionary).keys().all(func(k): return marks.has(k)) or after > int(cfg.coin.days_after) + play_on + int(cfg.coin.days_more):
 					break
 				var post := TradePost.of(Towns.book(int(towns[0])))   # C1: something not reached yet: he plays on a little, and leaves the ship room for it
 				for g in cfg.coin.ship_less:
@@ -1065,6 +1170,7 @@ func run(f: PlotField, days_most := -1) -> bool:
 			print("Fresh start: STUCK for %d days at step %d (%s): %s" % [int(cfg.stuck_days), step_i, str(plan[step_i].get("say", plan[step_i].do)), blocked + ("" if _no_ground == "" else "; plots: " + _no_ground)])
 			break
 	_over()
+	_food_day()
 	return _report(Time.get_ticks_msec() - t0, step_i >= plan.size())
 
 
@@ -1124,6 +1230,8 @@ func _report(ms: int, plan_done: bool) -> bool:
 			for k in W:
 				S[k] = int(S.get(k, 0)) + int(W[k])
 		print("Fresh start: timber in %s, ten days at a time: %s" % [str(Towns.book(tid).name), JSON.stringify(spans)])
+	_coin_words(home)
+	print("Fresh start: kinds of food, every half year and at the end: %s" % "; ".join(_food_seen))
 	# late income: the days after the plan is finished, nothing left to buy
 	var late := 0.0
 	var n_late := 0
