@@ -238,10 +238,11 @@ func step(dt: float, at_once := false) -> void:
 	dt = minf(dt, 0.1)
 	for key in flocks:
 		_turns(key, dt)
+	var hurry := clampf(times, 1.0, 5.0)                       # (at 10x an evening is over in seconds)
 	for i in range(birds.size() - 1, -1, -1):
 		var b := birds[i]
 		if b.wait > 0.0 and b.mode != "sit":
-			b.wait -= dt * clampf(times, 1.0, 4.0)
+			b.wait -= dt * hurry
 			if b.mode != "gone" and b.fade == 0.0:
 				if b.wait <= 0.0 and not b.sits:
 					_place(b, flocks[b.home], false)
@@ -498,7 +499,9 @@ func _fly(b: Bird, dt: float) -> void:
 	var P: Dictionary = perches.get(b.home, {}) if b.sits else {}
 	b.t -= dt
 	if b.mode == "gone":
-		b.fade = move_toward(b.fade, 0.0 if b.t < float(cfg.gone.fade) and b.wait <= 0.0 else 1.0, dt / float(cfg.gone.fade)) if b.fade > 0.0 else 0.0
+		var hurry := clampf(times, 1.0, 5.0)
+		b.t -= dt * (hurry - 1.0)
+		b.fade = move_toward(b.fade, 0.0 if b.t < float(cfg.gone.fade) and b.wait <= 0.0 else 1.0, dt * minf(hurry, 3.0) / float(cfg.gone.fade)) if b.fade > 0.0 else 0.0
 		if b.t < -6.0:
 			b.fade = 0.0
 	else:

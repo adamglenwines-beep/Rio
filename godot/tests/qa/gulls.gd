@@ -56,9 +56,11 @@ func _check() -> void:
 	var where := ""
 	var went := ""
 	for speed in ["slow", "fast", "fastest"]:
-		hour_to(7.05)
+		if speed == "slow":
+			hour_to(7.05)
 		Growth.speed = speed
 		var last := -1.0
+		var over := false                                          # through the night into the next day, which has fish again
 		var day_us := 0.0
 		var worst := 0.0
 		var n := 0
@@ -69,12 +71,11 @@ func _check() -> void:
 			await m.get_tree().process_frame
 			n += 1
 			var hour: float = f.live_hour()
-			if hour < last or hour > 21.0:
+			if speed == "slow" and hour > 12.5 or over and hour > 22.0 and hour < 24.0:
 				break
+			over = over or hour < last
 			last = hour
 			day_us += G.us
-			if FreezeLog.on:
-				pass
 			if int(hour) != said:
 				said = int(hour)
 				var modes := {}
@@ -86,7 +87,7 @@ func _check() -> void:
 				if q.fade <= 0.05:
 					continue
 				looked += 1
-				if hour > 19.0:
+				if hour > 19.5 and hour < 29.5:
 					bad.night += 1
 				if was.has(q) and (q.pos - was[q]).length() > 0.8 * (1.0 if speed == "slow" else 4.0):
 					bad.jump += 1
@@ -106,10 +107,11 @@ func _check() -> void:
 	print("Gulls: looked at %d, at most %d at once, wrong: %s %s %s" % [looked, most, bad, where, went])
 	# those that sit: is there something right under their feet?
 	hour_to(12.0)
-	for i in 60:
+	Growth.speed = "slow"
+	for i in 1500:
 		await m.get_tree().process_frame
 	for q in G.rules.birds:
-		if q.sits:
+		if q.sits and q.mode == "sit":
 			print("Gulls: sits ", q.home, " at ", q.pos, " mode ", q.mode, " over what is drawn there: %.3f" % _under(q.pos - Vector3(0, Gulls.foot(), 0)))
 	Growth.speed = "paused"
 	for i in 40:

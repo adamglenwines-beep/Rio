@@ -116,7 +116,7 @@ func _follow(kind: String, speed: float, times: float) -> void:
 		for b in R.birds:
 			steps = maxf(steps, absf(b.fade - float(faded.get(b, b.fade))))
 			faded[b] = b.fade
-	ok(secs > 6.0 and secs < 26.0, says + "they go when it is ashore (%.0f s)" % secs)
+	ok(secs > (6.0 if times < 2.0 else 1.5) and secs < 26.0, says + "they go when it is ashore (%.0f s)" % secs)
 	ok(steps < 0.05, says + "softly")
 
 

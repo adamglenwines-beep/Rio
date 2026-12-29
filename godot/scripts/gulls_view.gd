@@ -30,6 +30,7 @@ var _asked := {}                          # a dock, wall or house -> the perches
 var _perches_t := 0.0
 var _seats := []                          # which places are to be looked at next: [key, Callable]
 var _watch := 0
+var _pic := 0
 static var _tips := {}                    # a mesh -> its highest spots
 
 
@@ -239,7 +240,7 @@ func _tell(dt: float, _delta: float) -> void:
 				for b in rules.birds:                                  # put down somewhere else: they are there too
 					if b.home == key:
 						b.pos += Vector3(step.x, 0, step.y)
-			else:
+			elif step.length() / dt < 2.0 + 5.0 * GameClock.times():      # (quicker than any boat: it was only put right)
 				O.vel = (O.vel as Vector2).lerp(step / dt, 1.0 - exp(-dt * 5.0))
 			O.at = at
 		O["F"] = {"at": at, "vel": O.vel, "bow": Vector2(t.basis.z.x, t.basis.z.z).normalized(), "kind": e.kind, "n": e.n, "side": _free_side(e.node)}
@@ -343,8 +344,9 @@ func _perches(mid: Vector3, delta: float) -> void:
 		for P in _asked[k]:
 			if rules.perches.size() < int(Gulls.cfg.sit.most) and Gulls.about(hour, float(P.own)) and (not P.has("house") or _stands_yet(P)):
 				rules.perches[P.key] = P
-	# somebody comes by, or a boat: one of those that sit is asked each picture
-	if rules.birds.size() > 0:
+	# somebody comes by, or a boat: one of those that sit is asked, every fourth picture
+	_pic = (_pic + 1) % 4
+	if rules.birds.size() > 0 and _pic == 0:
 		_watch = (_watch + 1) % rules.birds.size()
 		var b: Gulls.Bird = rules.birds[_watch]
 		if b.sits and b.mode in ["sit", "land"] and rules.perches.has(b.home) and _shy(rules.perches[b.home].at):
@@ -433,15 +435,15 @@ func _on_wall(s: Dictionary) -> Array:
 		side = BreakwallStone.harbour_side(pts, func(_p: Vector2) -> float: return 0.5)
 	var spots := []
 	var long := BreakwallWay._length(pts)
-	var half := float(Breakwall.cfg.width) * 0.5
+	BreakwallStone.ready()
+	var half := float(BreakwallStone.cfg.top_out)
 	var m := long - 0.6
 	while m > maxf(2.0, long - 26.0):
 		var p := BreakwallWay.at(pts, m)
 		var d := (BreakwallWay.at(pts, m + 0.3) - BreakwallWay.at(pts, m - 0.3)).normalized()
-		var q := p + Vector2(-d.y, d.x) * -side * (half - 0.3)      # (Vector2(-y, x) is to the right on the map, where z runs south)
+		var q := p + Vector2(-d.y, d.x) * -side * (half - 0.25)      # (Vector2(-y, x) is to the right on the map, where z runs south)
 		var y := W.y_at(q)
-		if y > -INF:
-			spots.append(Vector3(q.x, y, q.y))
+		spots.append(Vector3(q.x, y + 0.03 if y > -INF else float(Breakwall.cfg.above_water), q.y))
 		m -= 1.1
 	return _pick(spots, _between(Gulls.cfg.sit.wall, s.at), pts[-1], s.at)
 
