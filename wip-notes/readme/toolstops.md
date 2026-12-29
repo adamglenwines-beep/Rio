@@ -1,0 +1,11 @@
+- **Cart road.** The first press of the Cart road tool stood still for more than 2 seconds on Adam's PC. The steepness of the hills is now worked out beside the game in the first seconds after a town opens, and the green and red ground is laid a little in each picture, from the middle of the screen outwards.
+- **House cards.** A card is there at once. It used to wait for a walk that nobody had looked for yet (half a second for the first quarry or winemaker). Now that one number is left out and comes a moment later.
+- **The store house's card** does the same with its distances.
+- **The Map's "all food"** was the longest stop of all, 4 seconds or more in a big town. The numbers over the places are there almost at once; the arrows follow a little later, the nearest first. When something changes while the arrows are shown, the old ones stay until the new ones are ready.
+- The small pills beside the arrows (porter, mule, cart) come the same way.
+- In a pause the carriers' new plan is worked out a little in each picture too.
+- A click is never lost: no card is made again while the mouse button is down.
+- What the tools and cards say and allow is the same as before: compared for all house and store cards and all arrows of two towns.
+- Not mended yet: the first press of the pier tool, the house boxes (function tool), the dock card's New town page, saving.
+- Numbers: data/play.json "ahead", data/cart_roads.json "shade" picture_ms, data/track.json picture_ms.
+- Checks: tests/qa/tool_stops.gd opens every tool, card and screen and times it; tests/qa/map_lines.gd compares the arrows.
