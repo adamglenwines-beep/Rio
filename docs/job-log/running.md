@@ -1,7 +1,8 @@
 # Helpers at work (for the job log)
 | Job | Started (UTC, 27 Dec) | Model | Effort |
 |---|---|---|---|
-| FPS2 (the processor in each picture; branch `wt-eachpicture`) | 06:50 | Opus 5.6 | high |
-| FIRST1, second part (stops when a tool or card opens; branch `wt-toolstops`) | 09:30 | Opus 5.6 | high |
-| PAIR1 (two people in one place, camera jumps; branch `wt-pair`) | 10:35 | Opus 5.6 | medium |
-| BAKE1 (the steepness of the bare hills comes with the game; branch `wt-bake`) | 13:15 | Opus 5.6 | medium |
+| Finished, waiting for his PC to time them: FPS2 part two (`wt-eachpicture` 88b93ae2), FIRST1 part two (`wt-toolstops` c914ce13) | 14:55 | | |
+| LIGHT2, step 1: the test is ready (branch `wt-light2` 4b69567d, requests 071 and 072 in Rio-reference); waits for his PC. Go on only if B beats A in a pause, both views, both towns | 17:20 | Opus 5.6 | high |
+| FAULTS4: five plain old faults (branch `wt-faults4`) | 17:15 | Opus 5.6 | medium |
+| WINDOW1 (branch `wt-window1`, made on top of `wt-book3` 291defd3) | 17:25 | Opus 5.6 | high |
+| BOOK3 (the book with pictures, as a PDF; branch `wt-book3`) | 13:40 | Opus 5.6 | high |

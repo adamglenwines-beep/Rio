@@ -1,5 +1,7 @@
 # Borgo — a cozy Ligurian village builder (prototype)
 
+**The guide for the owner: [how to play it, change it, go back a version and find a new helper](docs/guide/README.md).** The game itself is in `godot/`; the rest of this page is about the old browser version.
+
 **▶ Play it live: https://adamglenwines-beep.github.io/Rio/** (made for a desktop browser with mouse and keyboard; touch still works)
 
 ![Postcard view](docs/postcard.jpg)

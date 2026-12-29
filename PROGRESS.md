@@ -235,7 +235,15 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - **DAY1, v1.551:** Click somebody who is walking and go with them through their day.
 - **FIRST1, v1.552:** The Map's all food, the cart-road tool and the house cards open at once.
 - **FIRST1, v1.553:** Closing the game soon after a town has opened no longer hangs.
-- Where it is: At work (docs/job-log/running.md): FIRST1 second part (pier, boxes, saving), FPS2 (the processor), PAIR1 (two people in one place); then BAKE1 (the steepness of the hills comes with the game). FOOD1 (second half) and High's look (offer A or B) wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
+- **CRED1, v1.554:** The credits open with Adam, then Claude and its own ideas.
+- **PAIR1, v1.555:** Families, porters and a father with his child no longer walk inside one another.
+- **BAKE1, v1.556:** What never changes is no longer worked out on your PC.
+- **FOOD1, v1.557:** A fishing family now buys bread and lemons too, and leaves as much fish to the town.
+- **EXE1, v1.558:** Borgo can be made into a Windows program that starts with a double click, without Godot.
+- **LIGHT1, v1.559:** The light by day comes from Adam's target picture; the shade is no longer violet.
+- **WHY2, v1.560:** The real cause in one short line, on the card, over the free plots and in the list; one click goes to the cure.
+- **FEAST1, v1.561:** One evening each summer a town with a church sets lights on the water. Nothing announces it.
+- Where it is: At work: docs/job-log/running.md (WHY2, BOOK3, FAULTS4). Waiting for his PC: FPS2 part two, FIRST1 part two, LIGHT2's timing. High's look (offer A or B) and the goal box wait for Adam.. Work in progress goes to the side branch `claude/amazing-carson-6ziqxe`.
 - What waits, and why: Adam approved every first version on 26 Dec ("everything approved to put in game. I'll look at it in detail later"); any second version waits for what he says then. Whether clouds, plants, smoke and lamps stop in a pause is his to say; edging stones wait for his review of roads and lanes; Godot 4.8 and what a small town earns are talk only. Bones for the other crews: not asked for.
 - 26 Dec, late: Adam's PC went black once with v1.433 on an empty island (the graphics driver stopped answering). Short black flashes were there before that day; Adam is updating the driver and checking the cable. Nothing in our shaders can run on for ever (looked through; `claude/engine-facts.md`, last section). If it comes back only in our game: a run with `--accurate-breadcrumbs`.
 

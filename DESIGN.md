@@ -744,7 +744,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
 - **The player chooses** where each maker of a food delivers (store house, dockhouse, a stall that sells it), which stalls a store house
   supplies, and which leg a mule works (by locking it to that house).
 - **All food is carried live (K3, 26 Dec 2026; fish alone before):** fish, tuna, anchovies, shellfish, lemons, bread and salted
-  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share, a boat's catch
+  fish go a crate at a time, by people, mules and carts you can see. The makers' families keep their own share (one that asks for 2 or 3 kinds of food keeps it only when it needs that kind or has nothing at home, and fetches other foods on the other days: `own_food.gd`, FOOD1), a boat's catch
   starts at the boat, and food that a route brought from another town is carried up from the quay by the town's porters. A
   family is fed if it ate from its larder, or bought at a maker's own door in the smallest towns.
 - **Every good is carried live (O11, 28 Dec 2026).** Wood, stone, wine, pottery, building materials, boat loads and land routes go crate by crate too.
@@ -817,6 +817,20 @@ Click somebody who is walking, and the camera goes with them until you let them 
 - **The camera is calm and never inside anything.** Behind and above, as the lane allows, and rather from the side than from right above; it tries its own way a few seconds ahead and goes up over the roofs in time. The player may turn and zoom; moving the map lets go.
 - **When they go indoors, you wait outside.** It does not look for somebody more interesting.
 - Not in the first version: mules, carts, boats. Rules `godot/scripts/one_day.gd`, camera and words on the screen `one_day_view.gd`, how high everything stands `one_day_roofs.gd`, words and numbers `godot/data/one_day.json`.
+
+## Saying why (WHY2, 30 Dec 2026)
+
+When something is wrong, the game names the real cause where the player looks, and one click goes to what mends it.
+
+- **What stops the town is seen without pointing.** Three first-time players out of three waited for families that could not come, for want of stone and wood. So one small sign stands over the free plots, with pictures and "0/1". It is calm once somebody makes the goods, and gone when they are there.
+- **A message that is not true every time is not read.** "Ready to upgrade" is said only when the town can pay; what is missing is said once, not for every house.
+- **One short line, and no new box.** In the house card it stands under the name of the need that is not met. In the boxes under the numbers at the top it is one line more. In the list "Cannot go on" it is the line itself.
+- **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
+- **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.
+- **One answer to one question.** Two places that speak of the same thing say the same: the stock in the Production screen is the stock in the top bar, a house that is paid for "waits for its goods" everywhere, and families who moved in today are not counted as a shortage of fishers.
+- **A click goes to the cure.** The building is put in hand, or the camera goes to the place, or a free home opens with the square of the missing work marked. It never builds or chooses anything by itself.
+- **It counts nothing and changes nothing.** The cause is worked out when a card or a box opens, never while nobody looks.
+- Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
 - **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
