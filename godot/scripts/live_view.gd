@@ -262,7 +262,7 @@ func _empty_handed(R: Dictionary, r: Dictionary, tid: Variant, hour: float, gues
 
 
 ## FPS2: must the whole list of who is under way be gone through again? It hangs on the towns' loads: so when the rules have worked out a moment of the day (LiveFish.moments), a load has come or gone or a
-## plan has changed, at the hours when the picture of a round changes (_next_h), and in every off_every-th picture. In between nobody comes and nobody goes.
+## plan has changed, at the hours when the picture of a round changes (_next_h), and in every look_every-th picture. In between nobody comes and nobody goes.
 func _looked_over(hour: float) -> bool:
 	var now := [LiveFish.plans, LiveFish.moments]
 	for tid in LiveFish.towns:
@@ -271,7 +271,7 @@ func _looked_over(hour: float) -> bool:
 		var B: Array = T.get("returns", [])
 		now.append(L.size())
 		now.append(B.size())
-	if now == _known and hour < _next_h and hour >= _last_h and _turn % _off_every != 0 and not _some_late:
+	if now == _known and hour < _next_h and hour >= _last_h and _turn % _look_every != 0 and not _some_late:
 		_last_h = hour
 		return false
 	_last_h = hour
@@ -281,6 +281,7 @@ func _looked_over(hour: float) -> bool:
 	return true
 
 
+var _look_every := 64                  # (each time takes as long as the rest of the picture together, so not oftener than is of use)
 var _some_late := false                # somebody is still on his old way, or waits for his new one (O4): asked again in the next picture
 var _known := []
 var _next_h := INF
@@ -295,6 +296,14 @@ func _walk_on(hour: float, guests: Array, items: Array) -> void:
 		_hour_for = hour
 		_hour_real = NewTime.real_at(hour)
 	var M := field.movers
+	for i in range(_turn % _look_every, _out_quick.size(), _look_every):      # do both ends of his way still stand where they stood, is he still of the same boat? A few in each picture, everybody once in 64
+		var R: Dictionary = _out_quick[i]
+		var T: Dictionary = LiveFish.towns.get(R.tid, NOBODY)
+		if T.is_empty() or spot_of(R.from, T) != R.a or spot_of(R.to, T) != R.b or R.deck != "" and _at_a_deck(R.deck):
+			_some_late = true
+		elif _whose(R.g, _look_every):                           # (his boat has been changed: he looks otherwise)
+			R.erase("quick")
+			_some_late = true
 	for w in _quicks:
 		if hour >= w.end:                                        # (home already)
 			continue
@@ -510,6 +519,7 @@ func _follow(_delta: float) -> void:
 	_pulled = {}
 	_turn += 1
 	_off_every = maxi(1, int(cfg.get("off_every", 8)))
+	_look_every = maxi(1, int(cfg.get("look_every", 64)))
 	_off_m = float(cfg.get("off_margin_m", 20.0))
 	var _fn := FreezeLog.now()
 	var hour := field.live_hour()
@@ -585,7 +595,7 @@ func _follow(_delta: float) -> void:
 	if _turn % 64 == 0:                                       # (whoever has arrived is forgotten now and then)
 		for rides: Dictionary in _rides.values():
 			for k in rides.keys():
-				if int(rides[k].seen) < _turn - 2 - _off_every:
+				if int(rides[k].seen) < _turn - 2 - _look_every:
 					rides.erase(k)
 	_fn = FreezeLog.fine("carriers: back", _fn)
 	var joined := []                                          # loads close together going the same way: one badge, the sum

@@ -996,9 +996,14 @@ func _update() -> void:
 	_words_update()
 
 
-## FPS2: twice a second the bar is brought up to date in one picture and the rest in the next, so that neither gets long.
+## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
 func _words_update() -> void:
-	_half = false
+	_words_clock()
+	_words_tools()
+	_fill_goal()
+
+
+func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
@@ -1007,13 +1012,15 @@ func _words_update() -> void:
 	if chain != null and chain.visible:
 		chain.refresh()
 	speed_show()
+
+
+func _words_tools() -> void:
 	reach_btn.text = "Reach view: %s" % field.reach_view
 	for id in tool_buttons:
 		_tool_style(id)
 	if tool_buttons.has("zone"):                              # plot drawing: the plot button with the switch on
 		(tool_buttons.zone as Control).visible = PlotDraw.on()
 	_fill_strip()
-	_fill_goal()
 
 
 func _tool_style(id: String) -> void:
@@ -1314,16 +1321,16 @@ func _each_picture(delta: float) -> void:
 	if field.tool == "zone" or zone_layer != null:             # plot drawing: the round buttons follow the shape and the pointer
 		zone_buttons_place()
 	_tick += delta
-	if _half:
-		_words_update()
+	if not _parts_left.is_empty():
+		(_parts_left.pop_front() as Callable).call()
 	if _tick > 0.5:
 		_tick = 0.0
 		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+			_parts_left = []
 			update()
 		else:
-			_half = true
 			visible = not hidden
-			_bar_update()
+			_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1449,7 +1456,7 @@ func slide_back() -> void:
 	_slid = []
 
 
-var _half := false                        # FPS2: the bar is up to date, the other words follow in the next picture
+var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 
 
@@ -1902,10 +1909,22 @@ func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", 
 var _bar_new := true                       # something in the bar has changed since it was last fitted
 var _bar_for := []
 func _bar_update() -> void:
+	_bar_ask()
+	_bar_people()
+	_bar_needs()
+	_bar_goods()
+
+
+func _bar_ask() -> void:
+	bar_facts = field.bar_facts(Towns.active)
+
+
+func _bar_people() -> void:
+	var F := bar_facts
+	if F.is_empty():                                           # (another town was chosen in between: it is asked anew)
+		return
 	var tb := Towns.book()
 	var many := Towns.ids().size() > 1
-	var F: Dictionary = field.bar_facts(Towns.active)
-	bar_facts = F
 	town_btn.visible = bool(tb.placed)
 	town_btn.text = "%s  ·  %d%s" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level), "  ›" if many else ""]
 	if int(F.level.points) > 0:
@@ -1927,12 +1946,21 @@ func _bar_update() -> void:
 			_bar_set(str(kind), str(int(have[kind].free)), "/%d" % int(have[kind].total), "good" if int(have[kind].free) > 0 else "quiet", "quiet")
 		else:
 			_bar_set(str(kind), "", "", "text", "quiet", false)
+
+
+func _bar_needs() -> void:
 	Approval.ready()
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
 		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+
+
+func _bar_goods() -> void:
+	var F := bar_facts
+	if F.is_empty():
+		return
 	if bar_parts.has("goods"):                                # TB1: of how many of the goods families use up some went without on the last day
 		var used: Array = field.used_goods(Towns.active)
 		var few: int = used.filter(func(g): return bool(g.short)).size()
