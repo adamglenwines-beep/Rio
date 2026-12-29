@@ -11,9 +11,6 @@ extends RefCounted
 ##   a home, "arrived": families that ever came, "from": the town it was founded from or "", "moved": families that moved over from there,
 ##   "things": [{"kind", "at", "up", "name"}], "made": {good: made this week}, "want": {good: {"wanted", "got", "supply"}}, "purse", "boat": what the evening saw of the boats,
 ##   "came": who came first and second, as noted while they came (below), "ship": {} or {"bought": good, "sold": good}, "towns": [{"id", "name", "isle", "at", "moved"}] begun from here, "isle",
-## BOOK2 (29 Dec 2026): the goods made for the first time are told together at the year's end, with what found no room in its week. And the family that came first is the
-## thread of the book: whoever empties a house in the game says so at once (emptied), so it is known that they lived there without a break.
-##
 ##   "year": Callable() -> {"boats", "best": good or ""} (asked only when a year ends)}
 
 static var cfg := {}
@@ -53,8 +50,6 @@ static func from_save(d, ids: Array) -> void:
 	if d is Dictionary:
 		books = d.get("books", {})
 		came = d.get("came", {})
-		for id in books:                                       # (a book of the version before: what it did not know it leaves out)
-			(books[id] as Dictionary).merge(_blank())
 	for id in ids:
 		if not books.has(int(id)):
 			late[int(id)] = true
@@ -65,38 +60,6 @@ static func drop(tid: int) -> void:
 		version += 1
 	came.erase(tid)
 	late.erase(tid)
-
-
-## The last family of house `id` in town `tid` is out, this moment. how: "left" (they went away, or to another town), "lost" (the plot is gone: they wait for another
-## house). If it was the first family's, nothing more is said of them after the line that tells it: whoever lives there next is not known to be them.
-static func emptied(tid: int, id: String, how: String) -> void:
-	var B: Dictionary = books.get(tid, {})
-	if not B.is_empty() and str(B.first) == id:
-		B.out = how
-		return
-	if not B.is_empty() and B.done.has("first_family"):
-		return
-	var K: Dictionary = came.get_or_add(tid, {})               # (before their line was written)
-	if how == "left":
-		K["lost"] = true                                       # (whoever lives here later was not the first)
-	if str(K.get("first", "")) == id:
-		K.erase("first")
-		K.erase("second")
-	if not B.is_empty() and not B.seen.is_empty() and str(B.seen[0]) == id:
-		B.seen = []
-
-
-## Plots known by another number from now on (play.gd, follow_plots): the name of a family hangs on its plot's number, so the book lets go of them.
-static func renamed(moved: Dictionary) -> void:
-	for tid in books:
-		var id := str(books[tid].first)
-		if id != "" and (moved.has(id) or moved.values().has(id)):
-			books[tid].first = ""
-	for tid in came:
-		var id := str(came[tid].get("first", ""))
-		if id != "" and (moved.has(id) or moved.values().has(id)):
-			came[tid].erase("first")
-			came[tid].erase("second")
 
 
 ## Families are about to come to town `tid`, or its week is over: n live there now, in `homes` {house: families}, in the order they came. (Asked until the second is known.)
@@ -119,8 +82,7 @@ static func note_first(tid: int, n: int, homes: Dictionary) -> void:
 
 static func _blank() -> Dictionary:
 	return {"entries": [], "read": 0, "done": {}, "used": {}, "homes": {}, "since": {}, "things": {}, "total": 0, "arrived": 0, "first": "", "one": false, "floors": 0,
-		"short": {}, "coin": {}, "empty": {}, "boat": {}, "stirred": 0, "quiet": -999, "began": 0, "late": false,
-		"thread": false, "seen": [], "first_name": "", "first_since": 0, "first_high": 0, "first_rise": [], "out": "", "new": [], "missed": []}
+		"short": {}, "coin": {}, "empty": {}, "boat": {}, "stirred": 0, "quiet": -999, "began": 0, "late": false}
 
 
 # ---- the calendar: the top bar's (RealCarry.season_words). day d is the number the bar goes by while the week passes.
@@ -197,15 +159,13 @@ static func look(tid: int, F: Dictionary) -> Array:
 	var B: Dictionary = books[tid]
 	var t := int(F.day) - 1                                    # the week that is over, as the top bar called it
 	if new:
-		B.thread = true
 		B.began = t
 		B.stirred = t
 		B.total = int(F.total)                                 # (nobody can have left a town that was not there)
 		B.arrived = int(F.arrived)
 	var news := []
 	_beginning(B, F, new, news)
-	_people(B, F, t, news)
-	_first(B, F, t, news)
+	_people(B, F, news)
 	_houses(B, F, news)
 	_built(B, F, t, news)
 	_goods(B, F, t, news)
@@ -215,11 +175,7 @@ static func look(tid: int, F: Dictionary) -> Array:
 		B.stirred = t
 	_seasons_end(B, F, t, news)
 	_know(B, F, t)
-	var out := _write(B, t, news, F)
-	if t > 0 and t % per_year() == 0:                          # (a new year: what was not told is not new any more)
-		B.new = []
-		B.missed = []
-	return out
+	return _write(B, t, news)
 
 
 ## The book of a town that is older than its book: it takes all it finds as known, and says so in one line.
@@ -293,7 +249,7 @@ static func _beginning(B: Dictionary, F: Dictionary, new: bool, news: Array) -> 
 		news.append(_n("new_town", {"town": str(w.name), "isle": str(w.isle)}, w.at, [], "town:%d" % int(w.id), "new_town_near" if near else "new_town"))
 
 
-static func _people(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
+static func _people(B: Dictionary, F: Dictionary, news: Array) -> void:
 	var D: Dictionary = B.done
 	var ids: Array = F.homes.keys()                            # (in the order in which they were moved into)
 	var n := int(F.families)
@@ -302,12 +258,6 @@ static func _people(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 		B.one = true
 	var one = K.first if F.homes.has(K.get("first")) else (ids[0] if n > 0 else null)
 	var alone: bool = n == 1 or K.has("first")
-	if not D.has("first_family") and bool(K.get("lost", false)):   # the first are gone again before anything was written: whoever is here now was not the first
-		F["untold"] = true                                      # (nor is it told that they left a house whose walls were not up)
-		D["first_family"] = true
-		D["second_family"] = true
-	if one != null and (B.seen.is_empty() or str(B.seen[0]) != str(one)) and not D.has("first_family"):
-		B.seen = [str(one), t]                                  # (the week they came: the walls may go up later)
 	if not D.has("first_family") and n > 0 and not alone:       # several at once: whose house was the first is not certain
 		D["first_family"] = true
 		D["second_family"] = true
@@ -318,10 +268,6 @@ static func _people(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	elif not D.has("first_family") and n > 0 and F.stands.has(one):
 		D["first_family"] = true
 		B.first = one
-		B.first_name = F.name_of.call(one, 0)
-		B.first_since = int(B.seen[1])
-		B.first_high = int(F.floors.get(one, 0))
-		B.out = ""
 		var over := int(F.moved) > 0 and str(F.from) != ""
 		news.append(_n("first_family", {"family": F.name_of.call(one, 0), "from": str(F.from)}, F.spots.get(one), ["only"] if n == 1 or one == K.get("first") else [], "house:" + str(one),
 			"first_family_over" if over else "first_family"))
@@ -329,7 +275,7 @@ static func _people(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 		D["second_family"] = true
 		if K.has("second") and F.homes.has(K.second[0]):        # without that it is not certain which was the second
 			news.append(_n("second_family", {"family": F.name_of.call(K.second[0], int(K.second[1]))}, F.spots.get(K.second[0]), [], "house:" + str(K.second[0])))
-	if B.first != "" and not B.thread and (B.out != "" or int(F.homes.get(B.first, 0)) <= 0):    # (a book of the version before)
+	if B.first != "" and int(F.homes.get(B.first, 0)) <= 0:    # the house of the first family stands empty, or is gone
 		B.first = ""
 	var top := 0
 	for k in cfg.numbers:
@@ -343,52 +289,9 @@ static func _people(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 			N["whole"] = str(cfg.one_line)
 		elif and_ == "supper":
 			N["and"] = ["supper"]
-		elif and_ == "first" and B.first != "" and B.out == "" and int(F.homes.get(B.first, 0)) > 0:
-			N["thread"] = true
+		elif and_ == "first" and B.first != "":
 			N.v["family"] = F.name_of.call(B.first, 0)
 			N["and"] = ["first"]
-		news.append(N)
-
-
-## BOOK2: the family that came first, as long as it is certain that it is still them.
-static func _first(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
-	if not B.thread or B.first == "":
-		return
-	var id = B.first
-	var lives := int(F.homes.get(id, 0)) > 0
-	if lives and str(F.name_of.call(id, 0)) != B.first_name:   # (not certain)
-		B.first = ""
-		return
-	if B.out != "" or not lives:
-		var v := {"family": B.first_name, "Years": big(long(maxi(1, t - int(B.first_since)))), "weeks": long(maxi(1, t - int(B.first_since)))}
-		if B.out == "left":
-			news.append(_n("first_left", v, F.spots.get(id), [], "plot:" + str(id)))
-		elif B.out == "lost" and not F.plots.has(id) and not _near_new(B, F, id):     # (is the plot there again, it was undone: then nothing was taken down)
-			news.append(_n("first_down", v))
-		if not news.is_empty() and news[-1].kind in ["first_left", "first_down"]:
-			news[-1]["thread"] = true
-		B.first = ""
-		return
-	var C: Dictionary = cfg.first
-	var weeks_here := t - int(B.first_since)
-	var y := weeks_here / per_year()
-	if y >= int(C.first) and (y - int(C.first)) % int(C.every) == 0 and weeks_here % per_year() < int(C.wait) and not B.done.has("here %d" % y):
-		var N := _n("first_here", {"family": B.first_name, "n": num(y)}, F.spots.get(id), ["house"], "house:" + str(id))
-		N["thread"] = true
-		N["done"] = "here %d" % y
-		news.append(N)
-	var high := int(F.floors.get(id, 0))
-	if high > int(B.first_high) and F.stands.has(id):
-		if B.first_rise.is_empty() or int(B.first_rise[0]) != high:
-			B.first_rise = [high, t]
-		if int(B.first_high) <= 0 or t - int(B.first_rise[1]) >= int(C.wait):      # (how high it was before is not known; or it is no news any more)
-			B.first_high = high
-			return
-		var top: bool = high >= int(cfg.high_from) and not (F.floors as Dictionary).keys().any(func(h): return str(h) != str(id) and int(F.floors[h]) >= high)
-		var N := _n("first_high", {"family": B.first_name, "n": num(high)}, F.spots.get(id), ["highest"] if top else [], "house:" + str(id),
-			"first_high" if int(F.homes[id]) == 1 else "first_high_shared")
-		N["thread"] = true
-		N["high"] = high
 		news.append(N)
 
 
@@ -407,7 +310,7 @@ static func _houses(B: Dictionary, F: Dictionary, news: Array) -> void:
 	var out := 0
 	for f in fell:
 		out += int(f[2])
-	if gone > 0 and out == gone and out == 1 and not F.has("untold"):                 # exactly this one: certain
+	if gone > 0 and out == gone and out == 1:                 # exactly this one: certain
 		var h = fell[0][0]
 		var empty := int(fell[0][1]) == 0
 		if empty:
@@ -434,7 +337,7 @@ static func _houses(B: Dictionary, F: Dictionary, news: Array) -> void:
 			hid = h
 	if hid != null:
 		B.floors = most
-		if most >= int(cfg.high_from) and not (B.thread and str(hid) == str(B.first)):       # (the first family's house has its own line)
+		if most >= int(cfg.high_from):
 			var single := int(F.homes[hid]) == 1
 			news.append(_n("high_house", {"family": F.name_of.call(hid, 0), "n": num(most)}, F.spots.get(hid), [], "house:" + str(hid), "high_house" if single else "high_house_shared"))
 
@@ -505,13 +408,8 @@ static func _building(kind: String) -> String:
 static func _goods(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	for g in cfg.goods:
 		if int(F.made.get(g, 0)) > 0 and not B.done.has("good " + g):
-			var very_first: bool = not g in cfg.catch and not cfg.goods.keys().any(func(o): return not o in cfg.catch and B.done.has("good " + o))
 			B.done["good " + g] = true
-			B.stirred = t
-			if very_first:
-				news.append(_n("good", {"good": str(cfg.goods[g])}, null, [], "good " + str(g)))
-			else:                                                 # BOOK2: told at the year's end, all together
-				B.new.append(str(cfg.goods[g]))
+			news.append(_n("good", {"good": str(cfg.goods[g])}, null, [], "good " + str(g)))
 	var S: Dictionary = cfg.short
 	for g in S.goods:
 		if not F.want.has(g):
@@ -650,90 +548,22 @@ static func _wording(B: Dictionary, N: Dictionary, t: int) -> String:
 	return str(L[best])
 
 
-## "wine, cloth and lemons"
-static func _list(L: Array) -> String:
-	if L.size() < 2:
-		return "".join(PackedStringArray(L))
-	return ", ".join(PackedStringArray(L.slice(0, -1))) + str(cfg.late["and"]) + str(L[-1])
-
-
-## What found no room in its week: kept for the year's end, if there is a line for it.
-static func _put_by(B: Dictionary, N: Dictionary, t: int) -> void:
-	if str(N.kind) == "good":
-		B.new.append(str(N.v.good))
-	elif str(N.kind) in ["church", "building"] or cfg.late.has(N.line):
-		B.missed.append({"kind": str(N.kind), "line": str(N.line), "v": {"building": str(N.v.get("building", "")), "isle": str(N.v.get("isle", "")), "town": str(N.v.get("town", ""))},
-			"season": str(date(t).season).to_lower(), "what": str(N.what)})
-
-
-## The one sentence about it: the rarest, and only if it is still there; all buildings in one. "" = there is none.
-static func _missed(B: Dictionary, F: Dictionary) -> String:
-	var up := {}
-	for s in F.things:
-		if bool(s.up):
-			up["thing:" + str(s.kind)] = true
-	var L: Array = B.missed.filter(func(m): return not str(m.what).begins_with("thing:") or up.has(str(m.what)))
-	if L.is_empty():
-		return ""
-	L.sort_custom(func(a, b): return _rank(a.kind) < _rank(b.kind))
-	var W: Dictionary = cfg.late
-	if not str(L[0].kind) in ["church", "building"]:
-		return str(W[L[0].line]).format((L[0].v as Dictionary).merged({"season": L[0].season}))
-	var by := {}                                              # season -> its buildings, in the order they were finished
-	for m in B.missed:
-		if m in L and str(m.kind) in ["church", "building"]:
-			(by.get_or_add(m.season, []) as Array).append(str(m.v.building))
-	if by.size() == 1:
-		var names: Array = by.values()[0]
-		return str(W.finished if names.size() == 1 else W.finished_more).format({"what": names[0], "list": _list([names[0]] + names.slice(1).map(func(n): return "the " + n)), "season": by.keys()[0]})
-	var parts := []
-	for s in by:
-		for n in by[s]:
-			parts.append([n, s])
-	var rest := parts.slice(1).map(func(p): return str(W.finished_rest).format({"what": p[0], "season": p[1]}))
-	return str(W.finished_seasons).format({"what": parts[0][0], "season": parts[0][1], "rest": (", " if rest.size() > 1 else str(W["and"])) + _list(rest)})
-
-
-static func _write(B: Dictionary, t: int, news: Array, F := {}) -> Array:
-	# the name of the first family is theirs in this book: another house whose family is called the same is not named, nor theirs once they are gone
-	if B.first_name != "":
-		news = news.filter(func(N): return bool(N.get("thread", false)) or str(N.kind) == "first_family" or str(N.v.get("family", "")) != B.first_name)
+static func _write(B: Dictionary, t: int, news: Array) -> Array:
 	news.sort_custom(func(a, b): return _rank(a.kind) < _rank(b.kind))
 	var out := []
 	var had := (B.entries as Array).filter(func(e): return int(e.week) == t).size()
-	var room := int(cfg.per_week) - had
-	var year := news.filter(func(N): return N.kind == "year")  # (it has its place, and is written last: what finds no room this week is told in it)
-	if not year.is_empty():
-		news.erase(year[0])
-		room -= 1
-	if not news.is_empty() and str(news[0].kind) in ["first_left", "first_down"]:
-		room = 1                                               # (it stands alone in its week)
-	for N in news + year:
+	for N in news:
+		if had + out.size() >= int(cfg.per_week):
+			break
 		var text := str(N.get("whole", ""))
-		if str(N.kind) != "year" and out.size() >= room:
-			_put_by(B, N, t)
-			continue
 		if text == "":
 			text = _wording(B, N, t)
 			if text == "":
-				_put_by(B, N, t)
 				continue
-			if str(N.kind) == "year":
-				if not B.new.is_empty():
-					text += " " + str(cfg.late.new).format({"list": _list(B.new)})
-				var m := _missed(B, F)
-				if m != "":
-					text += " " + m
-					N["and"] = []
 			for a in N.and:
 				text += " " + str(cfg.lines[N.line]["and"][a])
 		text = text.format(N.v)
 		out.append({"week": t, "kind": str(N.kind), "text": text, "at": N.at, "what": str(N.what)})
-		if N.has("done"):
-			B.done[N.done] = true
-		if N.has("high"):
-			B.first_high = int(N.high)
-			B.first_rise = []
 		if str(N.kind) == "short":
 			B.short[str(N.what).trim_prefix("needs:")].told = true
 		elif str(N.kind) == "coin":

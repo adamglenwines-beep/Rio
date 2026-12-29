@@ -153,9 +153,6 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 			for g in e.goods:
 				if int(e.goods[g].made) > 0:
 					F.goods_known[g] = true
-		if list.size() >= int(Records.cfg.get("keep_days", 1 << 30)):     # (older weeks are forgotten: whether a good was ever made before is not certain)
-			for g in C.goods:
-				F.goods_known[g] = true
 	for g in C.short.goods:
 		F.want[g] = _want(f, tid, str(g), G)
 	return F
