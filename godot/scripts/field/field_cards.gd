@@ -334,7 +334,7 @@ func close_picker() -> void:
 	terraces().picked = 0
 	if picker:
 		picker.visible = false
-		for nm in ["DockCard", "HomeCard", "StoreCard", "TradeCard"]:                      # UI1, UI3, UI4: closed, nothing of the new cards is left to work anything out
+		for nm in ["DockCard", "HomeCard", "StoreCard"]:                      # UI1, UI3, UI4: closed, nothing of the new cards is left to work anything out
 			var big := picker_box.get_node_or_null(nm)
 			if big != null:
 				picker_box.remove_child(big)
@@ -358,7 +358,7 @@ func _fill_picker() -> void:
 		if terraces().picked > 0 and not Terraces.wall(terraces().picked).is_empty():   # K7: a wall's card too
 			open_terrace(Terraces.wall(terraces().picked))
 			return
-		if picker_box.has_node("StoreCard") or picker_box.has_node("TradeCard"):   # UI4, TRADE1
+		if picker_box.has_node("StoreCard"):                      # UI4
 			return
 		if picker_box.has_node("DockCard"):                       # UI1: so does the dock's; it looks for itself whether its dock still stands
 			return
@@ -509,8 +509,7 @@ func open_store_card(s: Dictionary) -> void:
 	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	picker.grow_horizontal = Control.GROW_DIRECTION_END
 	picker.grow_vertical = Control.GROW_DIRECTION_END
-	var card: Control = TradeCard.open(self, picker_box, s) if str(s.kind) == "trade_post" else StoreCard.open(self, picker_box, s)
-	card.tree_exiting.connect(func() -> void: picker.add_theme_stylebox_override("panel", plain))
+	StoreCard.open(self, picker_box, s).tree_exiting.connect(func() -> void: picker.add_theme_stylebox_override("panel", plain))
 	picker.visible = true
 	picker.reset_size()
 
@@ -520,9 +519,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if picker == null:
 		return
 	if StoreRules.on() and StoreRules.is_kind(str(s.kind)) and not s.has("site") and LiveFish.on() and LiveFish.towns.has(int(s.get("town", 0))):   # UI4
-		open_store_card(s)
-		return
-	if str(s.kind) == "trade_post" and not s.has("site") and Towns.on:   # TRADE1: a card of its own (scripts/cards/trade_card.gd)
 		open_store_card(s)
 		return
 	if is_dock_card(s):                                        # UI1: a card of its own (scripts/cards/dock_card.gd)
@@ -630,6 +626,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("pools"):                            # O14
 		body.text = ""
 		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
+	if s.kind == "trade_post":                    # J6
+		body.text = "Trade with ships from beyond the islands. Coin and goods go to %s only.\n%s" % [str(Towns.book(int(s.get("town", 0))).name) if str(Towns.book(int(s.get("town", 0))).name) != "" else "this town", TradePost.lines(Towns.book(int(s.get("town", 0))))]
 	var living: bool = not CarryNow.town(int(s.get("town", 0))).is_empty() and not s.has("site")   # O11 step 8: what lies here and what is coming is in the live lines below, not the day's plan in words
 	if living and Trades.sells(str(s.kind)):
 		body.text = seller_line(s)
@@ -829,6 +827,16 @@ func _fill_service_popup(s: Dictionary) -> void:
 				raise_boatyard(s)
 				_fill_service_popup(s)))
 			bb.name = "RaiseBoatyard"
+	if s.kind == "lighthouse" and not s.has("site"):           # LH1: is it lit, and by whom
+		LighthouseView.ready()
+		var K := Lighthouse.keeper(self, s)
+		var W: Dictionary = LighthouseView.cfg.card
+		body.text = str(W.lit if not K.is_empty() else W.out)
+		var kr := CardKit.row(picker_box, 10)
+		kr.name = "Keeper"
+		CardKit.picture(kr, CardKit.mark("light", "gold" if not K.is_empty() else "quiet", 44), 44)
+		CardKit.picture(kr, "families", 40, 1.0 if not K.is_empty() else 0.4)
+		CardKit.label(kr, str(W.keeper) % HomeFacts.surname(house_id(K), HomeFacts.first_floor(self, house_id(K))) if not K.is_empty() else str(W.nobody), 20, "800", "ink" if not K.is_empty() else "bad")
 	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
 		var lsaid := GameUI.style_label(Label.new(), "text")
 		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")
@@ -838,6 +846,35 @@ func _fill_service_popup(s: Dictionary) -> void:
 				raise_lighthouse(s)
 				_fill_service_popup(s)))
 			lb.name = "RaiseLighthouse"
+	if str(s.kind) == "trade_post" and not s.has("site"):   # J6: what to export, what to import
+		var pbk := Towns.book(int(s.get("town", 0)))
+		var post := TradePost.of(pbk)
+		for g in TradePost.cfg.goods:
+			var G: Dictionary = TradePost.cfg.goods[g]
+			if G.has("sell"):
+				var on: bool = post.export.has(g)
+				var have := int(pbk.stock.get(g, 0)) if TradePost.stored(g) else int(post.waiting.get(g, 0))
+				var eb := GameUI.style_button(_button(picker_box, " %s Export %s: %s coin each%s " % ["✓" if on else "  ", str(G.name), TradePost.price_words(float(G.sell)), (" (keeps %d in stock)" % int(TradePost.cfg.keep.get(g, 0))) if TradePost.stored(g) else ""], "Click to switch exporting of this good on or off. Day goods (fish, wine and the like) are what was left unsold each day; stored goods are sold down to what the town keeps.", func():
+					TradePost.toggle_export(post, g)
+					_fill_service_popup(s)), on)
+				eb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+				eb.name = "Export_" + str(g)
+		for g in TradePost.cfg.import_order:
+			var G2: Dictionary = TradePost.cfg.goods[g]
+			var row := HBoxContainer.new()
+			picker_box.add_child(row)
+			var il := GameUI.style_label(Label.new(), "text")
+			il.text = " Import %s: %d a call, %d coin each  " % [str(G2.name), int(post.import.get(g, 0)), int(G2.buy)]
+			il.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			row.add_child(il)
+			var less := _button(row, " less ", "Ask for %d fewer each call." % int(TradePost.cfg.import_step), func():
+				TradePost.change_import(post, g, -1)
+				_fill_service_popup(s))
+			less.name = "ImportLess_" + str(g)
+			var more := _button(row, " more ", "Ask for %d more each call (at most %d). The ship brings them while the town's purse lasts." % [int(TradePost.cfg.import_step), int(TradePost.cfg.import_most)], func():
+				TradePost.change_import(post, g, 1)
+				_fill_service_popup(s))
+			more.name = "ImportMore_" + str(g)
 	var other_tab: bool = soon() and picker_box.find_child("WellCard", true, false) != null      # (tool stops: what is on a tab that is not open is not made: a press on its tab fills the card anew)
 	if Towns.is_well(str(s.kind)) and not s.has("site") and not (other_tab and well_tab != 1):   # G8: spend a development point
 		var tb := Towns.book(int(s.get("town", 0)))
@@ -1350,7 +1387,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 	var top_words := ""
 	if house_capped(id, level):
 		top = level
-		top_words = capped_words(id)
+		top_words = Cisterns.say("capped", {"n": Cisterns.level_most()})
+		top_words = top_words.left(1).to_upper() + top_words.substr(1) + "."
 	var trade_top: int = Trades.level_most(use)
 	if trade_top > 0 and top > trade_top:
 		top = trade_top
@@ -1514,7 +1552,7 @@ func house_lines(h: Dictionary) -> String:
 	var top_level := int(hh.get("house_level", {}).get(id, 1))   # G7: the house's level and what the next one takes
 	t = "Level %d of %d house (%s)\n" % [top_level, Households.cfg.levels.size() - 1, str(Households.cfg.levels[str(top_level)].name).to_lower()] + t
 	if house_capped(id, top_level):                            # W2
-		t += "\n" + capped_words(id)
+		t += "\nR" + Cisterns.say("capped", {"n": Cisterns.level_most()}).substr(1) + "."
 	elif Households.trade_capped(str(h.get("use", "home")), top_level):   # F2
 		t += "\n" + str(Trades.cfg.trades[str(h.get("use", "home"))].fleet.words.top) % top_level
 	elif top_level < Households.top_level():
