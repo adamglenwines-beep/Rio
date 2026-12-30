@@ -708,7 +708,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f + f0]):
 				out.supplied[need_of]["%s/%d" % [h.id, f + f0]] = str(T.own)
 		var spare := left_over - fishers * (1 - quiet)
-		if direct and spare > 0:                             # A2: the neighbours in reach of this door take theirs first
+		if direct and spare > 0 and not garden:              # A2 (VEG1: a garden sells at the stall only): the neighbours in reach of this door take theirs first
 			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
 			var dreach := float(Households.cfg.needs[need_of].reach)
 			var deff := {}
@@ -742,7 +742,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
 					"from": str(cfg.direct.get("from", "a %s's door")) % job})
 				spare -= put
-		if direct and direct_want.has(T.good) and spare > 0:     # O8, O9
+		if direct and direct_want.has(T.good) and spare > 0 and not garden:     # O8, O9
 			var asked := mini(spare, int(direct_want[T.good]))
 			direct_want[T.good] = int(direct_want[T.good]) - asked
 			if asked < spare:

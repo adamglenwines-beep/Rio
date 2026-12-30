@@ -2,7 +2,7 @@ extends RefCounted
 ## VEG1 (30 Dec 2026): what vegetables do for a saved town that has filled every gap it can with a vegetable plot (and for the gardens of its cottages): how many there are, who tends them, what share of
 ## all food they are over some days, whether the records add up, what the cards say, and what the days cost the processor. Lines begin with "Veg"; the last one counts what was wrong.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/gardens.gd [--days=10] [--gaps=0: fill none] [--off: gardens feed nobody, to compare] [--season=3: begin in winter]
-##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--from=3: the days counted begin so late] [--save=<slot>]
+##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--bycot: that stall beside a cottage] [--from=3: the days counted begin so late] [--save=<slot>]
 const QA := preload("res://tests/qa/qa.gd")
 const Fills := preload("res://scripts/gap_fills.gd")
 var f: PlotField
@@ -40,13 +40,23 @@ func run(m) -> void:
 	await _days(m)
 	if QA.arg("save", "") != "":
 		SaveGame.save(f, QA.arg("save", ""))
+	if OS.get_cmdline_user_args().has("--why"):
+		for tid in Towns.ids():
+			var w: Dictionary = f.trade_by.get(tid, {})
+			print("Veg why: town %d: trips %s | makers %s | %s" % [tid, str(w.get("trips", [])), str(w.get("makers", [])), str((w.get("goods", {}) as Dictionary).get(Gardens.good(), {}))])
 	print("Veg: %d wrong" % bad)
 	m.get_tree().quit()
 
 
 func _stall(tid: int) -> void:
 	var c: Vector2 = Towns.book(tid).at
-	for r in [6.0, 9.0, 12.0, 16.0, 20.0, 25.0]:
+	if OS.get_cmdline_user_args().has("--bycot"):             # (beside its first cottage's garden)
+		Gardens.know(f.households_town().houses, f.households_town().services)
+		for g in Gardens.list:
+			if g.cottage and int(g.town) == tid:
+				c = g.at
+				break
+	for r in [6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 60.0, 75.0, 90.0]:
 		for k in 16:
 			var p: Vector2 = c + Vector2.from_angle(TAU * k / 16.0) * r
 			var was := f.services.size()

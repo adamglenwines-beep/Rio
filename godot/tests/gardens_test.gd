@@ -97,6 +97,10 @@ func _init() -> void:
 	town.gardens = {"g": 2}
 	w = T.work(town, hh)
 	ok(w.trips.any(func(t): return t.has("home")) and int(w.goods.vegetables.caught) == 1 and w.fed.has("g/0"), "no stall in reach: it picks what it eats")
+	town["direct"] = true
+	w = T.work(town, hh)
+	ok(int(w.goods.vegetables.caught) == 1 and (w.get("doors", []) as Array).is_empty(), "nor is any laid out at its door to rot")
+	town.erase("direct")
 	town.erase("gardens")
 	town.services = [{"kind": "lemon_stall", "at": Vector2(50, -3), "y": 0.0, "town": 0}]
 	w = T.work(town, hh)
