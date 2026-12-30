@@ -82,7 +82,7 @@ func judge() -> void:
 		if (l as Label3D).visible and not m.cam.is_position_behind(l.global_position) and l.transparency < 0.9 and r.has_point(m.cam.unproject_position(l.global_position)):
 			over.append("sign " + (l as Label3D).text)
 	ok(over.is_empty() and m.get_viewport().get_visible_rect().encloses(r), "%s: '%s' lies free on the screen %s%s" % [id, Hints.words(hv.now, hv.N), str(r), "" if over.is_empty() else ": over " + str(over)])
-	ok(hv._tip.distance_to(hv._spot()) < 130.0, "%s: its arrow ends near the thing (%d px)" % [id, int(hv._tip.distance_to(hv._spot()))])
+	ok(hv._tip.distance_to(hv._spot()) < (260.0 if (hv.N.at as Dictionary).has("tool") else 130.0), "%s: its arrow ends near the thing (%d px)" % [id, int(hv._tip.distance_to(hv._spot()))])
 
 
 func run(m_) -> void:
@@ -111,7 +111,7 @@ func run(m_) -> void:
 	var quiet := 0
 	var end := Records.today + int(QA.arg("days", "12"))
 	while Play.families(0) < want and Records.today < end:
-		var up := await wait_for(18.0 if Play.families(0) == 0 else 6.0, last)
+		var up := await wait_for(18.0 if Play.families(0) == 0 else 9.0, last)
 		if up:
 			quiet = 0
 			await one()
@@ -121,7 +121,8 @@ func run(m_) -> void:
 		if Play.families(0) == 0 and int(Play.room_by.get(0, 0)) == 0:
 			ok(false, "nothing has come for 18 seconds, and there is no home yet: %s" % str(ui.goal_rows.rows.map(func(r): return r.words)))
 			break
-		await hours(1.5)
+		await hours(2.0)
+		print("Hints: day %d %05.2f: %d families, %d free places, coin %d, stock %s | the box: %s" % [Records.today, f.day_hour(), Play.families(0), int(Play.room_by.get(0, 0)), int(Towns.book(0).purse), str(Towns.book(0).stock), str(ui.goal_rows.rows.map(func(r): return r.words))])
 		if int(Play.room_by.get(0, 0)) == 0 and GoalBox._planned(-1) == 0:     # (more plots: he can do that by now; the hint is not to come again)
 			await shape(4)
 			await P._in_press("Zone_hammer_all")

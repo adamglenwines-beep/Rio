@@ -235,9 +235,10 @@ func _rects() -> void:
 				if c.mouse_filter == Control.MOUSE_FILTER_STOP:
 					_modal = true
 			elif c is Button or c is Panel or c is PanelContainer or c is Label or c is TextureRect or c is ColorRect:
-				if r.has_area():
+				if r.has_area() and not _busy.any(func(q): return (q as Rect2).encloses(r)):
 					_busy.append(r)
-				continue
+				if c is Button or c is Label:
+					continue
 		stack.append_array(n.get_children())
 	var cam: Camera3D = ui.field.cam
 	var main = ui.field.get_parent()
@@ -282,7 +283,7 @@ func _room() -> bool:
 				5: at = Vector2(thing.position.x - g - s.x, p.y - s.y * 0.5)
 			if w in [0, 1]:
 				at.x = clampf(at.x, free.position.x, free.end.x - s.x)
-				if b != null:                                         # (what stands between a tool and the note, the row over the tool bar: past it, and the arrow points across it)
+				if b != null and not (N.at as Dictionary).has("round"):   # (what stands between a tool and the note, the row over the tool bar: past it, and the arrow points across it)
 					for again in 3:
 						for q: Rect2 in _busy:
 							if q.position.x < at.x + s.x and q.end.x > at.x and not q.encloses(thing):
@@ -298,7 +299,7 @@ func _room() -> bool:
 			var from := _edge_of(r, p)
 			var to := _short_of(from, thing, p)
 			if _busy.any(func(q): return not (q as Rect2).intersects(thing) and _crosses(q, from, to)):   # the arrow over words or a button
-				if b == null or not w in [0, 1]:
+				if b == null or (N.at as Dictionary).has("round") or not w in [0, 1]:
 					continue
 				to = from + (to - from).normalized() * (g - 4.0)      # (the arrow only points, and the gold ring shows the button)
 			_way = w

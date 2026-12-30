@@ -137,7 +137,8 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 	if ids.has("woods") and (ids.woods.go as Dictionary).get("at") is Vector2:
 		out["woods"] = {"step": "spot", "at": {"map": ids.woods.go.at, "up": 1.0}}
 	var picked: bool = f.picker != null and f.picker.visible
-	var at_it := {"step": "card", "at": {"card": "Work"}} if f.tool == "select" and f.picker_box.has_node("HomeCard") else {"step": "busy"}   # (a card is open: on a house's own the work is chosen; else he is at something)
+	var card = f.picker_box.get_node_or_null("HomeCard") if picked and f.tool == "select" else null
+	var at_it := {"step": "card", "at": {"card": "Work"}} if card != null and str(card.side_id) == "" else {"step": "busy"}   # (a card is open: on a house's own the work is chosen; else he is at something)
 	if Play.families(tid) > 0 and not did(f, "work"):
 		var h = _home_for(f, tid, rows)
 		if h != null:
@@ -155,7 +156,7 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 				if WhyGo.maker_of(str(g)) == use:
 					good = str(g)
 			if good != "":
-				out["homes"] = {"step": "busy"} if picked else {"step": "spot", "at": {"map": at, "up": 8.0}, "what": Records.name_of(good), "pic": good} if free else {"step": "tool", "at": {"tool": "use"}, "pic": good}
+				out["homes"] = at_it.merged({"pic": good}) if picked and f.picked is Vector2 and (f.picked as Vector2).distance_to(at) < 0.5 else {"step": "busy"} if picked else {"step": "spot", "at": {"map": at, "up": 8.0}, "what": Records.name_of(good), "pic": good} if free else {"step": "tool", "at": {"tool": "use"}, "pic": good}
 	_later(f, tid, rows, picked, free, out)
 	return out
 
