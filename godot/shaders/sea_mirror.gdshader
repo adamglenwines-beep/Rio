@@ -54,6 +54,8 @@ uniform float mir_side = 0.006;
 uniform float mir_blur = 0.12;
 uniform float mir_streak = 0.008;
 uniform float mir_fine = 0.4;
+uniform float mir_steps = 14.0;
+uniform float mir_least = 0.012;
 uniform float mir_lamps = 3.0;
 uniform float mir_lamp_from = 0.5;
 uniform float mir_lamp_long = 0.05;
@@ -65,7 +67,6 @@ vec3 lamp(vec2 at) {
 	return c * min(max(most - mir_lamp_from, 0.0), 2.0) / max(most, 0.001);
 }
 
-const int STEPS = 20;
 const int CLOSER = 5;
 
 varying vec3 wpos;
@@ -81,7 +82,7 @@ void fragment() {
 	// as much as calm water mirrors from this side (Fresnel)
 	float real = min((0.02 + 0.98 * pow(1.0 - clamp(to_eye.y, 0.0, 1.0), 5.0)) * mir_strength, 1.0);
 	float there = mir_whole * (1.0 - smoothstep(mir_reach.x, mir_reach.y, away));
-	if (there * real < 0.003) {
+	if (there * real < mir_least) {
 		discard;
 	}
 	vec2 uv = wpos.xz;
@@ -89,7 +90,7 @@ void fragment() {
 	vec2 suv = (spot.xy - shore_rect.xy) * shore_rect.zw;
 	float sd = spot.z > 0.5 ? textureLod(shore_tex, suv, 0.0).r : 1000.0;
 	there *= 1.0 - smoothstep(mir_land.x, mir_land.y, sd);
-	if (there * real < 0.003) {
+	if (there * real < mir_least) {
 		discard;
 	}
 	float comes = textureLod(shore_waves, suv, 0.0).g;
@@ -139,8 +140,9 @@ void fragment() {
 	vec2 beside = vec2(-1.0);                         // the last thing seen before the look went behind something
 	float t_beside = 0.0;
 	int tries = 0;
-	for (int i = 1; i <= STEPS; i++) {
-		float f = float(i) / float(STEPS);
+	int steps = int(mir_steps);
+	for (int i = 1; i <= steps; i++) {
+		float f = float(i) / float(steps);
 		float u = u_end * f * (0.35 + 0.65 * f);
 		float t = u * c0.w / (1.0 - u * dc.w);
 		vec4 c = c0 + dc * t;
