@@ -75,6 +75,7 @@ func numbers() -> void:
 	mat.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	mat.set_shader_parameter("grain", float(L.grain))
 	mat.set_shader_parameter("far", float(L.far))
+	mat.set_shader_parameter("haze", float(L.haze))
 	mat.set_shader_parameter("size", Vector4(L.grain_metres[0], L.grain_metres[1], L.wave, L.wave_metres))
 	_safe = INF
 	for k in 48:

@@ -17,5 +17,5 @@ float fog_at(vec2 p) {
 
 // nothing can be seen here, nor so far round it as the cover's edge swings
 bool fog_all(vec2 p) {
-	return min(min(fog_at(p + vec2(20.0, 20.0)), fog_at(p - vec2(20.0, 20.0))), min(fog_at(p + vec2(-20.0, 20.0)), fog_at(p + vec2(20.0, -20.0)))) > 0.998;
+	return min(min(fog_at(p + vec2(34.0, 34.0)), fog_at(p - vec2(34.0, 34.0))), min(fog_at(p + vec2(-34.0, 34.0)), fog_at(p + vec2(34.0, -34.0)))) > 0.998;
 }

@@ -10,6 +10,7 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 tone = vec3(0.25);
 uniform vec3 horizon = vec3(0.5);
 uniform float far = 2400.0;
+uniform float haze = 0.35;
 uniform float grain = 0.05;
 uniform vec4 size = vec4(420.0, 97.0, 13.0, 150.0);      // metres of the two copies of the grain; how far the edge swings, and how long such a swing is
 
@@ -33,14 +34,14 @@ void fragment() {
 	if (p.y < 0.0 || sky) {
 		p = s;
 	}
-	vec2 bent = (texture(noise_tex, p.xz / size.w).rg - 0.48) * 6.0 * size.z;
+	vec2 bent = (textureLod(noise_tex, p.xz / size.w, 4.5).rg - 0.48) * 6.0 * size.z;      // (the picture's coarse shapes only: a calm line, not a torn one)
 	float c = fog_at(p.xz + bent);
 	if (c < 0.004) {
 		discard;
 	}
-	float a = texture(noise_tex, s.xz / size.x).r - 0.48;
-	float b = texture(noise_tex, s.zx / size.y).g - 0.48;
+	float a = texture(noise_tex, s.xz / size.x, 2.0).r - 0.48;
+	float b = texture(noise_tex, s.zx / size.y, 2.0).g - 0.48;
 	vec3 t = tone * (1.0 + (a * 0.65 + b * 0.35) * 6.0 * grain);
-	ALBEDO = down >= 1e5 ? horizon : mix(t, horizon, 1.0 - exp(-length(s - from) / far));
+	ALBEDO = mix(t, horizon, haze * (1.0 - exp(-length(s - from) / far)));
 	ALPHA = c;
 }

@@ -2,7 +2,7 @@ extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## FOG1: the cover over the unknown sea from fixed places, a boat going out into it, an island opening, and the charts.
 ##   ... -- --play --plotdraw --askplots [--qasave=<slot>] --qa=res://tests/qa/fog_look.gd --out=<dir> [--parts=views,boat,chart] [--tag=new_] [--fresh] [--hours=10.5]
-## --fresh: only the home island is known (else what the save knows). What the camera looks at (x east, z south), yaw (270 = it stands to the west), pitch, distance, hour.
+## --fresh: only the home island is known (else what the save knows), and --known=<islands>. What the camera looks at (x east, z south), yaw (270 = it stands to the west), pitch, distance, hour.
 const VIEWS := [
 	["harbour", Vector3(110, 2, -54), 262.0, -24.0, 190.0, 10.5],
 	["low", Vector3(150, 2, -54), 262.0, -8.0, 110.0, 10.5],
@@ -27,8 +27,10 @@ func shot(nm: String, n := 5) -> void:
 
 
 func frames(n: int) -> void:
+	m.get_viewport().disable_3d = true                         # (nothing is painted while it waits: a whole frame takes seconds without a card)
 	for i in n:
 		await m.get_tree().process_frame
+	m.get_viewport().disable_3d = false
 
 
 func run(main_) -> void:
@@ -41,6 +43,11 @@ func run(main_) -> void:
 		Chart.reset(str(Island.isles[0].name))
 		if has:
 			load("res://scripts/unknown_sea.gd").reset()
+		if QA.arg("known") != "":
+			for k in QA.arg("known").split(","):
+				Chart.seen[k] = true
+			load("res://scripts/unknown_sea.gd").from_save(null)
+	print("QA fog: begins")
 	QA.prep(m, 10.5)
 	await frames(40)
 	if "views" in parts:
