@@ -71,7 +71,7 @@ static func plan(f, P: Dictionary) -> void:
 				busy.append([float(F.sets.t) - before(F.sets.ahead) - 1.0, done_at(F.sets) + 0.2])
 			F["acts"] = []
 			F["eyes"] = -1
-			all.append([F, Feast.there(G, F, speed) + 1.5, float(G.t1) - 0.8, busy, gi])
+			all.append([F, float(G.t0) + (float(G.way.len) + float(F.behind)) / speed + 1.5, float(G.t1) - 0.8, busy, gi])
 	_sitters(f, P, all)
 	_points(P, all)
 	for who in all:                                            # nobody stands or sits like the next one
@@ -268,9 +268,6 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	var face: Vector2 = F.face if r.out <= 0.0 else (F.face as Vector2).slerp(F.out, r.out)
 	if eyes != Vector2.INF:
 		v = clampf(rad_to_deg(_turn(face, eyes - (F.at as Vector2))) / HEAD, -0.9, 0.9)
-	for q in F.get("passes", []):                              # (somebody at work goes by, close to them)
-		if t > float(q[0]) - 1.8 and t < float(q[0]) + 1.6:
-			v = lerpf(v, clampf(rad_to_deg(_turn(face, (q[1] as Vector2) - (F.at as Vector2))) / HEAD, -0.9, 0.9), _soft(float(q[0]) - 1.8, float(q[0]) - 0.7, t) * (1.0 - _soft(float(q[0]) + 0.4, float(q[0]) + 1.6, t)) * 0.8)
 	for q in F.acts:
 		if t < float(q.a):
 			break
