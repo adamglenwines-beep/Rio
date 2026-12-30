@@ -2,7 +2,7 @@ extends SceneTree
 ## RINGS1 (30 Dec 2026): what is marked close by with which tool in hand (data/map_layers.json marked, scripts/map_layers.gd). Fish never; Functions the resource spots; a tool that needs one kind that one; the rest nothing.
 ##   godot --headless --path godot -s tests/marks_needed_test.gd
 
-const KINDS := ["stone", "woods", "fishing", "vines", "shellfish", "lemons", "fibre", "clay", "olives", "anchovies", "salt", "spring"]
+const KINDS := ["stone", "woods", "fishing", "vines", "shellfish", "lemons", "fibre", "clay", "olives", "anchovies", "salt", "spring", "goats"]
 var checks := 0
 var fails := 0
 
