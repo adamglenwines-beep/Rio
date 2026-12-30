@@ -12,6 +12,7 @@ var _root: Node3D = null
 var _floors := {}                           # what one is made of -> its node
 var _known := {}                            # what its edges were found by -> its edges
 var _tiles := {}                            # the piece of ground -> [what stands there, its node]
+var _ahead := {}                            # YARD1: made ahead of draw(), a little in each picture: what a floor is made of -> its node (not seen yet)
 
 static var _pieces := {}                    # a thing in one colouring -> [[mesh with its materials, its place in the thing], ...]
 static var _soil: StandardMaterial3D = null
@@ -28,9 +29,40 @@ func clear() -> void:
 	_floors = {}
 	_known = {}
 	_tiles = {}
+	_ahead = {}
 
 
 # ------------------------------------------------------------------ what stands
+
+## YARD1: the ground of a building's plot has some hundred metres of dry-stone wall, stone by stone: that is laid here, a little in each picture, before draw() puts it in place.
+func ahead() -> void:
+	if _root == null or not is_instance_valid(_root) or not Fills.made.any(func(m): return m.has("of")):
+		return
+	StoneWall.ready()
+	LaneStone.ready()
+	var me := f.pace.begin("plots of buildings")
+	for m in Fills.made.duplicate():
+		if not m.has("of"):
+			continue
+		var by := _by(m)
+		if not _known.has(by):
+			var edges = await _edges(m, me)
+			if edges == null:
+				return
+			_known[by] = edges
+		var key := _key(m, _known[by])
+		if _floors.has(key) or _ahead.has(key):
+			continue
+		var node = await _floor(m, _known[by], me)
+		if node == null:
+			return
+		(node as Node3D).visible = false
+		_ahead[key] = node
+
+
+func _key(m: Dictionary, edges: Array) -> int:
+	return hash([m.at, m.fill, m.get("base", 0), m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
+
 
 ## soon = straight after a click, before the ground itself is drawn anew: the floor of one taken away stays until then (there would be a hole), what stood on it goes at once.
 func draw(soon := false) -> void:
@@ -50,20 +82,29 @@ func draw(soon := false) -> void:
 		if (m.floors as Array).is_empty() and not m.has("base"):
 			continue
 		var by := _by(m) if not (m.floors as Array).is_empty() else hash(m.base)
-		seen[by] = _known[by] if _known.has(by) else (_edges(m) if not (m.floors as Array).is_empty() else [])
-		var edges: Array = seen[by]
-		var key := hash([m.at, m.fill, m.get("base", 0), m.floors, m.steps, m.rows, edges, StoneWall.style, LaneStone.plants.size()])
+		var edges := []
+		if not (soon and m.has("of") and not _known.has(by)):      # (YARD1: straight after the click only its paving and what stands there; its walls come with the redraw)
+			seen[by] = _known[by] if _known.has(by) else (_edges.call(m) if not (m.floors as Array).is_empty() else [])
+			edges = seen[by]
+		var key := _key(m, edges)
 		if _floors.has(key):
 			keep[key] = _floors[key]
 			_floors.erase(key)
+		elif _ahead.has(key):
+			keep[key] = _ahead[key]
+			(keep[key] as Node3D).visible = true
+			_ahead.erase(key)
 		else:
-			keep[key] = _floor(m, edges)
+			keep[key] = _floor.call(m, edges)
 	for key in _floors:
 		var at: Vector2 = _floors[key].get_meta("at")
 		if soon and not all.any(func(m): return (m.at as Vector2).distance_to(at) < 0.5):
 			keep[key] = _floors[key]
 			continue
 		(_floors[key] as Node).queue_free()
+	for key in _ahead:
+		(_ahead[key] as Node).queue_free()
+	_ahead = {}
 	_floors = keep
 	_known = seen
 	_things()
@@ -89,7 +130,8 @@ func _by(m: Dictionary) -> int:
 
 
 ## The edges of its floors: [[a, b, the ground outside at a, at b, which floor, what: 0 nothing, 1 = a wall down, 2 = a low wall that holds what is higher], ...]
-func _edges(m: Dictionary) -> Array:
+## me: a little in each picture (Pace's number for this job; null: not wanted any more); else in one go, asked with .call().
+func _edges(m: Dictionary, me := -1):
 	var G: Dictionary = Fills.cfg.ground
 	var out := []
 	var walls := []                                              # (what holds the ground there already: houses, buildings, yards)
@@ -115,6 +157,8 @@ func _edges(m: Dictionary) -> Array:
 		var y := float(m.floors[k].y)
 		var cw := -1.0 if Geometry2D.is_polygon_clockwise(P) else 1.0
 		for i in P.size():
+			if me >= 0 and f.pace.over() and await f.pace.gone("plots of buildings", me):
+				return null
 			var a := P[i]
 			var b := P[(i + 1) % P.size()]
 			var l := a.distance_to(b)
@@ -161,7 +205,8 @@ func _ground(m: Dictionary, p: Vector2, o: Vector2, lane: bool) -> float:
 	return PlotField.height(q.x, q.y)
 
 
-func _floor(m: Dictionary, edges: Array) -> Node3D:
+## (me: as in _edges)
+func _floor(m: Dictionary, edges: Array, me := -1):
 	var hold := Node3D.new()
 	hold.name = "Gap"
 	hold.set_meta("at", m.at)
@@ -171,8 +216,9 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 	var off := Vector3(m.at.x, float(laid[0].y), m.at.y)
 	hold.position = off
 	_root.add_child(hold)
-	var cobbles := str(F.floor) == "cobbles"
+	hold.visible = me < 0
 	for fl in laid:
+		var cobbles := str(fl.get("mat", F.floor)) == "cobbles"      # (YARD1: each floor of a building's plot has its own)
 		_surface(hold, fl.poly, float(fl.y), off, f._floor_mat(3, true, "cobbles", false, {"at": m.at}) if cobbles else SoftFoot.yard_material(), cobbles)
 	var tint := StoneWall.tint(Origins.colour(Origins.of_island(f.isle_name(m.at))))
 	var sw := StoneWall.new(hash([snappedf(m.at.x, 0.01), snappedf(m.at.y, 0.01), "gap"]))
@@ -182,6 +228,9 @@ func _floor(m: Dictionary, edges: Array) -> Node3D:
 	var dark := StoneWall.backing()
 	var i := 0
 	while i < edges.size():
+		if me >= 0 and f.pace.over() and await f.pace.gone("plots of buildings", me):
+			hold.queue_free()
+			return null
 		var what: int = edges[i][5]
 		var j := i
 		while j + 1 < edges.size() and edges[j + 1][5] == what and edges[j + 1][4] == edges[i][4] and (edges[j + 1][0] as Vector2).distance_to(edges[j][1]) < 0.01:

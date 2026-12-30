@@ -572,6 +572,15 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   also when a well reaches them later (Adam, 30 Dec); new ones come up only where no well reaches. With plots in hand the ground
   no well reaches is grey with lines; with a cistern in hand green = homes can come, yellow = too far from the market. A
   cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
+- **A placed building on a plot of four corners (YARD1, Adam, 30 Dec 2026; three to try).** "Exactly like Manor Lords, with
+  size affecting what gets into the plot (no 2nd house though, just decorations)." For the chapel, the store house and a country
+  cottage with a cistern of its own there are two ways to build: the building only, as before, or four clicks round a piece of
+  ground. The building does and costs the same; the ground round it is levelled in terraces with steps, walled, and furnished: a
+  churchyard with cypresses, a working yard, a kitchen garden with basil in the row nearest the house and fruit trees above it.
+  A larger plot gets more, and costs a little coin and stone for each square metre. **For looks only:** no second house, no
+  goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
+  `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
+  follow, or not, once Adam has tried these three.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road
@@ -884,6 +893,11 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
   it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
   missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
+- **Every new town begins with a small store: 8 stone and 12 wood** (START1, 30 Dec 2026). The first town simply has it. A later town gets it from the old
+  one, with the well's stone, the same way and at the same pace, by lane or by boat: founding takes 16 stone, 12 wood and 50 coin in all (more stone
+  on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
+  brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
+  The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -931,11 +945,8 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
-- **Three more home grounds: Vernazza, Manarola and Riomaggiore** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, in Capraia's
-  place; the other three islands stay round it. It is chosen in the Menu ("New game on"); a new game otherwise stays Capraia. Vernazza and Manarola have their real size,
-  Riomaggiore is shrunk to 70% each way. The back is made up. `tools/island/VERNAZZA.md`.
-- **On those three the ground itself is the limit** (Adam, 30 Dec): small towns, where the player chooses his buildings with care. The shores differ on purpose: many boats can be drawn up
-  at Vernazza, two or three at Manarola, one or two at Riomaggiore. Flat ground is not widened to be kind.
+- **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
+  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

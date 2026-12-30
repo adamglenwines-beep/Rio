@@ -529,6 +529,9 @@ func _do(s: Dictionary) -> String:
 			if lv_stone > 0:
 				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
 				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
+			for g in Founding.store():                              # START1: and the new town's first store
+				if int(Founding.store()[g]) > 0:
+					cargo[g] = int(cargo.get(g, 0)) + int(Founding.store()[g])
 			var need := Voyages.coin_needed(cargo) + int(s.get("purse_left", 0))   # (UI6: a new town's well costs nothing)
 			if int(b.purse) < need:
 				return "waiting for %d coin in %s to load the boat (purse %d)" % [need, str(b.name), int(b.purse)]
@@ -1316,10 +1319,10 @@ func _report(ms: int, plan_done: bool) -> bool:
 			print("Fresh start: 4 stone a short hop along the shore (150 m): %s" % Haul.words(hl, hs))
 			var hop_ok: bool = Haul.cheaper(hl, hs) == "land"
 			print("Fresh start: the short hop is cheaper by land: %s" % ("yes" if hop_ok else "NO"))
-			ok = ok and (hop_ok or bool(cfg.get("all_cliffs", false)))   # (CT2: over a ridge even a short hop is quicker by sea)
+			ok = ok and hop_ok
 		else:
 			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
-			ok = ok and bool(cfg.get("all_cliffs", false))         # (CT2: a land that has none)
+			ok = false
 	if Haul.docks_on:                                          # X1: the dockhouse and what it saves on a full boat of stone
 		var lv0: int = field.dockhouse_level(int(towns[0]))
 		var tb := Haul.by_sea(hold, 400.0, hold, true, true, 0, 0, "stone")

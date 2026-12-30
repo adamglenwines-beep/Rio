@@ -502,7 +502,7 @@ func springs() -> Array:
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
-	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0)
+	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0 and not m.has("of"))
 	if near.is_empty():
 		return _place_service(kind, at, take_plots, dry)
 	gaps().lift(near)                                         # N14, N15: a filled gap gives way to a building: the ground is asked about as if it were not filled
@@ -811,6 +811,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
+	if not own_plots().giving.is_empty():                     # YARD1: with its plot of four corners
+		placed["own_plot"] = own_plots().giving
 	if level > 1:                                             # PL1
 		placed["level"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
@@ -856,6 +858,9 @@ func _update_ghost() -> void:
 		return
 	if Towns.is_piazzetta(place_kind) or place_kind in ["pier", "breakwall", "quay"]:   # B1, H1, L4, Q1: drawn, not placed: it has no ghost
 		_ghost = {}
+		return
+	if own_plots().on():                                      # YARD1
+		own_plots().hover()
 		return
 	var spot := place_spot(place_kind, _hover)
 	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
@@ -1047,6 +1052,8 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
 		if services[i].has("pools"):                             # O14: anywhere on them
 			d = 2.8 if SaltPans.covers(services[i], at) else 9.0
+		if services[i].has("own_plot") and Geometry2D.is_point_in_polygon(at, services[i].own_plot.poly):   # YARD1: anywhere on its plot
+			d = minf(d, 2.7)
 		if d < bd:
 			bd = d
 			best = i
@@ -1078,6 +1085,8 @@ func cannot_remove(i: int) -> String:
 		return breakwalls().holds(gone)
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
 		return str(Quay.cfg.words.stands) % quays().holds(gone)
+	if gone.has("own_plot") and cottages_of(gone).any(func(h): return int(Play.homes.get(str(h.pid), 0)) > 0):   # YARD1: the cottage stands on its plot
+		return own_plots().OwnPlot.words("family")
 	return ""
 
 
@@ -1140,9 +1149,11 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
 		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
+		Stock.put(fb, "wood", int(gone.site.get("wood", 0)), "back")   # START1
+		Records.note(int(fb.id), "wood", "back", int(gone.site.get("wood", 0)))
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
-		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
+		# (START1: no share of the well's price: a later town's well costs nothing, so 15 coin came out of nowhere here)
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
@@ -1177,6 +1188,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	LastActs.did("deleted: " + str(gone.kind), gone.at)
 	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
+	if gone.has("own_plot"):                                  # YARD1: its ground goes with it
+		own_plots().gone(gone)
 	if str(gone.kind) == "quay":
 		quays().forget()
 		quays_changed()

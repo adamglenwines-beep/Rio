@@ -288,25 +288,13 @@ func _top_bar() -> void:
 	add_child(menu)
 	var mb := VBoxContainer.new()
 	menu.add_child(mb)
-	var lands := Lands.all()
-	var nl := style_label(Label.new(), "quiet")              # CT2: a new game: one button for each land, in a row; the frame is on the land the game stands on now
-	nl.text = str(Lands.cfg.words)
-	nl.name = "NewGameWords"
-	mb.add_child(nl)
-	var ng := GridContainer.new()
-	ng.name = "NewGames"
-	ng.columns = 4
-	mb.add_child(ng)
-	for L in lands:
-		var nb := _button(ng, str(L[1]), str(L[2]), func():
+	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
+		menu.visible = false
+		ask_new_game()).name = "NewGame"
+	for L in Lands.others():                                 # CT1: the same on another land
+		_button(mb, str(L[1]), str(L[2]), func():
 			menu.visible = false
-			if bool(L[3]):
-				ask_new_game()
-			else:                                                # CT1: the same on another land
-				_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0]))))
-		nb.name = "NewGame" if bool(L[3]) else "NewGame_" + str(L[0])
-		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		style_button(nb, bool(L[3]))
+			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -722,7 +710,8 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
 	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
-	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	var site := Founding.needs()                               # (START1: with the new town's first store)
+	var bits := [["stone", int(site.stone), int(held.get("stone", 0))], ["wood", int(site.wood), int(held.get("wood", 0))], ["coin", int(site.coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
 	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
@@ -1137,7 +1126,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.own_plots().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1352,7 +1341,8 @@ func _fill_strip() -> void:
 			DecorBar.tab(self)                                       # DECO1
 			if t == "decor":
 				DecorBar.cards(self)
-			elif not cards_open:                                     # PL1
+			elif not cards_open:                                     # YARD1, PL1
+				field.own_plots().buttons(strip_cards)
 				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it

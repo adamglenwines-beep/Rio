@@ -1,5 +1,7 @@
-AT='/home/user/wt/twotowns'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-twotowns'
-LIMIT=1800
+AT='/home/user/wt/start1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/h/pcfar.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/pcfar.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/store-581-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-store-581'
+export J='4'
