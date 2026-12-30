@@ -83,3 +83,43 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - In that one game Porto Vecchio's stone went from 56 to 107 on the day the limit of 60 was set, and camp stone was still added over the limit for 6 days. This job changes nothing there, but why it happens was not looked into.
 
 **Left:** nothing of HEATHEN1 itself. Not looked at: his window of 1920 x 1061. Not timed; it only leaves things out.
+
+## WINTER1 · done, 31 Dec 2026 (built on HEATHEN1 above; `godot-v1` had nothing newer than v1.600)
+
+**What it does**
+- The sun sets at **16:30 all winter** and at **19:30 all summer**. In spring and autumn it glides between the two, 36 minutes a week: 17:06, 17:42, 18:18, 18:54, and back. It was 18:00 all year.
+- Only the light goes by it. Door lamps, windows, stars, gulls, crickets and cicadas follow it. Working hours, walking, spoiling and every other number stay with the clock.
+- **Boats that wait for daylight (LH1)** wait from the real dusk on: earlier in winter, later in summer.
+- **Test tools, Look: the button "Dusk"**: by season (it names today's sunset), as in winter, as in summer, always the same (as before). It works at once and is not kept for the next start. Start word: `--daylight=winter`.
+
+**The two things the plan said to look at first**
+- **Light sliders, F2 and the touches of the hour** (LIGHT1, LIGHT3): they go by the sun, not by the clock. The morning, noon and late light come when the sun stands where Adam set them. No number of his has changed. Two hints lost their clock time.
+- **LIGHT2's map of light:** it reads the same hour of the light.
+
+**Where:** `godot/scripts/day_length.gd` (`light`, `clock`, `window`, `dark_from`), numbers `godot/data/day_length.json`. `main.gd` has `light_h` beside `time_h`: the hour whose light there is. `LieOff.dark`, `TownWindow.hour_on`.
+
+**Checked in Godot 4.8 on this PC**
+- New rule test `day_length_test`: 89 checks. 45 more rule tests pass too, all that this can reach among them. One line of `town_window_test` was changed: a window chosen in the evening is now due when the light is the same. The other rule tests were not run.
+- `tests/qa/day_length.gd`, new, in the town of 128 families (save `faith`):
+  - by real clicks in a real window: the button's four states, with the game paused; nothing of the town changes;
+  - a winter's and a summer's evening played: the lamps come on at 16:18 and 19:11, the windows one by one after them, the light never jumps, and people still carry after five;
+  - 11 boats on routes: 9 wait in winter, 7 with the old dusk, 5 in summer, and it is always exactly those that would be home after dark. In the morning all are in;
+  - the evening of lights on the water, in summer's third week: the lanterns are lit at sunset, the lights on the water still come in full dark.
+- `tests/qa/light_sliders.gd`, with real mouse and keys: 156 checks, 0 wrong (its hours are now those of the light). `tests/qa/test_tools.gd --only=Dusk`: passes.
+- `tests/qa/light_house.gd` in winter: two nights pass, one of them saved and loaded while the boats lie there (no jump, no two boats in each other, nobody in before first light). Its last two nights, with a lighthouse built, were cut off by the time limit of ten minutes.
+- Picture: `docs/progress/winter1-2026-12-31/winter-before-summer.jpg`, the same view at four hours.
+
+**Claude's picks, easy to change**
+- **Mornings stay at 6:00 all year.** The plan speaks of getting dark, and the working day begins at 6:00: a dark winter morning would have them begin at night.
+- Spring and autumn glide week by week. A new game begins in spring, so in its first week the sun sets at 17:06.
+- People go to bed at the usual hour, so in summer the windows are lit for a shorter time.
+- **The town's window** (one picture a season) is taken in the light it was chosen in, not at the same minute of the clock. Otherwise a view chosen late in a summer's day would be night in winter. `claude/one-window.md` is changed to say so.
+- The town book's drawings are never made in the dark.
+
+**What got a little worse:** in winter people work for an hour and a half in the dark, from 16:30 to 18:00. That is what "working hours stay" means, but one sees less of them. More boats wait outside in winter towns without a lighthouse.
+
+**What I would tune next:** lanterns in the hands of those who carry after dark in winter.
+
+**For the next job on this PC:** `pictures_test` fails while the `.import` files are as Godot rewrote them here; put them back first (above), then it passes. `save_safe_test` needs 3 minutes.
+
+**Left:** nothing of WINTER1 itself. Not looked at: his window of 1920 x 1061. The cost was not timed: it is a few sums a picture, no new light and nothing new drawn. `docs/code-index.md` was not made anew (no Python here).

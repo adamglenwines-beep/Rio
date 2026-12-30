@@ -761,7 +761,10 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
   (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
   slower; nothing is skipped.
-- **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
+- **A sunrise is a week; four are a month, and a month is a season** (the top bar names it).
+- **Dark earlier in winter, later in summer (WINTER1, 31 Dec 2026).** The sun sets at 16:30 all winter and at 19:30 all summer; in spring and autumn it glides from one to the other, 36 minutes a week. Mornings stay. Only the
+  light goes by it (lamps, windows, gulls and insects with it) and LH1's boats, which wait from the real dusk on. Working hours, spoiling and every other number stay with the clock, or winter would punish twice.
+  Rules `scripts/day_length.gd`, numbers `data/day_length.json`.
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
 - **Light at night (v1.383):** the lamp beside a house door lights the wall and the paving round it from dusk to dawn, and the lime kiln's fire does the same. Lit windows only glow. The rock of every
@@ -802,7 +805,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
-- **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light. A free grown-up keeps the light, at night only.
+- **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light (dusk is the season's: WINTER1). A free grown-up keeps the light, at night only.
 - **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
   whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
   the town's buildings of that kind, one after another. While one is in hand, thin green arrows go to the nearest five others of its kind in that town (`place_help.gd`).
@@ -846,7 +849,7 @@ Each town has a small book that writes itself: the first family, the first boat,
 - Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
 
 ## The town's window (WINDOW1, 30 Dec 2026)
-The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, at the same hour. Leafing through them, the frame stands still and only the town changes; below
+The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, in the same light (WINTER1: in winter that is earlier on the clock). Leafing through them, the frame stands still and only the town changes; below
 stand the season and the year, nothing else. It never announces itself, counts nothing and changes no rule. What it wants to be and how it is made: `claude/one-window.md`.
 
 ## One person's day (DAY1, 29 Dec 2026)
@@ -1153,7 +1156,7 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
   there, loose flat stones on slopes; yards are earth and fine gravel. Drawing only, close by; from 100 m only a soft shade. Nothing on a quay. Rules
   `godot/scripts/soft_foot.gd`, numbers `godot/data/soft_foot.json`.
-- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
+- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one with the dark (from about half past five when the sun sets at 18:00), go out at bedtime, some never light, fishing
   families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
   Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
 - **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**

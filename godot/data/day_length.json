@@ -4,7 +4,7 @@
  "mode_about": "seasons = as below; winter, summer = every day as in that season; same = the sun sets at 18:00 all year, as before. The button in Test tools, Look, goes through them; it is not kept. Start word: --daylight=<mode>.",
  "hours": {"Summer": 1.5, "Winter": -1.5},
  "hours_about": "So many hours later (or earlier: minus) it gets dark than at 18:00, all through that season. The seasons that are not named lie between their two neighbours and glide from one to the other, a little each week. Mornings stay: the day begins at 6:00 all year. Sensible: up to 2.",
- "bed": 20.5,
+ "bed": 21.0,
  "bed_about": "The windows' lamps come on with the dark; from this hour on they go by the clock again, as people go to bed when they always do.",
  "words": {
   "button": "Dusk",

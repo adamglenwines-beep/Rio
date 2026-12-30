@@ -88,11 +88,11 @@ static func clock(light_hour: float, day := -1) -> float:
 static func window(hour: float, day := -1) -> float:
 	var off := evening(day)
 	var h := _from_six(hour)
-	var bed := float(cfg.bed)
-	if off == 0.0 or h <= NOON or h >= bed:
-		return hour
 	var from := SET - 1.0                                      # between these two they are lit: with the dark, one by one as ever
 	var to := SET + 0.9
+	var bed := maxf(float(cfg.bed), to + off + 0.3)            # (so late a dusk that they would be lit after it: 0.3 hours for the rest)
+	if off == 0.0 or h <= NOON or h >= bed:
+		return hour
 	if h <= from + off:
 		h = remap(h, NOON, from + off, NOON, from)
 	elif h <= to + off:

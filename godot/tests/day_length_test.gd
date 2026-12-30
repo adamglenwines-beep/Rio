@@ -58,7 +58,7 @@ func _init() -> void:
 	for d in [6, 14, 2]:
 		var off: float = DayLength.evening(d)
 		ok(near(DayLength.window(17.5 + off, d), 17.5) and near(DayLength.window(18.7 + off, d), 18.7), "week %d: they are lit with the dark" % d)
-		ok(range(0, 60).all(func(i): return DayLength.window(20.5 + i * 0.1, d) == 20.5 + i * 0.1) and DayLength.window(5.2, d) == 5.2, "week %d: put out, and lit in the morning, by the clock" % d)
+		ok(range(0, 60).all(func(i): return DayLength.window(21.0 + i * 0.1, d) == 21.0 + i * 0.1) and DayLength.window(5.2, d) == 5.2, "week %d: put out, and lit in the morning, by the clock" % d)
 		var last := 0.0
 		var fine := true
 		for i in range(0, 2400):
@@ -66,6 +66,18 @@ func _init() -> void:
 			fine = fine and h > last
 			last = h
 		ok(fine, "week %d: never backwards" % d)
+	var hours: Dictionary = DayLength.cfg.hours.duplicate()    # the guide says: up to 2
+	DayLength.cfg.hours = {"Summer": 2.0, "Winter": -2.0}
+	DayLength._kept = []
+	var was := 0.0
+	var on := true
+	for i in range(0, 2400):
+		var h := DayLength.window(6.0 + i * 0.01, 6)
+		on = on and h > was and (was == 0.0 or h - was < 0.1)
+		was = h
+	ok(on and near(DayLength.window(20.7, 6), 18.7), "two hours later: still no jump")
+	DayLength.cfg.hours = hours
+	DayLength._kept = []
 	# ---- LH1: the boats that wait for daylight
 	LieOff.ready()
 	Lighthouse.reset()
