@@ -833,16 +833,6 @@ func _fill_service_popup(s: Dictionary) -> void:
 				raise_boatyard(s)
 				_fill_service_popup(s)))
 			bb.name = "RaiseBoatyard"
-	if s.kind == "lighthouse" and not s.has("site"):           # LH1: is it lit, and by whom
-		LighthouseView.ready()
-		var K := Lighthouse.keeper(self, s)
-		var W: Dictionary = LighthouseView.cfg.card
-		body.text = str(W.lit if not K.is_empty() else W.out)
-		var kr := CardKit.row(picker_box, 10)
-		kr.name = "Keeper"
-		CardKit.picture(kr, CardKit.mark("light", "gold" if not K.is_empty() else "quiet", 44), 44)
-		CardKit.picture(kr, "families", 40, 1.0 if not K.is_empty() else 0.4)
-		CardKit.label(kr, str(W.keeper) % HomeFacts.surname(house_id(K), HomeFacts.first_floor(self, house_id(K))) if not K.is_empty() else str(W.nobody), 20, "800", "ink" if not K.is_empty() else "bad")
 	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
 		var lsaid := GameUI.style_label(Label.new(), "text")
 		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")
