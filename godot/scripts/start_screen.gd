@@ -279,6 +279,18 @@ static func mark_of(h: Node, row: String, c: Dictionary, px: int) -> void:
 				p.draw_set_transform(Vector2.ZERO)
 				var w := px * 0.92
 				p.draw_texture_rect(CardKit.pic("well"), Rect2(mid.x - w * 0.5, mid.y - w * 0.86, w, w), false))
+		"faith":                                                    # HEATHEN1: the shrine, or the shrine struck out
+			var p := Control.new()
+			p.custom_minimum_size = Vector2.ONE * px * 1.2
+			p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			h.add_child(p)
+			var none := str(c.key) == "none"
+			p.draw.connect(func():
+				p.draw_texture_rect(CardKit.pic("shrine"), Rect2(Vector2.ZERO, p.size), false, Color(1, 1, 1, 0.55) if none else Color.WHITE)
+				if none:
+					for w in [[Color(0, 0, 0, 0.55), 0.17], [CardKit.col("bad"), 0.10]]:
+						p.draw_line(p.size * 0.10, p.size * 0.90, w[0], px * float(w[1]), true))
 
 
 ## The Menu's line on this game: its land, its card, and what was chosen where that is no card.

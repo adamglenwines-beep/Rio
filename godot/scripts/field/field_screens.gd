@@ -778,7 +778,7 @@ func stone_lines() -> String:
 		t += "\nChoose Functions and make a house near a stone spot a quarry family."
 	if (trade.get("stores", []) as Array).is_empty():
 		t += "\nWith no store house the town keeps only a heap of %d." % int(Trades.cfg.stores.loose_stone)
-	t += "\nStone is needed for the chapel and for founding another town. Each town has its own stock."
+	t += "\nStone is needed for " + ("bigger homes" if GameStart.heathens() else "the chapel") + " and for founding another town. Each town has its own stock."
 	return t
 
 
@@ -883,7 +883,7 @@ func approval_facts(tid: int) -> Dictionary:
 			continue
 		step = maxi(step, 3 if str(s.kind) in ["church", "church_rustic"] else (2 if str(s.kind) == "chapel" else (1 if str(s.kind) == "shrine" else 0)))
 	var b := Towns.book(tid)
-	return {"families": n, "wealth": float(sum.get("wealth", 0.0)), "foods": foods, "faith_step": step,
+	return {"families": n, "wealth": float(sum.get("wealth", 0.0)), "foods": foods, "faith_step": -1 if GameStart.heathens() else step,
 		"osteria": int(w.get("goods", {}).get("wine", {}).get("sold", 0)) > 0, "waiting": int(Play.waiting_by.get(tid, 0)),
 		"broke": int(b.purse) == 0 and int(b.last_upkeep) > int(b.last_rent) and int(b.rent_days) > 0}
 
@@ -1203,7 +1203,7 @@ func _ui() -> void:
 			place_kind = order[(order.find(place_kind) + 1) % order.size()]
 		set_tool("place"))
 	reach_btn = _button(box, " Reach: %s " % reach_view, "v1.53: shows over each house which needs have a service in reach of its door, walking along the lanes (climbing counts extra): blue water, orange food, brown fuel, white faith. Small red markers are out of reach.", func():
-		var order: Array = ["off", "all"] + Array(Households.cfg.view.needs)
+		var order: Array = ["off", "all"] + Array(Households.cfg.view.needs).filter(func(n): return not Households.drops(str(n)))
 		reach_view = order[(order.find(reach_view) + 1) % order.size()]
 		reach_btn.text = " Reach: %s " % reach_view
 		_draw_reach()
@@ -1415,7 +1415,7 @@ func tool_hint() -> String:
 		elif place_kind == "dockhouse" and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
-			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
+			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.serves(place_kind)]
 	else:
 		t = "Click a lane, a placed thing or a terrace wall to delete it."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
@@ -1445,7 +1445,7 @@ func _status() -> void:
 		if note != "":
 			t += "\n" + note
 	elif tool == "place":
-		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
+		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.serves(place_kind)]
 		if PressYard.as_use(place_kind) != "":                 # O2
 			PressYard.ready()
 			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)

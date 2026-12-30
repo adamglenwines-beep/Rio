@@ -508,6 +508,7 @@
   {
    "id": "faith",
    "name": "Faith",
+   "name_heathens": "Shrines and churches",
    "icon": "church",
    "gaps": [],
    "kinds": [

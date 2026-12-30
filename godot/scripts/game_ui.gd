@@ -687,7 +687,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % Households.serves(k)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
 	field.place_help.on_card(b, k)                              # PL1: right-click: look at the town's
@@ -1405,7 +1405,7 @@ func build_groups() -> Array:
 				if not named.has(k):
 					kinds.append(k)
 		if not kinds.is_empty():
-			out.append({"id": str(g.id), "name": str(g.name), "kinds": kinds, "icon": str(g.get("icon", "")), "gaps": g.get("gaps", [])})
+			out.append({"id": str(g.id), "name": str(g.name_heathens if g.has("name_heathens") and GameStart.heathens() else g.name), "kinds": kinds, "icon": str(g.get("icon", "")), "gaps": g.get("gaps", [])})
 	return out
 
 
@@ -2073,6 +2073,9 @@ func _bar_needs() -> void:
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
+		if Households.drops(str(need)):                            # HEATHEN1
+			_bar_set(str(need), "", "", "text", "quiet", false)
+			continue
 		var share := _need_share(need)
 		var soon := false
 		var sure := share                                          # (what the note about a fall goes by: a promise that ends is no fall)

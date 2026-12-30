@@ -521,7 +521,7 @@ static func level_wants(level: int, counts: Dictionary, kinds: Dictionary) -> Ar
 		out.append(one)
 	if int(W.get("portoro", 0)) > 0 and Origins.luxury_on() and int(counts.get("portoro", 0)) < int(W.portoro):   # X2
 		out.append({"id": "portoro", "have": int(counts.get("portoro", 0)), "want": int(W.portoro), "words": "%d pieces of Portoro for the fountain (now %d)" % [int(W.portoro), int(counts.get("portoro", 0))]})
-	if W.has("landmark"):
+	if W.has("landmark") and not (bool(W.landmark.get("faith", false)) and GameStart.heathens()):   # HEATHEN1
 		var found := false
 		for kind in W.landmark.kinds:
 			found = found or kinds.has(kind)

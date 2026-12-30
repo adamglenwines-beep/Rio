@@ -352,6 +352,9 @@ func _do(s: Dictionary) -> String:
 		return "waiting for %d coin to spare in %s (purse %d)" % [int(s.purse_spare), str(b.name), int(b.purse)]
 	match str(s.do):
 		"place":
+			if Households.for_looks(str(s.kind)):                    # HEATHEN1: begun with --begin=faith:none it builds no shrine and no church
+				_say("%s builds no %s: nobody asks for one" % [str(b.name), str(Households.cfg.services[s.kind].name)])
+				return ""
 			var why := _place(str(s.kind), _v(s.at, str(s.get("island", ""))), tid, float(s.get("step", 3.0)), int(s.get("rings", 14)))
 			if why == "":
 				_say("%s builds a %s (%s) at %s; purse now %d" % [str(b.name), str(Households.cfg.services[s.kind].name), Coin.price(str(s.kind)), field.services[-1].at, int(b.purse)])

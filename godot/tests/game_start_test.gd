@@ -20,7 +20,7 @@ func _init() -> void:
 	NewGame.forget()
 	eq(GameStart.card_of(GameStart.now), "normal", "a game nobody chose for is Normal")
 	eq(Towns.book(0).stock, Founding.store(), "Normal: the store of data/towns.json, nothing more or less")
-	ok(not GameStart.anywhere(), "Normal: wells on springs only")
+	ok(not GameStart.anywhere() and not GameStart.heathens(), "Normal: wells on springs only, and Faith")
 	eq(GameStart.cfg.cards.map(func(c): return c.key), ["calm", "normal", "hard"], "the three cards")
 	for c in GameStart.cfg.cards:
 		for r in GameStart.cfg.rows:
@@ -39,12 +39,12 @@ func _init() -> void:
 		eq(GameStart.card_of(GameStart.now), "normal", "after %s the next game is Normal again" % k)
 		eq(Towns.book(0).stock, Founding.store(), "and has its store")
 	# his own mix
-	var own := {"supplies": "double", "wells": "any"}
+	var own := {"supplies": "double", "wells": "any", "faith": "none"}
 	eq(GameStart.card_of(own), "", "a changed row: no card")
 	eq(GameStart.name_of(own), "My own", "but My own")
 	GameStart.next = own
 	NewGame.forget()
-	ok(GameStart.anywhere(), "wells anywhere")
+	ok(GameStart.anywhere() and GameStart.heathens(), "wells anywhere, HEATHENS!")
 	var kept: Dictionary = bytes_to_var(var_to_bytes(GameStart.to_save()))
 	NewGame.forget()
 	GameStart.from_save(kept)
@@ -52,7 +52,7 @@ func _init() -> void:
 	GameStart.from_save(null)
 	eq(GameStart.card_of(GameStart.now), "normal", "a save that knows nothing of it is Normal")
 	GameStart.from_save({"supplies": "a mountain", "wells": "any"})
-	eq(GameStart.now, {"supplies": "normal", "wells": "any"}, "a choice that is not there any more is as on Normal")
+	eq(GameStart.now, {"supplies": "normal", "wells": "any", "faith": "yes"}, "a choice that is not there any more is as on Normal")
 	# the program's start
 	for w in [own, GameStart.card("calm"), GameStart.card("normal"), GameStart.card("hard")]:
 		eq(GameStart.read(GameStart.flag_of(w).trim_prefix("--begin=")), w, "said with a flag and read again")

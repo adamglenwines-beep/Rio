@@ -2104,6 +2104,11 @@
   }
  },
  "levels_most": 99,
+ "heathens": {
+  "about": "HEATHEN1 (31 Dec 2026): a game begun as HEATHENS! (game_start.json, faith: none). needs = the needs no family asks for then, at any level. The buildings that serve them can still be built: serves = what their cards say they are for.",
+  "needs": ["faith", "chapel", "church"],
+  "serves": "as decoration"
+ },
  "why_not": {
   "about": "Issue 10 (v1.148): the short reason a house card gives after 'NO'. %s and %d are filled in by Households.why_not; climb_ratio = an effort more than this many times the straight distance is put down to climbing (or a long way round), not to distance.",
   "climb_ratio": 2.0,

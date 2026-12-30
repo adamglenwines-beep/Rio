@@ -258,7 +258,7 @@ func _draw_reach() -> void:
 	if reach_view == "off":
 		reach_mi.mesh = null
 		return
-	var show: Array = V.needs if reach_view == "all" else [reach_view]
+	var show: Array = (V.needs if reach_view == "all" else [reach_view]).filter(func(n): return not Households.drops(str(n)))
 	var mb := MeshBuilder.new()
 	var size: float = float(V.size)
 	var dark := Color(V.unmet[0], V.unmet[1], V.unmet[2])

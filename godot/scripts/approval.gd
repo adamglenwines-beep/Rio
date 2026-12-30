@@ -17,7 +17,7 @@ static func ready() -> void:
 
 ## The score from a town's facts:
 ##   {"families", "wealth" (share of needs met, 0..1), "foods" (kinds of food that reach at least
-##    variety_share of the families), "faith_step" (0 none, 1 shrine, 2 chapel, 3 church),
+##    variety_share of the families), "faith_step" (0 none, 1 shrine, 2 chapel, 3 church; -1 = nobody cares: HEATHENS!),
 ##    "osteria" (wine is being served), "waiting" (families with no plot), "broke" (the purse is
 ##    empty and upkeep is more than rent)}
 ## Returns {"score": 0..100, "parts": [{"text", "points"}]} (the parts add up to the score
@@ -32,8 +32,8 @@ static func score(f: Dictionary) -> Dictionary:
 		var extra := clampi(int(f.get("foods", 0)) - 1, 0, int(cfg.variety_most))
 		if extra > 0:
 			parts.append({"text": "%d kinds of food" % (extra + 1), "points": extra * int(cfg.variety_each)})
-		var step := clampi(int(f.get("faith_step", 0)), 0, 3)
-		if int(cfg.faith[step]) != 0:
+		var step := clampi(int(f.get("faith_step", 0)), -1, 3)
+		if step >= 0 and int(cfg.faith[step]) != 0:
 			parts.append({"text": ["no shrine, chapel or church", "a shrine", "a chapel", "a church"][step], "points": int(cfg.faith[step])})
 		if bool(f.get("osteria", false)):
 			parts.append({"text": "wine at the osteria", "points": int(cfg.osteria)})

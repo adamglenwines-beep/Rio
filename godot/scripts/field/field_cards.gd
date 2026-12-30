@@ -558,7 +558,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if not s.has("site"):
 		show_town(int(s.get("town", 0)))                       # the top bar shows the town of the thing clicked (F1)
 	var n: Array = shown().get("needs", {}).get(str(sc.serves), [0, 0])
-	body.text = "Serves: %s" % str(sc.serves)
+	body.text = "Serves: %s" % Households.serves(str(s.kind)) if not Households.for_looks(str(s.kind)) else Households.serves(str(s.kind)).capitalize()
 	if int(n[1]) > 0:                                        # M4: only for a building that meets a need counted this way
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
@@ -1490,10 +1490,10 @@ func card_facts(h: Dictionary) -> Dictionary:
 	inp["walks"] = walks
 	# --- what the next level adds, and whether the town has it now
 	if level < top:
-		var now: Array = Households.cfg.levels[str(level)].needs
+		var now: Array = Households.asks(level)
 		var nn := []
 		var work: Dictionary = trade_by.get(tid, trade)
-		for need in Households.cfg.levels[str(level + 1)].needs:
+		for need in Households.asks(level + 1):
 			if now.has(need):
 				continue
 			var c := need_context(need, h)
@@ -1608,7 +1608,7 @@ func house_lines(h: Dictionary) -> String:
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:
 			t += "\nCan be upgraded to level %d when every need above is met (you approve it; it takes %s)." % [top_level + 1, " and ".join(costs)]
-		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.cfg.levels[str(top_level + 1)].needs)))]
+		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.asks(top_level + 1))))]
 	return t
 
 
