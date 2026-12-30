@@ -1,5 +1,7 @@
 {
  "about": "START1 (Adam, 30 Dec 2026): what is chosen when a new game begins (scripts/game_start.gd; the screen is scripts/start_screen.gd). cards = the three big pictures: what each choice of `rows` is there. usual = the card a game begins with when nobody chooses. own = what it is called when a choice was changed. rows = the rows of small pictures under Change, in this order: a row stands here only when what it changes is in the game (FAIR1 adds its own). In a row: tip = what the pointer over its picture says; choices = key, name, tip, and what it does.",
+ "words": {"title": "New game", "change": "Change", "change_tip": "Choose for yourself", "start": "Start", "saved": "Saved games", "saved_tip": "Go on with a town you saved", "menu_tip": "This game: its land, and what was chosen when it began"},
+ "sizes": {"about": "The screen is 1600 by 900. land, card = the pictures, wide and high; row = a choice under Change (its height counts); dim = how dark a picture is that is not the one.", "land": [262, 118], "card": [354, 262], "row": [0, 64], "dim": 0.72},
  "usual": "normal",
  "own": {"name": "My own"},
  "cards": [

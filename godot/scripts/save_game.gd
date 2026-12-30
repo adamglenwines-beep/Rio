@@ -303,6 +303,11 @@ static func head(slot: String) -> Dictionary:
 static var _heads := {}              # slot -> [when its file was written, head()]
 
 
+## START1: is there any saved town?
+static func any() -> bool:
+	return SLOTS.any(func(s): return not head(s).is_empty())
+
+
 ## What is in a slot, for the menu: "day 12, Porto Vecchio, 14 families (13 Dec, 19:40)", or "" if it is empty.
 static func inside(slot: String) -> String:
 	var d := head(slot)

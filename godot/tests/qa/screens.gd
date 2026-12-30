@@ -286,6 +286,7 @@ func _N28() -> void:
 		await _frames(20)
 		await menu.call()
 		await m.play("play_test")._in_press("NewGame")
+		await m.play("play_test")._in_press("Start", f.game_ui.get_node("StartScreen"))   # START1: chosen on a screen of its own; only Start asks
 		check(_box() != null and (_box().find_child("Answer0", true, false) as Button).text.contains("Slot 2"), "New game asks, and would save to Slot 2, the next empty one")
 		await _panel("n32-new")
 		await _answer(1)
@@ -293,7 +294,8 @@ func _N28() -> void:
 		check(f.services.is_empty() and SaveGame.inside("2") == "", "go on without saving: a new game, and nothing was saved")
 		await menu.call()
 		await m.play("play_test")._in_press("NewGame")
-		check(_box() == null, "with nothing to lose nothing is asked")
+		await m.play("play_test")._in_press("Start", f.game_ui.get_node("StartScreen"))
+		check(_box() == null and f.game_ui.get_node_or_null("StartScreen") == null, "with nothing to lose nothing is asked")
 		for n in 10:
 			DirAccess.remove_absolute(SaveGame.path(str(n + 1)))
 		return

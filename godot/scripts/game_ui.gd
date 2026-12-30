@@ -53,6 +53,7 @@ var map_tip: Label                 # v1.141: the save and load buttons in the me
 var menu_btn: Button
 var picture_btn: Button              # Menu, Graphics
 var graphics_page: GraphicsPage      # GS1
+var this_game: HBoxContainer              # START1: the Menu's line on how this game was begun
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -286,15 +287,17 @@ func _top_bar() -> void:
 	menu.add_theme_stylebox_override("panel", panel_style())
 	menu.visible = false
 	add_child(menu)
+	GameStart.ready()
 	var mb := VBoxContainer.new()
 	menu.add_child(mb)
-	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
+	_button(mb, "New game", "Choose a land and how to begin. Nothing is lost before you press Start.", func():   # START1: which land, and Calm, Normal or Hard, are chosen on a screen of its own
 		menu.visible = false
-		ask_new_game()).name = "NewGame"
-	for L in Lands.others():                                 # CT1: the same on another land
-		_button(mb, str(L[1]), str(L[2]), func():
-			menu.visible = false
-			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
+		StartScreen.open(self)).name = "NewGame"
+	this_game = HBoxContainer.new()                          # START1: what this game was begun with
+	this_game.name = "ThisGameRow"
+	this_game.add_theme_constant_override("separation", 8)
+	this_game.tooltip_text = str(GameStart.cfg.words.menu_tip)
+	mb.add_child(this_game)
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -454,6 +457,13 @@ func _credits_panel() -> PanelContainer:
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
+func open_menu() -> void:
+	menu.visible = true
+	fault_btn.text = FaultReport.menu_words()
+	StartScreen.summary(this_game)                           # START1
+	_fill_saves()
+
+
 func _fill_saves() -> void:
 	for c in saves_box.get_children():
 		saves_box.remove_child(c)
@@ -503,8 +513,8 @@ func _fill_saves() -> void:
 
 ## N32: New game and loading a save ask first, for the game as it is would be lost: save it first, go on without, or cancel. Not while there is
 ## nothing yet to lose.
-func ask_new_game() -> void:
-	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): field.new_game())
+func leave_for_new(go: Callable) -> void:
+	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", go)
 
 
 func ask_load(slot: String) -> void:
@@ -1849,10 +1859,10 @@ func _bar_row(row: HBoxContainer) -> void:
 	for id in TownBar.cfg.right:
 		_bar_item(right, str(id))
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
-		menu.visible = not menu.visible
 		if menu.visible:
-			fault_btn.text = FaultReport.menu_words()
-			_fill_saves())
+			menu.visible = false
+		else:
+			open_menu())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
 		map_panel.visible = not map_panel.visible
