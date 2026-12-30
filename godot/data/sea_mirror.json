@@ -13,7 +13,7 @@
  "strength": 1.0,
  "sky": 1.0,
  "ripple_about": "How much the small ripples bend the mirror (0 = a pane of glass).",
- "ripple": 2.0,
+ "ripple": 1.3,
  "search_about": "longest: metres the look is followed on after the water; high: and no higher than so many metres. thick: metres a thing is taken to be deep, so that what lies hidden behind a boat is not mistaken for the boat.",
  "longest": 200.0,
  "high": 60.0,
