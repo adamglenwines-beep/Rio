@@ -25,11 +25,6 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. **All of it is a go since 30 Dec, about 1 pm, and on the running list.**
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 - **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
-- **PLAYERS:** the six agents who each believe that Borgo is one kind of game play again, set up better. Added at Adam's word, 30 Dec, 3:17 pm. To talk over.
-- **GREAT:** one big project for several towns, such as a great church. Adam agreed to it for later, 30 Dec, 3:17 pm. To talk over.
-- **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, or Merchants. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
-- **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
-- **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -70,11 +65,6 @@ something went wrong, and a late game with little left to do.
 | - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 | - | **NEWCOMER** · Agents play as a first-time player | One agent, the first 15 minutes, screen only, as a trial | Not known yet; may use a lot of usage |
 | - | **START** · Game settings for a new game | Presets, a few settings, and free or fair trade between own towns | 3 to 5 rounds |
-| - | **PLAYERS** · The six play again | A fresh town, two sittings, tasks that can be measured, a checker | About an hour a player |
-| - | **GREAT** · One big project for several towns | A great church or breakwater that takes goods from all of them | Not known yet |
-| low | **SPEC** · Towns that specialise | Four paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
-| - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
-| - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -738,136 +728,6 @@ Everything below is Claude's suggestion.
 
 ---
 
-## To talk over: PLAYERS · The six play again
-**Not a go to run.** Adam, 30 Dec, 3:17 pm: "Add to NEXT repo run considering personas playing again. If we did, how would we tweak their prompt or setup to maximise output". Below is Claude's answer, from having run the first six.
-
-### What the first time taught
-- **The save was older than the rules.** His slot 8 of 28 December brought complaints that a new town cannot have: nine idle families, "2912/100" in the dockhouse, wine that fell to nothing. Finding that out took much of the checking.
-- **The worst complaints were real, but two of the "sure" ones had another cause.** Somebody who may look into the code has to check before Adam reads.
-- **They were asked whether they would come back, not made to.** All six said yes. That proves little.
-- **A score says little.** Where somebody got stuck, and what he tried first, says a lot.
-- **Each spent 12 to 25 of 60 commands on the first minutes of a new game,** and two met the dead end that the first four had met already.
-
-### What to change in the setup
-1. **A town made with the version they play,** grown by the scripted game or played by Adam that week. No older save.
-2. **Two sittings.** After 30 commands the player saves and writes three lines to himself. A fresh agent of the same kind gets only those lines and the save the "next day". First question: would you open it at all, and what for? That tests "What is coming" (COMING1) for real.
-3. **Half of the commands are free, half have a task whose end can be measured in the game:**
-
-| Player | Task |
-|---|---|
-| Builder | Bring the town up one level |
-| Logistics | Halve the waiting crates within two weeks |
-| Supply chain | Bring one good from short to enough, and say beforehand how many makers it takes |
-| Trading | End a season with more coin from trade than from rent |
-| Pretty | One picture good enough for a shop page, without panels |
-| Ocean | Find the calmest and the roughest water, and build something that changes one of them |
-
-4. **A checker at the end:** another agent, who may read the code and the save, goes through each complaint: true, false, or known and parked. Adam sees only what is left.
-5. **A seventh player who is told nothing about what kind of game it is.** What does he call it after ten minutes? That is what the game itself says.
-6. **Real movement for the pretty and the ocean player:** short films from fixed places made on Adam's PC, beside their own stills.
-7. Only the builder and the seventh begin with a new game. The other four start in the grown town, and have more commands for what they came for.
-8. The trading player comes only when NEIGH1 or CITY1 is out. Before that he would say the same again.
-
-### What to change in the words
-1. **Every tenth command: "Would you go on? From 1 to 10, and what would make you stop?"** So one sees where the wish to play drops, not only how it ends.
-2. **"Before you click, say what you expect" stays.** It showed the most.
-3. **At most three complaints, each with what it stopped him from doing.** The list of five filled up with small things.
-4. **"Name the best game of your kind. What does it do here that this one does not?"** instead of a score alone.
-5. "Sure" only when he tried it twice.
-6. Nothing in the text that can be wrong, such as the place of a button.
-
-### When, and what it costs
-- After FIT1, IDLE1, NUM1 and NEIGH1's first version are out, best with COMING1. Before that they would meet the same things.
-- 45 to 80 minutes a player and about 190,000 to 230,000 tokens each, as the chat's own counter gave them; two sittings cost somewhat more. If usage is short: builder, logistics, pretty and the seventh.
-- The kit, the words of the first time and all notes: private repo `Rio-reference`, `briefs/players-2026-12-30/`.
-- **Still better:** one real person who has never seen Borgo, and Adam watching without a word.
-
----
-
-## To talk over: GREAT · One big project for several towns
-**Not a go to build.** From the talk about the six players, 30 Dec: Adam agreed that later one big project could give a grown island something to work towards. A great church or a great breakwater that takes goods from several towns over years, so that boats have a reason to sail. It was idea 7 in the notes on Let Them Trade (14 December). Not before NEIGH1, CITY1 and HARB1 are out and he has played them; it touches what money and goods are for, which he balances later.
-
----
-
-## SPEC · Towns that specialise
-**Design approved by Adam, 30 Dec, 3:25 pm ("Rest approved. Wrap up, add to next run sheet, low priority").** Low priority: after the jobs of function. Placeholder graphics are fine. It takes the place of the six perks in `towns.json` `perks`.
-
-**What he wants:** perks that give a town its own flavour and shut each other out a little: a quarry town that sends its stone to his main town. Each works only once its decoration stands, and that costs materials.
-
-### The rules
-1. **Town level decides how many:** the first specialisation at Hamlet, a second at Parish. Then the other two are closed for good. A closed one only means no bonus: the town may still fish, plant, cut and trade.
-2. **Work decides how deep.** Step 1 comes with the choice. Steps 2 and 3 are earned by doing the work, **never by town level**: his level 2 quarry town full of workers (14 Dec) can reach step 3 as a Hamlet.
-3. **A second specialisation stops at step 2.** Only a town's first one reaches step 3.
-4. **No drawbacks.** The closed ones are the price.
-
-### The four
-Bold = his own words or numbers. The rest is Claude's, approved by him.
-
-| | Step 1 | Step 2: pick one | Step 3 |
-|---|---|---|---|
-| **Fishing** | Seafood keeps one day longer, so it can go by boat (`real_carry.json` `fish.spoil_days` 1 to 2) | Half the salt for salting (1 for 4 fish, now 1 for 2), or more tuna (a tartana brings 8, now 5) | All his towns: a fishing family catches 6 fish, not 5 |
-| **Terraces** | Yellow ground gives a full harvest (`fertility.json` `half`), whatever grows there | Terrace walls take half the stone, or growers may live 100 m from their terrace, now 70 | All his towns: new trees bear in half the time (needs GROW1) |
-| **Quarry and carry** | **"Bred Tough": an adult carries 2 stone, a child 1** (now 1 and none: stone takes 2 spaces) | **A quarry family cuts 3 stone, not 2**, or every porter has a hand cart (5 a trip, not up stairs: HC1's, today only for the dockhouse's men) | All his towns: harbour works go twice as fast (needs HARB1) |
-| **Merchants** | **Imports cost less**: 20% | **A ship every 3 days, or exports sell for more**: 20% | **Pick one: imports 40% off, or exports 40% up, or a ship every day.** This town only |
-
-- **The perk must never choose the crop.** What grows is the island's business (Adam).
-- **No extra mules** (Adam: "remove mules rule").
-- **Bred Tough is 2 and 1** (Adam, 3:26 pm; it was 3 and 1 for a few minutes). So it is a number for each carrier, not "stone takes 1 space". Mules and big carts carry what they do today; a porter's hand cart takes 5 stone in such a town (pick).
-- **The trading ship's normal visit becomes every 4 days** (now `trade_post.json` `ship.every_days` 2), in every town, so that 3 days and every day are gains. He was told that towns without the perk then get fewer visits.
-- **Why 20% and 40%, not his first 5% and 10%:** a full ship of 40 stone earns 20 coin, so 5% is 1 coin. Taken off, or put on, the whole bill, because prices are whole coins. Reckoned for every good that has both prices: buying stays dearer than selling, also with 40% off one and 20% on the other.
-- With the higher price or the daily ship, a town with fewer than about 14 spare crates a day earns more by the price (reckoned with a hold of 40).
-- A gift to all towns counts once, however many towns have it.
-
-### How the steps are earned (first guesses; only the quarry's were shown to him)
-| | Step 2 | Step 3 |
-|---|---|---|
-| Fishing | 300 seafood landed | 300 sent away, fresh or salted |
-| Terraces | 200 crates harvested | 300 sent away |
-| Quarry and carry | 150 stone cut | 300 stone sent away |
-| Merchants | 100 crates bought or sold by ship | 300 crates |
-
-Sent away = by boat, by land to another of his towns, or with the trading ship. Counted from the day of the choice, in the town's own book.
-
-### The decoration
-- **One for each specialisation, and it grows with every step:** small, larger, grand. Paid each time. The step sleeps until it is built (its picture is grey), and again if it is deleted.
-- **Saints in a game with Faith, gods in HEATHENS! (HEATHEN1).** Never both in one game. Fishing: St Peter or Glaucus. Terraces: St Vincent or Bacchus. Quarry and carry: St Barbara or Hercules. Merchants: St Nicholas or Mercury.
-- **Price:** the first about 5 stone and 20 coin, each later one dearer, and part of it in the town's own good (fish for St Peter, wine for Bacchus).
-- **Placeholder:** one plain shrine and one plain statue in three sizes, each with a small picture of the specialisation. The figures come later.
-
-### What the player sees
-- Pictures first, few words. Four paths side by side in the town's panel, three steps each, with a bar for how far the next one is. Closed paths are grey.
-- Before he chooses, show what this place is good for: quarry spots, fishing grounds, what grows. **Terraces at Cala Martina: nothing grows there, so say so before he picks it.**
-
-### Done when
-- A quarry town of level 2 reaches step 3 without ever becoming a Village.
-- Each of the four is the best choice somewhere. If one never is, change it.
-- Nobody can earn by buying and selling in a circle (`tests/trade_test.gd`).
-- **The fresh start passes with a ship every 4 days.** If it does not, say so and do not quietly change the number.
-- It works with Faith and with HEATHENS!, and is all there after loading.
-
-### For Code
-- After GROW1, HARB1, SHIP1 and HEATHEN1, which it leans on.
-- `Towns.effect()` and `Towns.yields()` already pass a town's perks on. Carrying, spoiling, fertility and the ship's days are one number for all towns today: they have to be asked for each town.
-- **Open:** the six old perks. Pick: they go, since Stonemasons, Good nets and Tended terraces are covered. Seasoned timber, Word abroad and Thrifty council have no home then. Ask him before they are dropped.
-- Not tested, only reckoned. Expect two or three rounds with Adam playing in between.
-
----
-
-## To talk over: WOODS · Areas to grow trees and areas to cut
-**Adam wants it, 30 Dec, 3:00 pm; the details are not talked over.** "Want to add in forest management like in foundation game: need to select areas to grow trees, select areas to harvest trees".
-- **Today:** a woodcutter works at the nearest woods, and Claude found nothing in the code that makes woods run out. So marking areas would change little by itself.
-- **Claude's suggestion:** cut trees go and take about two years to grow back. Wood can be bought from the ship, so that no town gets stuck. With nothing marked, all goes on as today.
-- **Look at with it:** TREES, ORCHARDS and the frame rate on his PC.
-
----
-
-## To talk over: YARD · The store house and its yard
-**Adam's idea, 30 Dec, 3:00 pm.** "placing storehouse house with plots function dictates holding capacity of goods stored outside (eg stone, timber). Upgrading building determines workers that can be assigned and storage limit of internally stored goods. If draw very small plot, no building built or people assigned there permanently as workers but just exterior goods stored there."
-- Claude likes it. In a tiny yard the quarry and woodcutter families drop off what they make, and the town's porters fetch it.
-- It answers what was left open in SHAPE1 and YARD1: whether a bigger plot should hold more. On 30 Dec he had said he would decide after trying the plots, so ask him once he has.
-
----
-
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -878,10 +738,8 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - **LOOK:** quite sure of the light and the order. The percentages are guesses.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
-- **SPEC:** quite sure of the shape, not of the numbers.
 - **NEWCOMER:** quite sure that it finds some gaps. Not sure that it can be run in the cloud, or what it costs.
 - **START:** quite sure of the screen. Fair trade needs a few tries before it feels right.
-- **PLAYERS:** quite sure of the fresh save and the checker. The two sittings are worth a try; nobody has tried them.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -939,10 +797,6 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 29. Fair trade: is help for a new town free until it has 12 families?
 30. Which is the normal setting? Claude would pick free sharing, every town: it is today's game.
 
-**PLAYERS**
-31. All seven, or first the four that tell most (builder, logistics, pretty, the one who is told nothing)?
-32. Would he play a town for an evening on the newest version, so that they can go on from it?
-
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -974,5 +828,3 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 11:21 am. START: under fair trade coin may fill the gap, up to half of the load's worth. In FAIR1 on the running list.
 - 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
 - 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
-- 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
-- 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1".
