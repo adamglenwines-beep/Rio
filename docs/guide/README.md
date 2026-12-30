@@ -15,8 +15,6 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
-
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
@@ -88,7 +86,6 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
-| **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |

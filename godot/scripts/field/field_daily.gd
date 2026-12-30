@@ -32,15 +32,9 @@ func cistern_houses(s: Dictionary) -> Array:
 	return households.cistern_fed.get(str(s.at), [])
 
 
-## W2: is this house on rainwater alone, and at the level where that holds it? (COT2: or a cottage, which never goes past it)
+## W2: is this house on rainwater alone, and at the level where that holds it?
 func house_capped(id: String, level: int) -> bool:
-	return households.water_capped(id, level)
-
-
-## The words for it, as a sentence.
-func capped_words(id: String) -> String:
-	var t := Cottages.say("capped", {"n": Cisterns.level_most()}) if Cottages.is_id(id) else Cisterns.say("capped", {"n": Cisterns.level_most()})
-	return t.left(1).to_upper() + t.substr(1) + "."
+	return Cisterns.capped(str(households.water_from.get(id, {}).get("by", "")), level)
 
 
 ## O1 (v1.215): where a house touches a piazza or piazzetta: {"at": the point of the piazza's edge in front of
@@ -860,7 +854,7 @@ func _trade_picks(tid: int) -> Dictionary:
 
 func _trade_input_of(tid: int, town: Dictionary, svs: Array) -> Dictionary:
 	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "rest": Keeping.resting(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today))).merged({"asked_only": TradePost.asked_only(Towns.book(tid))} if Towns.on and not TradePost.asked_only(Towns.book(tid)).is_empty() else {})
+		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today)))
 
 
 ## All that a town's trades are worked out from, as one number (the walking map by the number it is known by).
@@ -1055,7 +1049,7 @@ func _households_needs() -> void:
 	var _fn := FreezeLog.now()
 	if BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
-			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)) or Cottages.capped(str(wid), int(BuildingWorks.list[wid].level) - 1):   # (COT2: begun before the rule)
+			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
 				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
 			elif BuildingWorks.done(str(wid)):                    # paid for and built: the house moves up, even if a need has gone short since
 				households.house_levels[str(wid)] = maxi(households.house_level_of(str(wid)), mini(int(BuildingWorks.list[wid].level), Households.top_level()))
