@@ -843,7 +843,7 @@
    ],
    "boat": "leudo",
    "cargo": {
-    "stone": 12,
+    "stone": 8,
     "coin": 140,
     "food": 2
    },
