@@ -177,7 +177,7 @@ The rules that matter most (all are in `CLAUDE.md`):
 | `make-borgo.cmd` | makes the Windows program |
 | `godot/scripts` | the rules and the drawing (for a helper) |
 | `godot/tests` | the rule tests (for a helper) |
-| `godot/README.md` | what each version brought (search for its number) |
+| `godot/README.md` | what each version from v1.560 on brought (search for its number); older ones are in `docs/version-notes/` |
 | `DESIGN.md` | what the game wants to be |
 | `CLAUDE.md` | the rules for helpers |
 | `claude` | plans and handovers |
