@@ -19,6 +19,11 @@ static var _plans := {}
 static var _on := -1                     # (asked many times a picture)
 
 
+static func forget() -> void:                # a new game
+	_plans.clear()
+	_on = -1
+
+
 static func cfg() -> Dictionary:
 	SeaSpeed.ready()
 	return SeaSpeed.cfg.sail

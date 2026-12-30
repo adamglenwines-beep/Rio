@@ -51,7 +51,7 @@ def main():
     ]
     for path in paths:
         name = path.relative_to(ROOT).as_posix()
-        data = path.read_bytes()
+        data = path.read_bytes().replace(b"\r\n", b"\n")      # (a Windows checkout gives the same page)
         lines = data.decode("utf-8").split("\n")
         if lines[-1] == "":
             lines.pop()
