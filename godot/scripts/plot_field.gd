@@ -1212,6 +1212,9 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if Founding.is_site(s):                                  # START1: a new town's site gives back all that was brought, and nothing else
+		for g in Founding.GOODS:
+			back[g] = int(s.site.get(g, 0))
 	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
 		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
 		for g in rest:

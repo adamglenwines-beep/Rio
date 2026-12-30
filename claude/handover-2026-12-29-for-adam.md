@@ -127,6 +127,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The evening of lights (v1.572):** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the bell at 18:24. Stay until the last light has gone out.
 - **The goal box (v1.573):** start a new game and do only what the box says.
 - **Where the wells reach (v1.574):** take the plots tool: grey ground has no well in reach. Then a cistern: green, yellow.
+- **Land ahoy! (v1.575):** send a boat to an unknown island; listen for the bell, then click the green button.
+- **After a load (v1.576):** load a big town; the picture should not stand still for seconds any more.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -273,6 +275,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FEAST2:** in a family with a child the child sets the light; at most nine people of a town sit; about one light in seven burns out early, one burns until just before dawn. My own project, so these are my choices.
 - **GOAL1:** at most two lines; well, road, plots, tick, hammer, then what the town lacks; "~67%" for food that is only promised; no price or rule changed: a town whose six free homes all stand over 80 m from the woods can still get out by a second well (8 stone, 50 coin, about 14 days), and the box warns before that. Words: `godot/data/goal_box.json`.
 - **COT2:** yellow (too far from the market) warns and does not forbid, because no rule forbids it; the coloured lane edges show only with the Roads tool now; a cottage already at level 3 stays there. Words and colours: `godot/data/water_line.json`, `godot/data/cisterns.json`.
+- **AHOY1:** the bell comes about 46 seconds before the boat arrives, at 1x; the words stand 9 seconds; the button waits up to two sunrises; the bell obeys the "Sound of the place" slider. Numbers: `godot/data/news.json`.
+- **BOAT1:** spreading was enough, no C++; carriers get at most 20 ms of a picture after a load, 8 ms when it is busy (`godot/data/live_view.json`), boats 1.5 ms (`sea_traffic.json`).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -427,6 +431,9 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **GOAL1:** firewood can still drop with a note when the town grows on day one (it is true); with the camera low a message can cover the big hammer.
 - **COT2:** green is no promise: of 7 cisterns tried on green in the big test town 5 got no cottage (of 16 in the other, 3), because cottages come by their own chance; taking the tool costs a few steps of 8 to 25 ms (cloud).
 - **COT2:** the old played test `--cisterntest` fails in v1.573 and v1.574 alike: it looks for old words on the house card. The cistern itself works.
+- **AHOY1:** nobody has listened to the bell (it was chosen by measuring); the list of warnings can cover the button while it is open.
+- **BOAT1:** in a save without kept courses, trading boats on one course can overlap near their berth for the first seconds.
+- **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each. **Big town (081):** longest stop after the load 1.71 -> 0.53 s, the next ones 0.36 -> 0.21 s, but 19 short stops of 0.14 to 0.2 s in the first minute (16 before); usual picture 45.8 -> 46.1 ms, so no sign of a real loss. The short ones are SMOOTH1.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -567,6 +574,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.572 | FEAST2 | Opus 5.6, high | 15 / 83 | 2.2 | 1 | **365,000** |
 | v1.573 | GOAL1 | Opus 5.6, high | 17 / 98 | 2.9 | 1 | **367,000** |
 | v1.574 | COT2 | Opus 5.6, high | 15 / 111 | 2.1 | 3 | **366,000** |
+| v1.575 | AHOY1 | Opus 5.6, medium | 7 / 49 | 1.3 | 2 | **261,000** |
+| v1.576 | BOAT1 | Opus 5.6, medium | 7 / 60 | 1.5 | 1 | **284,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -662,4 +671,9 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.573 | The goal box | [before and now](../docs/progress/adam-feedback-2026-12-30/goal-box.jpg) | The message away from the big hammer |
 | v1.574 | Where the wells reach, and where a cistern goes | [plots](../docs/progress/adam-feedback-2026-12-30/cot2-plots-no-well.jpg), [cistern](../docs/progress/adam-feedback-2026-12-30/cot2-cistern.jpg) | The grey softer far from any lane |
 | v1.575 | Land ahoy! | [the button](../docs/progress/adam-feedback-2026-12-30/ahoy1.jpg) | A small sway in its first second |
+| v1.578 | Gulls behind the boats | [close by](../docs/progress/adam-feedback-2026-12-30/gull1-2-close-by.jpg), [from high up, before and after](../docs/progress/adam-feedback-2026-12-30/gull1-1-usual-height-before-after.jpg) | A faint shadow on the water under the low ones |
+| v1.579 | The map of light (a switch in Test tools, off at first) | [lanes at noon](../docs/progress/adam-feedback-2026-12-30/light2-1-lanes-at-noon.jpg), [morning and afternoon](../docs/progress/adam-feedback-2026-12-30/light2-3-morning-and-afternoon.jpg), [piazza and quay](../docs/progress/adam-feedback-2026-12-30/light2-2-piazza-and-quay-at-noon.jpg) | Lighter narrow lanes in the morning and late afternoon |
+| v1.580 | The fog of war over unknown sea | [before and now](../docs/progress/adam-feedback-2026-12-30/fog1_before_and_now.jpg), [the chart and the dock](../docs/progress/adam-feedback-2026-12-30/fog1_chart_and_dock.jpg), [the hours](../docs/progress/adam-feedback-2026-12-30/fog1_hours.jpg) | A smoother edge from high up |
+| v1.581 | Riomaggiore and Manarola | [Riomaggiore](../docs/progress/adam-feedback-2026-12-30/riomaggiore-2-town.jpg), [real and game](../docs/progress/adam-feedback-2026-12-30/riomaggiore-1-real-and-game.jpg), [Manarola](../docs/progress/adam-feedback-2026-12-30/manarola-2-town.jpg), [real and game](../docs/progress/adam-feedback-2026-12-30/manarola-1-real-and-game.jpg) | Terraces with dry stone walls on Manarola's vineyard hill |
+| v1.577 | Chapel, store house and cottage on a plot of four corners | [cottage](../docs/progress/yard1-2026-12-30/yard1-cottage.jpg), [store house](../docs/progress/yard1-2026-12-30/yard1-store-house.jpg), [chapel](../docs/progress/yard1-2026-12-30/yard1-chapel-large.jpg), [the tool](../docs/progress/yard1-2026-12-30/yard1-the-tool.jpg) | Whether other placed buildings should follow |
 <!-- looks rows end -->

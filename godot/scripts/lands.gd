@@ -27,16 +27,21 @@ static func other() -> bool:
 	return home != str(cfg.usual)
 
 
-## The lands for the Menu that the game does not stand on now: [[key, the button's words, its tip]].
-static func others() -> Array:
+## The lands for the Menu, always in the same order: [[key, its name, what the pointer says, does the game stand on it now]].
+static func all() -> Array:
 	ready()
-	var out := []
-	if other():
-		out.append([str(cfg.usual), str(cfg.button) % str(cfg.usual_name), str(cfg.usual_tip)])
+	var out := [[str(cfg.usual), str(cfg.usual_name), str(cfg.usual_tip), not other()]]
 	for k in cfg.other:
-		if k != home:
-			out.append([k, str(cfg.button) % str(cfg.other[k].name), str(cfg.other[k].tip)])
+		out.append([k, str(cfg.other[k].name), str(cfg.other[k].tip), k == home])
+	for L in out:
+		if L[3]:
+			L[2] = str(cfg.here_tip) % L[1]
 	return out
+
+
+## The lands that the game does not stand on now.
+static func others() -> Array:
+	return all().filter(func(L): return not L[3])
 
 
 ## The save to open once the game stands (--open=<slot>; load() on another land sends it), or "".
@@ -46,7 +51,7 @@ static func to_open() -> String:
 
 ## A flag of this file's: it chooses the ground and says nothing about how the game is played (main.gd: a run with other flags is a scripted one).
 static func mine(arg: String) -> bool:
-	return arg.begins_with("--land=") or arg.begins_with("--open=")
+	return arg.begins_with("--land=") or arg.begins_with("--open=") or GameStart.mine(arg)
 
 
 static func _flag(name: String) -> String:
@@ -57,7 +62,7 @@ static func _flag(name: String) -> String:
 
 
 ## What the program is started with to stand on `land`, with the save `slot` opened ("" = a new game).
-static func start_words(land: String, slot := "") -> PackedStringArray:
+static func start_words(land: String, slot := "", begin := {}) -> PackedStringArray:
 	ready()
 	var out := PackedStringArray()
 	if not OS.has_feature("template"):
@@ -74,10 +79,12 @@ static func start_words(land: String, slot := "") -> PackedStringArray:
 		out.append("--land=" + land)
 	if slot != "":
 		out.append("--open=" + slot)
+	if not begin.is_empty():                                                 # START1: what was chosen for the new game there
+		out.append(GameStart.flag_of(begin))
 	return out
 
 
 ## Close the game and open it again on another land.
-static func go(tree: SceneTree, land: String, slot := "") -> void:
-	OS.set_restart_on_exit(true, start_words(land, slot))
+static func go(tree: SceneTree, land: String, slot := "", begin := {}) -> void:
+	OS.set_restart_on_exit(true, start_words(land, slot, begin))
 	tree.quit()

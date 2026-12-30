@@ -234,4 +234,4 @@ static func give(light: DirectionalLight3D, p: Dictionary, blur: float, lift: fl
 ## Which layers throw a shadow: close by everything but the sheets, higher up no thin parts, and then the sheets in place of the walls' parts
 ## (and the twins in place of what is in several pieces); from far out no small loose props.
 static func casters(p: Dictionary) -> int:
-	return 0xFFFFFFFF & ~((THIN | ShadeMap.TOP if p.no_thin else 0) | (WALL if p.sheets else SHEET) | (SMALL if p.no_small else 0))
+	return 0xFFFFFFFF & ~((THIN if p.no_thin else 0) | (WALL if p.sheets else SHEET) | (SMALL if p.no_small else 0))
