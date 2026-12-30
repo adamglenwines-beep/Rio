@@ -25,6 +25,8 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. **All of it is a go since 30 Dec, about 1 pm, and on the running list.**
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 - **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
+- **PLAYERS:** the six agents who each believe that Borgo is one kind of game play again, set up better. Added at Adam's word, 30 Dec, 3:17 pm. To talk over.
+- **GREAT:** one big project for several towns, such as a great church. Adam agreed to it for later, 30 Dec, 3:17 pm. To talk over.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -65,6 +67,8 @@ something went wrong, and a late game with little left to do.
 | - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 | - | **NEWCOMER** · Agents play as a first-time player | One agent, the first 15 minutes, screen only, as a trial | Not known yet; may use a lot of usage |
 | - | **START** · Game settings for a new game | Presets, a few settings, and free or fair trade between own towns | 3 to 5 rounds |
+| - | **PLAYERS** · The six play again | A fresh town, two sittings, tasks that can be measured, a checker | About an hour a player |
+| - | **GREAT** · One big project for several towns | A great church or breakwater that takes goods from all of them | Not known yet |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -728,6 +732,57 @@ Everything below is Claude's suggestion.
 
 ---
 
+## To talk over: PLAYERS · The six play again
+**Not a go to run.** Adam, 30 Dec, 3:17 pm: "Add to NEXT repo run considering personas playing again. If we did, how would we tweak their prompt or setup to maximise output". Below is Claude's answer, from having run the first six.
+
+### What the first time taught
+- **The save was older than the rules.** His slot 8 of 28 December brought complaints that a new town cannot have: nine idle families, "2912/100" in the dockhouse, wine that fell to nothing. Finding that out took much of the checking.
+- **The worst complaints were real, but two of the "sure" ones had another cause.** Somebody who may look into the code has to check before Adam reads.
+- **They were asked whether they would come back, not made to.** All six said yes. That proves little.
+- **A score says little.** Where somebody got stuck, and what he tried first, says a lot.
+- **Each spent 12 to 25 of 60 commands on the first minutes of a new game,** and two met the dead end that the first four had met already.
+
+### What to change in the setup
+1. **A town made with the version they play,** grown by the scripted game or played by Adam that week. No older save.
+2. **Two sittings.** After 30 commands the player saves and writes three lines to himself. A fresh agent of the same kind gets only those lines and the save the "next day". First question: would you open it at all, and what for? That tests "What is coming" (COMING1) for real.
+3. **Half of the commands are free, half have a task whose end can be measured in the game:**
+
+| Player | Task |
+|---|---|
+| Builder | Bring the town up one level |
+| Logistics | Halve the waiting crates within two weeks |
+| Supply chain | Bring one good from short to enough, and say beforehand how many makers it takes |
+| Trading | End a season with more coin from trade than from rent |
+| Pretty | One picture good enough for a shop page, without panels |
+| Ocean | Find the calmest and the roughest water, and build something that changes one of them |
+
+4. **A checker at the end:** another agent, who may read the code and the save, goes through each complaint: true, false, or known and parked. Adam sees only what is left.
+5. **A seventh player who is told nothing about what kind of game it is.** What does he call it after ten minutes? That is what the game itself says.
+6. **Real movement for the pretty and the ocean player:** short films from fixed places made on Adam's PC, beside their own stills.
+7. Only the builder and the seventh begin with a new game. The other four start in the grown town, and have more commands for what they came for.
+8. The trading player comes only when NEIGH1 or CITY1 is out. Before that he would say the same again.
+
+### What to change in the words
+1. **Every tenth command: "Would you go on? From 1 to 10, and what would make you stop?"** So one sees where the wish to play drops, not only how it ends.
+2. **"Before you click, say what you expect" stays.** It showed the most.
+3. **At most three complaints, each with what it stopped him from doing.** The list of five filled up with small things.
+4. **"Name the best game of your kind. What does it do here that this one does not?"** instead of a score alone.
+5. "Sure" only when he tried it twice.
+6. Nothing in the text that can be wrong, such as the place of a button.
+
+### When, and what it costs
+- After FIT1, IDLE1, NUM1 and NEIGH1's first version are out, best with COMING1. Before that they would meet the same things.
+- 45 to 80 minutes a player and about 190,000 to 230,000 tokens each, as the chat's own counter gave them; two sittings cost somewhat more. If usage is short: builder, logistics, pretty and the seventh.
+- The kit, the words of the first time and all notes: private repo `Rio-reference`, `briefs/players-2026-12-30/`.
+- **Still better:** one real person who has never seen Borgo, and Adam watching without a word.
+
+---
+
+## To talk over: GREAT · One big project for several towns
+**Not a go to build.** From the talk about the six players, 30 Dec: Adam agreed that later one big project could give a grown island something to work towards. A great church or a great breakwater that takes goods from several towns over years, so that boats have a reason to sail. It was idea 7 in the notes on Let Them Trade (14 December). Not before NEIGH1, CITY1 and HARB1 are out and he has played them; it touches what money and goods are for, which he balances later.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -740,6 +795,7 @@ Everything below is Claude's suggestion.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - **NEWCOMER:** quite sure that it finds some gaps. Not sure that it can be run in the cloud, or what it costs.
 - **START:** quite sure of the screen. Fair trade needs a few tries before it feels right.
+- **PLAYERS:** quite sure of the fresh save and the checker. The two sittings are worth a try; nobody has tried them.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -797,6 +853,10 @@ Everything below is Claude's suggestion.
 29. Fair trade: is help for a new town free until it has 12 families?
 30. Which is the normal setting? Claude would pick free sharing, every town: it is today's game.
 
+**PLAYERS**
+31. All seven, or first the four that tell most (builder, logistics, pretty, the one who is told nothing)?
+32. Would he play a town for an evening on the newest version, so that they can go on from it?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -828,3 +888,4 @@ Everything below is Claude's suggestion.
 - 30 Dec, 11:21 am. START: under fair trade coin may fill the gap, up to half of the load's worth. In FAIR1 on the running list.
 - 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
 - 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
+- 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
