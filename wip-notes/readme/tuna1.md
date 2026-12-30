@@ -5,6 +5,6 @@
 - To look at it without waiting for spring: Menu, Test tools, "Tuna run: in spring". One press: every week. The next: off.
 - For us: numbers in `data/trades.json` (`fleet.run`), rules in `scripts/tuna_run.gd` and `tests/tuna_run_test.gd`. `tests/qa/tuna_year.gd` counts a year with it and one without (`--notunarun`), `tests/qa/tuna_shots.gd` takes the pictures.
 - When they come is from a published count at the net of Camogli (`docs/research/README.md`, 4). How many a tartana brings is picked.
-- A better fed town also gets richer. With 10, 15, 15 and 10 a day coin lay about in the scripted game for 36 days, where 12 are allowed; so the run was made smaller. Now it is 12 days, exactly the most that is allowed (10 without the tuna). With the tuna switched off it is the same game as before, to the last coin.
+- A better fed town also gets richer. With 10, 15, 15 and 10 a day coin lay about in the scripted game for 36 days, where 12 are allowed; so the run was made smaller. Together with the new start (8 stone, 12 wood) it is 3 days now. With the tuna switched off it is the same game as before, to the last coin.
 - The boat upgrade of a fishing house says what a tartana brings today, so in those weeks it says more than 5.
 - A salting house that has salted its 20 fish says it was full, and no longer "no salt".

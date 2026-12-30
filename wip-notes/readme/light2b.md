@@ -1,0 +1,7 @@
+- **"Map of light" no longer stops the game when you switch it on.** The first time on your PC it used to stand still again and again, up to three seconds at a time. The graphics card needs a second version of about 75 of its small programs, and the game waited for each one.
+- Now they are made ahead, a few at a time, while the light you know stays in the picture. The button counts along: "getting ready (31 / 76)".
+- **The price: the very first time after an update it takes about three minutes before the new light fades in.** Go on playing meanwhile. After that your PC keeps them, and it takes well under a minute.
+- Loading a town takes no longer than before.
+- The short stop just before the new light came, a fifth of a second every time, should be gone too. That is still to be timed on your PC.
+- A new kind of thing that comes later in the game keeps its old light until its own version is ready.
+- For us: numbers in `data/shade_map.json` under "ahead"; `tests/qa/shade_map_first.gd` measures.

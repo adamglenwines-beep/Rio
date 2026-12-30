@@ -5,5 +5,6 @@
 - **How much:** a crate each sunrise for every 60 m2, two at most, half of that in winter. A smaller garden gives a crate every second or third sunrise.
 - **The family eats first, the rest is sold at the lemon stall.** It is carried there like every food. With no stall or store house in reach the family picks only what it eats.
 - **Click a garden** (or its cottage's cistern): its crates, who tends it, where the rest goes. The house that tends it says so too. The Production screen, the food list and the town's book count vegetables like any other food.
+- **Fishing stays the backbone.** With every gap filled in two large test towns, vegetables were 4 to 7% of the food eaten, and a few more families had a second kind of food.
 - Pesto waits for the goats (GOAT1): it needs their cheese.
 - Numbers: `data/gardens.json` (`on: false` = for the looks only, as before).
