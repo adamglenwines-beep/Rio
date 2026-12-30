@@ -529,6 +529,9 @@ func _do(s: Dictionary) -> String:
 			if lv_stone > 0:
 				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
 				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
+			for g in Founding.store():                              # START1: and the new town's first store
+				if int(Founding.store()[g]) > 0:
+					cargo[g] = int(cargo.get(g, 0)) + int(Founding.store()[g])
 			var need := Voyages.coin_needed(cargo) + int(s.get("purse_left", 0))   # (UI6: a new town's well costs nothing)
 			if int(b.purse) < need:
 				return "waiting for %d coin in %s to load the boat (purse %d)" % [need, str(b.name), int(b.purse)]
@@ -766,8 +769,6 @@ func _reflex() -> void:
 					continue
 				plain.reverse()                                     # the houses furthest out first (the middle keeps its sellers)
 				for h in plain:
-					if not Trades.growing(str(tr), h.get("near", {})).is_empty():
-						continue                                     # GROW1: his trees bear nothing yet: that helps nobody today
 					field.picked = h.m
 					if field.choose_function(str(tr)) == "":
 						_say("%d families in %s are short of %s: the house at %s becomes a %s" % [int(needs[need][1]) - int(needs[need][0]), str(Towns.book(tid).name), need, h.m, str(Trades.cfg.trades[tr].name)])

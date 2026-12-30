@@ -412,14 +412,11 @@ func open_terrace(w: Dictionary) -> void:
 	body.custom_minimum_size = Vector2(300, 0)
 	picker_box.add_child(body)
 	var id: int = w.id
-	var grows := {} if Terraces.under_way(w) else Terraces.growing(w)      # GROW1: how far it is, as a picture
-	if not grows.is_empty():
-		GrowthBar.make(picker_box, str(w.crop), grows, 300.0)
 	var crops := HBoxContainer.new()                           # what grows on it: the one that does is lit, another is planted at a click
 	picker_box.add_child(crops)
 	for kind in Terraces.cfg.crops.order:
 		var K := Terraces.crop_of(str(kind))
-		var cb := _button(crops, str(K.name), GameUI.wrap_tip(TerraceTool.tip(str(kind))), func():
+		var cb := _button(crops, str(K.name), GameUI.wrap_tip(str(K.tip)), func():
 			terraces().plant(Terraces.wall(id), str(kind))
 			if not Terraces.wall(id).is_empty():
 				open_terrace(Terraces.wall(id)))
@@ -569,7 +566,10 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
-		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone) + int(s.site.get("level_stone", 0)), int(s.site.coin), int(F.coin)]
+		var N := Founding.needs(int(s.site.get("level_stone", 0)))
+		body.text = "The site of a new town.\nStone: %d of %d brought.%s Coin: %d of %d brought." % [int(s.site.stone), int(N.stone), (" Wood: %d of %d brought." % [int(s.site.get("wood", 0)), int(N.wood)]) if int(N.wood) > 0 else "", int(s.site.coin), int(N.coin)]
+		if Founding.store_words() != "":                         # START1
+			body.text += "\n" + Founding.store_words().trim_prefix(". ") + "."
 		if int(s.site.get("level_stone", 0)) > 0:               # L1
 			body.text += "\nThe ground slopes here: levelling the piazza takes %d of that stone." % int(s.site.level_stone)
 		var fbk := Towns.book(int(s.site.get("from", 0)))
@@ -585,11 +585,12 @@ func _fill_service_popup(s: Dictionary) -> void:
 				body.text += "\nNo boat is on its way. Send boats from %s." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
 		elif true:
-			body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
+			body.text += "\nEach rent day carriers bring up to %d stone, %d wood and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.wood_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
 			if not site_connected(s):
 				body.text += "\nNO LANE joins this site to that town, so nothing can be carried. Draw one with Roads."
-			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
-				body.text += "\nThat town has no stone to send: it needs quarry families."
+			else:                                                 # START1: what it has none of, and who brings it
+				for g in Founding.lacking(s.site, fbk.stock, int(fbk.purse)):
+					body.text += "\n" + str(F.words["no_" + g])
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
 	elif Towns.is_well(str(s.kind)) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
 		title.visible = false
@@ -1181,8 +1182,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var one := ""
 		if job == "":
 			one = str(P.no_job)
-		elif not Trades.growing(use, h.get("near", {})).is_empty():      # GROW1
-			one = str(P.works_waits) % job
 		elif Trades.no_ground(use, h.get("near", {})):
 			one = str(P.works_idle) % job
 		elif resting >= fams.size() and resting > 0:                  # O8, O9
@@ -1273,12 +1272,6 @@ func card_tabs(h: Dictionary) -> Dictionary:
 				fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(lies.words), "go": lies.go})
 				break
 			fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
-			break
-		if str(y.get("id", "")) == id and str(y.get("reason", "")) in ["growing", "young"]:      # GROW1
-			var near_: Dictionary = h.get("near", {})
-			var kind_ := str(Trades.cfg.trades[use].near)
-			var g: Dictionary = {"bears": 0.0, "left": Trades.growing(use, near_).get("left", 0)} if str(y.reason) == "growing" else (near_.get("part", {}) as Dictionary).get(kind_, {"left": 0})
-			fn.append({"label": str(Fw.grows), "words": TerraceTool.grow_words(kind_, g), "growth": Terraces.growth(kind_, Records.today - Terraces.age_at(kind_, g)), "crop": kind_})
 			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
@@ -1412,7 +1405,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -1488,8 +1481,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 				gives.boats[k] = -int(fa[k])
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
-			if Trades.growing(use, h.get("near", {})).is_empty():     # (GROW1: nothing yet)
-				gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
+			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
 		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
 		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
 		for g in eb:
