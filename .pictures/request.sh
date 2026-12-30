@@ -1,5 +1,6 @@
-AT='/home/user/wt/brush1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/feast3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
+LIMIT=2400
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/brush1-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/feast3/rules2-late.log' '/tmp/claude-0/s/694582732614/scratchpad/feast3/rules.sh' 'late')
+export QUIET='900'
