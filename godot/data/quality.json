@@ -2,12 +2,12 @@
  "about": "GS1 (28 Dec 2026): Menu, Graphics: how finely the PC version draws the picture. scripts/quality.gd sets everything, scripts/graphics_page.gd is the page in the Menu. The player's choice is kept in user://graphics.json, apart from the saved games; a broken or half file counts as 'now' for whatever is missing. 'now' is the picture as it was before GS1, and what everybody starts with: change it only when the look of the game itself is to change. (Before: three settings, full, smooth and smoothest, v1.273.)",
  "start": "now",
  "order_about": "The rows of the page, from top to bottom.",
- "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "plants", "small", "chart", "limit", "wait", "counter"],
+ "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "mirror", "plants", "small", "chart", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
  "aside": ["chart", "limit", "wait", "counter"],
  "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
  "levels": {
-  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "plants": "less", "small": "less"}},
+  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "mirror": "off", "plants": "less", "small": "less"}},
   "medium": {"word": "Medium", "tip": "A little softer than now, without the soft dark in corners.", "set": {"size": "two_thirds", "corners": "off", "sea": "calm"}},
   "high": {"word": "High", "tip": "The finest picture, for a strong graphics card.", "set": {"edges": "fine", "size": "full", "shadows": "fine", "soft": "very", "plants": "more", "small": "more"}},
   "now": {"word": "As now", "tip": "The game as it looks when it is first opened.", "set": {}}
@@ -86,6 +86,14 @@
     "now": {"word": "As now", "cost": "light", "ms": [0.1, 0.0, 0.0], "do": {}}
    }
   },
+  "mirror": {
+   "about": "MIRROR1: calm water near land mirrors houses, boats and piers (data/sea_mirror.json, scripts/sea_mirror.gd). Only worked out while the camera looks low over the water, so from the usual height it costs nothing. Not timed on Adam's card yet.",
+   "word": "Mirror on the water", "tip": "Calm water mirrors houses, boats and lit windows. Only when you look low over the harbour.",
+   "choices": {
+    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "now": {"word": "On", "cost": "light", "do": {"on": true}}
+   }
+  },
   "plants": {
    "about": "trees, plants: how far off they are drawn, times what their own data files say (trees 700 m, bushes 260 m, small plants 120 m). grass: [share of the clumps, share of the distance] of the grass close by.",
    "word": "Trees and plants", "tip": "How far off trees, bushes and grass are drawn, and how dense the grass is.",
@@ -125,8 +133,8 @@
    }
   },
   "counter": {
-   "about": "The small number of pictures a second. every: seconds between two looks at it. SMOOTH1: beside it the pace of the slowest 5% of the last pictures (data/freeze_log.json: counter_pictures).",
-   "word": "Counter", "tip": "Shows how many pictures a second the game draws, and how many when it is slowest (the slowest 5%). The second number is the one you feel.",
+   "about": "The small number of pictures a second. every: seconds between two looks at it.",
+   "word": "Counter", "tip": "Shows how many pictures a second the game draws.",
    "choices": {
     "now": {"word": "Off", "cost": "", "do": {"on": false, "every": 0.5}},
     "on": {"word": "On", "cost": "", "do": {"on": true, "every": 0.5}}
@@ -135,7 +143,7 @@
  },
  "words": {
   "menu": "Graphics: %s", "menu_tip": "How finely the picture is drawn. Remembered for next time.", "title": "Graphics", "own": "My own", "close": "Close", "back": "Back to as now",
-  "back_tip": "Every graphics setting as when the game was first opened.", "counter": "%d a second · slowest 5%%: %d"
+  "back_tip": "Every graphics setting as when the game was first opened.", "counter": "%d a second"
  },
  "costs_about": "The colour of each cost word (names from data/ui.json colours).",
  "costs": {"heavy": "short", "medium": "quiet", "light": "good"},
