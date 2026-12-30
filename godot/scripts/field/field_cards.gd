@@ -412,11 +412,14 @@ func open_terrace(w: Dictionary) -> void:
 	body.custom_minimum_size = Vector2(300, 0)
 	picker_box.add_child(body)
 	var id: int = w.id
+	var grows := {} if Terraces.under_way(w) else Terraces.growing(w)      # GROW1: how far it is, as a picture
+	if not grows.is_empty():
+		GrowthBar.make(picker_box, str(w.crop), grows, 300.0)
 	var crops := HBoxContainer.new()                           # what grows on it: the one that does is lit, another is planted at a click
 	picker_box.add_child(crops)
 	for kind in Terraces.cfg.crops.order:
 		var K := Terraces.crop_of(str(kind))
-		var cb := _button(crops, str(K.name), GameUI.wrap_tip(str(K.tip)), func():
+		var cb := _button(crops, str(K.name), GameUI.wrap_tip(TerraceTool.tip(str(kind))), func():
 			terraces().plant(Terraces.wall(id), str(kind))
 			if not Terraces.wall(id).is_empty():
 				open_terrace(Terraces.wall(id)))
@@ -1178,6 +1181,8 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		var one := ""
 		if job == "":
 			one = str(P.no_job)
+		elif not Trades.growing(use, h.get("near", {})).is_empty():      # GROW1
+			one = str(P.works_waits) % job
 		elif Trades.no_ground(use, h.get("near", {})):
 			one = str(P.works_idle) % job
 		elif resting >= fams.size() and resting > 0:                  # O8, O9
@@ -1268,6 +1273,12 @@ func card_tabs(h: Dictionary) -> Dictionary:
 				fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(lies.words), "go": lies.go})
 				break
 			fn.append({"label": str(Fw.rests), "how": str(y.how), "good": str(y.good), "words": str(Fw.rests_all) % [int(y.held), str(y.name)] if str(y.how) == "all" else (str(Fw.rests_some) % [int(y.n), int(y.of), int(y.held), str(y.name)] if str(y.how) == "rest" else str(y.words))})
+			break
+		if str(y.get("id", "")) == id and str(y.get("reason", "")) in ["growing", "young"]:      # GROW1
+			var near_: Dictionary = h.get("near", {})
+			var kind_ := str(Trades.cfg.trades[use].near)
+			var g: Dictionary = {"bears": 0.0, "left": Trades.growing(use, near_).get("left", 0)} if str(y.reason) == "growing" else (near_.get("part", {}) as Dictionary).get(kind_, {"left": 0})
+			fn.append({"label": str(Fw.grows), "words": TerraceTool.grow_words(kind_, g), "growth": Terraces.growth(kind_, Records.today - Terraces.age_at(kind_, g)), "crop": kind_})
 			break
 		if str(y.get("id", "")) == id and not bool(y.get("soft", false)) and str(y.get("words", "")) != "":
 			fn.append({"label": str(Fw.idle), "words": HouseFacts.cap(str(y.words)) + "."})
@@ -1401,7 +1412,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -1477,7 +1488,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 				gives.boats[k] = -int(fa[k])
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
-			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
+			if Trades.growing(use, h.get("near", {})).is_empty():     # (GROW1: nothing yet)
+				gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
 		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
 		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
 		for g in eb:
