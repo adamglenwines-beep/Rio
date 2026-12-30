@@ -1191,10 +1191,14 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 		var g := str(tr.good)
 		if g == "fish" or not foods.has(g) or not at_of.has(str(tr.id)):
 			continue
+		var hid := str(tr.id)
+		if tr.has("home"):                                       # VEG1: a garden with no stall or store house in reach: its family eats of it
+			plan.landings.append({"house": hid + "#" + g, "at": at_of[hid], "n": 0, "own": [hid + "/0"], "to": "", "good": g, "park": "house", "row": 0.0, "eff": INF, "hour": LiveFish.ready_hour(hid, g),
+				"ashore": Berthing.ashore(LiveFish.ready_hour(hid, g), berth_wait(hid, "house")), "garden": true})
+			continue
 		var to: String = key_of.call("store" if tr.has("store") else "stall", int(tr.get("store", tr.get("stall", -1))))
 		if not at_key.has(to):
 			continue
-		var hid := str(tr.id)
 		var dv := deliver_key(hid, g, tid)                            # K3: the player's choice of drop-off, as for fish
 		if dv != "" and plan.places.has(dv):
 			to = dv
@@ -1207,6 +1211,8 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 					own.append("%s/%d" % [hid, f + (int(at_fams.get(hid, 0)) - int(mk.n) if g == "tuna" else 0)])   # (tuna: the upper families, the tartana's crew)
 		var L := {"house": hid + "#" + g, "at": at_of[hid], "n": int(tr.n), "own": own, "to": to, "good": g,
 			"park": "house", "row": 0.0, "eff": INF, "hour": LiveFish.ready_hour(hid, g)}
+		if g == Gardens.good():
+			L["garden"] = true
 		var boat := {}                                           # K3: what a boat brings starts at the boat. Tuna comes with the fish of its house, in the same hour
 		for F in plan.landings:
 			if str(F.house) == hid and g == "tuna":

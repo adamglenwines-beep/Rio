@@ -7,13 +7,13 @@ extends "res://tests/qa/stories.gd"
 ## drawn thing. Variables that may stay as they are, with the reason, are in KEPT.
 
 const KEPT := {
-	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "calm _isles", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
+	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "gardens cfg", "calm _isles", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"unknown_sea cfg", "unknown_sea w", "unknown_sea h", "unknown_sea _reach", "unknown_sea _rings", "unknown_sea version", "unknown_sea before", "sea_chart _veil", "sea_chart _veil_for", "SeaFog: _version", "SeaFog: _look", "SeaFog: _then",    # (FOG1: the numbers, how far the coasts lie, which never change; a number that goes up when something of the map is opened, and the pictures and timers that follow it)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
-		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red", "decor_view _own", "decor_view _lamps_of", "decor_view _lit_now",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
+		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
 		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
@@ -74,7 +74,7 @@ const KEPT := {
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
-		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
+		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "GroundCover: use_ms", "GroundCover: use_ways", "GroundCover: use_squares",    # (LOOK2: the last two)
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
@@ -89,8 +89,6 @@ var full := false                         # was there enough of a town to prove 
 func run(main) -> void:
 	m = main
 	f = m.field
-	HarbourSite.ready()
-	HarbourSite.cfg.masons.on = true                          # HARB1 (tests/play/flags.gd turns it off for check scripts)
 	Growth.speed = "paused"                                   # (the speed is a setting: New game leaves it as it is)
 	f.new_game()
 	await _settle()

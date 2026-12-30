@@ -51,6 +51,9 @@
   "lemons": {
    "name": "lemons"
   },
+  "vegetables": {
+   "name": "vegetables"
+  },
   "wine": {
    "name": "wine"
   },

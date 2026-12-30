@@ -816,8 +816,6 @@ func load_game(slot: String) -> void:
 ## Menu, New game: everything the old town left goes. What that is stands in one list: scripts/new_game.gd (A3).
 func new_game() -> void:
 	LastActs.did("new game")
-	FreezeLog.cause("a new game")
-	FreezeLog.loaded()
 	NewGame.start(self)
 
 
@@ -1169,6 +1167,13 @@ func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
+		var gd := Gardens.at(_hover) if near == null and _hover_ok else {}      # VEG1: a vegetable garden, his own filled gap or a cottage's
+		if not gd.is_empty():
+			picked = null
+			note = ""
+			open_garden(gd)
+			_status()
+			return
 		if near == null and _hover_ok:
 			for s in services:
 				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):
