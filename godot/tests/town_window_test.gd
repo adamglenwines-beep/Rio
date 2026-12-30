@@ -61,7 +61,7 @@ func when() -> void:
 	TownWindow.choose(1, V, 20.0, 13)
 	TownWindow.add(TownWindow.now(1), 13, "c")
 	eq(TownWindow.due([0, 1], 17, 9.5), 0, "each town its own hour")
-	eq(TownWindow.due([0, 1], 17, 20.05), 1, ".. also in the evening")
+	eq(TownWindow.due([0, 1], 17, TownWindow.hour_on(TownWindow.now(1), 17) + 0.05), 1, ".. also in the evening (in the light it was chosen in: WINTER1)")
 
 
 ## A game at ten times the speed, for ten years: a picture in every season, and all at the same hour.
