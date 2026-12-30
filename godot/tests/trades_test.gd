@@ -212,7 +212,7 @@ func _init() -> void:
 	T.day(w2)
 	ok(int(T.stock.get("stone", 0)) == mini(4 * int(Q.yield), int(T.cfg.stores.loose_stone)), "stone adds up in the town's stock day by day (up to the loose heap)")
 	T.reset()
-	ok(T.stock.is_empty(), "a new game starts with no stone")
+	ok(T.stock == Founding.store(), "a new game starts with the first store and nothing else (START1; before: no stone)")
 	ok(T.colour("woodcutter", 3).has("tint") and T.colour("quarry", 3).has("tint"), "both new trades have wall colours")
 	# A2: the store house
 	var SR := float(T.cfg.stores.store_house.supply_reach)
@@ -260,7 +260,7 @@ func _init() -> void:
 	T.reset()
 	for i in 10:
 		T.day(qw)
-	ok(int(T.stock.stone) == 10 * 2 * int(Q.yield), "with a store house all the stone is kept")
+	ok(int(T.stock.stone) == int(Founding.store().stone) + 10 * 2 * int(Q.yield), "with a store house all the stone is kept (START1: on top of the first store)")
 	T.reset()
 	# B1: no dock, the catch is carried by hand
 	var nd := int(F.feeds_no_dock)

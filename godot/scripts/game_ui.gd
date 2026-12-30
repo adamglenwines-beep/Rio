@@ -8,6 +8,7 @@ static var cfg := {}
 const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
+var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -710,7 +711,8 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
 	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
-	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	var site := Founding.needs()                               # (START1: with the new town's first store)
+	var bits := [["stone", int(site.stone), int(held.get("stone", 0))], ["wood", int(site.wood), int(held.get("wood", 0))], ["coin", int(site.coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
 	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
@@ -2076,6 +2078,12 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
+	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
+		light_sign = LightSign.new()
+		light_sign.ui = self
+		add_child(light_sign)
+		move_child(light_sign, 0)
+	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
