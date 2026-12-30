@@ -1,0 +1,15 @@
+{
+ "about": "COMING1 (Adam chose the picture on 30 Dec 2026: \"Beside the clock\"): a small row of pictures left of the clock, each with the sunrises still to go, the nearest first. Rules: scripts/coming.gd; drawing: scripts/coming_row.gd. on = false, or the flag --nocoming: no row. most = so many pictures at once; fewer when the window is too narrow for them. order = who stands first when two come on the same day. tile = a picture's side, screen points; number = the size of its number; free = points kept clear between the row and the words in the middle of the screen (Paused). pictures: a name of data/icons.json, or a path. words: what the mouse says: what it is, and when. Only what is really in the game; nothing here is a reward and nothing counts how often somebody plays.",
+ "on": true,
+ "most": 4,
+ "order": ["feast", "home", "ship", "tuna"],
+ "tile": 30,
+ "number": 14,
+ "free": 8,
+ "pictures": {"feast": "res://ui/icons/feast.png", "ship": "leudo", "tuna": "tuna", "home": "tartana"},
+ "words": {
+  "line": "{what}: {when}",
+  "what": {"feast": "Lights on the water", "ship": "The trading ship", "tuna": "The tuna come past", "home": "The exploring boat comes home"},
+  "today": "today", "evening": "this evening", "next": "at the next sunrise", "later": "in {n} sunrises"
+ }
+}

@@ -1080,6 +1080,7 @@ func _words_clock() -> void:
 		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
 		if tuna_pic.visible:
 			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
+	coming.tell()                                            # COMING1
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1872,6 +1873,7 @@ func _bar_row(row: HBoxContainer) -> void:
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
 var tuna_pic: TextureRect
+var coming: ComingRow
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1907,6 +1909,7 @@ func _clock_plate() -> void:
 	tuna_pic.visible = false
 	row.add_child(tuna_pic)
 	_speed_row(row)
+	coming = ComingRow.add(row, self)                        # COMING1: what is coming, left of the clock
 
 
 ## How far down the clock's plate reaches: what drops from the top right opens under it.

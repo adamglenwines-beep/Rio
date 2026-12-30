@@ -1685,6 +1685,40 @@ godot/scripts/comes_in.gd:311 static func rock(since: float, fast: float) -> Vec
 godot/scripts/comes_in.gd:323 static func into(f: PlotField, course: PackedVector2Array, sp: Dictionary, kind: String, own: Array) -> Dictionary
 ```
 
+## godot/scripts/coming.gd
+5.0 KB, 140 lines. COMING1 (30 Dec 2026): what is about to happen in the town that is shown, and in how many sunrises. Rules only, no drawing (coming_row.gd), and nothing is
+```
+godot/scripts/coming.gd:11 static func ready() -> void
+godot/scripts/coming.gd:19 static func list(f, tid: int) -> Array
+godot/scripts/coming.gd:42 static func first(all: Array) -> Array
+godot/scripts/coming.gd:51 static func ship_in(post_days: int, phase: float) -> int
+godot/scripts/coming.gd:59 static func feast_in(today: int, clock: float) -> int
+godot/scripts/coming.gd:69 static func tuna_in(today: int) -> int
+godot/scripts/coming.gd:79 static func next_home() -> Dictionary
+godot/scripts/coming.gd:87 static func home_in(t: Dictionary, clock: float) -> int
+godot/scripts/coming.gd:92 static func year() -> int
+godot/scripts/coming.gd:98 static func tartanas(f, tid: int) -> int
+godot/scripts/coming.gd:107 static func place(f, tid: int, e: Dictionary) -> Vector2
+godot/scripts/coming.gd:127 static func _site(f, tid: int, kind: String) -> Vector2
+godot/scripts/coming.gd:135 static func words(e: Dictionary) -> String
+```
+
+## godot/scripts/coming_row.gd
+5.5 KB, 156 lines. COMING1 (30 Dec 2026): the small row of pictures left of the clock: what is coming, each with the sunrises still to go over a rising sun; today's has a frame
+```
+godot/scripts/coming_row.gd:13 static func add(row: Control, ui_: GameUI) -> ComingRow
+godot/scripts/coming_row.gd:38 func tell() -> void
+godot/scripts/coming_row.gd:51 func _fits(all: Array) -> int
+godot/scripts/coming_row.gd:68 func _go(b: Item) -> void
+godot/scripts/coming_row.gd:79 func _init() -> void
+godot/scripts/coming_row.gd:87 static func _num(n: int) -> float
+godot/scripts/coming_row.gd:90 static func wide(e: Dictionary) -> float
+godot/scripts/coming_row.gd:96 func set_to(e: Dictionary) -> void
+godot/scripts/coming_row.gd:107 func _draw() -> void
+godot/scripts/coming_row.gd:133 func _sun(c: Vector2) -> void
+godot/scripts/coming_row.gd:144 func _moon(c: Vector2, rad: float) -> void
+```
+
 ## godot/scripts/cottages.gd
 14.6 KB, 371 lines. Country cottages round a cistern (v1.217, Adam): stand-alone houses that are not fitted to a lane's plots.
 ```
@@ -3747,7 +3781,7 @@ godot/scripts/game_clock.gd:94 static func from_save(behind: float) -> void
 ```
 
 ## godot/scripts/game_ui.gd
-108.9 KB, 2568 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
+109.1 KB, 2571 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
 ```
 godot/scripts/game_ui.gd:77 static func icon(name: String) -> Texture2D
 godot/scripts/game_ui.gd:90 static func set_icon(b: Button, name: String, width: int, top := false) -> void
@@ -3797,60 +3831,60 @@ godot/scripts/game_ui.gd:1059 func _all_parts() -> Array
 godot/scripts/game_ui.gd:1066 func update_parts() -> void
 godot/scripts/game_ui.gd:1071 func _words_update() -> void
 godot/scripts/game_ui.gd:1077 func _words_clock() -> void
-godot/scripts/game_ui.gd:1091 func _words_tools() -> void
-godot/scripts/game_ui.gd:1100 func _tool_style(id: String) -> void
-godot/scripts/game_ui.gd:1112 func _fill_goal() -> void
-godot/scripts/game_ui.gd:1132 func _fill_strip() -> void
-godot/scripts/game_ui.gd:1364 func menu_extra() -> float
-godot/scripts/game_ui.gd:1373 func build_groups() -> Array
-godot/scripts/game_ui.gd:1394 func _process(delta: float) -> void
-godot/scripts/game_ui.gd:1400 func _each_picture(delta: float) -> void
-godot/scripts/game_ui.gd:1447 func _big_card(open_: bool) -> void
-godot/scripts/game_ui.gd:1464 func _toast_clear() -> void
-godot/scripts/game_ui.gd:1471 func _toast_beside(x: float) -> void
-godot/scripts/game_ui.gd:1478 func _place_popup() -> void
-godot/scripts/game_ui.gd:1537 func slide_back() -> void
-godot/scripts/game_ui.gd:1550 func check(root: Node) -> int
-godot/scripts/game_ui.gd:1585 func _in_scroll(c: Node) -> bool
-godot/scripts/game_ui.gd:1596 func _bar_style(b: Button) -> void
-godot/scripts/game_ui.gd:1608 func _bar_item(row: Control, id: String) -> Button
-godot/scripts/game_ui.gd:1668 static func bar_good(id: String) -> String
-godot/scripts/game_ui.gd:1672 func track_key(id: String) -> String
-godot/scripts/game_ui.gd:1682 func track_tip(id: String) -> String
-godot/scripts/game_ui.gd:1692 func _track_show() -> void
-godot/scripts/game_ui.gd:1729 func _track_key_show() -> void
-godot/scripts/game_ui.gd:1778 func _under_track() -> float
-godot/scripts/game_ui.gd:1790 func _track_fill() -> void
-godot/scripts/game_ui.gd:1815 func _bar_row(row: HBoxContainer) -> void
-godot/scripts/game_ui.gd:1875 func _clock_plate() -> void
-godot/scripts/game_ui.gd:1913 static func under_clock() -> float
-godot/scripts/game_ui.gd:1918 func _speed_row(row: Control) -> void
-godot/scripts/game_ui.gd:1953 static func _span(seconds: float) -> String
-godot/scripts/game_ui.gd:1962 func speed_show(afresh := false) -> void
-godot/scripts/game_ui.gd:1988 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void
-godot/scripts/game_ui.gd:2007 func _bar_update() -> void
-godot/scripts/game_ui.gd:2014 func _bar_ask() -> void
-godot/scripts/game_ui.gd:2018 func _bar_people() -> void
-godot/scripts/game_ui.gd:2047 func _bar_needs() -> void
-godot/scripts/game_ui.gd:2077 func _bar_goods() -> void
-godot/scripts/game_ui.gd:2113 func _bar_fit() -> void
-godot/scripts/game_ui.gd:2128 func _bar_click(id: String) -> void
-godot/scripts/game_ui.gd:2170 func _why_go(to: Dictionary, words: String) -> void
-godot/scripts/game_ui.gd:2180 func why_lines(need: String) -> Array
-godot/scripts/game_ui.gd:2190 func _bar_go(at: Vector2, words: String) -> void
-godot/scripts/game_ui.gd:2200 func bar_lines(id: String) -> Array
-godot/scripts/game_ui.gd:2235 func _food_marks() -> void
-godot/scripts/game_ui.gd:2242 func _bar_fill_hover(id: String) -> void
-godot/scripts/game_ui.gd:2371 func _input(e: InputEvent) -> void
-godot/scripts/game_ui.gd:2378 func _bar_hover(delta: float) -> void
-godot/scripts/game_ui.gd:2416 func _zone_icon(n: String) -> Texture2D
-godot/scripts/game_ui.gd:2422 func _round(nm: String, icon: String, size: float, col: Color, tip: String, action: Callable) -> Button
-godot/scripts/game_ui.gd:2447 func zone_buttons_place() -> void
-godot/scripts/game_ui.gd:2495 func _zone_build(what: String) -> void
-godot/scripts/game_ui.gd:2519 func _zone_build_zone(clay: Color, dark: Color) -> void
-godot/scripts/game_ui.gd:2558 func _held_now(tid: int, key: String) -> int
-godot/scripts/game_ui.gd:2563 func _fix_grows(tid: int, g: String) -> Dictionary
-godot/scripts/game_ui.gd:2567 func _fix_facts(tid: int) -> Dictionary
+godot/scripts/game_ui.gd:1092 func _words_tools() -> void
+godot/scripts/game_ui.gd:1101 func _tool_style(id: String) -> void
+godot/scripts/game_ui.gd:1113 func _fill_goal() -> void
+godot/scripts/game_ui.gd:1133 func _fill_strip() -> void
+godot/scripts/game_ui.gd:1365 func menu_extra() -> float
+godot/scripts/game_ui.gd:1374 func build_groups() -> Array
+godot/scripts/game_ui.gd:1395 func _process(delta: float) -> void
+godot/scripts/game_ui.gd:1401 func _each_picture(delta: float) -> void
+godot/scripts/game_ui.gd:1448 func _big_card(open_: bool) -> void
+godot/scripts/game_ui.gd:1465 func _toast_clear() -> void
+godot/scripts/game_ui.gd:1472 func _toast_beside(x: float) -> void
+godot/scripts/game_ui.gd:1479 func _place_popup() -> void
+godot/scripts/game_ui.gd:1538 func slide_back() -> void
+godot/scripts/game_ui.gd:1551 func check(root: Node) -> int
+godot/scripts/game_ui.gd:1586 func _in_scroll(c: Node) -> bool
+godot/scripts/game_ui.gd:1597 func _bar_style(b: Button) -> void
+godot/scripts/game_ui.gd:1609 func _bar_item(row: Control, id: String) -> Button
+godot/scripts/game_ui.gd:1669 static func bar_good(id: String) -> String
+godot/scripts/game_ui.gd:1673 func track_key(id: String) -> String
+godot/scripts/game_ui.gd:1683 func track_tip(id: String) -> String
+godot/scripts/game_ui.gd:1693 func _track_show() -> void
+godot/scripts/game_ui.gd:1730 func _track_key_show() -> void
+godot/scripts/game_ui.gd:1779 func _under_track() -> float
+godot/scripts/game_ui.gd:1791 func _track_fill() -> void
+godot/scripts/game_ui.gd:1816 func _bar_row(row: HBoxContainer) -> void
+godot/scripts/game_ui.gd:1877 func _clock_plate() -> void
+godot/scripts/game_ui.gd:1916 static func under_clock() -> float
+godot/scripts/game_ui.gd:1921 func _speed_row(row: Control) -> void
+godot/scripts/game_ui.gd:1956 static func _span(seconds: float) -> String
+godot/scripts/game_ui.gd:1965 func speed_show(afresh := false) -> void
+godot/scripts/game_ui.gd:1991 func _bar_set(id: String, a: String, b := "", a_col := "text", b_col := "good", shown := true) -> void
+godot/scripts/game_ui.gd:2010 func _bar_update() -> void
+godot/scripts/game_ui.gd:2017 func _bar_ask() -> void
+godot/scripts/game_ui.gd:2021 func _bar_people() -> void
+godot/scripts/game_ui.gd:2050 func _bar_needs() -> void
+godot/scripts/game_ui.gd:2080 func _bar_goods() -> void
+godot/scripts/game_ui.gd:2116 func _bar_fit() -> void
+godot/scripts/game_ui.gd:2131 func _bar_click(id: String) -> void
+godot/scripts/game_ui.gd:2173 func _why_go(to: Dictionary, words: String) -> void
+godot/scripts/game_ui.gd:2183 func why_lines(need: String) -> Array
+godot/scripts/game_ui.gd:2193 func _bar_go(at: Vector2, words: String) -> void
+godot/scripts/game_ui.gd:2203 func bar_lines(id: String) -> Array
+godot/scripts/game_ui.gd:2238 func _food_marks() -> void
+godot/scripts/game_ui.gd:2245 func _bar_fill_hover(id: String) -> void
+godot/scripts/game_ui.gd:2374 func _input(e: InputEvent) -> void
+godot/scripts/game_ui.gd:2381 func _bar_hover(delta: float) -> void
+godot/scripts/game_ui.gd:2419 func _zone_icon(n: String) -> Texture2D
+godot/scripts/game_ui.gd:2425 func _round(nm: String, icon: String, size: float, col: Color, tip: String, action: Callable) -> Button
+godot/scripts/game_ui.gd:2450 func zone_buttons_place() -> void
+godot/scripts/game_ui.gd:2498 func _zone_build(what: String) -> void
+godot/scripts/game_ui.gd:2522 func _zone_build_zone(clay: Color, dark: Color) -> void
+godot/scripts/game_ui.gd:2561 func _held_now(tid: int, key: String) -> int
+godot/scripts/game_ui.gd:2566 func _fix_grows(tid: int, g: String) -> Dictionary
+godot/scripts/game_ui.gd:2570 func _fix_facts(tid: int) -> Dictionary
 ```
 
 ## godot/scripts/gap_fills.gd

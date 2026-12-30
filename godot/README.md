@@ -2302,6 +2302,15 @@ Adam, 30 Dec 2026: "remove restriction of having storehouse too close to the sea
 - The paving round a placed building still keeps 6 m from the water, so a store house on the beach stands on bare ground.
 - The scripted game now builds its store house by the cove on dry ground instead of over the water.
 
+## v1.592 · What is coming, beside the clock
+**Something to look forward to** (COMING1, made in Claude Duet, joined here; Adam, 30 Dec 2026: "Build it")
+
+- Small pictures beside the clock: the trading ship, the tuna, a feast, an exploring boat on its way home. The nearest comes first, four at the most.
+- A gold frame means today, a moon this evening. A click goes there.
+- It only reads the rules and saves nothing. The tuna show only in a town with a tartana that fishes.
+- To change it: `data/coming.json` (`on` switches it off). Rules `scripts/coming.gd`, drawing `scripts/coming_row.gd`.
+- Left out for now, at Adam's word: the half-built breakwall.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
