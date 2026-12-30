@@ -39,7 +39,7 @@ static func made(out: Dictionary, h: Dictionary, good: String, job: String, n: i
 	var G: Dictionary = out.goods[good]
 	G.makers += n + rest
 	G.caught += pieces
-	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": pieces, "can": pieces if live < 0 else maxi(pieces, live)})
+	out.makers.append({"good": good, "stored": false, "job": job, "id": h.id, "at": h.at, "n": n + rest, "made": pieces})
 	(out.get_or_add("heaps", []) as Array).append({"id": h.id, "good": good, "n": pieces if live < 0 else live})
 
 

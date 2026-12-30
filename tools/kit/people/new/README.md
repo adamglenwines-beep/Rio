@@ -39,12 +39,3 @@ only for somebody who carries. The hands' places are the numbers in `HOLDS` at i
     godot --headless --path godot -s res://tools/bake_holds.gd -- pack /tmp/holds
 
 Which good is held how, and how big, is in `godot/data/hand_loads.json`; `godot/tests/hand_loads_test.gd` checks that the hands are at the load.
-
-## How they stand, bend down and sit on the evening of lights on the water (30 Dec 2026, FEAST2)
-
-`evening.py` puts the standing man and woman into postures: turned, bent down, sitting on an edge or on the ground, hands together. `KEYS` at its top says for each where the hips, feet and hands are and how the back and head are bent.
-The first step is the one of `holds.py`. After a new `people.res`, or to change a posture (numpy, scipy; half a minute with the picture):
-
-    godot --headless --path godot -s res://tools/bake_holds.gd -- dump /tmp/figures
-    python3 tools/kit/people/new/evening.py /tmp/figures /tmp/figures/look.png
-    godot --headless --path godot -s res://tools/bake_evening.gd -- /tmp/figures      (writes godot/kit/people/evening.res)
