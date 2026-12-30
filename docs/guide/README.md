@@ -15,9 +15,7 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
-
-**Another land.** **Vernazza**, **Manarola** and **Riomaggiore** have the real ground of those towns. The game closes and opens again by itself. Each saved town opens on its own land.
+**Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
 
 ### Without Godot: the program
 
@@ -68,7 +66,6 @@ You chose the mend that feeds families better. They then pay more tax, so coin p
 | **What a big town costs to run.** For each family above 20, coin a day | `coin.json` | `"crowd_extra": 0.5,` | Up: a big town keeps less. At 0.6 a town of 115 families pays about 10 coin a day more. A town under 20 families feels nothing | 0.5 to 0.8 |
 | **When a family pays full tax.** The share of its needs it must have | `households.json` | `"prosperous": 0.8` | Up: fewer families pay 2 coin. Their houses also look less rich | 0.8 to 0.85 |
 | **The price of a building,** here the osteria. All prices stand in that list | `coin.json` | `"osteria": 90,` | Up: dearer; you get half back when you delete it | half to double |
-| **Stone and wood at the start.** So many times 8 stone and 12 wood | `game_start.json` | `"times": 0.5` (Hard), `1.0` (Normal), `2.0` (Calm) | Up: an easier beginning | 0 to 4 |
 | **Coin at the start** of a new game | `coin.json` | `"start": 70,` | Up: an easier beginning | 50 to 200 |
 
 Tried on v1.558 with the test game, in which a script plays a whole town by itself. Late in that game this much coin was left over each day:
@@ -90,7 +87,6 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
-| **What a new town has in store on its first day** | `towns.json` | `"store": {"stone": 8, "wood": 12},` | Up: an easier beginning, but a later town costs the old one as much more. A home takes 1 stone and 2 wood; the first six are free | 0 to 12 stone, 0 to 20 wood |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
 | **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
@@ -144,7 +140,6 @@ Do not change or commit anything while it says Detached HEAD: it would be lost. 
 - **The game hangs.** Wait a minute. Then press **F8** in Godot, or **Ctrl+Shift+Esc**, click the game, **End task**. Start again and load the Autosave: you lose one day of the town at most.
 - **It broke after an update.** Go back one version (part 3).
 - **It is slow.** **Menu**, **Graphics**, **Medium** or **Low**.
-- **It is not smooth.** **Menu**, **Graphics**, **Counter**, **On**. In the corner stands, for example, `24 a second · slowest 5%: 18`. The second number is the one you feel. It is good when it is at least four fifths of the first. When you close the game, the newest file in `freeze_logs` (part 6) ends with a line `SUM`: how smooth that evening was, and what made it stop. Give that file to whoever helps you.
 
 ## 5. Starting a new Claude, or another helper
 

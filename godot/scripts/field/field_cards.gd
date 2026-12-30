@@ -566,10 +566,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
-		var N := Founding.needs(int(s.site.get("level_stone", 0)))
-		body.text = "The site of a new town.\nStone: %d of %d brought.%s Coin: %d of %d brought." % [int(s.site.stone), int(N.stone), (" Wood: %d of %d brought." % [int(s.site.get("wood", 0)), int(N.wood)]) if int(N.wood) > 0 else "", int(s.site.coin), int(N.coin)]
-		if Founding.store_words() != "":                         # START1
-			body.text += "\n" + Founding.store_words().trim_prefix(". ") + "."
+		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone) + int(s.site.get("level_stone", 0)), int(s.site.coin), int(F.coin)]
 		if int(s.site.get("level_stone", 0)) > 0:               # L1
 			body.text += "\nThe ground slopes here: levelling the piazza takes %d of that stone." % int(s.site.level_stone)
 		var fbk := Towns.book(int(s.site.get("from", 0)))
@@ -585,12 +582,11 @@ func _fill_service_popup(s: Dictionary) -> void:
 				body.text += "\nNo boat is on its way. Send boats from %s." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
 		elif true:
-			body.text += "\nEach rent day carriers bring up to %d stone, %d wood and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.wood_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
+			body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
 			if not site_connected(s):
 				body.text += "\nNO LANE joins this site to that town, so nothing can be carried. Draw one with Roads."
-			else:                                                 # START1: what it has none of, and who brings it
-				for g in Founding.lacking(s.site, fbk.stock, int(fbk.purse)):
-					body.text += "\n" + str(F.words["no_" + g])
+			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
+				body.text += "\nThat town has no stone to send: it needs quarry families."
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
 	elif Towns.is_well(str(s.kind)) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
 		title.visible = false
@@ -833,6 +829,16 @@ func _fill_service_popup(s: Dictionary) -> void:
 				raise_boatyard(s)
 				_fill_service_popup(s)))
 			bb.name = "RaiseBoatyard"
+	if s.kind == "lighthouse" and not s.has("site"):           # LH1: is it lit, and by whom
+		LighthouseView.ready()
+		var K := Lighthouse.keeper(self, s)
+		var W: Dictionary = LighthouseView.cfg.card
+		body.text = str(W.lit if not K.is_empty() else W.out)
+		var kr := CardKit.row(picker_box, 10)
+		kr.name = "Keeper"
+		CardKit.picture(kr, CardKit.mark("light", "gold" if not K.is_empty() else "quiet", 44), 44)
+		CardKit.picture(kr, "families", 40, 1.0 if not K.is_empty() else 0.4)
+		CardKit.label(kr, str(W.keeper) % HomeFacts.surname(house_id(K), HomeFacts.first_floor(self, house_id(K))) if not K.is_empty() else str(W.nobody), 20, "800", "ink" if not K.is_empty() else "bad")
 	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
 		var lsaid := GameUI.style_label(Label.new(), "text")
 		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")

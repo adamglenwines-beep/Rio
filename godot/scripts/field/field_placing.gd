@@ -497,24 +497,6 @@ func springs() -> Array:
 	return out
 
 
-## START1, wells anywhere: is the ground round `at` fit for a well and its piazza? A spring always is. "" or why not.
-func _well_ground(at: Vector2) -> String:
-	if springs().any(func(q): return at.distance_to(q) < 0.5):
-		return ""
-	var A: Dictionary = GameStart.cfg.anywhere
-	var hs := level_heights(at)
-	if hs.is_empty() or float(hs.min()) < float(A.above_sea):
-		return str(A.wet)
-	if float(hs.max()) - float(hs.min()) > float(A.drop):
-		return str(A.steep)
-	var own := PackedVector2Array(Towns.piazza(at))
-	for s in services:
-		for q in service_shapes(s):
-			if q.size() > 2 and not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty():
-				return str(A.full)
-	return ""
-
-
 ## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
 ## there. Returns "" or the reason it may not.
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
@@ -578,13 +560,9 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if Towns.is_second(kind):
 		second_of = second_town(at)
 		if second_of.is_empty():
-			return "A second well stands %swithin %d m of its town's well." % ["" if GameStart.anywhere() else "on a spring ", int(Towns.cfg.second_well.near)]
+			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.at_spring(at))
-		if GameStart.anywhere():                               # START1: ground that no spring vouches for
-			var bad := _well_ground(at)
-			if bad != "":
-				return bad
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
 		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
@@ -1171,11 +1149,9 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
 		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
-		Stock.put(fb, "wood", int(gone.site.get("wood", 0)), "back")   # START1
-		Records.note(int(fb.id), "wood", "back", int(gone.site.get("wood", 0)))
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
-		# (START1: no share of the well's price: a later town's well costs nothing, so 15 coin came out of nowhere here)
+		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
