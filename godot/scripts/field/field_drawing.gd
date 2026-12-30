@@ -703,10 +703,25 @@ func _zd_draw_all() -> void:
 
 ## The highest ground round a spot (so a line never dips under a terrace edge).
 func _zd_y(q: Vector2) -> float:
+	var was = _zd_ys.get(q)                                     # PLOT1: with ten shapes planned, their outlines took 70 ms at every move of the pointer
+	if was != null:
+		return was
 	var y := height(q.x, q.y)
 	for o in [Vector2(0.35, 0), Vector2(-0.35, 0), Vector2(0, 0.35), Vector2(0, -0.35)]:
 		y = maxf(y, height(q.x + o.x, q.y + o.y))
+	if _zd_ys.size() > 30000:
+		_zd_ys.clear()
+	_zd_ys[q] = y
 	return y
+
+
+var _zd_ys := {}                 # spot -> what _zd_y said, until the ground changes (a levelled place, a terrace)
+var _zd_ys_of := 0
+func _zd_ys_check() -> void:
+	var now := hash([Levelling.pads, Terraces.walls, services.size()])
+	if now != _zd_ys_of:
+		_zd_ys_of = now
+		_zd_ys = {}
 
 
 ## Lightly tinted ground over a zone, in metre squares that follow the ground, cut exactly at its edge.
@@ -717,6 +732,11 @@ func _zd_tint(mb: MeshBuilder, poly: PackedVector2Array, holes: Array, col: Colo
 	var z0 := floorf(bb.position.y)
 	var nx := int(ceil((bb.end.x - x0) / s))
 	var nz := int(ceil((bb.end.y - z0) / s))
+	var ys := {}                                                # PLOT1: a corner's height is asked for once, not by each of its squares
+	var g3 := func(q: Vector2) -> Vector3:
+		if not ys.has(q):
+			ys[q] = height(q.x, q.y) + lift
+		return Vector3(q.x, ys[q], q.y)
 	for i in nx:
 		for j in nz:
 			var a := Vector2(x0 + i * s, z0 + j * s)
@@ -740,7 +760,7 @@ func _zd_tint(mb: MeshBuilder, poly: PackedVector2Array, holes: Array, col: Colo
 					continue
 				var tri := Geometry2D.triangulate_polygon(pp)
 				for t in range(0, tri.size(), 3):
-					mb.tri("zfill", _g3(pp[tri[t]], lift), _g3(pp[tri[t + 1]], lift), _g3(pp[tri[t + 2]], lift), Vector3.UP, col)
+					mb.tri("zfill", g3.call(pp[tri[t]]), g3.call(pp[tri[t + 1]]), g3.call(pp[tri[t + 2]]), Vector3.UP, col)
 
 
 ## The zones' ground (and, from D2, their planned houses): drawn again only when something changed.
@@ -811,14 +831,17 @@ func _zd_line(mb: MeshBuilder, pts: PackedVector2Array, w: float, col: Color, on
 		var t := (b - a) / L
 		var n := Vector2(-t.y, t.x) * (w * 0.5)
 		var k := int(ceil(L / step))
+		var yw := NAN                                            # PLOT1: the height where the last piece ended, so that it is not asked for twice
 		for j in k:
 			var p0 := a + t * (L * j / k)
 			var p1 := a + t * (L * (j + 1) / k)
 			var mid := run + L * (j + 0.5) / k
 			if on > 0.0 and fmod(mid, on + gap) > on:
+				yw = NAN
 				continue
-			var y0 := _zd_y(p0) + lift
+			var y0 := _zd_y(p0) + lift if is_nan(yw) else yw
 			var y1 := _zd_y(p1) + lift
+			yw = y1
 			mb.quad("zline", _v3(p0 - n, y0), _v3(p0 + n, y0), _v3(p1 + n, y1), _v3(p1 - n, y1), Vector3.UP, col)
 		run += L
 
@@ -839,6 +862,7 @@ func _zd_draw_lines() -> void:
 	if not is_inside_tree():
 		return
 	_zd_mats()
+	_zd_ys_check()
 	_zd_draw_fill()
 	var mb := MeshBuilder.new()
 	if zd_on() and tool == "zone":

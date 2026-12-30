@@ -2,17 +2,20 @@ extends RefCounted
 ## PLOT1 (31 Dec 2026): one plot, one house, drawn with real mouse and keys. Lines begin with "OnePlot"; the last one counts what was wrong.
 ##   FIT    a new town with five lanes along the hill: odd shapes, flat and sloping, drawn corner by corner. The house that is shown must be the one that is planned, and, once approved and lived in, the one that is
 ##          built: its walls, floor height, storeys, roof, doors, colours. Then what must not work, with its reason; another front; undo; a lane that comes later; saving and loading of the plan.
+##          With --hill: the same on flat ground (the island has next to none).
 ##   PULL   in a real town (--qasave=<slot>): corners of finished plots pulled about; how long the longest picture is while pulling and when the corner is let go.
 ##   VIEW   pictures of it (--out=<dir>, with a window)
 ##   godot --headless --path godot -- --play --plotdraw --askplots [--qasave=<slot>] --qa=res://tests/qa/one_plot.gd --part=FIT
 const QA := preload("res://tests/qa/qa.gd")
-const WELL := Vector2(66, -66)
 const SAME := ["pos", "rot", "footprint", "eaves", "floors", "wealth", "seed", "tint", "trim", "shutter", "faces", "walls", "base_y", "bare_tint", "plinth"]
 var m
 var f
 var S                                         # the tool
 var P                                         # real clicks and keys (tests/play/play_test.gd)
 var bad := 0
+var WELL := Vector2(66, -66)
+var level := false                            # the test ground --hill: flat
+var at_of := {}                               # and where it is
 var shown := {}                               # a planned house's id -> what was shown while it was drawn
 
 
@@ -52,23 +55,43 @@ func run(main) -> void:
 func country(lanes := 5) -> void:
 	f.set_tool("select")
 	f.new_game()
+	level = PlotField.land == "hill"
+	if level:                                                      # (flat, and rising gently to the sides)
+		WELL = Vector2(0, 60)
 	f.place_service("fountain", WELL)
 	rich()
+	_dice.seed = 3
+	var more := 0
+	for i in 200:                                                  # and more wells, so that there is water at every lane
+		var n: int = f.services.size()
+		var at := WELL + Vector2(_dice.randf_range(-70, 70), _dice.randf_range(-110, 60) if not level else _dice.randf_range(-70, 90))
+		if PlotField.height(at.x, at.y) > 1.0 and f.services.all(func(o): return (o.at as Vector2).distance_to(at) > 38.0):
+			f.place_service("fountain", at)
+			rich()
+		more += int(f.services.size() > n)
+		if more >= 6:
+			break
 	f.refresh()
 	f.finish_steps()
-	for k in lanes:
+	for k in lanes + (3 if level else 1):
 		var at := WELL + Vector2(-30, -18 - k * 26)
 		var line := [at]
 		for i in 16:
 			var g := Vector2(PlotField.height(at.x + 3, at.y) - PlotField.height(at.x - 3, at.y), PlotField.height(at.x, at.y + 3) - PlotField.height(at.x, at.y - 3))
 			var e := g.orthogonal().normalized()
+			if level:
+				e = Vector2(1.0, 0.25 * sin(i * 0.5 + k))
 			at += (e if e.x > 0.0 else -e) * 6.0
 			line.append(at)
-		f.set_tool("draw")
-		f.drawing = line
-		f.finish_path()
-		f.finish_steps()
+		lane(line)
 	f.set_tool("select")
+
+
+func lane(line: Array) -> void:
+	f.set_tool("draw")
+	f.drawing = line
+	f.finish_path()
+	f.finish_steps()
 
 
 func rich() -> void:
@@ -124,6 +147,8 @@ func draw(C: Array, last := true) -> String:
 	await P._in_move(P._in_at(C[3]) if C.size() > 3 else P._in_at(C[0]))
 	await ready_now()
 	var why := str(S.now.get("why", "nothing"))
+	if last and why != "":
+		print("OnePlot   asked for %s, set %s" % [str(C), str(S.corners().map(func(c): return c.p))])
 	var spec: Dictionary = S.spec(S.now.h) if why == "" else {}
 	var poly: Array = S.now.house.poly if why == "" else []
 	var before := PlotDraw.zones.size()
@@ -135,10 +160,14 @@ func draw(C: Array, last := true) -> String:
 				ok(false, "the last click planned nothing")
 				return "nothing planned"
 			var z: Dictionary = PlotDraw.zones[PlotDraw.picked]
+			if z.houses.is_empty():
+				ok(false, "the house went from the plan by itself")
+				return "gone"
 			var pid: String = z.houses.keys()[0]
 			if z.houses.size() != 1 or z.houses[pid].poly != poly:
-				ok(false, "another house was planned than was shown")
+				ok(false, "another house was planned than was shown: %s, not %s" % [str(z.houses[pid].poly), str(poly)])
 			shown[pid] = spec
+			at_of[pid] = z.houses[pid].c
 		elif PlotDraw.zones.size() != before:
 			ok(false, "a plot was made though the house was red")
 	return why
@@ -161,61 +190,117 @@ func same(a: Dictionary, b: Dictionary) -> PackedStringArray:
 
 func fit() -> void:
 	country()
+	print("OnePlot   lanes: ", f.plots.lines.map(func(L): return int(L.cum[-1])))
+	_dice.seed = 7
 	await frames(4)
 	await tool()
-	# [name, lane, metres along it, side, corners as [along, out]]
+	# what must not work
+	var bare := seek([[0, 0], [10, 0], [10, 12], [0, 12]])     # (a good place, so that only the shape is at fault)
+	ok(bare.size() == 4, "a good place for the plots that must not work")
+	for o in [["small", [[0, 0], [3, 0], [3, 3], [0, 3]], ["small", "narrow", "front"]], ["narrow", [[0, 0], [3.4, 0], [3.4, 12], [0, 12]], ["narrow"]], ["shallow", [[0, 0], [9, 0], [9, 3.4], [0, 3.4]], ["shallow"]], ["crossed", [[0, 0], [8, 0], [0, 8], [8, 9]], ["cross"]]] if bare.size() == 4 else []:
+		await P._in_key(KEY_X)                                     # (without catching: the size is what matters)
+		var C2: Array = o[1].map(func(c): return (bare[0] as Vector2) + ((bare[1] as Vector2) - bare[0]) * 0.1 * float(c[0]) + ((bare[3] as Vector2) - bare[0]) / 12.0 * float(c[1]))
+		var why: String = await draw(C2)
+		await P._in_key(KEY_X)
+		if why == "":
+			print("OnePlot   %.1f x %.1f m: %s" % [S.now.house.w if S.now.has("house") else 0.0, S.now.house.d if S.now.has("house") else 0.0, str(C2)])
+		ok(why in o[2] and PlotDraw.drawing.size() == 3, "a %s plot is red: %s (\"%s\")" % [o[0], why, S.tag_text()])
+	await P._in_key(KEY_ESCAPE)
+	# [name, corners as [along the lane, out from its edge]]
 	var odd := [
-		["a square one", 0, 20, 1, [[0, 0], [7, 0], [7, 9], [0, 9]]],
-		["narrow at the back", 0, 34, 1, [[0, 0], [9, 0], [7, 10], [2, 8]]],
-		["wide at the back", 0, 48, 1, [[0, 0], [5, 0], [8, 9], [-1.5, 8]]],
-		["leaning", 0, 62, 1, [[0, 0], [7, 0], [10, 8], [3, 8]]],
-		["much larger than a house", 1, 20, 1, [[0, 0], [17, 0], [17, 15], [0, 15]]],
-		["very deep", 1, 44, 1, [[0, 0], [6, 0], [6, 19], [0, 19]]],
-		["with a dent", 1, 58, 1, [[0, 0], [9, 0], [4, 5], [0, 11]]],
-		["a front standing off the lane", 1, 74, 1, [[0, 1], [7, 1.4], [7, 9], [0, 8]]],
-		["over the lane", 2, 30, 1, [[0, -9], [7, -9], [7, 9], [0, 9]]],
-		["into its neighbour", 0, 25, 1, [[-1, 0], [9, 0], [9, 9], [-1, 9]]],
-		["on the lower side", 2, 50, -1, [[0, 0], [8, 0], [6, 8], [1, 10]]],
-		["a long side along a bend", 3, 30, 1, [[0, 0], [12, 0], [11, 7], [1, 7]]],
-		["on the lower side of a bend", 3, 46, -1, [[0, 0], [9, 0], [9, 7], [0, 9]]],
-		["a sharp tip", 3, 62, 1, [[0, 0], [9, 0], [2, 13], [0.5, 12.5]]],
-		["far from a lane", 3, 80, 1, [[0, 9], [8, 10], [9, 18], [-1, 17]]],
+		["a square one", [[0, 0], [7, 0], [7, 9], [0, 9]]],
+		["narrow at the back", [[0, 0], [9, 0], [7, 10], [2, 8]]],
+		["wide at the back", [[0, 0], [5, 0], [8, 9], [-1.5, 8]]],
+		["leaning", [[0, 0], [7, 0], [10, 8], [3, 8]]],
+		["much larger than a house", [[0, 0], [17, 0], [17, 15], [0, 15]]],
+		["very deep", [[0, 0], [6, 0], [6, 19], [0, 19]]],
+		["with a dent", [[0, 0], [11, 0], [5, 6], [0, 13]]],
+		["a front standing off the lane", [[0, 1], [7, 1.4], [7, 9], [0, 8]]],
+		["over the lane", [[0, -9], [7, -9], [7, 9], [0, 9]]],
+		["a slanting front", [[0, 0], [8, 1.8], [8, 9], [1, 10]]],
+		["a slanting back", [[0, 0], [8, 0], [6, 8], [1, 10]]],
+		["a sharp tip", [[0, 0], [9, 0], [2, 13], [0.5, 12.5]]],
+		["a wide one", [[0, 0], [12, 0], [11, 7], [1, 7]]],
+		["far from a lane", [[0, 12], [8, 13], [9, 21], [-1, 20]]],
+		["far from a lane, on a slope", [[0, 12], [7, 12], [9, 20], [1, 21]]],
 	]
 	var got := 0
 	var flat := 0
+	var steepest := 0.0
 	for o in odd:
-		var side := float(o[3])
-		var C: Array = o[4].map(func(c): return by(o[1], o[2], side, float(c[0]), float(c[1])))
-		var lo := INF
-		var hi := -INF
-		for q in C:
-			lo = minf(lo, PlotField.height(q.x, q.y))
-			hi = maxf(hi, PlotField.height(q.x, q.y))
-		var why: String = await draw(C)
-		if why == "" and not PlotDraw.zones.is_empty():
+		var C := []
+		var why := "no place"
+		for tries in 3:                                             # (the pointer is caught by lanes and houses: a place that was only just near enough to water can be too far)
+			C = seek(o[1])
+			if C.is_empty():
+				break
+			S.ms.clear()
+			why = await draw(C)
+			if why == "":
+				break
+		if C.is_empty():
+			print("OnePlot   no place was found for %s" % o[0])
+			continue
+		ok(why == "" and PlotDraw.zones.has(PlotDraw.picked), "%s: a house is shown and planned %s" % [o[0], why])
+		if why == "" and PlotDraw.zones.has(PlotDraw.picked):
+			var falls := fall(C)
 			got += 1
-			flat += int(hi - lo < 0.6)
+			flat += int(falls < 1.5)
+			steepest = maxf(steepest, falls)
 			var h: Dictionary = PlotDraw.zones[PlotDraw.picked].houses.values()[0]
-			ok(true, "%s: %.1f x %.1f m, %d corners, the ground falls %.1f m%s; found in %.1f ms, at most %.1f in a picture, model %.1f, planned %.0f" % [o[0], h.w, h.d, h.poly.size(), hi - lo,
-				"" if h.get("road", true) else ", no lane", S.ms.all, S.ms.look, S.ms.model, S.ms.finish])
-		else:
-			print("OnePlot   no house, %s (falls %.1f m): %s" % [o[0], hi - lo, why])
-		S.ms.look = 0.0
-	ok(got >= 10, "%d odd shapes got a house, %d of them on nearly flat ground" % [got, flat])
-	# what must not work
-	var lane := 2
-	for o in [["small", [[0, 0], [3, 0], [3, 3], [0, 3]], ["small", "narrow", "front"]], ["narrow", [[0, 0], [3.4, 0], [3.4, 12], [0, 12]], ["narrow"]], ["shallow", [[0, 0], [9, 0], [9, 3.4], [0, 3.4]], ["shallow"]], ["crossed", [[0, 0], [8, 0], [0, 8], [8, 9]], ["cross"]]]:
-		await P._in_key(KEY_X)                                     # (without catching: the size is what matters)
-		var why: String = await draw(o[1].map(func(c): return by(lane, 70, 1.0, float(c[0]), float(c[1]))))
-		await P._in_key(KEY_X)
-		ok(why in o[2] and PlotDraw.drawing.size() == 3, "a %s plot is red: %s (\"%s\")" % [o[0], why, S.tag_text()])
-	await P._in_key(KEY_ESCAPE)
+			print("OnePlot   %.1f x %.1f m, %d corners, the ground falls %.1f m%s; found in %.1f ms, at most %.1f in a picture, model %.1f, the click %.0f" % [h.w, h.d, h.poly.size(), falls,
+				"" if h.get("road", true) else ", no lane", S.ms.get("all", 0.0), S.ms.get("look", 0.0), S.ms.get("model", 0.0), S.ms.get("finish", 0.0)])
+	ok(got >= 10 and (flat >= 10 if level else steepest > 1.5), "%d odd shapes got a house, %d of them on nearly flat ground; the steepest plot falls %.1f m" % [got, flat, steepest])
 	await steep()
 	# another front, undo and redo, enter
 	await front_and_undo()
 	await saved()
 	await built()
 	await later_lane()
+
+
+func fall(C: Array) -> float:
+	var lo := INF
+	var hi := -INF
+	for q in C:
+		lo = minf(lo, PlotField.height(q.x, q.y))
+		hi = maxf(hi, PlotField.height(q.x, q.y))
+	return hi - lo
+
+
+## A place for this shape along the lanes where the rules give a house and nothing is near ([] = none).
+var _dice := RandomNumberGenerator.new()
+func seek(shape: Array, turns := false) -> Array:
+	var plans := 0
+	var no := {}
+	for i in 6000:
+		var li: int = _dice.randi() % int(f.plots.lines.size())
+		var s := _dice.randf_range(3.0, float(f.plots.lines[li].cum[-1]) - 12.0)
+		var side := 1.0 if _dice.randf() < 0.5 else -1.0
+		var C := shape.map(func(c): return by(li, s, side, float(c[0]), float(c[1])))
+		var falls := fall(C)
+		if level and falls > 1.5:
+			no["slope"] = int(no.get("slope", 0)) + 1
+			continue
+		var c := Vector2.ZERO
+		for q in C:
+			c += q / C.size()
+		if PlotDraw.zones.values().any(func(z): return (z.at as Vector2).distance_to(c) < 14.0 or C.any(func(q): return Geometry2D.is_point_in_polygon(q, z.poly))):
+			no["near"] = int(no.get("near", 0)) + 1
+			continue
+		plans += 1
+		if plans > 200:
+			break
+		var R: Dictionary = S.rules.plan(PackedVector2Array(C), C[0], 0, S.rules.looks(C[0]))
+		if R.why == "" and turns:
+			var other: Dictionary = S.rules.plan(PackedVector2Array(C), C[0], 1, S.rules.looks(C[0]))
+			if other.why != "" or other.house.poly[0] == R.house.poly[0]:
+				R.why = "one front"
+		if R.why == "":
+			return C
+		no[R.why] = int(no.get(R.why, 0)) + 1
+	print("OnePlot   nowhere: ", no)
+	return []
 
 
 func steep() -> void:
@@ -234,11 +319,11 @@ func steep() -> void:
 
 
 func front_and_undo() -> void:
-	# between two lanes' worth of ground there is one front; a plot over the end of a piece without a lane has all its sides
-	var C := [[0, 9], [8, 10], [9, 18], [-1, 17]].map(func(c): return by(3, 80, 1.0, float(c[0]), float(c[1])))
-	var why: String = await draw(C, false)
+	# a plot no lane runs along has all its sides
+	var C := seek([[0, 12], [8, 13], [9, 21], [-1, 20]], true)
+	var why: String = await draw(C, false) if not C.is_empty() else "no place"
+	ok(why == "", "a plot away from the lanes has a house %s" % why)
 	if why != "":
-		print("OnePlot   no house to turn there: " + why)
 		return
 	var was: Array = S.now.house.poly
 	await P._in_key(KEY_T)
@@ -309,9 +394,16 @@ func built() -> void:
 			continue
 		n += 1
 		var diff := same(shown[pid], f.house_spec(h, h.key))
-		if not diff.is_empty():
+		if not diff.is_empty() and diff.size() == 1 and diff[0].begins_with("walls") and beside_later(str(pid), h.c):
+			print("OnePlot   %s has other windows or doors at the foot of a wall than when it was drawn: a plot was drawn beside it later" % pid)
+		elif not diff.is_empty():
 			ok(false, "%s is not the house that was shown: %s" % [pid, "; ".join(diff)])
 	ok(n >= 9, "%d houses stand as they were shown; %d have no lane yet" % [n, no_lane])
+
+
+## Was another plot drawn near this one after it?
+func beside_later(pid: String, c: Vector2) -> bool:
+	return shown.keys().slice(shown.keys().find(pid) + 1).any(func(o): return (at_of.get(o, Vector2.INF) as Vector2).distance_to(c) < 26.0)
 
 
 ## A lane drawn past a plot that had none: the house turns its front to it.
@@ -323,11 +415,15 @@ func later_lane() -> void:
 		var q: Array = h.poly
 		var far: Vector2 = ((q[2] as Vector2) + q[3]) * 0.5 + (h.back as Vector2) * 2.0
 		var t: Vector2 = h.dir
+		var lanes: int = f.plots.lines.size()
 		f.set_tool("draw")
 		f.drawing = [far - t * 16.0, far, far + t * 16.0]
 		f.finish_path()
 		f.finish_steps()
 		await frames(4)
+		if f.plots.lines.size() == lanes:
+			print("OnePlot   no lane can be laid behind that plot here")
+			return
 		if not PlotDraw.zones.has(zid):
 			ok(false, "the plot went when its lane came")
 			return

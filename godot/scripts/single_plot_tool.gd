@@ -21,6 +21,7 @@ var _models := {}                           # "hand" or a planned house's id -> 
 var _dressed := {}                          # a planned house's id -> [what it hangs on, the house as it will stand]
 var _tag: PanelContainer
 var _spent := 0
+var _stale := false                         # what is drawn under the hand is not what `now` says
 
 
 func _init(field: PlotField) -> void:
@@ -202,7 +203,7 @@ func _found(J: Dictionary) -> void:
 	elif PlotDraw.drawing.size() == 2 and not pulling() and now.why == "small":      # (the pointer has hardly left the second corner)
 		now["why"] = "soon"
 	_no_model("hand")
-	f._zd_draw_lines()
+	_stale = true
 	_say_now()
 
 
@@ -211,9 +212,10 @@ func _say_now() -> void:
 		f.game_ui.strip_hint.text = f.tool_hint()
 
 
-## The answer for the shape as it is at this moment, all in one go if it is not known yet.
+## The answer for the shape as it is at this moment, all in one go if it is not known yet. Its "C" are the corners it holds for: a click lands a hair beside where the pointer was, and the house that was
+## shown is the one to build, so the plot takes those.
 func _answer(C: Array) -> Dictionary:
-	if not now.is_empty() and now.has("C") and now.C.size() == C.size() and range(C.size()).all(func(i): return (now.C[i].p as Vector2) == (C[i].p as Vector2)) and int(now["for"]) == _key(C):
+	if not now.is_empty() and now.has("C") and now.C.size() == C.size() and _job.is_empty() and (int(now["for"]) == _key(C) or range(C.size()).all(func(i): return (now.C[i].p as Vector2).distance_to(C[i].p) < 0.05)):
 		return now
 	_for = _key(C)
 	var J := _begin(C)
@@ -261,6 +263,7 @@ func finish(last := {}) -> bool:
 	var t0 := Time.get_ticks_usec()
 	PlotDraw.snapshot()
 	PlotDraw.drawing = []
+	C = P.C
 	var zid := PlotDraw.add_zone(C, P.piece, f.owner_town(P.piece.at, true))
 	var z: Dictionary = PlotDraw.zones[zid]
 	z["one"] = true
@@ -273,9 +276,11 @@ func finish(last := {}) -> bool:
 		_models.erase("hand")
 	PlotDraw.picked = zid
 	drop()
-	f.replan_plots()
-	f._zd_say(Rules.words("done"))
-	f._zd_changed()
+	PlotDraw.version += 1
+	f.note = Rules.words("done")
+	f.replan_plots()                                             # (draws and says everything anew: once is enough)
+	if f.game_ui:
+		f.game_ui.toast(f.note)
 	ms["finish"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return true
 
@@ -311,17 +316,22 @@ func fill(zid: int) -> String:
 ## A corner of a finished plot was pulled and let go.
 func reshape(zid: int) -> void:
 	var t0 := Time.get_ticks_usec()
-	var P := _answer(PlotDraw.zones[zid].pts)                     # (asked while it still counts as pulled: PlotField._zd_drop)
+	var P := _answer(PlotDraw.zones[zid].pts)                     # (asked while it still counts as pulled)
+	f.zd_drag = -1
+	f.zd_drag_zone = -1
 	if P.why != "":
 		_back_to(zid)
 		f._zd_say(_kept(P.why))
+		f._zd_changed()
 		return
+	PlotDraw.zones[zid].pts = P.C
 	_put(zid, P)
 	var pid := _pid(PlotDraw.zones[zid])
 	if _models.has("hand"):
 		_no_model(pid)
 		_models[pid] = _models.hand
 		_models.erase("hand")
+	PlotDraw.version += 1
 	f.replan_plots()
 	ms["reshape"] = (Time.get_ticks_usec() - t0) / 1000.0
 
@@ -345,6 +355,9 @@ func road_came(zid: int) -> bool:
 		return false
 	var P := rules.plan(PlotDraw.outline(z.pts, f.zd_rings()), z.pts[0].p, 0, z.looks, pid)
 	if P.why != "" or not bool(P.house.get("road", true)):
+		if f.zd_reached(z.houses[pid]):
+			z.houses[pid]["road"] = true
+			return true
 		return false
 	z["turn"] = 0
 	_put(zid, P)
@@ -377,8 +390,10 @@ func tick() -> void:
 		_models[k] = {"sig": _sig(want[k]), "node": _model(want[k])}
 		ms["model"] = (Time.get_ticks_usec() - t0) / 1000.0
 		if k == "hand":
-			f._zd_draw_lines()
+			_stale = true
 		break                                                      # (one in each picture)
+	if _stale:
+		f._zd_draw_lines()
 	_place_tag()
 
 
@@ -428,6 +443,7 @@ static func colour(n: String) -> Color:
 
 ## The plot under the hand: its outline, its free ground, the front, and the house as a plain shape until it stands there itself.
 func draw(mb: MeshBuilder, mpp: float) -> void:
+	_stale = false
 	var C := corners()
 	if C.is_empty():
 		return
@@ -439,12 +455,34 @@ func draw(mb: MeshBuilder, mpp: float) -> void:
 		_flat(mb, now.piece.poly, colour("free"))
 	elif not good:
 		_flat(mb, ring, colour("no_fill"))
-	f._zd_line(mb, ring, mpp * 5.0, Color(0.17, 0.13, 0.09, 0.85), 0.0, 0.0, 0.14, true)
-	f._zd_line(mb, ring, mpp * 3.0, colour("rim" if good else "no"), 0.0, 0.0, 0.16, true)
+	_rim(mb, ring, [[mpp * 5.0, Color(0.17, 0.13, 0.09, 0.85), 0.14], [mpp * 3.0, colour("rim" if good else "no"), 0.16]])
 	if good and now.has("h"):
 		_front_bar(mb, now.h)
 		if not _models.has("hand"):
 			_mass(mb, now.h)
+
+
+## Its outline: lines = [[how wide, colour, how high over the ground]]. The heights are asked for once for all of them, a metre apart (it is drawn over everything): it is made anew with every move.
+func _rim(mb: MeshBuilder, ring: PackedVector2Array, lines: Array) -> void:
+	for i in ring.size():
+		var a := ring[i]
+		var b := ring[(i + 1) % ring.size()]
+		var L := a.distance_to(b)
+		if L < 0.01:
+			continue
+		var n := (b - a).orthogonal() / L * 0.5
+		var k := ceili(L)
+		var p0 := a
+		var y0 := PlotField.height(a.x, a.y)
+		for j in k:
+			var p1 := a.lerp(b, float(j + 1) / k)
+			var y1 := PlotField.height(p1.x, p1.y)
+			for l in lines:
+				var o: Vector2 = n * float(l[0])
+				var up := float(l[2])
+				mb.quad("zline", f._v3(p0 - o, y0 + up), f._v3(p0 + o, y0 + up), f._v3(p1 + o, y1 + up), f._v3(p1 - o, y1 + up), Vector3.UP, l[1])
+			p0 = p1
+			y0 = y1
 
 
 func _flat(mb: MeshBuilder, q: PackedVector2Array, c: Color) -> void:

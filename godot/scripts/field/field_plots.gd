@@ -1314,7 +1314,7 @@ func _zd_drop() -> void:
 	var which := zd_drag
 	if moved and singles().pulling():                          # PLOT1: the house that is shown is the one that is planned
 		singles().reshape(zid)
-		zid = -1
+		return
 	zd_drag = -1
 	zd_drag_zone = -1
 	if not moved:
@@ -2003,8 +2003,8 @@ func _zd_roads_arrive() -> bool:
 	var changed := false
 	for zid in PlotDraw.zones:
 		var z: Dictionary = PlotDraw.zones[zid]
-		if bool(z.get("one", false)) and singles().road_came(zid):   # PLOT1
-			changed = true
+		if bool(z.get("one", false)):                             # PLOT1: its house stays as it was shown, or turns to a lane that came along another side
+			changed = singles().road_came(zid) or changed
 			continue
 		for pid in z.houses:
 			var h: Dictionary = z.houses[pid]

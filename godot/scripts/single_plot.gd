@@ -41,10 +41,12 @@ func plan(shape: PackedVector2Array, first: Vector2, turn := 0, looks := {}, min
 func begin(shape: PackedVector2Array, first: Vector2, turn := 0, looks := {}, mine := "") -> Dictionary:
 	var J := {"todo": [], "best": {}, "score": -INF, "no": {}, "first": first, "looks": looks, "mine": mine, "piece": {}, "fronts": 0, "cut": false}
 	var P := shape.duplicate()
-	if P.size() < 3 or absf(PlotDraw._area(P)) < 4.0:
+	if P.size() < 3:
 		return _end(J, "small")
-	if Geometry2D.triangulate_polygon(P).is_empty():
+	if _crossed(P):
 		return _end(J, "cross")
+	if absf(PlotDraw._area(P)) < 4.0 or Geometry2D.triangulate_polygon(P).is_empty():
+		return _end(J, "small")
 	if PlotDraw._area(P) < 0.0:
 		P.reverse()
 	var pieces := PlotDraw.cut(P, obstacles(mine))
@@ -66,6 +68,16 @@ func begin(shape: PackedVector2Array, first: Vector2, turn := 0, looks := {}, mi
 	for k in runs.size():
 		J.todo.append_array(_strips(runs[posmod(turn + k, runs.size())], first, k))
 	return J
+
+
+## Do two of its sides cross?
+static func _crossed(P: PackedVector2Array) -> bool:
+	var n := P.size()
+	for i in n:
+		for k in range(i + 2, n):
+			if (k + 1) % n != i and Geometry2D.segment_intersects_segment(P[i], P[i + 1], P[k], P[(k + 1) % n]) != null:
+				return true
+	return false
 
 
 ## One strip more. True: it is done, and J.out is there.
@@ -135,7 +147,7 @@ func _end(J: Dictionary, why: String) -> Dictionary:
 
 ## What the shape is cut round: everything a shape of several houses is cut round, but not the plot's own house.
 func obstacles(mine := "") -> Array:
-	var all: Array = f.zd_obstacles()
+	var all: Array = f.zd_obstacles() + _clear_of()
 	if mine == "":
 		return all
 	var own := []
@@ -143,6 +155,23 @@ func obstacles(mine := "") -> Array:
 		if str(h.get("pid", "")) == mine or str(h.get("of_pid", "")) == mine:
 			own.append(PackedVector2Array(h.poly))
 	return all.filter(func(o): return not own.has(o)) if not own.is_empty() else all
+
+
+## The buildings and wells with the strip of ground that has to stay free round them: a planned house that stands in one of these is taken off the plan (PlotField._keep_clear, by their hulls).
+var _clear_kept := []
+var _clear_key := ""
+func _clear_of() -> Array:
+	var key := f._zd_key()
+	if key != _clear_key:
+		_clear_key = key
+		_clear_kept = []
+		var all: Array = f._ramp_ground()
+		for s in f.services:
+			all.append_array(f.service_shapes(s, float(Households.cfg.services.clear)))
+		for q in all:
+			for r in Geometry2D.offset_polygon(Geometry2D.convex_hull(PackedVector2Array(q)), 0.03):
+				_clear_kept.append(r)
+	return _clear_kept
 
 
 # ------------------------------------------------------------------ the front
@@ -487,7 +516,7 @@ func _ground(poly: Array) -> String:
 		v = -v
 	var h := func(q: Vector2) -> float: return PlotField.height(q.x, q.y)
 	for q in poly + [c]:
-		if h.call(q) < float(cfg.house.above_sea):
+		if PlotField.land != "hill" and h.call(q) < float(cfg.house.above_sea):      # (that test ground has no sea)
 			return "sea"
 		if Terraces.some and Terraces.planted_at((q as Vector2).lerp(c, 0.1)):
 			return "crop"
@@ -536,7 +565,21 @@ func looks(first: Vector2) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([roundi(first.x * 10.0), roundi(first.y * 10.0), PlotDraw.next])
 	var P: Dictionary = f.plots.cfg.palette
-	return {"seed": rng.randi() % 100000, "wealth": Plots._pick(f.plots.cfg.house.wealth, rng.randf()), "tint": rng.randi() % int(P.tints.size()), "trim": rng.randi() % int(P.trims.size()), "shutter": rng.randi() % int(P.shutters.size())}
+	return {"seed": rng.randi() % 100000, "wealth": _newcomer(first), "tint": rng.randi() % int(P.tints.size()), "trim": rng.randi() % int(P.trims.size()), "shutter": rng.randi() % int(P.shutters.size())}
+
+
+## How well off the first family will look: as in the nearest house of level 1, or poor. (The planner's own guess would be shown, and gone on the day somebody moves in: the game goes by the family.)
+func _newcomer(at: Vector2) -> String:
+	var best := "poor"
+	var near := INF
+	for h in f.plots.houses:
+		if str(h.get("kind", "")) == "annex" or int(f.hh.get("house_level", {}).get(f.house_id(h), 1)) > 1:
+			continue
+		var d := (h.c as Vector2).distance_to(at)
+		if d < near and f.hh.get("house_wealth", {}).has(f.house_id(h)):
+			near = d
+			best = str(h.wealth)
+	return best
 
 
 func make(C: Dictionary, look: Dictionary) -> Dictionary:
@@ -556,7 +599,7 @@ func make(C: Dictionary, look: Dictionary) -> Dictionary:
 	else:                                                          # no lane yet, as in a shape of several houses (D4)
 		h["front"] = true
 		h["free"] = true
-		h["road"] = false
+		h["road"] = f.zd_reached(h)
 	return h
 
 
