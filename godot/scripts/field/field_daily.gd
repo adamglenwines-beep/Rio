@@ -1309,6 +1309,7 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 func sea_step(seconds: float, day_ends: bool) -> void:
 	var landed := Voyages.go(seconds)
 	var charted := Chart.go(seconds)
+	preload("res://scripts/land_ahoy.gd").look()             # AHOY1: is one of them within sight of its island?
 	if day_ends:
 		return
 	var phase := day_phase()

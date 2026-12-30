@@ -755,7 +755,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
   - The dock card shows with a picture that a boat waits for daylight.
   - **A town without one must not be harmed:** the load is ashore in the morning, nothing is lost and no trip is dropped.
   - Rough seas are not part of it. But build the waiting so that a second reason can be added later: "Stackable penalty then if no lighthouse and no breakwall - ie would need to wait until both smooth seas AND daylight".
-- [ ] **AHOY1 · go · "Land ahoy!"** "If land sighted, get land ahoy or similar alert (like whiskerwood red flag alert, but maybe a green flag alert or telescope icon alert or ship sail)". Today one line of text says that an island is charted, and is soon gone.
+- [x] v1.575 **AHOY1 · go · "Land ahoy!"** "If land sighted, get land ahoy or similar alert (like whiskerwood red flag alert, but maybe a green flag alert or telescope icon alert or ship sail)". Today one line of text says that an island is charted, and is soon gone.
   - When an exploring boat comes within sight of its island, a little before it is there: a ship's bell, the two words, and a round green button with a telescope at the edge of the screen. It stays until it is clicked, or for two sunrises. A click takes the camera there. (Picks.)
   - Make the button so that other good news can use it later.
 - [ ] **SAIL1 · go · Slow until the sail is up.** "Change sailing: ships are slow until sail unfurled." Today the sail is set in about 10 seconds once a boat is 9 m clear, while it gathers way over 12, so one hardly sees that the one brings the other.
