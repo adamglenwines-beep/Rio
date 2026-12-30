@@ -375,7 +375,7 @@ def flag(name, lace):
     y0 = -0.014; down = lambda z: min(1.0, max(0.0, -z / 0.45))
     fold = []                                                # the sleeve round the line
     for a in range(-20, 201, 44):
-        t = math.radians(a); y, z = -0.0145 * math.cos(t), 0.0145 * math.sin(t) - 0.001
+        t = math.radians(a); y, z = -0.0185 * math.cos(t), 0.0185 * math.sin(t) - 0.001
         fold.append([(V(x * (FLAG_W + 0.002), y, z), V(0, -math.cos(t), math.sin(t)), (x * FLAG_W, z - 0.2), (0.02, 0.0), (0, 0, 0.92, down(z))) for x in (-1, 0, 1)])
     grid(fold, 3)
     rows = []
