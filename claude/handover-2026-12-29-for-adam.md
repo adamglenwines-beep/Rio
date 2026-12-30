@@ -509,7 +509,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT2, the first switch-on (v1.597):** not timed on your PC. One stop, just when the light is given out, is left; its cause was not found. The variant on `claude/parked-light2-threads` is untouched.
 - **CT2:** Riomaggiore's first valley is full with 15 houses and 27 families in the scripted town, and had no room for the osteria; nobody has played a long game on either land; not timed on his card.
 - **START1:** the scripted game now passes on all three cards, and on Calm and Hard the coin rule would have been kept as well: over 300 coin on 6 days (Calm) and 5 (Hard), 12 allowed for Normal; before the newer jobs it was 13 and 38. The three feel alike until FAIR1. Behind the first screen the island is dark, because the game begins at 6 in the morning.
-- **VEG1:** fish stays the backbone: with every gap filled, vegetables were 4 to 7% of the food eaten in two large towns. Pesto waits for the goats' cheese (GOAT1). Not timed on your PC.
+- **VEG1:** fish stays the backbone: with every gap filled, vegetables were 4 to 7% of the food eaten in two large towns; in the scripted town (v1.600, six summer days) 10%, and 32% in its small second town of 20 families, which has only fish and shellfish beside them. Pesto waits for the goats' cheese (GOAT1). Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
