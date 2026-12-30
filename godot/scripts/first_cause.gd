@@ -499,14 +499,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			add.call("route_stopped", INF, null, "route %d" % int(r.id))
 		elif bool(r.get("empty", false)):
 			add.call("route_empty", INF, null, "route %d" % int(r.id))
-	brings = maxf(brings, float(E.get("in", 0)) - float(by.get("kept_in", 0)) - float(by.get("ship_in", 0)))
-	var ship := _ship(C, sum)                                  # TRADE1: what he has asked the trading ship for
-	if not ship.is_empty():
-		brings += float(ship.brings)
-		if float(ship.no_coin) > 0.0:
-			add.call("no_coin", float(ship.no_coin) * serves if float(ship.brings) > 0.0 else INF, null, "ship")
-		elif float(ship.brings) <= 0.0 and hands + idle == 0:
-			add.call("just_started", INF, null, "ship")           # (ordered, and the ship has not been here since)
+	brings = maxf(brings, float(E.get("in", 0)) - float(by.get("kept_in", 0)))
 	for w in C.day.get("idle", []):                            # (yesterday: a works, an outpost, a boat that could not be paid for)
 		if str(w.get("key", w.get("good", ""))) == g and str(w.reason) == "no_coin":
 			add.call("no_coin", INF, w.get("at"), str(w.get("id", "")))
@@ -535,7 +528,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 	var lies := int(C._there.get(g, 0))
 	if g != "fuel" and Routes.stored(sum) and not C.T.is_empty():   # (the stock's wood is timber, not firewood)
 		lies = maxi(lies, int(C.book.get("stock", {}).get(sum, 0)))
-	var nobody := hands + idle == 0 and brings <= 0.0 and could <= 0.0 and ship.is_empty()
+	var nobody := hands + idle == 0 and brings <= 0.0 and could <= 0.0
 	if nobody and lies == 0 and F.is_empty():
 		add.call("no_maker" if trade != "" or W.has("n") else "no_import", INF, null)
 	elif F.is_empty() or could > 0.0:
@@ -546,7 +539,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 		if want > gives + 0.5 and gives > 0.0:
 			if made > 0.0 and float(E.get("made", 0)) <= 0.0 and lies == 0 and hands > 0 and brings <= 0.0:   # (yesterday's records know nothing of it: they have only begun)
 				add.call("just_started", want, null)
-			add.call("few_makers" if hands + idle > 0 else "few_bought" if not ship.is_empty() else "no_import", want - gives, null)
+			add.call("few_makers" if hands + idle > 0 else "no_import", want - gives, null)
 		elif made > 0.0 and float(E.get("made", 0)) <= 0.0 and hands > 0 and F.is_empty():
 			add.call("just_started", INF, null)
 	var left := float(by.get("kept_out", 0)) * serves if not Routes.stored(g) else 0.0
@@ -559,17 +552,6 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 		for q in F:
 			q["start"] = true
 	return {"good": g, "faults": F, "none": lies == 0 and made <= 0.0 and brings <= 0.0, "lies": lies, "could": could, "made": made, "gives": made + brings * serves + (float(hands) if quiet else 0.0)}
-
-
-## TRADE1: this good, as the town's trade post asks the trading ship for it: {"brings": crates a day, by its last call, "no_coin": crates a day the purse did not reach for}. {} = nothing is asked for.
-static func _ship(C: Dictionary, sum: String) -> Dictionary:
-	var post: Dictionary = C.book.get("post", {})
-	if int((post.get("import", {}) as Dictionary).get(sum, 0)) <= 0 or not C.services.any(func(s): return str(s.kind) == "trade_post" and not bool(s.site)):
-		return {}
-	TradePost.ready()
-	var every := float(TradePost.cfg.ship.every_days)
-	var last: Dictionary = post.get("last", {})
-	return {"brings": float((last.get("bought", {}) as Dictionary).get(sum, 0)) / every, "no_coin": float((last.get("no_coin", {}) as Dictionary).get(sum, 0)) / every}
 
 
 ## What a maker works with is not there: why? An answer as of().
