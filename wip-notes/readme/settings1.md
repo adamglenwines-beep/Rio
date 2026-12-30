@@ -9,4 +9,4 @@ A new game now begins with a screen of its own, mostly pictures.
 - **The Menu shows what this game was begun with.** It is saved with the game. The next new game starts on Normal again.
 - **"Saved games"** on the opening screen leads to the Menu with your slots.
 - The game's clock stands still under the screen.
-- Your numbers: `data/game_start.json`. For checks: `--begin=calm` (or `normal`, `hard`, `supplies:double,wells:anywhere`) begins a scripted game that way; `--startscreen` shows the screen in a scripted run. New: `tests/game_start_test.gd`, `tests/qa/start_screen.gd` (real clicks), `tests/qa/wells_anywhere.gd`, `tests/qa/start_cards.gd` with `tools/start/pictures.py` (the pictures).
+- Your numbers: `data/game_start.json`. For checks: `--begin=calm` (or `normal`, `hard`, `supplies:double,wells:any`) begins a scripted game that way; `--startscreen` shows the screen in a scripted run. New: `tests/game_start_test.gd`, `tests/qa/start_screen.gd` (real clicks), `tests/qa/wells_anywhere.gd`, `tests/qa/start_cards.gd` with `tools/start/pictures.py` (the pictures).

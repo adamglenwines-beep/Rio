@@ -10,3 +10,5 @@
 - **The boat ramp and the dock are as quick as before,** so a new town can still be reached.
 - Numbers: `data/harbour_site.json` (`masons`: metres a sunrise; `yard`: its sizes), `data/breakwall.json` (`stone_per`). `"on": false` in `masons` gives the old way back.
 - Check: `tests/qa/harbour_works.gd` builds all three, saves and loads half way, and takes one away.
+- Picture: `docs/progress/adam-feedback-2026-12-28/harb1-harbour-works.jpg`.
+- The scripted game builds its pier on day 65 a little later now, because the masons need their time; where its houses stand is the same.

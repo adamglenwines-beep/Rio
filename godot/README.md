@@ -2207,6 +2207,26 @@ Every new town begins with a small store: 8 stone and 12 wood. You see it in the
 - Models: `tools/kit/props/decor.py` (the pots: `tools/kit/props/plants.py`), shaders `decor_iron`, `decor_flag`, `decor_glass`, `decor_bulb`, `decor_rope`, colours in `data/decorations.json`. No new textures.
 - Checks: `tests/qa/decor_click.gd` (what a click costs), `tests/qa/decor_parts.gd` (what each part costs at night).
 
+## v1.584 · A lighter roadside shrine, and two more to choose from
+**The roadside shrine is lighter, and there are two more to choose from (SHR1, built in the project chat).** Adam: "The first version of the 3 shrines are all approved and okay to be put into the ground".
+
+- **With a shrine in hand** three small pictures stand over the bar and beside the pointer: the stone one, the plastered one and the one with a gate. Click one, or press 1, 2 or 3. All cost the same as before.
+- **Shrines that stand already** become the lighter stone one: 1,066 triangles where there were 20,584, and one piece to draw in place of 18.
+- **Under each** lies a small footing of rubble; the white slab is gone.
+- Which one it is, is saved with the town (`look`). The three are made by `tools/kit/props/shrines_placed.py`; more in `tools/kit/props/SHRINES.md`.
+
+## v1.585 · The tuna come past in spring
+- **The tuna run.** Off Liguria nearly all tuna come between April and June. So in spring weeks 2, 3 and 4 and in the first week of summer a tartana now brings 7, 10, 10 and 7 tuna a day. In every other week it brings 5, as before.
+- It is a gift: no week brings less than it did. A town without a tartana plays exactly as before, and nothing else about the seasons has changed.
+- **What you see:** a small tuna beside the season in the top bar in those weeks (the mouse on it says how many), more tuna aboard the tartanas and on the stall, a line in Production, and once a year a line in the town's book.
+- **To make the most of it:** a salting house with salt in it before spring. Without salt most of what is too much spoils. One salting house takes 20 fish a day.
+- To look at it without waiting for spring: Menu, Test tools, "Tuna run: in spring". One press: every week. The next: off.
+- For us: numbers in `data/trades.json` (`fleet.run`), rules in `scripts/tuna_run.gd` and `tests/tuna_run_test.gd`. `tests/qa/tuna_year.gd` counts a year with it and one without (`--notunarun`), `tests/qa/tuna_shots.gd` takes the pictures.
+- When they come is from a published count at the net of Camogli (`docs/research/README.md`, 4). How many a tartana brings is picked.
+- A better fed town also gets richer. With 10, 15, 15 and 10 a day coin lay about in the scripted game for 36 days, where 12 are allowed; so the run was made smaller. Together with the new start (8 stone, 12 wood) it is 3 days now. With the tuna switched off it is the same game as before, to the last coin.
+- The boat upgrade of a fishing house says what a tartana brings today, so in those weeks it says more than 5.
+- A salting house that has salted its 20 fish says it was full, and no longer "no salt".
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
