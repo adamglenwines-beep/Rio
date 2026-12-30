@@ -2267,6 +2267,19 @@ Every new town begins with a small store: 8 stone and 12 wood. You see it in the
 - **To see it tonight:** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the evening bell at 18:24.
 - Not yet good: in narrow lanes two can still brush each other, and in some harbours a few people fewer find a place (184 instead of 195 in the big test save).
 
+## v1.589 · A camera button (F3)
+**One click or F3, and only the town is left** (PHOTO1, from the six players; made in Claude Duet, joined here)
+
+- **The small camera beside the date, or F3:** every panel, badge, ring, line and the word "Paused" go. The game stands still.
+- **A slider for the light:** it moves the sun and nothing else; no time goes by. The view is turned, moved and zoomed as always.
+- **Save picture, or Enter:** one large picture, 3840 dots wide, in a folder of its own (`photos`, beside `books`). The folder button opens it. No picture is ever written over or cleared away.
+- **The book button** puts the last picture in the book of the nearest town, under this week. It takes no line's room and is left out of the printed copy.
+- **Esc, or F3 again:** everything is back as it was: the hour, the speed, the camera, the open card, the lane half drawn.
+- The strip fades three seconds after the mouse last moved. It does not open over a question or a fault report.
+- Mended beside it: after loading a saved town, the plan of the boats' ways could break off with a script error when a boat came in from its night place (since v1.587).
+- To change it: `data/photo.json` (`key`, `wide`, `rest_s`, `on`).
+- **Not timed on Adam's PC.** Saving draws the town once at four times the usual size. If that stops the game too long: `wide` to 2880.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

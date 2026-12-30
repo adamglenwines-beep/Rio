@@ -423,6 +423,7 @@ func _boats() -> Array:
 			b["trims"] = not FishingDay.on()
 			b["turns"] = 1.0
 		out.append(b)
+	LieOff.ready()                                              # (after a load nobody may have asked for its numbers yet)
 	for e in f.route_ends():
 		var SR: Dictionary = e.r.get("go", {})
 		if SR.is_empty():
