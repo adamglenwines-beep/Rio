@@ -568,23 +568,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   can still feed. Numbers in `data/cisterns.json` and `data/coin.json`; rules in `scripts/cisterns.gd`.
   Not yet: cisterns running dry, seasons.
 - **Country cottages (v1.217).** Adam, 15 Dec: round a cistern stand country cottages, not plots fitted to the lane. They
-  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2,
-  also when a well reaches them later (Adam, 30 Dec); new ones come up only where no well reaches. With plots in hand the ground
-  no well reaches is grey with lines; with a cistern in hand green = homes can come, yellow = too far from the market. A
+  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2. A
   cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
-- **A placed building on a plot of four corners (YARD1, Adam, 30 Dec 2026; three to try).** "Exactly like Manor Lords, with
-  size affecting what gets into the plot (no 2nd house though, just decorations)." For the chapel, the store house and a country
-  cottage with a cistern of its own there are two ways to build: the building only, as before, or four clicks round a piece of
-  ground. The building does and costs the same; the ground round it is levelled in terraces with steps, walled, and furnished: a
-  churchyard with cypresses, a working yard, a kitchen garden with basil in the row nearest the house and fruit trees above it.
-  A larger plot gets more, and costs a little coin and stone for each square metre. **For looks only:** no second house, no
-  goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
-  `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
-  follow, or not, once Adam has tried these three.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
-  get no plots there. Built and approved houses are never removed. The lanes show the line while a road
-  is picked, the ground itself while plots are drawn or approved. Cisterns (W2) are how homes come back to the hill.
+  get no plots there. Built and approved houses are never removed. The lanes show the line while a road or
+  the approve tool is picked. Cisterns (W2) are how homes come back to the hill.
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
@@ -728,8 +717,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   fish stall, which needs a seller from a plain home in reach and feeds only families in
   reach of it.
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
-- **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
-  lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
+- **A short ladder of goals** gives something to aim at and pays a reward.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
@@ -893,11 +881,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
   it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
   missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
-- **Every new town begins with a small store: 8 stone and 12 wood** (START1, 30 Dec 2026). The first town simply has it. A later town gets it from the old
-  one, with the well's stone, the same way and at the same pace, by lane or by boat: founding takes 16 stone, 12 wood and 50 coin in all (more stone
-  on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
-  brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
-  The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -911,21 +894,13 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   ferries families with no job out each morning and brings the produce home each evening (`outposts.json`).
 - **Far out the picture is an old sea chart** (CHART1, Adam's idea, 28 Dec 2026). When a house is no more than a dot (about 850 m), the picture
   fades in half a second into a hand-drawn chart: cream paper, inked coasts and hills, a compass rose. It is a map to use, not a picture:
-  each town is a small drawing that grows with its houses, each ship is where the boat really is, "Terra incognita" stands
-  loosely over water nobody has seen, and no island is drawn there (FOG1). A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
+  each town is a small drawing that grows with its houses, each ship is where the boat really is, an island nobody has explored is a faint
+  coast with "Terra incognita". A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
   needs the ground (a tool in hand, a layer on the map). Under it the 3D picture is not drawn at all. Menu, Graphics switches it off.
   Numbers: `sea_chart.json`; the islands' drawings are made from the ground files by `tools/seachart/draw_chart.py`: run it when a coast changes.
-- **Good news waits for a click** (AHOY1, Adam, 30 Dec 2026: "land ahoy or similar alert"). When an exploring boat sights its island: a ship's bell and a round green
-  button with a telescope at the edge of the screen, until it is clicked or for two sunrises. A click goes there. Other good news may use the same button; warnings do not.
-- **Monsters on the sea chart** (CHART3, Adam: "be informed and inspired by old sea charting maps, with illustrations and sea monsters"). Four
-  sea monsters lie on water nobody has seen, not beside the islands (FOG1), and each goes when its water is known. Two dolphins, a siren and two heads that blow the winds are
+- **Monsters on the sea chart** (CHART3, Adam: "be informed and inspired by old sea charting maps, with illustrations and sea monsters"). Beside
+  each island nobody has been to lies a sea monster, and it goes when the island is charted. Two dolphins, a siren and two heads that blow the winds are
   always there. Few and well placed; nothing lies under a name, a coast, a course or a ship. A game always has the same ones.
-- **The unknown sea lies under a cover** (FOG1, Adam, 30 Dec 2026: "the standard fog of war type that gives unexplored game regions, rather than a
-  realistic nature for fog"). A plain, calm grey-blue sheet with a soft edge lies over all water nobody has seen; the islands under it are not drawn. The
-  home island and the water round it are open. Every boat of the player's opens the water round it on its way, and what was seen once stays
-  open (saved with the town); a trading ship opens nothing. An island and its waters open when a boat gets there. **Nothing may tell where an unknown
-  island lies**: not the chart, the small map, a sign, a sound or a list; until then it is called by its side of the sea ("the north-east").
-  Exploring costs and takes what it always did. Numbers: `unknown_sea.json`; switch in Test tools, "Cover over the unknown sea".
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.

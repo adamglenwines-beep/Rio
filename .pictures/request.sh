@@ -1,5 +1,7 @@
-AT='/home/user/wt/veg1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-veg1'
-LIMIT=2700
+AT='/home/user/wt/feast3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/logs/veg1/cot.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/veg1/cot.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/feast3/tests14.log' 'bash' 'tools/run/tests.sh')
+export J='4'
+export QUIET='900'

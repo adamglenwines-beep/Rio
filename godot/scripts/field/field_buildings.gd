@@ -216,15 +216,11 @@ func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 			rope.scale = Vector3(q0.distance_to(q1) / 3.7, 1.0, 1.0)
 			rope.rotation.z = atan2(y1s - y0s, q0.distance_to(q1))
 	PropKit.add(root, "townsite_shaft", Vector3.ZERO, 0.0)
-	var want := maxi(1, int(Founding.needs().stone))
+	var want := maxi(1, int(Founding.cfg().stone))
 	var have_s := int(s.site.stone)
 	if have_s > 0:
 		var hp := Vector2(4.6, 2.4)
 		PropKit.add(root, "townsite_stone", Vector3(hp.x, (height(s.at.x + hp.x, s.at.y + hp.y) if hill else 0.0) - root.position.y, hp.y), 20.0, "Heap1" if have_s * 3 <= want else ("Heap2" if have_s * 3 <= want * 2 else "Heap3"))
-	var L: Dictionary = Founding.cfg().timber                  # START1: the wood of its first store, piled beside the stone
-	for i in ceili(int(s.site.get("wood", 0)) / float(L.each)):
-		var tp := Vector2(L.at[0], L.at[1]) + Vector2(L.step[0], L.step[1]) * i
-		PropKit.add(root, str(L.prop), Vector3(tp.x, (height(s.at.x + tp.x, s.at.y + tp.y) if hill else 0.0) - root.position.y, tp.y), float(L.turn), str(L.piece))
 	if int(s.site.coin) > 0:
 		var cp := Vector2(-3.2, 3.4)
 		PropKit.add(root, "townsite_coin", Vector3(cp.x, (height(s.at.x + cp.x, s.at.y + cp.y) if hill else 0.0) - root.position.y, cp.y), -25.0)
@@ -544,11 +540,7 @@ func services_changed() -> void:
 	osteria_looks = _osteria_looks()
 	# v1.274: a plain building or stall that looks as it did keeps its drawing; only the ones that changed are made again
 	var stocks := {}
-	var greens := {}
 	for st in trade.get("stalls", []):
-		if st.has("twin") and str(st.good) == Gardens.good():    # VEG1: is its crate of vegetables there?
-			greens[int(st.service)] = "|v" if int(st.stock) > 0 else ""
-			continue
 		stocks[int(st.service)] = int(st.stock)
 	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), BeachHaul.on()]))
 	var piazzas := "%s|%d" % [all, ramps().made_key()]             # (R1: a piazza's stairs may have become a ramp) (N5c: and nothing else that stands is drawn anew for that)
@@ -570,7 +562,7 @@ func services_changed() -> void:
 				continue
 		if plain:
 			var left := int(stocks.get(si, 0))
-			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock") and not p.has("good")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))] + str(greens.get(si, ""))
+			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -802,7 +794,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 			var variant: String = pr.get("variant", "")
 			var stock := 0
 			for st in trade.get("stalls", []):
-				if int(st.service) == si and str(pr.get("good", st.good)) == str(st.good) and not (st.has("twin") and not pr.has("good") and str(st.good) == Gardens.good()):      # (VEG1: a prop of the stall's second good looks at that one; the others not at the vegetables)
+				if int(st.service) == si:
 					stock = int(st.stock)
 			if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
 				continue
@@ -1437,8 +1429,6 @@ func _cottage_node(h: Dictionary) -> Node3D:
 		var loose := model.find_child("Props", true, false) as Node3D
 		if loose != null:
 			loose.visible = false
-	if h.has("own_ground"):                                     # YARD1: on a plot of four corners: its ground, walls and steps are made with that (scripts/gap_view.gd)
-		return root
 	var r: Array = Cottages.yard_of({"model": str(h.cottage), "tight": tight})
 	var w := float(r[1]) - float(r[0])
 	var d := float(r[3]) - float(r[2])

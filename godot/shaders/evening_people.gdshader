@@ -10,6 +10,8 @@ uniform sampler2D places : filter_nearest, repeat_disable;
 uniform sampler2D turns : filter_nearest, repeat_disable;
 uniform int rows = 1;
 varying flat vec3 pick;
+uniform vec3 flame : source_color = vec3(1.0, 0.58, 0.22);
+varying float warm;      // what the small lights on the water before them, or a lantern beside them, leave on this side of them (COLOR.a says how much; no lamp, only this)
 
 #include "res://shaders/clothes.gdshaderinc"
 
@@ -22,11 +24,13 @@ void vertex() {
 	VERTEX = mix(texelFetch(places, at + ivec2(0, a), 0).xyz, texelFetch(places, at + ivec2(0, b), 0).xyz, on);
 	NORMAL = normalize(mix(texelFetch(turns, at + ivec2(0, a * 2), 0).xyz, texelFetch(turns, at + ivec2(0, b * 2), 0).xyz, on) * 2.0 - 1.0);
 	TANGENT = normalize(mix(texelFetch(turns, at + ivec2(0, a * 2 + rows), 0).xyz, texelFetch(turns, at + ivec2(0, b * 2 + rows), 0).xyz, on) * 2.0 - 1.0);
+	warm = COLOR.a * smoothstep(-0.25, 1.0, dot(NORMAL, vec3(0.0, -0.29, 0.957)));
 }
 
 void fragment() {
 	vec4 t = texture(colour, UV);
 	ALBEDO = clothed(t.rgb, int(UV2.x + 0.5), pick, woman);
+	EMISSION = ALBEDO * flame * warm;
 	ROUGHNESS = t.a;
 	SPECULAR = 0.25;
 	NORMAL_MAP = texture(bumps, UV).rgb;

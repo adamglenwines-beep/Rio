@@ -296,7 +296,7 @@ func isle_name_at(at: Vector2) -> String:
 ## X3: is the island under this spot charted (always true off the island map or with the chart off)?
 func charted_at(at: Vector2) -> bool:
 	var nm := isle_name_at(at)
-	return (nm == "" or Chart.known(nm)) and UnknownSea.sailed(at)      # FOG1: and nobody can tell the open sea in the fog from an island there
+	return nm == "" or Chart.known(nm)
 
 
 ## X3: the islands not yet charted, by name, in the order of the sea's file.
@@ -426,10 +426,7 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
-	if UnknownSea.on():
-		note = str(UnknownSea.cfg.quarters.sails) % [boat, str(bk.name), UnknownSea.called(isle), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
-	else:
-		note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
+	note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
 	if game_ui:
 		game_ui.toast(note)
 	return ""
@@ -454,8 +451,6 @@ func charts_day() -> String:
 	if not res.charted.is_empty():
 		services_changed()                                     # its springs get their rings
 	for nm in res.charted:
-		if preload("res://scripts/land_ahoy.gd").told(str(nm)):   # AHOY1: its round button has said so already
-			continue
 		var S2: Dictionary = Island.isles[Island.index_of(str(nm))]
 		said = "%s is charted: its springs, quarries and fishing grounds are marked now." % str(S2.cfg.get("name", nm))
 	return said
@@ -495,8 +490,7 @@ func voyages_landed(parts := false) -> String:                # (parts: what is 
 				said = _town_founded(s, int(v.from), parts)
 			else:
 				var w := Founding.wants(s.site)
-				var ashore_ := Founding.list_words(got)
-				said = "The boat landed %s at the new town's site; it still wants %s. Send another boat." % [ashore_ if ashore_ != "" else "nothing it needs", Founding.list_words(w)]
+				said = "The boat landed %d stone and %d coin at the new town's site; it still wants %d stone and %d coin. Send another boat." % [int(got.stone), int(got.coin), int(w.stone), int(w.coin)]
 		else:                                                    # a later boat to a town already founded
 			var ashore: Dictionary = v                                        # O11 step 7: its stone and timber lie on the quay there
 			if BoatsLive.on(int(s.town)):
@@ -518,9 +512,8 @@ func _town_founded(s: Dictionary, from: int, parts := false) -> String:
 	var fb := Towns.book(from)
 	var nb := Towns.book(int(s.town))
 	var free := maxi(0, jobless_homes(from).size() - FoundFleet.due(from))
-	var done_site: Dictionary = s.site
 	s.erase("site")
-	Founding.found(nb, free, done_site)
+	Founding.found(nb, free)
 	Boatyard.found(boat_book(int(s.town)), "")
 	nb.due = mini(int(nb.get("boat_settlers", 0)), free)
 	nb.food = int(nb.get("boat_food", 0))
@@ -961,12 +954,16 @@ func site_name(tid: int) -> String:
 	return str(Towns.book(tid).name) if str(Towns.book(tid).name) != "" else "the new town"
 
 
-## "4 stone, 12 wood and 20 coin", or "" when it has everything. What is on its way there by boat is taken off.
+## "4 stone and 20 coin", or "" when it has everything. What is on its way there by boat is taken off.
 func site_wants(tid: int) -> String:
-	return Founding.list_words(site_wants_left(tid))
+	var w := site_wants_left(tid)
+	var bits := PackedStringArray()
+	for g in w:
+		bits.append("%d %s" % [int(w[g]), g])
+	return " and ".join(bits)
 
 
-## UI1: the same as numbers: {"stone": n, "wood": n, "coin": n}, only what is still wanted.
+## UI1: the same as numbers: {"stone": n, "coin": n}, only what is still wanted.
 func site_wants_left(tid: int) -> Dictionary:
 	var s = town_sites().get(tid)
 	var w := Founding.wants(s.site) if s != null else {}
@@ -979,7 +976,7 @@ func site_wants_left(tid: int) -> Dictionary:
 			var g := "coin" if Routes.is_coin(str(r.good)) else str(r.good)
 			w[g] = int(w.get(g, 0)) - int(r.get("aboard", 0))
 	var out := {}
-	for g in Founding.GOODS:
+	for g in ["stone", "coin"]:
 		if int(w.get(g, 0)) > 0:
 			out[g] = int(w[g])
 	return out

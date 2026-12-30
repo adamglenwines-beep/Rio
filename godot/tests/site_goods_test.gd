@@ -35,8 +35,7 @@ func _init() -> void:
 	var F := Founding.cfg()
 	var S := Founding.new_site()
 	S["level_stone"] = 2
-	var all := Founding.needs(2)                                # (START1: with the new town's first store)
-	S.stone = int(all.stone) - 3                              # it still wants 3 stone
+	S.stone = int(F.stone) + 2 - 3                              # it still wants 3 stone
 	var A := {"id": 0, "purse": 500, "stock": {"stone": 60}}
 	var B := {"id": 1, "purse": 0, "stock": {}}
 	var books := {0: A, 1: B}
@@ -53,16 +52,8 @@ func _init() -> void:
 		Routes.day(books, {}, {}, opts)
 		for x in [r, k]:
 			Routes.land(x, books, S)
-	ok(not Founding.done(S) and Founding.wants(S) == {"stone": 0, "wood": int(all.wood), "coin": 0}, "after some days it has all the stone and coin, and waits for the wood of its first store (START1)")
-	A.stock["wood"] = 40
-	var t: Dictionary = Routes.add(0, 1, "wood", "gozzo", docks, site).route
-	for d in 8:
-		Routes.day(books, {}, {}, opts)
-		for x in [r, k, t]:
-			Routes.land(x, books, S)
-	ok(Founding.done(S) and int(S.coin) == int(F.coin), "with a third route for the wood it has everything")
-	ok(int(A.stock.wood) + int(B.stock.get("wood", 0)) + int(S.wood) == 40, "no wood lost on the way")
-	ok(int(B.purse) + int(S.coin) + int(A.purse) == 500 and int(A.stock.stone) + int(B.stock.stone) + int(S.stone) == 60 + int(all.stone) - 3, "no coin and no stone lost on the way")
+	ok(Founding.done(S) and int(S.coin) == int(F.coin), "after some days it has everything")
+	ok(int(B.purse) + int(S.coin) + int(A.purse) == 500 and int(A.stock.stone) + int(B.stock.stone) + int(S.stone) == 60 + int(F.stone) + 2 - 3, "no coin and no stone lost on the way")
 	# just founded, and nobody lives there yet: the boat's own people land the load
 	B.stock["stone"] = 0
 	A.stock["stone"] = 60

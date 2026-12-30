@@ -11,7 +11,6 @@ const Fills := preload("res://scripts/gap_fills.gd")
 const Ground := preload("res://scripts/gap_ground.gd")
 const View := preload("res://scripts/gap_view.gd")
 const PlaceGround := preload("res://scripts/place_ground.gd")
-const OwnPlot := preload("res://scripts/own_plot.gd")
 const PANEL := "GapPanel"
 
 var f: PlotField
@@ -45,8 +44,6 @@ func look(all := false) -> Dictionary:
 	if not f._hover_ok:
 		return {}
 	var m := Fills.at(f._hover)
-	if m.has("of"):                                               # YARD1: a building's own ground
-		return {}
 	if not m.is_empty():
 		return {"own": m}
 	var g := ground.look(f._hover, 1.0e6 if all else float(Fills.cfg.show.patience))
@@ -153,8 +150,6 @@ static func _round(t: Dictionary, more := 0.12) -> PackedVector2Array:
 	var face := Vector2(sin(deg_to_rad(float(t.yaw))), cos(deg_to_rad(float(t.yaw))))
 	if str(t.p).begins_with("tree:"):
 		return Suits.box(t.at, face, Vector2.ONE * 0.5, more)
-	if str(t.p) == "hay":                                         # (YARD1: made here, in no kit)
-		return Suits.box(t.at, face, Vector2(1.6, 1.35) * float(t.s), more)
 	var s := PropKit.size(str(t.p), str(t.v)) * float(t.s)
 	return Suits.box(t.at, face, Vector2(s.x, s.z), more)
 
@@ -265,7 +260,7 @@ func take_back() -> bool:
 ## The Delete tool, clicked on one.
 func delete_click() -> bool:
 	var m := Fills.at(f._hover) if f._hover_ok else {}
-	if m.is_empty() or m.has("of"):                               # (YARD1: a building's ground goes with the building)
+	if m.is_empty():
 		return false
 	remove(m)
 	return true
@@ -292,7 +287,7 @@ func _say(t: String) -> void:
 ## The filled gaps that something with this outline would stand on.
 func under(q: Array) -> Array:
 	var p := PackedVector2Array(q)
-	return [] if p.size() < 3 or Fills.made.is_empty() else Fills.made.filter(func(m): return not m.has("of") and Ground.over(m.floors, p))
+	return [] if p.size() < 3 or Fills.made.is_empty() else Fills.made.filter(func(m): return Ground.over(m.floors, p))
 
 
 ## Asked for the ground as it is without some of them (a building being placed on them): take them out, and put them back.
@@ -346,11 +341,7 @@ func tidy() -> void:
 	if key == _tidy_for:
 		return
 	var gone := []
-	for m in Fills.made.duplicate():
-		if m.has("of"):                                             # YARD1: it stays as long as its building stands
-			if not f.services.any(func(s): return s.has("own_plot") and (s.at as Vector2).distance_squared_to(m.of) < 0.01):
-				Fills.drop(m)
-			continue
+	for m in Fills.made:
 		var by := _taken(m)
 		if by != "":
 			LastActs.did("gap gave way to " + by, m.at)
@@ -424,26 +415,6 @@ func solid() -> Array:
 	for m in Fills.made:
 		for t in m.things:
 			out.append(_round(t, 0.0))
-	return out
-
-
-## YARD1: the ground before the gates in those walls, where they are at a lane: its edge is open there.
-func gates() -> Array:
-	var out := []
-	for s in f.services:
-		if s.has("own_plot"):
-			var g: Array = s.own_plot.gate
-			if f.plots.lane_dist(g[0]) < f.plots.half_w + 0.6:
-				out.append(Ground._strip((g[0] as Vector2) + (g[1] as Vector2) * 0.7, -(g[1] as Vector2), 1.3, float(g[2]) + 0.05))
-	return out
-
-
-## YARD1: the low walls round the plots of buildings, in straight pieces: one goes in at the gate.
-func fences() -> Array:
-	var out := []
-	for m in Fills.made:
-		if m.has("of"):
-			out.append_array(OwnPlot.fence(m))
 	return out
 
 

@@ -728,10 +728,6 @@ func _grow_cottages() -> int:
 	var P: Dictionary = plots.cfg.palette
 	var n := 0
 	for s in _cot_cisterns():
-		if s.has("own_plot") and (s.own_plot as Dictionary).has("house"):      # YARD1: the cottage that was drawn with it
-			_cot_stand(Cottages.plot(s.own_plot.house, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size()), s)
-			s.own_plot.erase("house")
-			n += 1
 		var A := _cot_ask(s)
 		if A.is_empty():
 			continue
@@ -741,22 +737,15 @@ func _grow_cottages() -> int:
 		var L: Array = ahead[1] if not ahead.is_empty() and ahead[0] == A.key else Cottages.plan(s.at, A.room, A.pts, plots.half_w, height, A.keep, A.wet)
 		FreezeLog.fine("  cottages: planned", _f0)
 		for c in L:
-			_cot_stand(Cottages.plot(c, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size()), s)
+			var h := Cottages.plot(c, (P.tints as Array).size(), (P.trims as Array).size(), (P.shutters as Array).size())
+			h["cist"] = s.at
+			Play.fixed[str(h.pid)] = h
+			Play.approved.append(h.c)
+			Play.approved_town.append(int(s.get("town", 0)))
 			n += 1
 	_cot_ahead = {}
 	cottages_ms = Time.get_ticks_msec() - t0
 	return n
-
-
-## A cottage's plot, stored and approved, on the water of this cistern.
-func _cot_stand(h: Dictionary, s: Dictionary) -> void:
-	h["cist"] = s.at
-	if s.has("own_plot"):
-		s.own_plot["home"] = str(h.pid)
-		h["own_ground"] = true
-	Play.fixed[str(h.pid)] = h
-	Play.approved.append(h.c)
-	Play.approved_town.append(int(s.get("town", 0)))
 
 
 var _cot_ahead := {}                       # cistern's spot -> [what was asked, the cottages found], for the look that comes next (_town_ahead)
@@ -786,8 +775,6 @@ func _cot_cisterns() -> Array:
 ## What the search round this cistern has to know: {"room", "pts" (points of the lanes), "keep" (outlines to stay clear of), "wet" (which spots draw from it), "sig" (what lies round it), "key"}; {}: it is
 ## full, or nothing has changed round it.
 func _cot_ask(s: Dictionary) -> Dictionary:
-	if s.has("own_plot"):                                     # YARD1: it has a cottage of its own and feeds no other
-		return {}
 	var tid := int(s.get("town", 0))
 	var others: int = (households.cistern_fed.get(str(s.at), []) as Array).filter(func(id): return not str(id).begins_with("cot:")).size()
 	var room: int = Cisterns.serves() - cottages_of(s).size() - others
@@ -914,10 +901,6 @@ func zd_rings() -> Array:
 		var q := PackedVector2Array(_usable[i].poly)
 		if q.size() >= 3:
 			out.append({"r": q, "closed": true, "id": "h%d" % i, "kind": "house", "bb": PlotDraw._bb(q)})
-	for i in services.size():                                 # YARD1: the plots of buildings: the next plot can lie right beside one
-		if services[i].has("own_plot"):
-			var q := PackedVector2Array(services[i].own_plot.poly)
-			out.append({"r": q, "closed": true, "id": "o%d" % i, "kind": "house", "bb": PlotDraw._bb(q)})
 	_zd_rings_c = out
 	_zd_obst_c = []
 	return out
@@ -953,7 +936,7 @@ func zd_obstacles() -> Array:
 		out.append(PackedVector2Array(h.poly))
 	for s in services:
 		var sh := service_shape(s) if not s.has("pools") else []
-		for q in (service_shapes(s) if s.has("pools") or s.has("own_plot") else []):   # O14, YARD1
+		for q in (service_shapes(s) if s.has("pools") else []):   # O14
 			out.append(PackedVector2Array(q))
 		if sh.size() >= 3:
 			out.append(PackedVector2Array(sh))
@@ -1766,9 +1749,6 @@ func zd_approve(list: Array) -> String:
 	var t := ""
 	if n > 0:
 		t = PlotDraw.say("approved") % PlotDraw.houses_n(n)
-		var P := GoalBox.price(self, true)                            # GOAL1: and how many of the homes without a family wait for stone or wood
-		if int(P.get("wait", 0)) > 0:
-			t += " " + str(GoalBox.cfg.price.told) % [int(P.wait), WhyGo.names(P.need.keys().filter(func(g): return int(P.need[g][0]) < int(P.need[g][1])))]
 	if skipped > 0:
 		t += (" " if t != "" else "") + PlotDraw.say("skipped") % PlotDraw.houses_n(skipped)
 	_zd_say(t)
