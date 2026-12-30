@@ -51,6 +51,16 @@ static func is_one(h: Dictionary) -> bool:
 	return h.has("cottage")
 
 
+## The same by the house's name alone (plot() gives it), for the rules that know a house by no more.
+static func is_id(id: String) -> bool:
+	return id.begins_with("cot:")
+
+
+## COT2 (30 Dec 2026, Adam: "Cottages stop at level 2 yes"): a cottage goes no higher, whatever water it has: a well that comes near later changes nothing.
+static func capped(id: String, level: int) -> bool:
+	return is_id(id) and level >= Cisterns.level_most()
+
+
 ## A point given in the model's own metres (x right, z to the front) on the ground.
 static func spot(at: Vector2, yaw: float, x: float, z: float) -> Vector2:
 	return at + Vector2(cos(yaw), -sin(yaw)) * x + Vector2(sin(yaw), cos(yaw)) * z
@@ -219,7 +229,7 @@ static func plan_ahead(at: Vector2, room: int, lanes: PackedVector2Array, half_w
 					if boxes[t].intersects(box) and Plots._overlap(w[2], taken[t]):
 						clash = true
 						break
-				if clash:
+				if clash or not bool(water.call([door_of(w[1])])[0]):   # (COT2: a house is asked for at its front, and that lies some metres from the spot: at the edge of a well's reach the well can come to it)
 					continue
 				out.append(w[1])
 				taken.append(rect(w[1].at, w[1].yaw, yard_of(w[1])))
@@ -289,6 +299,29 @@ static func _measure(c: Array, ways: Dictionary, names: Array, half_w: float, he
 	return any
 
 
+## COT2: is there room for a cottage at this spot? One that fits ({} = none), as plan_ahead would find it; only its water is not asked for. keep: [[box, outline], ...].
+static func room_at(p: Vector2, lanes: PackedVector2Array, squares: Dictionary, half_w: float, height: Callable, keep: Array) -> Dictionary:
+	ready()
+	var near := _near(p, lanes, squares, float(cfg.lane_most))
+	if float(near[0]) > float(cfg.lane_most) or float(near[0]) < half_w + 3.0 or removed.any(func(q): return p.distance_to(q) < 7.0):
+		return {}
+	var gx := (float(height.call(p.x + 4.0, p.y)) - float(height.call(p.x - 4.0, p.y))) / 8.0
+	var gz := (float(height.call(p.x, p.y + 4.0)) - float(height.call(p.x, p.y - 4.0))) / 8.0
+	if Vector2(gx, gz).length() > float(cfg.too_steep):
+		return {}
+	var by := keep.filter(func(K): return (K[0] as Rect2).grow(12.0).has_point(p))
+	if by.any(func(K): return (K[0] as Rect2).has_point(p) and Plots._inside(K[1], p)):
+		return {}
+	for nm in cfg.models:
+		var ways := {nm: []}
+		if _measure([0.0, p, near[1], gx, gz], ways, [nm], half_w, height, lanes, squares):
+			var w: Array = ways[nm][0]
+			var box := _box(w[2])
+			if not by.any(func(K): return (K[0] as Rect2).intersects(box) and Plots._overlap(w[2], K[1])):
+				return w[1]
+	return {}
+
+
 static func yaw_of(c: Dictionary) -> float:
 	return float(c.yaw)
 
@@ -308,6 +341,12 @@ static func _on_lane(poly: Array, lanes: PackedVector2Array, squares: Dictionary
 				if b.has_point(lanes[i]) and Plots._inside(poly, lanes[i]):
 					return true
 	return false
+
+
+## The middle of its front, where the walks to it begin (PlotEdit.shape's "m").
+static func door_of(c: Dictionary) -> Vector2:
+	var r := rect(c.at, c.yaw, yard_of(c))
+	return ((r[0] as Vector2) + (r[1] as Vector2)) * 0.5
 
 
 ## The stored plot of one cottage, with everything the game expects of a plot.
