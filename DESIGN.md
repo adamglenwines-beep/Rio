@@ -550,12 +550,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
-- **The tuna run (30 Dec 2026, TUNA1).** In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings 7, 10, 10 and
-  7 tuna a day, because off Liguria nearly all tuna come from April to June (a published count at the net of Camogli:
-  `docs/research/README.md`, 4). It is a gift, never a loss: in every other week it is 5 as before, and nothing else depends on the
-  season because of it. A small tuna stands beside the season in the top bar, and the town's book tells it once a year.
-  `fleet.run` in `data/trades.json`, rules in `scripts/tuna_run.gd`.
-  First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
   for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
@@ -1089,6 +1083,10 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **A sea floor with depth (Y4, Dec 2026):** stones at the beach are crisp; the farther down, and the lower one looks, the softer, bluer and paler they get, until a bed at 8 m is only a
   blue shadow. The beds have sand between their stones. The net of sunlight has two sizes and comes in patches, strongest in 1 to 3 m of water and gone at 8 m, far off and at a low look. Numbers
   `godot/data/sea_beds.json` (`depth`, `cala_deep`).
+- **Calm water mirrors the town (MIRROR1, Dec 2026; Adam of the trial: "absolutely amazingly incredible"):** low over the harbour, houses, boats and piers lie broken on the
+  water near land, and at night the lit windows as streaks. As much as calm water really mirrors: next to nothing from above, more the lower one looks. Fully there up to 25 degrees of tilt, gone at 36, so
+  from his usual height it is not worked out at all. It can only show what is in the picture; what is outside or hidden fades into the sea's own colour. Looks only. Off at Low. Numbers
+  `godot/data/sea_mirror.json`.
 - **A calmer sea, lace foam, floors for every shore (V13, Dec 2026):** the open sea is about 1.2 m from dip to crest on an ordinary day (it was 2 m), and from above its swell reads as broad, darker dips.
   Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
   stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.
