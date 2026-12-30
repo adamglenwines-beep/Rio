@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.583 · The decorations as on your sheet: lamps, bunting, lights, pots"
+const VERSION := "v1.584 · A lighter roadside shrine, and two more to choose from"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -274,7 +274,6 @@ func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> Me
 		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
-		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1
 	var mi := House.build(spec, mats, wm)
 	mi.name = spec.name
 	return mi
@@ -312,8 +311,6 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
-	else:
-		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1: the hand that painted it
 	return wm
 
 
@@ -1224,6 +1221,19 @@ func _ui() -> void:
 				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
+	var tun := Button.new()                                   # TUNA1
+	TunaRun.ready()
+	tun.name = "TunaRunSwitch"
+	tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+	tun.tooltip_text = str(TunaRun.C().words.button_tip)
+	tun.focus_mode = Control.FOCUS_NONE
+	tun.pressed.connect(func():
+		TunaRun.next_mode()
+		tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+		if field != null:
+			field._live_sig = ""
+			field.refresh(false))
+	row.add_child(tun)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"
@@ -1335,16 +1345,6 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
-	Brush.ready()                                             # BRUSH1
-	var brb := Button.new()
-	brb.text = " Brush marks: on " if Brush.on else " Brush marks: off "
-	brb.name = "BrushSwitch"
-	brb.tooltip_text = "BRUSH1: the strokes of the lime brush on painted walls. Off = the smooth walls of before. How deep, how broad, which way: data/brush.json"
-	brb.focus_mode = Control.FOCUS_NONE
-	brb.pressed.connect(func():
-		Brush.turn(not Brush.on)
-		brb.text = " Brush marks: on " if Brush.on else " Brush marks: off ")
-	row.add_child(brb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "

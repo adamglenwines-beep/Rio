@@ -410,6 +410,8 @@ static func load_into_statics(slot: String) -> bool:
 	Chart._next = int(d.chart.next)
 	Chart.beasts = int(d.chart.get("beasts", 1))
 	Chart.version += 1
+	LieOff.reset()                                             # LH1: who keeps the light is looked at again at the first step
+	Lighthouse.reset()
 	UnknownSea.from_save(d.get("unknown_sea"))                 # FOG1
 	preload("res://scripts/news.gd").from_save(d.get("news"))  # AHOY1
 	Records.days = d.records.days

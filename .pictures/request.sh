@@ -1,6 +1,7 @@
-AT='/home/user/wt/brush1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-brush1'
-LIMIT=3000
+AT='/home/user/wt/grow1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/brush1/pctry4.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/brush1/pctry.sh' 'vulkan')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/grow-589-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-grow-589'
+export J='4'

@@ -93,7 +93,8 @@ static func harbour_side(pts: PackedVector2Array, share: Callable) -> float:
 ## height over the sea; height = the ground; side = harbour_side; joined = its start or end meets another wall: [bool, bool].
 ## G5: way = its slope down to the land (BreakwallWay.find; {} = none): the stones, caps, paving and boulders follow it; bare(Vector2) -> true
 ## where no boulder may lie (on a quay, a lane).
-static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material, way := {}, bare := Callable(), piers := []) -> void:
+## HARB1: lay_out = [null]: it is still being built: each stone is given its turn (WallLaying, which is put there), and is left out until the work has come so far.
+static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float, height: Callable, side: float, joined: Array, tint: Color, floor_mat: Material, way := {}, bare := Callable(), piers := [], lay_out := []) -> void:
 	ready()
 	StoneWall.ready()
 	var n := pts.size()
@@ -125,9 +126,14 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	for i in fine.size():
 		s_ += fine[i].distance_to(fine[i - 1]) if i > 0 else 0.0
 		high.append(top_at.call(s_))
+	var lay: WallLaying = null
+	if not lay_out.is_empty():
+		lay = WallLaying.new(fine, top, height)
+		lay_out[0] = lay
 	var hb := unfold(beside(fine, half * side), fine)
 	var sb := unfold(beside(fine, -float(cfg.top_out) * side), fine)
 	var sw := StoneWall.new(hash([pts[0].snapped(Vector2(0.01, 0.01)), "breakwall"]))
+	sw.lay = lay
 	sw.datum = top
 	sw.few = 5
 	sw.wet_y = float(cfg.wet)
@@ -169,6 +175,8 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 		var c := Vector3(sb[i + 1].x, high[i + 1] - 0.03, sb[i + 1].y)
 		var d := Vector3(sb[i].x, high[i] - 0.03, sb[i].y)
 		var up := (c - a).cross(d - b).normalized()                 # (across both corners: on the inner side of a bend two of them are one)
+		if lay != null:
+			mb.num = lay.key((a + c) * 0.5, QuayLaying.PAVING)
 		mb.quad("floor", a, b, c, d, Vector3.UP if absf(up.y) < 0.5 else (up if up.y > 0.0 else -up), Color.WHITE)
 	# the core: a plain sheet behind the boulders, and under the stones down to the sea bed
 	var t2 := tint * 0.7
@@ -181,6 +189,9 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 			var o: Vector2 = nn * float(L[2])
 			var g0 := float(height.call(q[i])) - 0.6
 			var g1 := float(height.call(q[i + 1])) - 0.6
+			if lay != null:                                    # (row by row, with the stones before it)
+				_rows(mb, lay, q[i] + o, q[i + 1] + o, minf(g0, high[i] - 0.2), minf(g1, high[i + 1] - 0.2), high[i] - 0.06, high[i + 1] - 0.06, Vector3(nn.x, 0, nn.y), t2)
+				continue
 			mb.quad("core", Vector3(q[i].x + o.x, minf(g0, high[i] - 0.2), q[i].y + o.y), Vector3(q[i + 1].x + o.x, minf(g1, high[i + 1] - 0.2), q[i + 1].y + o.y), Vector3(q[i + 1].x + o.x, high[i + 1] - 0.06, q[i + 1].y + o.y), Vector3(q[i].x + o.x, high[i] - 0.06, q[i].y + o.y), Vector3(nn.x, 0, nn.y), t2)
 	for e in [[0, -d0], [hb.size() - 1, d1]]:
 		var p0 := hb[e[0]]
@@ -188,6 +199,9 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 		var topy := high[e[0]]
 		var g := minf(minf(float(height.call(p0)), float(height.call(p1))) - 0.6, topy - 0.2)
 		var nn: Vector2 = e[1]
+		if lay != null:
+			_rows(mb, lay, p0, p1, g, g, topy - 0.06, topy - 0.06, Vector3(nn.x, 0, nn.y), t2)
+			continue
 		mb.quad("core", Vector3(p0.x, g, p0.y), Vector3(p1.x, g, p1.y), Vector3(p1.x, topy - 0.06, p1.y), Vector3(p0.x, topy - 0.06, p0.y), Vector3(nn.x, 0, nn.y), t2)
 	var core := StandardMaterial3D.new()
 	core.vertex_color_use_as_albedo = true
@@ -196,7 +210,7 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 	core.roughness = 1.0
 	var mi := MeshInstance3D.new()
 	mi.name = "BreakwallTop"
-	mi.mesh = mb.commit({"floor": floor_mat, "core": core})
+	mi.mesh = mb.commit({"floor": floor_mat, "core": core} if lay == null else {"floor": lay.material(floor_mat), "core": lay.material(core)})
 	root.add_child(mi)
 	sw.commit(root, Vector3.ZERO, 32.0)
 	var all := boulders(line, half, height, side, joined, rock_meshes().size())
@@ -204,7 +218,21 @@ static func draw(root: Node3D, pts: PackedVector2Array, half: float, top: float,
 		all = all.filter(func(B): return _low_enough(B, line, top_at, height, top) and not (bare.is_valid() and [B.p, B.p + sideways(line, side) * B.size * 0.5].any(func(q): return bare.call(q))))
 	for L in piers:                                             # BW1: a pier goes out over them
 		make_room(all, L)
-	_boulders(root, all, tint)
+	_boulders(root, all, tint, lay)
+	if lay != null:
+		lay.fill(root, hb, sb, high, height)
+
+
+## HARB1: a sheet behind the stones in rows of half a metre, each with its turn. a, b = its ends, ya to za and yb to zb = from where to where it goes up there.
+static func _rows(mb: MeshBuilder, lay: WallLaying, a: Vector2, b: Vector2, ya: float, yb: float, za: float, zb: float, n: Vector3, col: Color) -> void:
+	var rows := maxi(1, ceili(maxf(za - ya, zb - yb) / 0.5))
+	for r in rows:
+		var u := float(r) / rows
+		var v := float(r + 1) / rows
+		var C := Vector3(a.x, lerpf(ya, za, v), a.y)
+		var D := Vector3(b.x, lerpf(yb, zb, v), b.y)
+		mb.num = lay.key((C + D) * 0.5, QuayLaying.WALL)
+		mb.quad("core", Vector3(a.x, lerpf(ya, za, u), a.y), Vector3(b.x, lerpf(yb, zb, u), b.y), D, C, n, col)
 
 
 ## BW1: the boulders under a pier's planks lie low. L = the pier (Piers.line_of).
@@ -324,10 +352,15 @@ static func _keep(B: Dictionary, line: PackedVector2Array, half: float, height: 
 	return true
 
 
-static func _boulders(root: Node3D, all: Array, tint: Color) -> void:
+static func _boulders(root: Node3D, all: Array, tint: Color, lay: WallLaying = null) -> void:
 	var R: Dictionary = cfg.rock
 	var ms := rock_meshes()
 	var by := {}
+	var when := {}
+	if lay != null:                                            # HARB1: in the order in which they are tipped in
+		for B in all:
+			B["turn"] = lay.rock(B)
+		all.sort_custom(func(a, b): return a.turn < b.turn)
 	for B in all:
 		var mesh: Mesh = ms[B.kind]
 		var bb := mesh.get_aabb()
@@ -335,6 +368,9 @@ static func _boulders(root: Node3D, all: Array, tint: Color) -> void:
 		var b := (Basis(Vector3.RIGHT, B.tip.x) * Basis(Vector3.BACK, B.tip.y) * Basis(Vector3.UP, B.yaw)).scaled_local(Vector3(B.size / wide, B.tall / maxf(bb.size.y, 0.01), B.size / wide))
 		if not by.has(B.kind):
 			by[B.kind] = []
+			when[B.kind] = PackedFloat32Array()
+		if lay != null:
+			when[B.kind].append(B.turn)
 		var v: float = B.shade
 		var col := Color(v * (1.0 + B.warm), v, v * (1.0 - B.warm)).lerp(tint * (v / maxf(0.05, tint.get_luminance())), float(R.town))
 		by[B.kind].append([Transform3D(b, Vector3(B.p.x, B.y, B.p.y) - b * bb.get_center()), col])
@@ -352,3 +388,6 @@ static func _boulders(root: Node3D, all: Array, tint: Color) -> void:
 		mi.multimesh = mm
 		mi.material_override = rock_material()
 		root.add_child(mi)
+		if lay != null:
+			mm.visible_instance_count = 0
+			lay.rocks(mm, when[kind])
