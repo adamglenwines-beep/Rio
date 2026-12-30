@@ -314,7 +314,7 @@ func _live_told(tid: int, entry: Dictionary) -> void:
 		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
-## One day at every construction site (T2): carriers bring stone, wood (START1) and coin from the town that
+## One day at every construction site (T2): carriers bring stone and coin from the town that
 ## founds it (out of that town's own stock and purse, F1); a finished site becomes a town.
 ## Returns what happened, in words ("" = nothing).
 func sites_day() -> String:
@@ -329,28 +329,24 @@ func sites_day() -> String:
 				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
 					continue
 				var bw := Founding.wants(s.site)
-				said = "The new town's site waits for a boat: it still wants %s. Send boats from a dock of %s." % [Founding.list_words(bw), str(fb.name)]
+				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Send boats from a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
 		var conn := site_connected(s)
-		var can := {"stone": int(fb.stock.get("stone", 0)), "wood": int(fb.stock.get("wood", 0))} if not BuildLive.on() else {"stone": 0, "wood": 0}
-		var none := Founding.lacking(s.site, fb.stock, int(fb.purse)) if conn else []   # START1: what the old town has none of
-		var got := Founding.deliver(s.site, int(can.stone), int(can.wood), int(fb.purse), conn)
-		var asked := found_ask(s) if BuildLive.on() and conn else {}
+		var can_stone := int(fb.stock.get("stone", 0))
+		var got := Founding.deliver(s.site, can_stone if not BuildLive.on() else 0, int(fb.purse), conn)
+		var asked := found_ask(s) if BuildLive.on() and conn else 0
 		Origins.pour(Stock.take(fb, "stone", int(got.stone), "founding_out", true), Origins.heap(s.site))   # M1: the site's stone keeps its origin
-		Stock.take(fb, "wood", int(got.wood), "founding_out")
 		fb.purse = int(fb.purse) - int(got.coin)
 		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
-		Records.note(int(fb.id), "wood", "founding_out", int(got.wood))
 		Records.note(int(fb.id), "coin", "founding_out", int(got.coin))
 		if not conn:
 			said = "The new town's site is waiting: no lane joins it to %s. Draw one with Roads." % (str(fb.name) if str(fb.name) != "" else "the town")
 		elif Founding.done(s.site):
 			var free := jobless_homes(from).size()
 			BuildLive.used(str(s.site.get("key", "")))
-			var done_site: Dictionary = s.site
 			s.erase("site")
 			var nb := Towns.book(int(s.town))
-			Founding.found(nb, free, done_site)
+			Founding.found(nb, free)
 			Boatyard.found(boat_book(int(s.town)), "")
 			said = "%s is founded! %d famil%s with no job will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies"]
 			_save_services()
@@ -358,46 +354,32 @@ func sites_day() -> String:
 			refresh(false)
 		else:
 			var w := Founding.wants(s.site)
-			var went := {"coin": int(got.coin)}
-			for g in ["stone", "wood"]:
-				went[g] = int(got[g]) + int(asked.get(g, 0))
-			var sent := Founding.list_words(went)
-			said = "" if sent == "" else (("Carriers took %s to the new town's site; it still wants %s." if not BuildLive.on() else "%s leave for the new town's site; it still wants %s.") % [sent, Founding.list_words(w)])
-			if not none.is_empty():                                # START1: the old town has none of it: the site waits, and says for what
-				said += ("" if said == "" else " ") + str(Founding.cfg().words.waits) % [str(fb.name) if str(fb.name) != "" else "The town", " and no ".join(PackedStringArray(none))]
-			elif said == "":                                       # (all it still wants is on its way there)
-				said = "The last goods are on their way to the new town's site."
+			said = ("Carriers took %d stone and %d coin to the new town's site; it still wants %d stone and %d coin." if not BuildLive.on() else "%d stone and %d coin leave for the new town's site; it still wants %d stone and %d coin.") % [int(got.stone) + asked, int(got.coin), int(w.stone), int(w.coin)]
 	return said
 
 
-## O11 step 6: the day's stone and wood (START1) for a new town is set aside in the store of the one that founds it, and carried there by its people. Returns how much: {good: n}.
-func found_ask(s: Dictionary) -> Dictionary:
+## O11 step 6: the day's stone for a new town is set aside in the store of the one that founds it, and carried there by its people. Returns how much.
+func found_ask(s: Dictionary) -> int:
 	var fb := Towns.book(int(s.site.get("from", 0)))
-	var out := {}
-	for g in ["stone", "wood"]:
-		var on_way := int(s.site.get("coming", {}).get(g, 0))
-		var n := mini(int(Founding.cfg()[g + "_per_day"]) - on_way, mini(int(fb.stock.get(g, 0)), int(Founding.wants(s.site)[g]) - on_way))
-		if n <= 0:
-			continue
-		if not BuildLive.orders.has(str(s.site.get("key", ""))):
-			s.site["key"] = BuildLive.order(int(fb.id), "found", "", s.at, {})
-		BuildLive.ask(str(s.site.key), {g: n}, Stock.take(fb, g, n, "founding_out", true))
-		Records.note(int(fb.id), g, "founding_out", n)
-		(s.site.get_or_add("coming", {}) as Dictionary)[g] = on_way + n
-		out[g] = n
-	return out
+	var on_way := int(s.site.get("coming", 0))
+	var n := mini(int(Founding.cfg().stone_per_day) - on_way, mini(int(fb.stock.get("stone", 0)), int(Founding.wants(s.site).stone) - on_way))
+	if n <= 0:
+		return 0
+	if not BuildLive.orders.has(str(s.site.get("key", ""))):
+		s.site["key"] = BuildLive.order(int(fb.id), "found", "", s.at, {})
+	BuildLive.ask(str(s.site.key), {"stone": n}, Stock.take(fb, "stone", n, "founding_out", true))
+	Records.note(int(fb.id), "stone", "founding_out", n)
+	s.site["coming"] = on_way + n
+	return n
 
 
-## O11 step 6: stone or wood has come to a new town's site: it is laid down at its well.
+## O11 step 6: stone has come to a new town's site: it is laid down at its well.
 func found_got(key: String) -> void:
 	for s in services:
 		if Founding.is_site(s) and str(s.site.get("key", "")) == key:
-			var came := BuildLive.pour(key)
-			for g in ["stone", "wood"]:
-				var n := int(came.get(g, 0))
-				if n > 0:
-					s.site[g] = int(s.site.get(g, 0)) + n
-					s.site.coming[g] = maxi(0, int(s.site.coming.get(g, 0)) - n)
+			var n := int(BuildLive.pour(key).get("stone", 0))
+			s.site.stone = int(s.site.stone) + n
+			s.site["coming"] = maxi(0, int(s.site.get("coming", 0)) - n)
 			Origins.pour(BuildLive.orders[key].poured, Origins.heap(s.site))
 
 
@@ -487,23 +469,9 @@ func ask_site(s: Dictionary, good: String, n: int) -> void:
 		return
 	var b := Towns.book(int(s.get("town", 0)))
 	if not BuildLive.orders.has(str(s.site.get("key", ""))):
-		s.site["key"] = BuildLive.order(int(b.id), "site", "", site_foot(s), {}, {"yard": s.site.get("yard", [])})
+		s.site["key"] = BuildLive.order(int(b.id), "site", "", site_foot(s), {})
 	BuildLive.ask(str(s.site.key), {good: n}, Stock.take(b, good, n, "site", true))
 	Records.note(int(b.id), good, "building", n)
-	var way: Dictionary = s.site.get_or_add("coming", {})
-	way[good] = int(way.get(good, 0)) + n
-
-
-## HARB1: a boat has put stone or wood down in the yard of this work: it never was in the stock (BoatsLive._yard). why = the records' word for how it came.
-func yard_got(s: Dictionary, good: String, n: int, why: String, parts := {}) -> void:
-	var tid := int(s.get("town", 0))
-	var T: Dictionary = LiveFish.towns[tid]
-	if not BuildLive.orders.has(str(s.site.get("key", ""))):
-		s.site["key"] = BuildLive.order(tid, "site", "", site_foot(s), {}, {"yard": s.site.get("yard", [])})
-	var key := str(s.site.key)
-	BuildLive.brought(self, tid, T, key, good, n, parts)
-	Records.note(tid, good, why, n)
-	Records.note(tid, good, "building", n)
 	var way: Dictionary = s.site.get_or_add("coming", {})
 	way[good] = int(way.get(good, 0)) + n
 
@@ -516,18 +484,15 @@ func begin_site(placed: Dictionary) -> String:
 	b.purse = int(b.purse) - coin
 	if coin > 0:
 		Records.note(int(b.id), "coin", "building", coin)
-	if HarbourSite.paced(placed.site) and hill:                # HARB1: the roped yard beside it
-		placed.site["yard"] = WorksYard.find(self, placed)
 	services.append(placed)
 	LastActs.did("began: " + str(placed.kind), placed.at)
 	var left := site_spare(int(placed.town))
 	for o in site_list(int(placed.town)):                      # one begun before it is served first
 		if not is_same(o, placed):
-			var w := HarbourSite.asks(o)
+			var w := HarbourSite.lacks(o.site)
 			for g in w:
 				left[g] = maxi(0, int(left[g]) - int(w[g]))
-	var enough := HarbourSite.short(placed.site.price, b.stock).is_empty()
-	var want := HarbourSite.asks(placed)
+	var want := HarbourSite.wants(placed.site)
 	for g in want:
 		ask_site(placed, g, mini(int(want[g]), int(left[g])))
 	_save_services()
@@ -541,8 +506,6 @@ func begin_site(placed: Dictionary) -> String:
 	var got := {}
 	for g in HarbourSite.GOODS:
 		got[g] = int(placed.site.get(g, 0)) + int(placed.site.get("coming", {}).get(g, 0))
-	if enough and HarbourSite.paced(placed.site):              # HARB1: all of it lies in store: it only takes its time
-		return str(HarbourSite.cfg.words.started) % [name, HarbourSite.sunrise_words(HarbourSite.left(placed))]
 	return str(HarbourSite.cfg.words.begun) % [name, HarbourSite.words(got), HarbourSite.words(HarbourSite.lacks(placed.site)), str(b.name) if str(b.name) != "" else "the town"]
 
 
@@ -558,17 +521,15 @@ func harbour_sites_day() -> void:
 		var live := BuildLive.on()                               # O11 step 6: what has come since yesterday is built in now, and today's is set aside
 		var steps := mine.map(func(s): return HarbourSite.step(s.site))
 		var had := mine.map(func(s): return HarbourSite.share(s.site) > 0.0)
-		for s in mine:
-			s.site["lies"] = BuildLive.lies(str(s.site.get("key", ""))) if live else {}
 		var loads := HarbourSite.day(mine.map(func(s): return s.site), b.stock, site_spare(tid), mine.map(works_name),
-			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves), mine.map(HarbourSite.asks))
+			HarbourSite.kept(houses_want(tid), Limits.of(b).reserves))
 		for i in mine.size():
 			var s: Dictionary = mine[i]
-			if HarbourSiteView.by_stones(s) or HarbourSite.paced(s.site):                      # K-quay: what comes now is laid from now on, on top of what is laid by now
+			if HarbourSiteView.by_stones(s):                      # K-quay: what comes now is laid from now on, on top of what is laid by now
 				HarbourSite.lay_from(s.site, float(HarbourSite.laid(s)[0]))
 			if live:
 				var came := {}
-				if BuildLive.orders.has(str(s.site.get("key", ""))) and not HarbourSite.paced(s.site):      # (HARB1: the masons fetch theirs as they lay it: works_go_on)
+				if BuildLive.orders.has(str(s.site.get("key", ""))):
 					came = BuildLive.pour(str(s.site.key))
 					Origins.pour(BuildLive.orders[s.site.key].poured, Origins.heap(s.site))
 				for g in came:
@@ -584,7 +545,7 @@ func harbour_sites_day() -> void:
 			for g in (loads[i] if not live else {}):
 				_into_site(s, g, int(loads[i][g]))
 			grew = grew or (HarbourSite.step(s.site) != steps[i] if not HarbourSiteView.by_stones(s) else (HarbourSite.share(s.site) > 0.0) != had[i])   # (K-quay: a quay's bed is dug with the first stone)
-			if HarbourSite.done(s.site) and not HarbourSite.paced(s.site):
+			if HarbourSite.done(s.site):
 				_site_done(s)
 		for i in mine.size():                                     # K-quay: how far it is, over it: nothing else of it has to be drawn again
 			if HarbourSite.is_one(mine[i]) and services_node != null:
@@ -601,58 +562,10 @@ func harbour_sites_day() -> void:
 			_sites_said += (" " if _sites_said != "" else "") + t
 
 
-## HARB1: the masons go on by the game's clock: they fetch what they need from the yard beside the work, and what they have laid to the last stone is finished there and then.
-func works_go_on() -> void:
-	var over := []
-	for s in services:
-		if not s.has("site") or not HarbourSite.waits(s) or not HarbourSite.paced(s.site):
-			continue
-		var key := str(s.site.get("key", ""))
-		if BuildLive.orders.has(key):
-			var had := HarbourSite.share(s.site) > 0.0
-			var n := HarbourSite.fetches(s, BuildLive.lies(key))
-			if not n.is_empty():
-				HarbourSite.lay_from(s.site, float(HarbourSite.laid(s)[0]))
-				_built_in(s, BuildLive.pour(key, n))
-				if not had and HarbourSite.share(s.site) > 0.0 and str(s.kind) == "quay":      # (its bed is dug with the first stone)
-					_works_begun = true
-		if HarbourSite.done(s.site) and float(HarbourSite.laid(s)[0]) >= 0.9999:
-			over.append(s)
-	if over.is_empty() and not _works_begun:
-		return
-	for s in over:
-		_site_done(s)
-	if _works_begun and over.is_empty():
-		sync_pads()
-		_lane_heights()
-	_works_begun = false
-	_save_services()
-	_moored_sig = ""
-	refresh(false, _by_parts())
-	if _sites_said != "" and not over.is_empty():
-		note = _sites_said
-		_sites_said = ""
-		if game_ui:
-			game_ui.toast(note)
-
-
-var _works_begun := false
-
-
-## O11 step 6: what has been brought is built in: it belongs to the work from now on.
-func _built_in(s: Dictionary, came: Dictionary) -> void:
-	Origins.pour(BuildLive.orders[s.site.key].poured, Origins.heap(s.site))
-	for g in came:
-		s.site[g] = int(s.site.get(g, 0)) + int(came[g])
-		s.site.coming[g] = int(s.site.coming.get(g, 0)) - int(came[g])
-
-
 ## Where the carriers bring its materials: dry ground by its beginning.
 func site_foot(s: Dictionary) -> Vector2:
 	if str(s.kind) == "terrace":
 		return s.at
-	if not (s.site.get("yard", []) as Array).is_empty():       # HARB1: into its yard
-		return WorksYard.middle(s.site.yard)
 	var at := harbour_sites().spots(s, 1)
 	return at[0] if not at.is_empty() else HarbourSiteView.start(s)[0]
 
@@ -664,7 +577,7 @@ func _site_done(s: Dictionary) -> void:
 		TerraceTool.all_in(s)
 		return
 	s["paid"] = (s.site.price as Dictionary).duplicate()
-	if str(s.kind) == "quay" and HarbourSiteView.by_stones(s) and not HarbourSite.paced(s.site):                         # K-quay: the stones that came last are still to be laid
+	if HarbourSiteView.by_stones(s):                         # K-quay: the stones that came last are still to be laid
 		s["laying"] = HarbourSite.last_part(float(s.get("area", 200.0)), float(HarbourSite.laid(s)[0]), bool(s.site.get("far_end", false)))
 	elif str(s.kind) == "quay":
 		quays().forget()
@@ -1369,8 +1282,6 @@ func _only_ground() -> bool:
 func _rules_step(seconds: float, day_ends: bool) -> void:
 	var _fn := FreezeLog.now()
 	works_tick(seconds / GameClock.day())                     # U1 (v1.222): the builders work by the game's clock
-	if not day_ends:
-		works_go_on()                                             # HARB1: and the masons at the harbour
 	_fn = FreezeLog.fine("rules: builders", _fn)
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
 	_fn = FreezeLog.fine("rules: boats at sea", _fn)
@@ -1708,8 +1619,6 @@ func _calm_now() -> void:
 	for s in services:
 		if str(s.kind) in ["breakwall", "quay"] and not s.has("site"):
 			sig += "%s%d;" % [str(s.at), hash(s.get("pts", s.get("n", 0)))]
-		elif str(s.kind) in ["breakwall", "quay"] and HarbourSite.is_one(s) and HarbourSite.ready_stretch(s) > 0.0:   # HARB1: the finished stretch of one being built
-			sig += "%s%.3f;" % [str(s.at), HarbourSite.ready_stretch(s)]
 	if sig != _calm_sig:
 		_calm_sig = sig
 		_calm_cache = {}

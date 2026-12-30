@@ -884,11 +884,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
   it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
   missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
-- **Every new town begins with a small store: 8 stone and 12 wood** (START1, 30 Dec 2026). The first town simply has it. A later town gets it from the old
-  one, with the well's stone, the same way and at the same pace, by lane or by boat: founding takes 16 stone, 12 wood and 50 coin in all (more stone
-  on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
-  brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
-  The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -1088,6 +1083,10 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **A sea floor with depth (Y4, Dec 2026):** stones at the beach are crisp; the farther down, and the lower one looks, the softer, bluer and paler they get, until a bed at 8 m is only a
   blue shadow. The beds have sand between their stones. The net of sunlight has two sizes and comes in patches, strongest in 1 to 3 m of water and gone at 8 m, far off and at a low look. Numbers
   `godot/data/sea_beds.json` (`depth`, `cala_deep`).
+- **Calm water mirrors the town (MIRROR1, Dec 2026; Adam of the trial: "absolutely amazingly incredible"):** low over the harbour, houses, boats and piers lie broken on the
+  water near land, and at night the lit windows as streaks. As much as calm water really mirrors: next to nothing from above, more the lower one looks. Fully there up to 25 degrees of tilt, gone at 36, so
+  from his usual height it is not worked out at all. It can only show what is in the picture; what is outside or hidden fades into the sea's own colour. Looks only. Off at Low. Numbers
+  `godot/data/sea_mirror.json`.
 - **A calmer sea, lace foam, floors for every shore (V13, Dec 2026):** the open sea is about 1.2 m from dip to crest on an ordinary day (it was 2 m), and from above its swell reads as broad, darker dips.
   Boats ride the same lower waves. Foam is a broken web in patches with water in its holes, and round rocks and walls it comes up with the wave. Along every shore, on all four islands, lie dark beds of
   stone and weed with sand between them; in front of each beach where a gozzo can land the floor is plain sand and a lane of sand leads out. Looks only: depths, berths and building are as they were.

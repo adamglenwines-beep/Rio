@@ -76,7 +76,7 @@ func _ready() -> void:
 	cam.make_current()
 	_apply_lighting()
 	print("SEA bench ready after %d s" % (Time.get_ticks_msec() / 1000))
-	pics = load("res://tests/qa/sea_repairs.gd").new()      # (kept, or it stops at its first wait)
+	pics = load(preload("res://tests/qa/qa.gd").arg("views", "res://tests/qa/sea_repairs.gd")).new()      # (--views=: another script of views, as tests/qa/mirror.gd)    (kept, or it stops at its first wait)
 	pics.run(self)
 
 

@@ -868,8 +868,7 @@
  "test_boat": {
   "boat": "tartana",
   "cargo": {
-   "stone": 16,
-   "wood": 12,
+   "stone": 8,
    "coin": 50,
    "food": 6
   },
