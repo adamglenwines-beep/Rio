@@ -420,7 +420,7 @@ def b_clay():
 
 def leafy(objs):
     """VEG1: the slot "Plants" (leaves, fruit and pots of the potted plants) gets its colours in the game from plants_atlas.png times the baked shading;
-    Blender finds no picture in the .glb, so it is hung on here (as plants.gdshader does it, without its paint)."""
+    Blender finds no picture in the .glb, so it is hung on here (as plants.gdshader does it)."""
     img = bpy.data.images.load(os.path.join(KIT, "props/plants/plants_atlas.png"), check_existing=True)
     for o in objs:
         for i, m in enumerate(o.data.materials):
@@ -442,7 +442,20 @@ def leafy(objs):
             mix.inputs[0].default_value = 1.0
             nt.links.new(tx.outputs["Color"], mix.inputs[6])
             nt.links.new(at.outputs["Color"], mix.inputs[7])
-            nt.links.new(mix.outputs[2], b.inputs["Base Color"])
+            hsv = nt.nodes.new("ShaderNodeSeparateColor")     # the pots are grey in that picture and painted in the game: clay
+            hsv.mode = "HSV"
+            grey = nt.nodes.new("ShaderNodeMapRange")
+            for k, v in ((1, 0.10), (2, 0.25), (3, 1.0), (4, 0.0)):
+                grey.inputs[k].default_value = v
+            clay = nt.nodes.new("ShaderNodeMix")
+            clay.data_type = "RGBA"
+            clay.blend_type = "MULTIPLY"
+            clay.inputs[7].default_value = (0.95, 0.30, 0.13, 1.0)
+            nt.links.new(tx.outputs["Color"], hsv.inputs[0])
+            nt.links.new(hsv.outputs[1], grey.inputs[0])
+            nt.links.new(grey.outputs[0], clay.inputs[0])
+            nt.links.new(mix.outputs[2], clay.inputs[6])
+            nt.links.new(clay.outputs[2], b.inputs["Base Color"])
             nt.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
             b.inputs["Roughness"].default_value = 0.95
 
