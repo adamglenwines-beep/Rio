@@ -823,6 +823,10 @@ func _sail_boats() -> void:
 		var ends := _comes_home(ph, S, course, boat, yaw0, sort)      # N35: how its way home ends; and every other boat loses its way before its place, too
 		if on_land == null and not boat.has_meta("ramp"):
 			at_ph = ComesIn.when(ends, at_ph, float(S.back_from), float(S.back_to), day_len, float(S.get("gather", 0.0)), BoatRoutes.length(course), sort, at_ph != ph)
+		var sails := _sails_fishing(boat)                        # SAIL1: a tartana creeps until its sail is up, and again once it is in
+		if sails != Vector2.ZERO and str(BoatRoutes.state(ph, S)) in ["out", "back"]:
+			var home_ := ph >= float(S.back_from)
+			at_ph = SailPace.when(ends if home_ else {}, ph, float(S.back_from if home_ else S.out_from), float(S.back_to if home_ else S.out_to), day_len, float(S.get("gather", 0.0)), BoatRoutes.length(course), sort, SailPace.turned(sails) if home_ else sails)
 		var w := BoatRoutes.at(at_ph, boat.get_meta("home"), yaw0, spot, S, secs, course, float(boat.get_meta("first", 0.0)) if ends.is_empty() else -20.0)
 		var bends := _comes_in(w, ends, course, yaw0, float(S.get("rounds", 0.0)))
 		if str(w.state) == "moored" and boat.has_meta("crew") and (boat.get_meta("crew") as GozzoNew).behind():
@@ -890,7 +894,14 @@ func _sail_boats() -> void:
 		if _sails(boat, t, str(w.state) == "moored"):           # T2: a tartana sails out and home
 			var back := str(w.state) == "back"
 			_under_sail(boat, BoatWays.key_of(boat), t, "" if str(w.state) == "moored" or tidies > 0.0 else str(w.state), ph, S.back_from if back else S.out_from, S.back_to if back else S.out_to,
-				course, float(S.get("gather", 0.0)), float(boat.get_meta("first", 0.0)), -1.0)
+				course, float(S.get("gather", 0.0)), Vector2(float(boat.get_meta("first", 0.0)), SailPace.REST))
+
+
+## SAIL1: the two ends of the way of a fishing boat that sails, a tartana at its own place on the water (SailPace.ends); ZERO: it is rowed, or goes as before.
+func _sails_fishing(boat: Node3D) -> Vector2:
+	if not boat.has_meta(&"big_boat") or boat.has_meta(&"haul") or boat.has_meta(&"ramp") or not SailPace.on():
+		return Vector2.ZERO
+	return Vector2(float(boat.get_meta(&"first", 0.0)), SailPace.REST)
 
 
 ## N35 (28 Dec 2026): how the way home of a fishing boat ends: its wide bend (scripts/comes_in.gd), or {}.
@@ -1060,26 +1071,25 @@ func _sea_clock(delta: float) -> void:
 ## tied up, are out of the picture or so far off that one frame in three is enough (T2, 25 Dec).
 func _sails(node: Node3D, t: Transform3D, tied: bool) -> bool:
 	if not node.has_meta(&"sailing"):
-		return node.has_meta(&"big_boat")
+		return SailingBoat.can(node)
 	var b: SailingBoat = node.get_meta(&"sailing")
 	return not (b.rests(t.origin, tied, _sea_planes) or b.waits(t.origin, _sea_game, _sea_real, _sea_eye))
 
 
 ## A new tartana or leudo and what it is doing (after _sails()). t: where it is; doing: "" tied up, "out" or "back" along its course (on its way back from the
 ## course's end to its beginning), "fishing" lying at its ground; phase: now, from .. to: when that leg begins and ends, in parts of the day;
-## gather: as FishTrips.gone; first, last: metres of the lane out of the berth at the course's beginning and at its end, below 0 = there is no berth.
-func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, first: float, last: float) -> void:
+## or "round": it goes round with its sail up (an exploring boat); gather: as FishTrips.gone; ends: what is at the course's beginning and at its end (SailPace.ends).
+func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase: float, from: float, to: float, course: PackedVector2Array, gather: float, ends: Vector2) -> void:
 	var b := SailingBoat.of(node, key)
 	if b == null:
 		return
 	var W := {"tied": doing == "", "lying": doing == "fishing", "stays": b.stays}
 	if doing == "out" or doing == "back":
 		var day := float(Coin.cfg.rent.every_seconds)
-		var asks := [from, to, course, gather, first, last, doing]
+		var asks := [from, to, course, gather, ends, doing]
 		if b.leg != asks:                                        # (the two marks of a leg are looked for once)
 			b.leg = asks
-			b.marks = Sailing.leg(0.0, (to - from) * day, BoatRoutes.length(course), gather, first if doing == "out" else last, last if doing == "out" else first,
-				"" if doing == "out" and key.begins_with("fish") else str(node.get_meta(&"big_boat", "gozzo")))
+			b.marks = SailPace.marks((to - from) * day, BoatRoutes.length(course), gather, str(node.get_meta(&"big_boat", "gozzo")), ends if doing == "out" else SailPace.turned(ends), doing == "out" and key.begins_with("fish"))
 		var gone := (phase - from) * day
 		W["since"] = b.marks.x + gone
 		W["until"] = b.marks.y - gone
@@ -1087,13 +1097,6 @@ func _under_sail(node: Node3D, key: String, t: Transform3D, doing: String, phase
 	if lean != b.leaned and (absf(lean - b.leaned) > 0.0004 or lean == 0.0) and lean_boat.is_valid():
 		b.leaned = lean
 		lean_boat.call(node, lean)
-
-
-## How long the lane out of a berth is: the first piece of a course (or the last), as Mooring.heading has it.
-static func _lane(course: PackedVector2Array, at_end := false) -> float:
-	if course.size() < 3:
-		return 0.0
-	return course[-1].distance_to(course[-2]) if at_end else course[0].distance_to(course[1])
 
 
 ## T1: the catch aboard each fishing tartana as crates of fish on its deck, as it goes up while the boat fishes; none once it has landed. The

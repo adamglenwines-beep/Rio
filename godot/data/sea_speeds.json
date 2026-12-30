@@ -3,6 +3,10 @@
  "metres_a_second": {"gozzo": 2.5, "tartana": 3.2, "leudo": 4.0},
  "gathers": 12.0,
  "gathers_about": "seconds a boat needs to gather way when it leaves, and again to slow down before it is there",
+ "sail": {
+  "about": "SAIL1 (31 Dec 2026, Adam: ships are slow until sail unfurled; rules: scripts/sail_pace.gd): a boat with a sail creeps until it is up. slow = how fast it goes until then, and in = how fast it still goes when the sail has just come in before its berth: shares of its speed under sail (in_most: in is never more). push = seconds until it has that slow speed; drives = seconds after the sail is wholly open until it has its full speed. A trip takes as long as ever, so it goes faster under sail: no more than `faster` times its usual speed on this way, or the speed of its kind above, if that is more. A way too short for that: it creeps less slowly, so many times as fast (less_slow, tried in this order), or goes as it did before. How long the sail needs, and how far off its berth it goes up: data/big_boats.json sailing (hoist, clear). off = starts the game without it.",
+  "slow": 0.25, "in": 0.42, "in_most": 0.62, "push": 3.0, "drives": 5.0, "faster": 1.38, "less_slow": [1.0, 1.2, 1.45, 1.75, 2.1, 2.5], "off": "--oldsailpace"
+ },
  "explore": {"about": "seconds an exploring boat lies off the island and swings round before it sails home", "turn": 14.0},
  "route": {
   "about": "A route boat's day, in parts of the day (0 = dawn, 0.75 = dusk, 1 = the next dawn). It leaves at `leave` and is home by `home`, and lies at the other town in between. A long way: it leaves earlier (down to leave_first), is home later (up to home_last), and lies there for a shorter time (down to lie_least seconds; lie = the seconds it would like to have). A way too long even for that: it sails as much faster as it must, so that a route sails as often as the player set it. ashore = seconds after the boat is there until its load counts as the other town's.",

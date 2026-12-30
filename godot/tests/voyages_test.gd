@@ -50,7 +50,7 @@ func _init() -> void:
 	# under way
 	ok(absf(float(V.at(r.voyage).t)) < 0.001, "when it casts off it is at the start")
 	var half := float(V.at(r.voyage, secs * 0.5).t)
-	ok(half >= 0.5 and half < 0.55, "after half its time it is a little more than half way: it loses its way at the end (N35; %.3f)" % half)
+	ok(half >= 0.45 and half < 0.55, "after half its time it is about half way: it creeps at both ends (N35, SAIL1; %.3f)" % half)
 	ok(float(V.at(r.voyage, secs - 0.001).t) > 0.999 and float(V.at(r.voyage, secs - 1.0).t) < 1.0, "and there at the very second it always was")
 	ok((V.at(r.voyage, secs * 0.5).heading as Vector2).distance_to(Vector2(1, 0)) < 0.001, "it heads for the landing")
 	ok(not V.go(secs - 1.0) and V.landed().is_empty() and V.list.size() == 1, "a second before its time it has not landed")

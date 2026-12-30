@@ -236,6 +236,11 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	return {"stone": s, "wood": t, "coin": k}
 
 
+## SAIL1: how its way begins and ends (SailPace.ends): out of its berth, if it left from one, and in to the landing.
+static func legs(v: Dictionary, course: PackedVector2Array) -> Vector2:
+	return SailPace.ends(course, "lane" if v.has("berth") else 0.0, 0.0)
+
+
 ## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too); it casts off `waits` seconds after it was sent. Returns
 ## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
 static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0, way_in := PackedVector2Array()) -> Dictionary:
@@ -243,7 +248,8 @@ static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits
 	if not off.is_empty():
 		return off
 	var secs := float(v.lies.reach) if v.has("lies") else float(v.secs)
-	var t := ComesIn.gone((float(v.gone) + more - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, SeaLanes.length(course) if course.size() >= 2 else (v.a as Vector2).distance_to(v.b), str(v.boat))
+	var t := SailPace.gone((float(v.gone) + more - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, SeaLanes.length(course) if course.size() >= 2 else (v.a as Vector2).distance_to(v.b), str(v.boat),
+		legs(v, course))
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
 	if v.has("path"):                                         # K2: along its course round the land

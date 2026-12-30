@@ -332,6 +332,11 @@ static func _town_at(f, site: Vector2) -> int:
 	return -1
 
 
+## SAIL1: how the way in from there begins and ends (SailPace.ends, seen from home): it lies at anchor at the one end and comes to its berth, if it has one, at the other.
+static func legs(v: Dictionary, p: PackedVector2Array) -> Vector2:
+	return SailPace.ends(p, "lane" if v.has("berth") and v.has("isle") else 0.0, 0.0)
+
+
 ## Where a boat that was sent off is, `s` seconds after it left, once it is at that place: {"at", "heading", "t", "off": "lies" or "in"}. way_in: that piece of its course (or beside it). {} = it is not there yet.
 static func at(v: Dictionary, s: float, way_in: PackedVector2Array, ends := {}) -> Dictionary:
 	var L: Dictionary = v.get("lies", {})
@@ -342,7 +347,7 @@ static func at(v: Dictionary, s: float, way_in: PackedVector2Array, ends := {}) 
 		return {"at": L.at, "heading": h, "t": 1.0, "off": "lies", "back": true}
 	var takes := maxf(0.001, float(L.takes))
 	var p: PackedVector2Array = way_in if way_in.size() >= 2 else L.way_in
-	var u := 1.0 - ComesIn.behind(ends, (s - float(L.go)) / takes, SeaSpeed.gather(takes), takes, SeaLanes.length(p), str(v.boat))
+	var u := 1.0 - SailPace.behind(ends, (s - float(L.go)) / takes, SeaSpeed.gather(takes), takes, SeaLanes.length(p), str(v.boat), SailPace.turned(legs(v, p)))
 	var w := SeaLanes.along(p, u)
 	return {"at": w.at, "heading": turned(-(w.heading as Vector2), L, w.at), "t": u, "off": "in", "back": true}
 

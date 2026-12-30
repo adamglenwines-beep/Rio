@@ -294,6 +294,9 @@ func _facts(e: Array, p: PackedVector2Array, wait: float, tomorrow := false) -> 
 	var key: String = "voyage:" + e[0]
 	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false, "boat": str(v.boat)}
 	var L: Dictionary = v.get("lies", {})                        # LH1
+	var berth = "lane" if v.has("berth") else 0.0              # SAIL1 (as Voyages.legs and Chart.legs)
+	b["sails_out"] = [berth, 0.0 if not v.has("isle") or bool(v.get("tied", false)) else SailPace.REST]
+	b["sails_back"] = [berth if L.is_empty() else 0.0, b.sails_out[1]]
 	if not L.is_empty() and v.has("isle"):
 		b["way_back"] = L.way
 	if v.has("berth"):                                         # N35: it leaves from its own mooring
@@ -351,7 +354,7 @@ func _boats() -> Array:
 		var S: Dictionary = TradePost.cfg.ship.sail
 		var z := Mooring.size_of("leudo")
 		out.append({"key": "ship:%d" % tid, "ln": z.x, "bm": z.y, "home": W.way[0], "way": W.way, "out": [S.in_from, S.in_to], "back": [S.out_from, S.out_to],
-			"lie_yaw": atan2(-(W.out as Vector2).y, (W.out as Vector2).x), "seen": false, "sides": cfg.right.far})
+			"lie_yaw": atan2(-(W.out as Vector2).y, (W.out as Vector2).x), "seen": false, "sides": cfg.right.far, "boat": "leudo", "sails_out": [SailPace.PASSES, 0.0], "sails_back": [SailPace.PASSES, 0.0]})
 	for s in f.services:
 		if s.has("outpost") and int(s.outpost.workers) > 0:
 			var ab := f.outpost_ends(s)
@@ -363,6 +366,8 @@ func _boats() -> Array:
 			var z := Mooring.size_of(str(s.outpost.boat))
 			var H := Outposts.hours(str(s.outpost.boat), BoatRoutes.length(c))
 			var b := {"key": key, "ln": z.x, "bm": z.y, "home": c[0], "way": c, "out": H.out, "back": H.home, "gather": H.gather, "sides": cfg.right.far, "boat": str(s.outpost.boat)}
+			b["sails_out"] = [0.0 if pa.is_empty() else "lane", 0.0]   # SAIL1
+			b["sails_back"] = b.sails_out
 			if not pa.is_empty():
 				b["home_yaw"] = float(pa.yaw)
 				b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, true, pa, str(s.outpost.boat), [key]) if leg == "back" else {}
@@ -417,6 +422,9 @@ func _boats() -> Array:
 						e[i] = float(N.from) + inverse_lerp(a, z2, float(e[i])) * float(N.span)
 			b["out"] = o
 			b["back"] = k
+			if c.has_meta(&"big_boat") and not c.has_meta("haul") and not c.has_meta("ramp"):   # SAIL1: a fishing tartana (as PlotField._sails_fishing)
+				b["sails_out"] = [float(c.get_meta("first", 0.0)), SailPace.REST]
+				b["sails_back"] = b.sails_out
 			b["sides"] = cfg.right.near
 			if FishingDay.on() and float(c.get_meta("trip").pace) * 1.15 > float(FishTrips.cfg().most):   # (a way to the side is longer, and he pulls hard as it is)
 				b["sides"] = [0.0]
@@ -435,6 +443,9 @@ func _boats() -> Array:
 			"back": [float(SR.back_from) + u, float(SR.back_to) + u], "gather": float(SR.gather), "sides": cfg.right.far, "boat": str(e.r.boat),
 			"lates_out": _lates(u, cfg.late, 0.0, u + SeaSpeed.WAITS),      # N34: it is there when its load is; it casts off again after that, and is home before the next dawn
 			"lates_back": _lates(u, cfg.late, u + float(SR.turns) + 0.01 - float(SR.back_from), maxf(u, 0.995 - float(SR.back_to)))}
+		var berths: bool = not e.a.is_empty() and not e.b.is_empty()   # SAIL1
+		b["sails_out"] = ["lane", "lane"] if berths else [0.0, 0.0]
+		b["sails_back"] = [0.0 if SR.has("lies") or not berths else "lane", "lane" if berths else 0.0]
 		if SR.has("lies"):                                      # LH1: home after dark: to a place off the harbour, where it lies until first light, or until the light is lit
 			b["way_back"] = SR.lies.way
 			b["after"] = {"at": SR.lies.at, "yaw": SR.lies.yaw, "to": float(SR.lies["in"][0]) if SR.lies.has("in") else 1.0}
@@ -465,7 +476,7 @@ func _comes_in(key: String, boat: String, L: Dictionary, from: float, to: float,
 	var z := Mooring.size_of(boat)
 	var w: PackedVector2Array = L.way_in
 	var b := {"key": key + ":in", "same": key, "ln": z.x, "bm": z.y, "home": w[0], "way": w, "back": [maxf(from, 0.0), minf(to, 1.0)], "gather": SeaSpeed.gather(float(L.takes)), "seen": false,
-		"boat": boat, "far_yaw": float(L.yaw)}
+		"boat": boat, "far_yaw": float(L.yaw), "sails_back": [0.0 if berth.is_empty() else "lane", 0.0]}
 	if from < 0.0 or to > 1.0:
 		b["span_back"] = [(maxf(from, 0.0) - from) / (to - from), (minf(to, 1.0) - from) / (to - from)]
 	if not berth.is_empty():
