@@ -570,7 +570,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
-  for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
+  for every good, what is left over after the makers' own use (its market box counts them in since NUM1, as the Production list does). `own_quiet` in `data/trades.json`.
 - **Cliffs cannot be crossed by land (v1.210).** No lane can be drawn over ground steeper than 1.2 m up
   per metre, no land route or carrier's way crosses it, and a spring with no land way from the founding
   town is founded by boat, like one across the sea. So Gorgona's two plains are two towns that trade by
@@ -890,6 +890,8 @@ When something is wrong, the game names the real cause where the player looks, a
 - **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
 - **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.
 - **One answer to one question.** Two places that speak of the same thing say the same: the stock in the Production screen is the stock in the top bar, a house that is paid for "waits for its goods" everywhere, and families who moved in today are not counted as a shortage of fishers.
+- **"Wanted" is one number, and red means one thing (NUM1, 31 Dec 2026).** Wanted = what was taken in the week (by families, by workshops, for building, sent away) and what those who went without would have taken: the same in the Production list, the chain and the top bar (`ProdFacts.want`). Red = families go without. Enough is there and does not reach them: a red crate of its own, and never the advice to add makers. Makers who stand idle: amber, with their reason. A week that is not over is not "nothing made".
+- **A change says when it will show.** Whoever gathers, digs or fishes shows at the next sunrise; whoever works a material up shows one later (measured). "Change work" says for each trade what a family makes and uses, how many are at it here and how many more the town could use (`scripts/cards/prod_work.gd`).
 - **A click goes to the cure.** The building is put in hand, or the camera goes to the place, or a free home opens with the square of the missing work marked. It never builds or chooses anything by itself.
 - **It counts nothing and changes nothing.** The cause is worked out when a card or a box opens, never while nobody looks.
 - Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.

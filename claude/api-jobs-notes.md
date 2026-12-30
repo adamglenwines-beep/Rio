@@ -316,3 +316,48 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - A second row over the tool bar covers the round buttons beside a shape: put new buttons in the row that is there.
 
 **Left:** nothing of PLOT1 itself. Not published, `VERSION` not changed, the plan not ticked.
+
+## NUM1 · done, 31 Dec 2026 (built on PLOT1 above; `godot-v1` had nothing newer than notes)
+
+**What it does**
+- **"Wanted" is the same number in the Production list, the chain and the top bar.** It is what was taken in the week (families, workshops, building, sent away) and what those who went without would have taken. In one test town the chain said 28 clothing where the list said 42; both say 42 now. Point at the bars and it says who wanted it.
+- **Red means families go without.** Three signs in the list: a red triangle (too little is made), a red crate (enough is there, but it does not reach them: "Does not reach 15 families", and never "Add 2 potter families"), an amber triangle (nobody goes without, but makers stand idle or none is left).
+- **A day that is not over is not "nothing made".** What lies in store is looked up again every hour. Before the first sunrise the list says "The first day is not over yet".
+- **"There are enough makers" is gone.** Instead it says what holds it up: new makers have begun, they stand idle and why, they had rested, less was made than could be, too little came in. "Nobody makes it here" no longer stands there while makers are idle, or over flour from the mill.
+- **"Change work":** in the corner of each picture how many work at it, and in gold how many more the town could use. Pointing at it: "One family: 10 pottery and 2 tiles a week, from 1 clay. Here: 3. The town could use 1 more." A grey one says why it is grey, and the rest too.
+- **After a change a small clock says when it shows:** "3 new families: shows at the next sunrise", on the Production screen, in the chain and on the house's own card. Measured: who gathers, digs or fishes shows at the next sunrise; who works a material up (pots, clothing, furniture) one later.
+- **A crop on the wrong ground:** the terrace's card, the house's reason and the goal box say that it does not grow there, and which crop would. Never "make the wall longer". The card counts free ground on all of the flat, so one lane no longer "stands on most of it".
+
+**Where:** new `godot/scripts/cards/prod_work.gd` (who has begun, who is idle, what a family makes, how many more). `ProdFacts.want` is the one source of "Wanted". Changed: `prod_facts.gd`, `fix_facts.gd`, `production_ui.gd`, `prod_chart.gd`, `card_kit.gd`, `home_card.gd`, `chain.gd`, `chain_ui.gd`, `game_ui.gd`, `field_cards.gd`, `field_screens.gd`, `terraces.gd`, `terrace_tool.gd`, `trades.gd` (words only). Words: `cards.json`, `ui.json`, `terraces.json`, `trades.json`, `records.json`. `DESIGN.md` says it too; the guide names none of it.
+
+**Checked in Godot 4.8 on this PC**
+- **Nothing made, eaten or carried changes:** the old and the new version played three weeks of the same town (`goal2`, 53 families). Every number of the records, the stock, the coin and the families is the same.
+- New `godot/tests/qa/one_wanted.gd`. `TABLE`: list, chain and top bar agree for every good in three towns (53, 94 and 128 families). `MARKS`: the three signs and the first day, with made-up weeks. `WORK`: "Change work" with a real pointer on every trade, then a change and its small clock. `WHEN`: eight trades changed, four in the morning and four in the afternoon, played on for three weeks: the clock is right for each and goes when it should. All pass.
+- `terrace_crops_test` has a new check: 25 walls on wrong ground.
+- 38 rule tests on production, the chain, the top bar, food, stock, trades, terraces, goals and boats pass. Four of them were brought up to date with the new numbers and words, or got new checks.
+- `production_card.gd`: on the save `faith` two parts fail (`STATES`, `SAVE`), with the same words before this job. It was written for a save `late` that is not on this PC.
+- `house_card.gd` (OPEN, TALL, NEEDS, WORK, STATES): one check fails ("the town's timber is low"), the same before this job; the rest passes.
+- `why_small.gd` stops with an error, the same before this job.
+- `panels.gd`: 211 looks, 0 faults.
+- The goal box's new line about wrong ground was not looked at in the game, only its rule was tested.
+- Looked at in a real window, 1600 x 900 and 1920 x 1061. Picture: `docs/progress/num1-2026-12-31/before-after.jpg`.
+- **Speed (128 families):** "Change work" opens in 47 ms without a window; the box without its new numbers takes about 15. The chain takes 5 ms.
+- **Not run:** the other rule tests, `fresh_start`, the plot stories and `redraw_check` (no plots, houses or lanes were touched). The baker's clock was not measured: neither town had flour to spare. It follows the potter's rule.
+
+**Claude's picks, easy to change**
+- The chain opens on the last week alone (it was the average of seven), so that it says the same as the list. Its buttons say 1, 7 and 30 weeks (it said "Week", "Week", "Month"), and its numbers "/ week".
+- "All food" leaves out fish that is salted: counted twice, it jumped between 125 and 181 from week to week.
+- "Could use N more" goes by the last week, less those who have just begun. For food any food counts.
+- The chain still leaves the fishers' own meals out of "made" (an older decision), so it shows less fish made than the list. "Wanted" has them in both.
+
+**What got a little worse**
+- The box "Change work" is taller, for up to five lines of words, and opens some 30 ms later.
+- "Wanted" can be larger than the number of families in need: families buy a good they do not need yet, and workshops take some.
+
+**What I would tune next:** the chain screen still has its old look beside the new Production screen. And "The town could use 14 more" woodcutters is honest, but the better advice is woods nearer by: one family there warms only four.
+
+**Found on the way**
+- The house card's own reasons (`first_cause.gd`) were left as they are: they count only families that need a good, which is right for one house.
+- `docs/code-index.md` was not made again, as in the jobs above.
+
+**Left:** nothing of NUM1 itself. Not published, `VERSION` not changed, the plan not ticked.

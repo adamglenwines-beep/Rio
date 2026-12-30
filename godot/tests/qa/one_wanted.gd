@@ -100,6 +100,7 @@ func _WHEN() -> void:
 		use = {"furniture": "furniture_maker", "stone": "quarry", "fibre": "fibre_gatherer", "clay": "clay_digger", "shellfish": "shellfish"}
 	var was := {}
 	var told := {}
+	var where := {}
 	for k in use.keys():
 		was[k] = ProdFacts.rows([t], [k])[0].made
 		var add: int = ProdWork.more(t, use[k]).n
@@ -108,6 +109,7 @@ func _WHEN() -> void:
 			print("N no free home can be ", use[k])
 			use.erase(k)
 			continue
+		where[k] = id
 		var B := ProdWork.begun([t], k)
 		told[k] = int(B.get("left", 0))
 		var fams: int = (f.fam_by_house.get(id, []) as Array).size()
@@ -120,7 +122,7 @@ func _WHEN() -> void:
 		var s := ""
 		for k in use:
 			var now: float = ProdFacts.rows([t], [k])[0].made
-			var B := ProdWork.begun([t], k)
+			var B := ProdWork.begun([t], k, where[k])                  # (of this house: a family that moves in elsewhere that week is new too, and rightly has the sign)
 			s += " %s %d>%d %s;" % [k, was[k], now, str(B)]
 			check(B.is_empty() == (d >= told[k]), "%s: after %d sunrises the sign is %s (it had said %d)" % [k, d, str(B), told[k]])
 			if d == told[k] and not k in ["fibre", "stone", "clay"]:                                         # (who works for the stock may be at his limit)
