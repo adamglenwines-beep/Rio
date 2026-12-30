@@ -172,13 +172,7 @@ func _town_ahead() -> void:
 		if await breathe.call():
 			return
 	await feet().lanes_ahead(_hh_lanes(false), breathe)
-	if await breathe.call():
-		return
-	var W := walk_facts()
-	if await breathe.call():
-		return
-	await Households.lanes_ahead(W.lanes, W.piazzas, int(W.walk_key), breathe)     # SMOOTH1
-	for c: Callable in [walk_map, meets]:
+	for c: Callable in [walk_facts, walk_map, meets]:
 		if await breathe.call():
 			return
 		c.call()
@@ -654,7 +648,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
+func town_on_map(at: Vector2, with_sites := false) -> int:
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -667,7 +661,7 @@ func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (h
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -717,27 +711,6 @@ var _picture_from := 0
 func crowded(waited := 0) -> bool:
 	var S: Dictionary = Play.cfg.get("spread", {})
 	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
-
-
-## SMOOTH1 (30 Dec 2026): after a load, and after a change to the lanes, three look for ways at once: the day's plan, the carriers, and the people of the streets. Each kept to its own 20 to 24 ms a picture,
-## and together they held up picture after picture for ten seconds (0.14 to 0.2 s each on Adam's PC in a town of 271 families). Now they share one purse (play.json spread.purse_ms):
-## who has ways to look for says so, and gets an even part of it, or all he asks for when he is alone. The same ways are found, a little later.
-var _hungry := {}                          # who -> the last picture in which he had ways to look for
-
-
-func hungry(who: String) -> void:
-	_hungry[who] = Engine.get_process_frames()
-
-
-## How many ms of this picture one of them may take, who would take `want`.
-func purse(want: float) -> float:
-	if not spread or Pace.old:
-		return want
-	var n := 0
-	for who in _hungry:
-		if Engine.get_process_frames() - int(_hungry[who]) <= 2:
-			n += 1
-	return minf(want, float(Play.cfg.get("spread", {}).get("purse_ms", 26.0)) / maxi(1, n))
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -1661,9 +1634,6 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	if well_view == null and well_shown() != "" and game_ui:   # COT2
-		well_view = WellGroundView.new()
-		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
