@@ -69,6 +69,16 @@
       "shows": "One large fish, head to the left (fish only)",
       "from": "new model: icon_models.fish()"
     },
+    "salted_fish": {
+      "file": "res://ui/icons/salted_fish.png",
+      "master": "godot/ui/icons/master/salted_fish.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A small keg heaped with salt, two fish lying across it",
+      "from": "new model: icon_models.salted_fish()"
+    },
     "tuna": {
       "file": "res://ui/icons/tuna.png",
       "master": "godot/ui/icons/master/tuna.png",
@@ -88,16 +98,6 @@
       ],
       "shows": "A round loaf with three cuts, and a small roll",
       "from": "new model: icon_models.bread()"
-    },
-    "salted_fish": {
-      "file": "res://ui/icons/salted_fish.png",
-      "master": "godot/ui/icons/master/salted_fish.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A small keg heaped with salt, two fish lying across it",
-      "from": "new model: icon_models.salted_fish()"
     },
     "fuel": {
       "file": "res://ui/icons/fuel.png",
@@ -149,19 +149,6 @@
       "shows": "A man walking bent under a big sack, with a staff",
       "from": "new model: icon_models.porter()"
     },
-    "salt": {
-      "file": "res://ui/icons/salt.png"
-    },
-    "cart": {
-      "file": "res://ui/icons/cart.png",
-      "master": "godot/ui/icons/master/cart.png",
-      "size": [
-        96,
-        96
-      ],
-      "shows": "A hand cart with two wheels, three crates on it",
-      "from": "godot/kit/props/street/handcart.glb, drawn by tools/icons/make_cart_icon.py"
-    },
     "mules": {
       "file": "res://ui/icons/mules.png",
       "master": "godot/ui/icons/master/mules.png",
@@ -209,7 +196,7 @@
         96,
         96
       ],
-      "shows": "A leudo hauled out on rollers, sail furled: a big hull, its mast and yard",
+      "shows": "A leudo hauled out on rollers, sail furled: a big hull with the foot of its mast and yard",
       "from": "the new leudo (godot/kit/props/bigboats, tools/kit/props/big_boats/rig/icon_boat.py), hauled out"
     },
     "lime": {
@@ -252,6 +239,16 @@
       "shows": "A heap of brown clay with loose clods on it",
       "from": "godot/kit/props/goods/clay_heap.glb (Fill2)"
     },
+    "vegetables": {
+      "file": "res://ui/icons/vegetables.png",
+      "master": "godot/ui/icons/master/vegetables.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A crate of cabbages, tomatoes and onions, a pot of basil in front",
+      "from": "godot/kit/props/goods/vegetable_crate.glb, plants/pot_herbs.glb (Basil)"
+    },
     "pottery": {
       "file": "res://ui/icons/pottery.png",
       "master": "godot/ui/icons/master/pottery.png",
@@ -261,6 +258,16 @@
       ],
       "shows": "A jug with a handle, half glazed in cream, and a small bowl",
       "from": "new model: icon_models.pottery()"
+    },
+    "furniture": {
+      "file": "res://ui/icons/furniture.png",
+      "master": "godot/ui/icons/master/furniture.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A rush-seated ladder-back chair and a small table with a drawer",
+      "from": "godot/kit/props/furniture/furniture.glb"
     },
     "olives": {
       "file": "res://ui/icons/olives.png",
@@ -272,15 +279,18 @@
       "shows": "An olive twig: narrow leaves, green olives and two ripe dark ones",
       "from": "new model: icon_models.olive_twig()"
     },
-    "furniture": {
-      "file": "res://ui/icons/furniture.png",
-      "master": "godot/ui/icons/master/furniture.png",
+    "salt": {
+      "file": "res://ui/icons/salt.png"
+    },
+    "cart": {
+      "file": "res://ui/icons/cart.png",
+      "master": "godot/ui/icons/master/cart.png",
       "size": [
         96,
         96
       ],
-      "shows": "A rush-seated ladder-back chair and a small table with a drawer",
-      "from": "godot/kit/props/furniture/furniture.glb"
+      "shows": "A hand cart with two wheels, three crates on it",
+      "from": "godot/kit/props/street/handcart.glb, drawn by tools/icons/make_cart_icon.py"
     }
   },
   "build_cards": {
