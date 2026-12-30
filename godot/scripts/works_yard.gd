@@ -41,6 +41,7 @@ static func find(f: PlotField, s: Dictionary) -> Array:
 						continue
 					for long: Vector2 in [on.orthogonal(), on]:
 						var y := [c.x, c.y, long.x, long.y, float(size[0]), float(size[1])]
+						y = y.map(func(v): return snappedf(v, 0.001))      # (as a save keeps it)
 						if points(y).all(free) and _level(y, steep):
 							return y
 	return []

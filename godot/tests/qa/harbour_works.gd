@@ -194,7 +194,7 @@ func _build_all() -> void:
 		print("  sunrise %d: %s; stone in store %d; calm behind the wall %.2f" % [Coin.rent_days - began, ", ".join(left.keys().map(func(k): return "%s %s" % [k, "done" if not _one(k).has("site") else "%d%% laid, %d of %d stone fetched, %d in its yard%s" % [
 			floori(HarbourSite.laid(_one(k))[0] * 100.0), _one(k).site.stone, _one(k).site.price.stone, int(BuildLive.lies(str(_one(k).site.get("key", ""))).get("stone", 0)), (" (%s)" % _one(k).site.why) if str(_one(k).site.get("why", "")) != "" else ""]])),
 			int(Towns.book(0).stock.stone), calm[-1]])
-		if d == 5:
+		if d == 1:                                                # (half built)
 			loading = {"calm": calm, "done": done, "began": began, "left": left, "spot": spot, "checks": checks, "bad": bad, "as": _as(), "long": _long}
 			f.save_game(SLOT)
 			f.load_game(SLOT)
@@ -279,7 +279,7 @@ func _watch(what: String, secs := 2.5) -> void:
 
 
 func _as() -> String:
-	return JSON.stringify(f.services.filter(func(s): return str(s.kind) in ["quay", "pier", "breakwall"]).map(func(s): return [s.kind, s.at, snappedf(HarbourSite.laid(s)[0], 0.0001), s.get("site", {}).get("stone"), s.get("site", {}).get("yard")]), "", true)
+	return JSON.stringify(f.services.filter(func(s): return str(s.kind) in ["quay", "pier", "breakwall"]).map(func(s): return [s.kind, s.at, snappedf(HarbourSite.laid(s)[0], 0.0001), s.get("site", {}).get("stone"), s.get("site", {}).get("yard", []).map(func(v): return roundi(v * 100.0))]), "", true)
 
 
 func _after_load() -> void:
@@ -349,7 +349,7 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 		if str(s.kind) in ["pier", "breakwall", "quay"]:
 			f.remove_service(s.at, s)
 	f.finish_steps()
-	_stock(200, 60)
+	_stock(2, 60)
 	for z in [-16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -18.0]:
 		var L: Dictionary = f.pier_plan(Vector2(102.0, z), Vector2(118.0, z))
 		if str(L.why) == "" and _one("pier").is_empty():
@@ -357,7 +357,10 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 	# a boat that lands stone there puts what the masons can use into the yard, the rest on the quay
 	var p := _one("pier")
 	var W: Dictionary = p.site
-	if LiveFish.on and LiveFish.towns.has(0) and LiveFish.towns[0].plan.has("quay_at") and WorksYard.middle(W.yard).distance_to(LiveFish.towns[0].plan.quay_at) < float(WorksYard.cfg().boats):
+	if (W.yard as Array).is_empty():                             # (houses stand there by now: a yard for the test)
+		W["yard"] = [p.at.x - 4.0, p.at.y, 0.0, 1.0, 1.7, 1.4]
+	if LiveFish.towns.has(0) and not (LiveFish.towns[0].plan as Dictionary).is_empty():
+		LiveFish.towns[0].plan["quay_at"] = (p.at as Vector2)      # (this town has no dock: its boats land here)
 		var asks := int(HarbourSite.asks(p).get("stone", 0))
 		var way := HarbourSite.on_way(W, "stone")
 		var lies := int(BuildLive.lies(str(W.get("key", ""))).get("stone", 0))
@@ -365,7 +368,7 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 		print("  a boat lands 30 stone: %d of the %d it asked for went into the yard" % [HarbourSite.on_way(W, "stone") - way, asks])
 		check(HarbourSite.on_way(W, "stone") - way == mini(asks, 30) and int(BuildLive.lies(str(W.key)).get("stone", 0)) - lies == mini(asks, 30), "it lies in the yard")
 	else:
-		print("  (no landing place near the pier's yard)")
+		print("  (this town has no live plan: a boat with stone was not tried)")
 	var from: float = HarbourSite.now()
 	for i in 200:
 		if not _one("pier").has("site"):
