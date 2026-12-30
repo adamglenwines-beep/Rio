@@ -583,7 +583,7 @@ def tree(b, r, m, trunk_h, rx, hz, n, cell, long, fruit=0, one=None, bent=False)
     for i, d in enumerate(spread(fruit, -0.75, 0.5, r)):
         if b.lod == 2 and i % 2:
             continue
-        p = mc.o + V(d[0] * rx, d[1] * rx, d[2] * hz) * 0.90 - UP * 0.03
+        p = mc.o + V(d[0] * rx, d[1] * rx, d[2] * hz) * (0.97 if bent else 0.90) - UP * 0.03
         q = 1.0 if b.lod < 2 else 1.3
         b.ball("lemon_skin", p, (0.031 * q, 0.031 * q, 0.042 * q), [7, 5, 4][b.lod], [4, 3, 2][b.lod], tint=1.0, tile=0.5)
 
@@ -633,7 +633,7 @@ def potted(b, rng, m, what, r=0.15, mat=None, kind=None, **kw):
         ivy(b, q, sm, sr, length=h * 1.1, floor=-h + 0.02)
     elif what == "lemon":
         if kind == "thick":
-            tree(b, q, sm, 0.62, 0.385, 0.41, 86, "lemon_sprig", 0.245, fruit=11, one="lemon", bent=True)
+            tree(b, q, sm, 0.62, 0.385, 0.41, 82, "lemon_sprig", 0.245, fruit=16, one="lemon", bent=True)
         else:
             tree(b, q, sm, 0.62, 0.39, 0.42, 105, "lemon_sprig", 0.20, fruit=13, one="lemon")
     elif what == "bay":

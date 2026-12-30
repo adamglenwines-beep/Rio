@@ -232,7 +232,7 @@ def lantern(p, at, lo, hi, tall, eave, dome, hang, struts=True, bars=0.010):
     if struts:                                               # four curved feet from the corners of the pan to the knob under it
         for sx in (-1, 1):
             for sy in (-1, 1):
-                p.sweep([(x + sx * lo * f, y + sy * lo * f, z + g * k) for f, g in through([(0.98, 0.004), (0.96, -0.018), (0.80, -0.030), (0.56, -0.032), (0.38, -0.046), (0.16, -0.062)], 2)], flat(0.012 * k, 0.010 * k), side=(sy, -sx, 0))
+                p.sweep([(x + sx * lo * f, y + sy * lo * f, z + g * k) for f, g in through([(0.98, 0.004), (0.96, -0.018), (0.80, -0.030), (0.56, -0.034), (0.34, -0.052), (0.06, -0.060)], 2)], flat(0.012 * k, 0.010 * k), side=(sy, -sx, 0))
     return dict(at=[x, up, -y], low=g0, high=g1, tall=tall), eye
 
 
@@ -293,7 +293,7 @@ def lamp_arm():
 
 
 def knob(p, at):
-    p.loft([(0.0, -0.040), (0.013, -0.034), (0.013, -0.022), (0.008, -0.016), (0.010, 0.0)], circle(8), at=at, caps=(False, True))
+    p.loft([(0.0, -0.046), (0.018, -0.040), (0.020, -0.028), (0.012, -0.020), (0.014, 0.0)], circle(8), at=at, caps=(False, True))
 
 
 def lamp_wall_long():
