@@ -146,5 +146,16 @@ func _after_load() -> void:
 	check(GameStart.now == {"supplies": "double", "wells": "anywhere"} and Towns.wells(f.services).size() == 1, "loaded: the choice is back (%s)" % str(GameStart.now))
 	f.new_game()
 	check(GameStart.card_of(GameStart.now) == "normal" and _stock() == [8, 12], "a new game carries nothing over")
+	var had := SaveGame.any()
+	if not had:
+		SaveGame.save(f, "3")
+	StartScreen.open(f.game_ui, true)
+	await _panel("start1-saved")
+	await _hit("SavedGames")
+	check(_scr() == null and f.game_ui.menu.visible and f.game_ui.saves_box.find_children("Load_*", "Button", true, false).size() > 0, "Saved games: the Menu, with what can be loaded")
+	if not had:
+		DirAccess.remove_absolute(SaveGame.path("3"))
+	for s in ["startown"]:
+		DirAccess.remove_absolute(SaveGame.path(s))
 	print("Start screen: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
 	m.get_tree().quit(bad)

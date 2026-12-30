@@ -125,7 +125,7 @@ func make() -> void:
 	var ch := CardKit.small(foot, "Change", str(W.change), func():
 		rows_open = not rows_open
 		make(), "gold" if rows_open else "ink")
-	ch.icon = CardKit.mark("down", "gold" if rows_open else "ink", 16)
+	ch.icon = CardKit.mark("down" if rows_open else "right", "gold" if rows_open else "ink", 16)
 	ch.tooltip_text = str(W.change_tip)
 	if GameStart.card_of(what) == "":
 		var own := CardKit.label(foot, str(GameStart.cfg.own.name), 24, "800", "gold")
