@@ -189,7 +189,7 @@ func _ready() -> void:
 	production.field = field
 	add_child(production)
 	ProdFacts.held = _held_now                             # WHY2
-	FixFacts.grows = func(tid: int, g: String) -> Dictionary: return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}      # GROW1
+	FixFacts.grows = _fix_grows                             # GROW1
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -2551,6 +2551,10 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 func _held_now(tid: int, key: String) -> int:
 	var b: Dictionary = Towns.book(tid) if Towns.on else {"stock": Trades.stock, "purse": Coin.purse}
 	return int(b.purse) if key == "coin" else int(b.stock.get(key, 0))
+
+
+func _fix_grows(tid: int, g: String) -> Dictionary:             # GROW1
+	return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}
 
 
 func _fix_facts(tid: int) -> Dictionary:
