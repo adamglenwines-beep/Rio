@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and from IDEAS 1, 3, 6 and 12 (SHIP1, HARB1, MASON1, WINTER1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -22,7 +22,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **WANTS:** needs and wants: needs to upgrade, wants for extra tax and a richer look. Adam's idea, 28 Dec, about 6 pm. To talk over.
 - **GROVES:** olives with salt beside olive oil, and trees and vines that need years to grow. Adam, 28 Dec, about 6:10 pm. Details to talk over.
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
-- **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. Not a go; what was clear enough is on the running list.
+- **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. **All of it is a go since 30 Dec, about 1 pm, and on the running list.**
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 - **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
 
@@ -622,7 +622,7 @@ Everything below is Claude's view. Nothing has been tried.
 ---
 
 ## IDEAS · Adam's notes of 28 and 29 December
-**Go since 30 Dec, about 11:20 am: 1 (SHIP1), 2 (GROW1), 3 (HARB1), 6 (MASON1) and 12 (WINTER1), on the running list. THE REST IS NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
+**All of it is a go, on the running list. Since 30 Dec, about 11:20 am: 1 (SHIP1), 2 (GROW1), 3 (HARB1), 6 (MASON1) and 12 (WINTER1). Since about 1 pm ("All eight, and nothing waits"): 4 (ROUGH1), 5 (HARD1), 7 (STATUE1), 8 (GLASS1), 9 (GOAT1), 10 (VEG1), 11 (EXPLORE1) and 13 (SHAPE1). Where they differ, the running list counts.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
 
 1. **Which ship calls at which town.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods [...] Eg if its a tiny town, a large leudo with furniture and salt and wine isn't going to stop there".
    - Count **families**, not the town's level: his stone island with a level 2 town and a crowd of quarry workers (14 Dec) then still gets the big ship.
@@ -827,3 +827,4 @@ Everything below is Claude's suggestion.
 - 30 Dec, 11:19 am. START: free help for a new town under fair trade must not last forever on harder settings: none, or for about a year. Now in FAIR1 on the running list (Calm: until 12 families; Normal: that or one year; Hard: none). This replaces the rule in the START part above.
 - 30 Dec, 11:21 am. START: under fair trade coin may fill the gap, up to half of the load's worth. In FAIR1 on the running list.
 - 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
+- 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
