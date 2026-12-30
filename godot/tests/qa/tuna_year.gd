@@ -10,8 +10,10 @@ func run(m) -> void:
 	var f: PlotField = m.field
 	Play.ready()
 	Play.cfg["autosave"] = false
+	Growth.speed = "paused"                                     # (the first pictures take as long as they take: no two runs would begin at the same second)
 	for i in 6:
 		await m.get_tree().process_frame
+	Growth.speed = "normal"
 	if QA.arg("salt", "") != "":
 		for tid in Towns.ids():
 			Records.note(tid, "salt", "ship_in", int(QA.arg("salt", "0")) - int(Towns.book(tid).stock.get("salt", 0)))
@@ -26,15 +28,15 @@ func run(m) -> void:
 	for d in int(QA.arg("days", "17")):
 		var d0 := Coin.rent_days
 		var day := Records.today
-		var landed := {}                                        # house -> what its tartanas were to land, seen at noon
+		var landed := {}                                        # house -> what its tartanas are to land today
 		var said := {}
 		while Coin.rent_days == d0:
 			f._play_tick(float(Coin.cfg.rent.every_seconds) / float(QA.arg("steps", "240")))
-			if Coin.rent_days == d0 and landed.is_empty() and f.live_hour() > 12.0:
+			if Coin.rent_days == d0 and landed.is_empty() and f.live_hour() > 6.5 and f.live_hour() < 8.8:   # (before they land: then a crew that wants another food sends its own crates on besides, OwnFood.share)
 				for tid in LiveFish.towns:
 					for L in LiveFish.towns[tid].plan.landings:
 						if str(L.get("good", "")) == "tuna":
-							var n := int(L.n) - (L.get("gave", []) as Array).size()   # (the crews' own crates that they send on besides)
+							var n := int(L.n)
 							landed[str(L.house)] = n
 							var boats := int(Trades.fleet_of("fishing", f.households.house_level_of(str(L.house).get_slice("#", 0)), (f.fam_by_house.get(str(L.house).get_slice("#", 0), []) as Array).size()).get("leudo_sail", 0))
 							if n != boats * maxi(TunaRun.usual(), TunaRun.each(day)):

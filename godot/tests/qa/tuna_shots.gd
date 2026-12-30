@@ -54,14 +54,18 @@ func run(m) -> void:
 
 
 func _day(f) -> void:
+	Growth.speed = "normal"
 	var d0 := Coin.rent_days
 	while Coin.rent_days == d0:
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 240.0)
+	Growth.speed = "paused"
 
 
 func _to(f, hour: float) -> void:
+	Growth.speed = "normal"
 	while f.live_hour() < hour:
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 960.0)
+	Growth.speed = "paused"
 
 
 func _snap(m, path: String) -> void:

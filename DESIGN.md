@@ -550,6 +550,11 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
+- **The tuna run (30 Dec 2026, TUNA1).** In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings 10, 15, 15 and
+  10 tuna a day, because off Liguria nearly all tuna come from April to June (a published count at the net of Camogli:
+  `docs/research/README.md`, 4). It is a gift, never a loss: in every other week it is 5 as before, and nothing else depends on the
+  season because of it. A small tuna stands beside the season in the top bar, and the town's book tells it once a year.
+  `fleet.run` in `data/trades.json`, rules in `scripts/tuna_run.gd`.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
   for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
