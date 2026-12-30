@@ -50,26 +50,3 @@ Pictures: `godot/screenshots/shrines/` (Blender, and `godot-*.jpg` from Godot's 
 - Weak points: the painted saints are simple shapes, and the statues are simple (a lathed robe, a mantle, a head), fine from the game camera but plain close up.
   From the side, the gable shrine's tiles read a little as separate rods. The roadside shrine is the heaviest piece, at about
   20,000 triangles (a church is 19,000); Godot's automatic detail levels cut that by distance.
-
-# The placed shrines, three to choose from (SHR1, 30 Dec 2026). First version, not in the game yet
-
-| Node | What it is | Triangles | Draw pieces |
-|---|---|---|---|
-| `ShrineRoadside` (in the game today) | stone and brick | 20,584 | 18 |
-| `ShrineStone` | the same shrine, lighter | 1,066 | 1 |
-| `ShrineTiles` | lime plaster, round stone roof, blue and white tile picture | 702 | 1 |
-| `ShrineGate` | ochre plaster, curved shoulders, iron gate, slate roof | 1,354 | 1 |
-
-**How:** a detailed model is photographed on to a simple one (`shrines_placed.py`, about 6 minutes; pictures: `shrines_placed_render.py`). One colour picture with
-its contact shading and one normal map, 1024 dots each, inside each `.glb`. List: `godot/data/kit_shrines_placed.json`. The sheet for Gemini: `docs/mockups/shrines/`.
-
-**Looked at on Wikimedia Commons for ideas; nothing of them is copied into the game or this repo** (all three CC BY-SA 4.0):
-- Tiles: https://commons.wikimedia.org/wiki/File:Madonnetta_Raimondi.jpg (Bubici Paolo)
-- Gate, shape: https://commons.wikimedia.org/wiki/File:Carasco-ponte_vecchio-edicola_(2024).jpg (Dapa19)
-- Gate, worn plaster over rubble, roof and flowers: https://commons.wikimedia.org/wiki/File:Stràdda_a-a_Certôza_(Moìn,_Toiràn)_-_madonétta_(3).jpg (N.Longo)
-- The rest: https://commons.wikimedia.org/wiki/Category:Wayside_shrines_in_Liguria
-
-**State:** seen in a small Godot 4.8 test scene beside today's shrine, close by and from about 55 m. Not timed on Adam's PC, not placed in a town.
-**Still to do, after Gemini's sheet is back:** surfaces after that sheet; the choice of three while placing (see PLACE on the next run sheet) and its save; the game's
-clear space for the wider gate shrine (1.92 m); `LampGlow` candles at night (the old shrine had none either).
-**Weak:** the faces are plain close by; the round roof shows its flat pieces; thin lines where parts meet.

@@ -648,7 +648,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
+func town_on_map(at: Vector2, with_sites := false) -> int:
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -661,7 +661,7 @@ func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (h
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -1047,7 +1047,7 @@ func _click() -> void:
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
-			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 and PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed_look) % [Households.cfg.services[place_kind].name, PlaceRules.looks(place_kind)[PlaceRules.picked(place_kind) - 1].name] if not PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
+			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
 		_status()
 		return
 	if tool == "spring":                                       # UI6
@@ -1634,9 +1634,6 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	if well_view == null and well_shown() != "" and game_ui:   # COT2
-		well_view = WellGroundView.new()
-		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "

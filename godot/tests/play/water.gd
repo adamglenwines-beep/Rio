@@ -149,10 +149,8 @@ func _waterline_test() -> void:
 	await _wl_tool("approve")
 	for fr in 6:
 		await game.get_tree().process_frame
-	# (COT2: with the plots in hand the ground no well reaches is shown, and the lanes' coloured edges are for the Roads tool alone)
-	var bare: bool = game.field.water_mi.mesh == null or game.field.water_mi.mesh.get_surface_count() == 0
-	var shown2: bool = bare and game.field.well_shown() == "plots"
-	say.call("Esc: the marking is hidden %s; Approve plots clicked: the ground is shown and the lanes are not %s" % ["yes" if hidden else "NO", "yes" if shown2 else "NO"])
+	var shown2: bool = game.field.water_mi.mesh != null and game.field.water_mi.mesh.get_surface_count() > 0
+	say.call("Esc: the marking is hidden %s; Approve plots clicked: shown again %s" % ["yes" if hidden else "NO", "yes" if shown2 else "NO"])
 	ok = ok and hidden and shown2
 	await _in_key(KEY_ESCAPE)
 	# 3. the other towns and islands

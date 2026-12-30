@@ -91,15 +91,12 @@ func level_row(row: HBoxContainer) -> void:
 	var ui = field.game_ui
 	var now := PlaceRules.picked(kind)
 	var book := Towns.book()
-	var looks := PlaceRules.looks(kind)
-	if looks.is_empty():
-		var head := GameUI.style_label(Label.new(), "quiet")
-		head.text = str(PlaceRules.cfg.words.level)
-		row.add_child(head)
+	var head := GameUI.style_label(Label.new(), "quiet")
+	head.text = str(PlaceRules.cfg.words.level)
+	row.add_child(head)
 	for lv in range(1, PlaceRules.most(kind) + 1):
 		var no := PlaceRules.lacks(kind, lv, book)
-		var called := "%s %d" % [str(PlaceRules.cfg.words.level), lv] if looks.is_empty() else str(looks[lv - 1].name).capitalize()
-		var b: Button = ui._button(row, "", "%s (%d): %s" % [called, lv, PlaceRules.price_words(kind, lv)], pick.bind(lv))
+		var b: Button = ui._button(row, "", "%s %d (%d): %s" % [str(PlaceRules.cfg.words.level), lv, lv, PlaceRules.price_words(kind, lv)], pick.bind(lv))
 		b.name = "Level_%d" % lv
 		b.set_meta("lacks", no)
 		GameUI.square_style(b, false, false)
@@ -108,17 +105,6 @@ func level_row(row: HBoxContainer) -> void:
 				var sb := b.get_theme_stylebox(state) as StyleBoxFlat
 				sb.border_color = GameUI.col("accent")
 				sb.set_border_width_all(3)
-		if not looks.is_empty():                                   # SHR1: its picture; the price is the same for all and stands beside the building
-			var face := TextureRect.new()
-			face.texture = load(str(looks[lv - 1].pic))
-			face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
-			face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			face.modulate.a = 1.0 if no.is_empty() else 0.5
-			b.add_child(face)
-			b.custom_minimum_size = Vector2(64.0, 64.0)
-			continue
 		var v := VBoxContainer.new()
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -556,11 +542,8 @@ class Tag extends Control:
 		var wide := _wide(str(GameUI.cfg.bar.free)) if P.is_empty() else -10.0
 		for g in P:
 			wide += float(T.icon) + 14.0 + _wide(str(int(P[g])))
-		size = Vector2(maxf(PlaceRules.most(kind) * (_side() + float(T.gap)) - float(T.gap), wide) + 16.0, _side() + float(T.icon) + 22.0)
+		size = Vector2(maxf(PlaceRules.most(kind) * (float(T.side) + float(T.gap)) - float(T.gap), wide) + 16.0, float(T.side) + float(T.icon) + 22.0)
 		queue_redraw()
-
-	func _side() -> float:
-		return float(PlaceRules.cfg.tag.side if PlaceRules.looks(kind).is_empty() else PlaceRules.cfg.tag.side_look)
 
 	func _wide(t: String) -> float:
 		return get_theme_default_font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceRules.cfg.tag.price_font)).x
@@ -568,8 +551,7 @@ class Tag extends Control:
 	func _draw() -> void:
 		var T: Dictionary = PlaceRules.cfg.tag
 		var now := PlaceRules.picked(kind)
-		var side := _side()
-		var looks := PlaceRules.looks(kind)
+		var side := float(T.side)
 		var font := get_theme_default_font()
 		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(Vector2.ZERO, size))
 		for lv in range(1, PlaceRules.most(kind) + 1):
@@ -577,9 +559,6 @@ class Tag extends Control:
 			var can: bool = PlaceRules.lacks(kind, lv, book, foot).is_empty()
 			var lit := lv == now
 			draw_style_box(DeliverView.box(GameUI.col("accent") if lit else GameUI.col("raised"), 5), r)
-			if not looks.is_empty():
-				draw_texture_rect(load(str(looks[lv - 1].pic)), r.grow(-3.0), false, Color(1, 1, 1, 1.0 if can else 0.45))
-				continue
 			draw_string(font, Vector2(r.position.x, r.position.y + side * 0.5 + 6.0), str(lv), HORIZONTAL_ALIGNMENT_CENTER, side, int(T.font), GameUI.col("panel") if lit else GameUI.col("text", 1.0 if can else 0.4))
 		var P := PlaceRules.price(kind, now, foot)
 		var no := PlaceRules.lacks(kind, now, book, foot)

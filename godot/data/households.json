@@ -347,8 +347,8 @@
    "needs_spring": false,
    "props": [
     {
-     "kit": "shrine_stone",
-     "node": "ShrineStone",
+     "kit": "shrine",
+     "node": "ShrineRoadside",
      "at": [
       0,
       0,

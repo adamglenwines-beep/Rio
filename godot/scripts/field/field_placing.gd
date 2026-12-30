@@ -811,8 +811,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
-	if level > 1:                                             # PL1 (SHR1: a look is not a level)
-		placed["level" if PlaceRules.looks(kind).is_empty() else "look"] = level
+	if level > 1:                                             # PL1
+		placed["level"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
@@ -883,10 +883,6 @@ func _update_ghost() -> void:
 	note = why if why != "" else "Click to build here: %s." % PlaceRules.price_words(place_kind, PlaceRules.picked(place_kind), dry_footing)   # overnight 4: the cost, where it can go
 	if why == "" and not dry_quay.is_empty() and OnQuay.warning(self, place_kind, dry_quay.quay) != "":
 		note = OnQuay.warning(self, place_kind, dry_quay.quay) + " " + note
-	if why == "" and well_view != null and well_shown() == "cistern":   # COT2: it may stand there, but would it do any good?
-		var worth: String = well_view.ground.worth(dry_at)
-		if worth != "":
-			note = Cisterns.say("worth_" + worth) + " " + note
 	if well_spot and second_town(dry_at).is_empty() and Founding.by_well(place_kind):   # N37c: what a new town wants at this very spot
 		var wants := Founding.price_words(level_cost(dry_at))
 		note = str(Founding.cfg().words.here) % wants if why == "" else why + " " + str(Founding.cfg().words.there) % wants

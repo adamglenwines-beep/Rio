@@ -451,8 +451,6 @@ func charts_day() -> String:
 	if not res.charted.is_empty():
 		services_changed()                                     # its springs get their rings
 	for nm in res.charted:
-		if preload("res://scripts/land_ahoy.gd").told(str(nm)):   # AHOY1: its round button has said so already
-			continue
 		var S2: Dictionary = Island.isles[Island.index_of(str(nm))]
 		said = "%s is charted: its springs, quarries and fishing grounds are marked now." % str(S2.cfg.get("name", nm))
 	return said
