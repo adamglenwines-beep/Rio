@@ -587,7 +587,7 @@ func _far_islands() -> void:
 	if "cur_target" in cam:
 		spots.append(Vector2(cam.cur_target.x, cam.cur_target.z))
 	for o in other_islands:
-		if o.has("window") or not UnknownSea.shows(str(o.name)):  # WINDOW1: seen from a town's window just now; FOG1: nobody has seen it
+		if o.has("window"):                                    # WINDOW1: seen from a town's window just now
 			continue
 		var d := INF
 		for p in spots:
@@ -598,10 +598,11 @@ func _far_islands() -> void:
 			want = true
 		elif d > float(F.near_within) + float(F.margin):
 			want = false
-		if want != o.is_near or o.near.visible != want:
+		var there := UnknownSea.shows(str(o.name))              # FOG1: not drawn at all while nobody has seen it
+		if want != o.is_near or o.near.visible != (want and there) or o.far.visible != (there and not want):
 			o.is_near = want
-			o.near.visible = want
-			o.far.visible = not want
+			o.near.visible = want and there
+			o.far.visible = there and not want
 
 
 ## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
