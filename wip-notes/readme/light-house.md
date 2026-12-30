@@ -1,0 +1,8 @@
+- **The lighthouse does something.** Without a lit lighthouse a boat that would tie up after dark lies off the harbour, its lamp lit, until first light. With one it comes in at any hour.
+- It holds for boats on routes, boats that found a town and boats home from exploring. The trading ship always comes by day, so it never has to wait. Fishing boats and the boats of outposts know their own harbour and come in as before.
+- **Somebody keeps the light:** one grown-up of a house without a trade, at night only, so nobody is taken from other work. When that family gets a trade, another free one takes over. With nobody free the light is out, and a small sign over the tower says so. Its card names the family.
+- One lighthouse is enough for a whole town. It costs 60 coin and 8 stone, and 1 coin each rent day. The second height is still free and for looks.
+- At night the lantern is warm, with one slow, faint beam. A waiting boat has a lamp at its stern.
+- On the dock card a boat that waits has a small moon at its picture: "Waits for daylight".
+- Nothing is lost by waiting: every trip still sails, and the boat ties up a little after first light. Where it lies is part of the day's plan for all boats: clear of rocks, of the other boats' ways and of one another.
+- To change it: `data/lie_off.json` (`on`, where they lie), `data/lighthouse.json` (light, beam, words), `data/coin.json` (price). For the code: a second reason to wait, such as rough water, is one more function in `scripts/lie_off.gd` and its name in `reasons`.

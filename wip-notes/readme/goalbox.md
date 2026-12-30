@@ -1,0 +1,11 @@
+The box under the goal now says the next step in one short line with a picture. Click the line and the tool is in your hand, or the work is marked.
+
+- **The first steps, one at a time:** a well, a road, plots, the tick, the red hammer. Before, the box told a newcomer to use the brush, and nobody was told about the Plots tool.
+- **Afterwards: what the town lacks now,** at most two lines: "No fish stall yet", "No woodcutter family yet", "Every home is taken: draw more plots". The answer comes from the same place as the line on a house's card. The box speaks of a terrace on the hill only when nothing basic is missing.
+- **The price of homes.** While you draw or approve plots, a row in the box shows how many homes are free and what the others take, as pictures: stone 0/1, wood 0/2. The same stands over the big red hammer. After approving, the game says "4 houses approved. 1 must wait for stone and wood."
+- **Plots that no road reaches.** The hammer passes over them. The box now says so and hands you the road tool: "No road reaches these plots: draw one".
+- **Wood.** A new town starts without wood and stone. Its first 6 homes are free, and one of them must stand near woods (80 m), or nobody can cut wood. The box now warns while there is still a free home left: "No home near the woods: nobody can cut wood".
+- **If all six stand too far away,** the town is not lost, but the way out is slow: save rent for a second well near other woods (8 stone and 50 coin, about 14 days). The box says so. No price, stock or rule was changed.
+- **The food number in the first days.** "~67%" with the wave means: a part of it is only promised, from the first catch. Fish that lies in a larder now counts in the number. So it no longer falls to 0% when the town grows on its first day. The approval and all rules count as before.
+- **The brush for approving** now says when there is nothing to approve yet.
+- New checks: `tests/goal_box_test.gd` (the prices), `tests/qa/goal_box.gd` (plays a new game with real clicks and does only what the box says), `tests/qa/no_wood.gd` (a town far from the woods), `tests/qa/first_food.gd` (the food number, hour by hour), `tests/qa/goal_time.gd` (how long the looking takes). Words and numbers: `data/goal_box.json`.

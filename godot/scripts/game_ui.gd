@@ -5,6 +5,7 @@ extends CanvasLayer
 ## rule lives here.
 
 static var cfg := {}
+const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
@@ -290,6 +291,10 @@ func _top_bar() -> void:
 	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
 		ask_new_game()).name = "NewGame"
+	for L in Lands.others():                                 # CT1: the same on another land
+		_button(mb, str(L[1]), str(L[2]), func():
+			menu.visible = false
+			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -577,6 +582,8 @@ func tool_press(id: String) -> void:
 			production.open()
 	elif id == "boxes":
 		field.set_view("houses" if field.view == "boxes" else "boxes")
+	elif id == "place" and field.tool == "decor":           # DECO1: a tab of the Build menu
+		field.set_tool("select")
 	elif id == "draw" or id == "cart":                      # carts plan D1: two road tools; the chosen one again = back to looking
 		var cart: bool = id == "cart"
 		var again: bool = field.tool == "draw" and field.cart_mode == cart
@@ -1031,8 +1038,30 @@ func _update() -> void:
 	_words_update()
 
 
+## FPS2: the same, when nobody is waiting for it (the rules have gone on, something has been drawn again): a part in each picture, as twice a second. With a tool in the hand or a window
+## open it is all done at once, as before.
 func update_soon() -> void:
-	_parts_left = [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+	if not _calm() or not visible or hidden or not field.soon():
+		update.call_deferred()
+		return
+	_more_parts = not _parts_left.is_empty()
+	if not _more_parts:
+		_parts_left = _all_parts()
+
+
+func _calm() -> bool:
+	return not (tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select")
+
+
+func _all_parts() -> Array:
+	_more_parts = false
+	_tick = 0.0
+	return [_bar_ask, _bar_people, _bar_needs, _bar_goods, _words_clock, _words_tools, _fill_goal]
+
+
+## The same without asking whether something is open: a tool has just been taken in hand (tool stops).
+func update_parts() -> void:
+	_parts_left = _all_parts()
 
 
 ## FPS2: twice a second the bar and the other words are brought up to date, a part in each picture, so that no picture gets long (_parts_left).
@@ -1063,7 +1092,7 @@ func _words_tools() -> void:
 
 
 func _tool_style(id: String) -> void:
-	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
+	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "place" and field.tool == "decor") or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
 	var as_ := [chosen, col("accent"), col("raised"), col("text")]
 	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
 		tool_buttons[id].set_meta(&"styled", as_)
@@ -1096,7 +1125,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1277,11 +1306,13 @@ func _fill_strip() -> void:
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
 			pass                                               # O17: function_menu below, made once and kept
-		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
+		elif t == "place" or t == "decor":                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
 			for g in build_groups():
 				var gb := _button(strip_box, str(g.name), "%s: %s" % [str(g.name), ", ".join(PackedStringArray((g.kinds as Array).map(func(k): return str(Households.cfg.services[k].name))))], func():
-					cards_open = not (cards_open and build_group == str(g.id))
+					cards_open = not (cards_open and build_group == str(g.id)) or field.tool == "decor"
+					if field.tool == "decor":                       # DECO1
+						field.set_tool("place")
 					build_group = str(g.id)
 					update())
 				gb.name = "Group_" + str(g.id)
@@ -1290,8 +1321,8 @@ func _fill_strip() -> void:
 				gb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
 				gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
-				square_style(gb, build_group == str(g.id), false)
-				if cards_open and build_group == str(g.id):
+				square_style(gb, build_group == str(g.id) and t == "place", false)
+				if cards_open and build_group == str(g.id) and t == "place":
 					for k in g.kinds:
 						var s: Dictionary = Households.cfg.services[k]
 						var take := func():
@@ -1306,7 +1337,10 @@ func _fill_strip() -> void:
 						_tall_card(k, s, take).name = "Card_" + k
 			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
 				_quay_row()
-			if not cards_open:                                       # PL1
+			DecorBar.tab(self)                                       # DECO1
+			if t == "decor":
+				DecorBar.cards(self)
+			elif not cards_open:                                     # PL1
 				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
@@ -1315,6 +1349,8 @@ func _fill_strip() -> void:
 	if function_menu.visible:
 		strip_hint.text = function_menu.hint()
 	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
+	strip_hint.visible = t != "decor" or strip_hint.text != ""      # DECO1
+	strip_cards.add_theme_constant_override("separation", 4 if t == "decor" else 8)
 
 
 ## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.
@@ -1362,14 +1398,16 @@ func _each_picture(delta: float) -> void:
 	_tick += delta
 	if not _parts_left.is_empty():
 		(_parts_left.pop_front() as Callable).call()
+		if _parts_left.is_empty() and _more_parts:              # (asked for once more while it was being done)
+			_parts_left = _all_parts()
 	if _tick > 0.5:
 		_tick = 0.0
-		if tool_bar == null or production != null and production.visible or chain != null and chain.visible or field.tool != "select":
+		if not _calm():
 			_parts_left = []
 			update()
 		else:
 			visible = not hidden
-			update_soon()
+			_parts_left = _all_parts()
 		_track_key_show()                                       # X4: the lines come and go with the day
 		if paused_lbl != null:
 			paused_lbl.position.y = _under_track()
@@ -1442,7 +1480,7 @@ func _place_popup() -> void:
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
 		return
-	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
+	if field.picker_box.has_node("StoreCard") or field.picker_box.has_node("TradeCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
 		p.reset_size()
 		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
 		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
@@ -1495,6 +1533,7 @@ func slide_back() -> void:
 	_slid = []
 
 
+var _more_parts := false
 var _parts_left := []                      # FPS2: the parts of the bar and the words that are still to be brought up to date, one in each picture
 var _slid := []                           # O12: [where the view stood before it slid for a card, where it slid to]
 

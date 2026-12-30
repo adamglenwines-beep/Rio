@@ -1,0 +1,12 @@
+- **You can begin a game on the real ground of Vernazza**, one of the five towns of the Cinque Terre. **Menu, "New game: Vernazza".** The game closes and opens again by itself, then you stand there. "New game: Capraia" brings you back.
+- **Nothing you had has changed.** A new game still starts on Capraia, and all four islands are as they were, to the last number.
+- **It is the real place, at its real size:** the harbour behind its hook of rock, the castle's rock (34 metres high), the flat ground behind the harbour, the valley where the main street runs, and the steep slopes on both sides.
+- **Why Vernazza and not Riomaggiore:** of the three towns I measured it is the only one with a real harbour and flat ground right behind it, so boats, a piazza and the first houses have room.
+- **What is made up:** the back. The real mountain goes on up to 800 metres; here it drops into the sea over a wall of rock, and a low ridge closes the valley. So it is an island. The two rocks out in the bay are left out.
+- **It lies where Capraia lies**, with Giannutri, Palmaria and Gorgona around it as always. There is room for about a third more families than on Capraia.
+- **It can really be played.** A town was played there from the first well: 52 families after 46 days, a trading ship in the harbour, a boat out to Palmaria.
+- **I chose** the three springs, the woods, the quarries, the clay, the fishing grounds and where vines and lemons grow.
+- **Each saved town knows its land.** Load a Capraia town while you are on Vernazza and the game opens again on Capraia, and the other way round.
+- The heights come from the Region of Liguria's own height map (free to use, also in a game that is sold; the Region is named in the credits).
+- **A little heavier to draw than Capraia**, because there is twice as much land: about 10% from the usual height, 20% when all of it is in view. Capraia itself costs what it did.
+- Pictures: `docs/progress/adam-feedback-2026-12-30/vernazza-1-real-and-game.jpg` and `vernazza-2-town.jpg`.

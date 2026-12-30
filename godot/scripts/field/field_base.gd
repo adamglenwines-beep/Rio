@@ -259,6 +259,7 @@ var _ways_wanted := []
 @abstract func ramp_join_at(at: Vector2, dir: Vector2, own := {}, only_flat := false) -> Dictionary
 @abstract func feet() -> FootWays
 @abstract func stand_y(p: Vector2) -> float
+@abstract func spots_stale() -> Array
 @abstract func pad_stairs(s: Dictionary) -> Array
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
@@ -628,6 +629,8 @@ static func stone_spot_origin(at: Vector2) -> String:
 static func piazza_model(s: Dictionary) -> Dictionary:
 	if piazza_models.is_empty():
 		piazza_models = JSON.parse_string(FileAccess.get_file_as_string("res://data/piazza_models.json"))
+		if Lands.other():
+			piazza_models["models"] = []                       # CT1: Cala's piazza is not in this land
 		var a := OS.get_cmdline_user_args()
 		if a.has("--piazzamodel"):
 			piazza_models.on = true

@@ -1,0 +1,8 @@
+- **Sea monsters on the old sea chart.** Beside each island that nobody has been to yet lies a monster. Chart the island and its monster fades away.
+- There are six, drawn as on the charts of about 1540 to 1600: a sea serpent, a whale with two spouts, a sea horse, a great octopus, a giant lobster and a sea hog.
+- Two pictures are always there, also when everything is charted: a pair of dolphins and a crowned siren with two tails. In two corners a head blows the wind.
+- Same pen, ink and paper as before, with a thin wash of colour. All of it is drawn as lines by the chart's own tool, nothing is copied.
+- Which monsters you have, where they lie and which way they look belongs to your game: they stay the same and are kept in the save. Another game has others.
+- Nothing lies under a name, a coast, a route or a ship. When a boat sails over a monster, it dives and comes up again behind it. A new route over its place sends it to another one.
+- They stand towards you when you turn the chart, as the towns do.
+- To change them: `data/sea_chart.json`, part `beasts` (size, how near to the island, how strong the ink). The drawings: `tools/seachart/beasts.py`. After a change to an island's coast run `tools/seachart/draw_chart.py`: it also works out anew where the sea is free.

@@ -1,0 +1,10 @@
+- The Build menu has a new tab, Decorations, with a picture for each piece: bunting, pale bunting, a string of lights, two lamp posts, two wall lamps, a lemon and a bay in a pot, and eight kinds of tree.
+- They are free, stand at once and change no number in the game. The piece stays in the hand for the next one. R turns it, or changes the colours of bunting and pots. Ctrl+Z takes it back; the bin at the end of the row (or the Delete tool) takes one away.
+- Bunting and lights are hung with two clicks: on a wall, on a lamp post, or on open ground, where a wooden post comes by itself. They hang in a curve, and higher by themselves where they would touch heads or carts.
+- Wall lamps look for a piece of plain wall near the pointer, clear of doors, windows and shutters. Pieces on the ground follow the slope and cannot stand on a lane, before a door, on steps, or where people, mules and carts walk today. Nothing goes into the sea.
+- When a house or a wall goes or is made bigger, or a lane is drawn, the pieces there move to the nearest place that fits, or go with it.
+- At dusk they light with the town's other lamps: glowing glass and bulbs and a soft pool on the ground. Only the ten lamps nearest to you are real lights.
+- Saved with the town; a new game starts without them.
+- Numbers and words: `godot/data/decorations.json`. Rules: `scripts/decor.gd`, the tool: `scripts/decor_tool.gd`, drawing: `scripts/decor_view.gd`, the row in the menu: `scripts/decor_bar.gd`.
+- Two asset sheets for Gemini, with the text to paste, in `docs/mockups/decorations/`. They are laid by `tools/run/decor_sheets.py` from pictures of `tests/qa/decor_sheet.gd`.
+- Checks: `tests/decor_test.gd` (rules), `tests/qa/decor.gd` (in a real town), pictures: `tests/qa/decor_shots.gd`.
