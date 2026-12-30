@@ -813,8 +813,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	placed.merge(extra)
 	if not own_plots().giving.is_empty():                     # YARD1: with its plot of four corners
 		placed["own_plot"] = own_plots().giving
-	if level > 1:                                             # PL1 (SHR1: a look is not a level)
-		placed["level" if PlaceRules.looks(kind).is_empty() else "look"] = level
+	if level > 1:                                             # PL1
+		placed["level"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
@@ -1006,7 +1006,6 @@ func _named_places() -> Array:
 func _save_services() -> void:
 	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
 		terrace_view.main.terrace_icons()
-	Goats.know(services)                                       # GOAT1
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
@@ -1150,11 +1149,9 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		var fb := Towns.book(int(gone.site.get("from", 0)))
 		fb.purse = int(fb.purse) + int(gone.site.coin)
 		Stock.put(fb, "stone", int(gone.site.stone), "back", Origins.heap(gone.site))   # M1: it comes back as what it was
-		Stock.put(fb, "wood", int(gone.site.get("wood", 0)), "back")   # START1
-		Records.note(int(fb.id), "wood", "back", int(gone.site.get("wood", 0)))
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
-		# (START1: no share of the well's price: a later town's well costs nothing, so 15 coin came out of nowhere here)
+		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))

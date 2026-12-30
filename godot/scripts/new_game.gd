@@ -54,7 +54,6 @@ static func forget() -> void:
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
-	Goats.list = []                                           # GOAT1
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	Levelling.stands = []                                     # N26
@@ -148,8 +147,6 @@ static func strip(f: PlotField) -> void:
 			(wk as Wakes).clear()
 		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
 			(g as GullsView).clear()
-		for g in f.get_tree().root.find_children("Goats", "Node3D", true, false):   # GOAT1
-			(g as GoatsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5

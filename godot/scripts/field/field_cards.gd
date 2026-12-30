@@ -566,10 +566,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if s.has("site"):                                          # a town being founded (T2)
 		var w := Founding.wants(s.site)
 		var F: Dictionary = Founding.cfg()
-		var N := Founding.needs(int(s.site.get("level_stone", 0)))
-		body.text = "The site of a new town.\nStone: %d of %d brought.%s Coin: %d of %d brought." % [int(s.site.stone), int(N.stone), (" Wood: %d of %d brought." % [int(s.site.get("wood", 0)), int(N.wood)]) if int(N.wood) > 0 else "", int(s.site.coin), int(N.coin)]
-		if Founding.store_words() != "":                         # START1
-			body.text += "\n" + Founding.store_words().trim_prefix(". ") + "."
+		body.text = "The site of a new town.\nStone: %d of %d brought. Coin: %d of %d brought." % [int(s.site.stone), int(F.stone) + int(s.site.get("level_stone", 0)), int(s.site.coin), int(F.coin)]
 		if int(s.site.get("level_stone", 0)) > 0:               # L1
 			body.text += "\nThe ground slopes here: levelling the piazza takes %d of that stone." % int(s.site.level_stone)
 		var fbk := Towns.book(int(s.site.get("from", 0)))
@@ -585,12 +582,11 @@ func _fill_service_popup(s: Dictionary) -> void:
 				body.text += "\nNo boat is on its way. Send boats from %s." % str(fbk.name)
 			body.text += "\nWhen it has everything the well and piazza are built, and the settler families the boats brought move here."
 		elif true:
-			body.text += "\nEach rent day carriers bring up to %d stone, %d wood and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.wood_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
+			body.text += "\nEach rent day carriers bring up to %d stone and %d coin from %s along the lanes." % [int(F.stone_per_day), int(F.coin_per_day), str(fbk.name) if str(fbk.name) != "" else "the old town"]
 			if not site_connected(s):
 				body.text += "\nNO LANE joins this site to that town, so nothing can be carried. Draw one with Roads."
-			else:                                                 # START1: what it has none of, and who brings it
-				for g in Founding.lacking(s.site, fbk.stock, int(fbk.purse)):
-					body.text += "\n" + str(F.words["no_" + g])
+			elif int(w.stone) > 0 and int(fbk.stock.get("stone", 0)) == 0:
+				body.text += "\nThat town has no stone to send: it needs quarry families."
 			body.text += "\nWhen it has everything the well and piazza are built, and up to %d families with no job move here." % int(F.settlers)
 	elif Towns.is_well(str(s.kind)) and bool(GameUI.cfg.house_card.get("well_card", true)):   # issue 17: the town card
 		title.visible = false
@@ -1405,7 +1401,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND if use == "salt_worker" else Goats.KIND].name) if use in ["salt_worker", Goats.TRADE] else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": true})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:

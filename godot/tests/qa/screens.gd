@@ -378,7 +378,7 @@ func _N37c() -> void:
 	await m.play("play_test")._in_look(WELL, 60.0)
 	var why: String = await m.play("play_test")._in_build("fountain")
 	check(why == "", "the Build menu: " + why)
-	check(Coin.price("fountain").begins_with(Founding.price_words() + ": a new town") and not Coin.price("fountain").contains("free"), "the price: '%s'" % Coin.price("fountain"))
+	check(Coin.price("fountain").begins_with("8 stone + 50 coin") and not Coin.price("fountain").contains("free"), "the price: '%s'" % Coin.price("fountain"))
 	await _panel("n37c-card")
 	# every spring of the island: what the words say is what the site then wants
 	var said := {}
@@ -392,7 +392,7 @@ func _N37c() -> void:
 		await _frames(2)
 		if not f._ghost.is_empty() and f.well_spot:
 			said[str(f.note)] = f.level_cost(f.dry_at)
-			check(str(f.note).contains("%d stone" % int(Founding.needs(f.level_cost(f.dry_at)).stone)) and str(f.note).contains("%d wood" % int(Founding.needs().wood)) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
+			check(str(f.note).contains("%d stone" % (int(Founding.cfg().stone) + f.level_cost(f.dry_at))) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
 	for t in said.keys().slice(0, 6):
 		print("  %s" % t)
 	check(not said.is_empty(), "a spring for a second town was found")
