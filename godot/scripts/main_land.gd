@@ -247,7 +247,6 @@ func _island_ground(mat: Material) -> void:
 	sea.process_priority = 1 if GozzoNew.on() else 0          # H1: after the boats have moved, else they are drawn flat at sea level and the swell goes over them (--oldgozzo: as it was)
 	add_child(sea)
 	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
-	add_child(GullsView.new(self, sea))                       # GULL1: gulls behind the boats that have fish aboard
 	HiddenThings.hills(far)                                   # HI1: what stands behind a hill need not be drawn
 	for o in other_islands:
 		HiddenThings.hills(o.far)
@@ -1137,22 +1136,6 @@ func _shore_bake() -> void:
 	_shore_switch()
 
 
-var sea_due := LightSet.SEA            # LIGHT3: how strong and how bright the sea's own colours are at this hour (main.gd _apply_time)
-var _sea_lit := LightSet.SEA           # how the sea's colours were last given (LightSet.SEA: as in data/water.json)
-
-
-## LIGHT3: the light by day takes some strength out of all colours; the sea's own get theirs back, at the hours light.json says. Only numbers, given when they change.
-func _sea_light() -> void:
-	var by := sea_due
-	if by.is_equal_approx(_sea_lit):
-		return
-	_sea_lit = by
-	for k in ["shallow", "deep"]:
-		var c = (wcfg.get("sea3", {}) as Dictionary).get(k)
-		if c != null:
-			valley_water.set_shader_parameter("sea3_" + k, LightSet.sea_colour(Color(c[0], c[1], c[2]), by, k == "deep"))
-
-
 ## Ocean run W2: what the painted sea floor needs every frame: the direction of the sun, and the
 ## boats riding the island's sea nearest the camera (up to 16) for their shadows on the floor.
 ## Each boat is the float the sea already keeps (scripts/sea.gd): its place, the way its hull
@@ -1166,7 +1149,6 @@ func _floor_light() -> void:
 		valley_water.set_shader_parameter("sea3_sun", Vector3(sun.light_color.r, sun.light_color.g, sun.light_color.b) * up)
 	if sky_due.has("hor_col"):                              # V12: the clear sky the water mirrors at a slant (the hour's own colours: V2 paints the sky itself less often)
 		valley_water.set_shader_parameter("sky_clear", (sky_due.hor_col as Color).lerp(sky_due.top_col, float((wcfg.get("mend", {}) as Dictionary).get("sky_high", 0.45))))
-	_sea_light()
 	if not depth_ready:
 		return
 	if valley_sea == null:
