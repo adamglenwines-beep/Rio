@@ -61,7 +61,7 @@ func _SITE() -> void:
 	Towns.book(0).purse = 200
 	var why := "no spring"
 	for sp in f.springs():
-		if Towns.wells(f.services).all(func(w): return (f.services[int(w)].at as Vector2).distance_to(sp) > 150.0):
+		if Towns.wells(f.services).all(func(w): return (f.services[int(w)].at as Vector2).distance_to(sp) > 100.0):
 			for k in 9:                                           # (on the spring or a few metres beside it)
 				why = f.place_service("fountain", sp + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 8.0) * 5.0))
 				if why == "":
