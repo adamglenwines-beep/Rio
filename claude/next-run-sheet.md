@@ -24,7 +24,6 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. Not a go; what was clear enough is on the running list.
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
-- **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. To talk over.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -64,7 +63,6 @@ something went wrong, and a late game with little left to do.
 | - | **MOVE** · Adam acts, a villager copies | One movement filmed on a phone, as a trial | 2 to 3 rounds |
 | - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 | - | **NEWCOMER** · Agents play as a first-time player | One agent, the first 15 minutes, screen only, as a trial | Not known yet; may use a lot of usage |
-| - | **START** · Game settings for a new game | Presets, a few settings, and free or fair trade between own towns | 3 to 5 rounds |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -662,71 +660,6 @@ Everything below is Claude's view. Nothing has been tried.
 
 ---
 
-## To talk over: START · Game settings when a new game begins
-**Not a go to build.** Adam, 30 Dec, about 11:05 am: "Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options."
-
-### His points
-1. A settings screen at the start of a new game, in the way of Manor Lords.
-2. Hard mode (IDEAS, 5) can be one of its settings.
-3. **How his own towns share goods, chosen by the player,** because players are divided on it:
-   - **Fair trade:** each town is its own city. What goes one way must be matched by goods of equal value coming back.
-   - **Free sharing:** goods are simply sent from one town to the other.
-4. **With free sharing, the player also chooses how many towns get it:** 1, 2, 3, 4, or every town they found.
-
-Everything below is Claude's suggestion.
-
-### What is there already (read in the code at v1.571 or later, not played)
-- "New game" clears the island and starts at once. It asks only whether to save first. There are no settings.
-- Each town has its own purse and its own store. Routes between his towns send goods for nothing in return, so today's game is "free sharing, every town".
-- The trading ship has a coin price for most goods (`data/trade_post.json`). That can be the measure of "equal value", so no second price list is needed.
-
-### How Manor Lords does it (its official wiki, https://wiki.hoodedhorse.com/Manor_Lords/Game_setup)
-- Three parts: a scenario with a difficulty (Relaxing, Default, Challenging), then single settings, then the map.
-- Settings that could fit Borgo: end goal, starting season, starting supplies (nothing, standard, double), what homes ask for, how fast food spoils, approval penalty, wells anywhere or on water only, weather events.
-- Leave out: raiders, bandits, rivals, weapons, royal tax.
-
-### Claude's pick: one screen, pictures first
-1. **Three big picture cards: Calm, Normal, Hard.** The same three as in IDEAS 5. One click and Start: nobody has to read the rest.
-2. **Under "Change", a few rows of small picture buttons.** A preset fills them in; changing one makes it "My own".
-
-| Setting | Choices | Can it be made now? |
-|---|---|---|
-| Island | The islands there are | Check first which can start a game |
-| Trade between my towns | Free sharing, fair trade | Yes |
-| Towns that share freely | 1, 2, 3, 4, all | Yes, with the row above |
-| Starting supplies | Little, normal, double | Yes |
-| Wells | On springs only, anywhere | Adam wanted this as a setting on 27 Nov |
-| Seasons | Off, gentle, full | After SEA |
-| Rough seas | Off, ships wait, ships can sink | After rough seas and LH1 (IDEAS 4 and 5) |
-| Hunger and cold | Gentle, strict | After N21 |
-
-3. **A setting appears only when what it changes is in the game.** No grey rows, no promises.
-4. **Saved with the game.** The Menu shows what was chosen.
-
-### Fair trade: how it could work
-1. A route gets two sides: what goes and what comes back. A small pair of scales shows whether they balance, with pictures and one number each side.
-2. Value comes from the ship's list. Suggested: 6 lemons one way and 3 oil back is fine if both sides are worth the same coin.
-3. **Goods rarely match exactly, so coin from the town's purse may fill a small gap.** Without this, whole crates would almost never balance.
-4. The boat carries goods both ways, so it no longer sails home empty.
-5. If one side is short that day, both sides shrink to match. Nobody ends up in debt.
-6. **A new town must not get stuck.** It has nothing to give back. So the founding cargo is free, and so is what it is sent until it is a Village (12 families). Claude's number.
-
-### Free sharing for only some towns
-- Suggested: the first town is the mother town and is not counted. "2" means that two founded towns share freely with it and with each other. Every other town trades fairly.
-- When a town is founded and places are left, the game asks: "Sharing or its own city?" The player picks which towns get the places, not the order of founding.
-
-### Done when
-- A game started with free sharing and all towns runs exactly as today's game.
-- With fair trade, no route ever gives a town more value than it sends, apart from the new town rule.
-- A new town founded under fair trade reaches 12 families in the scripted game.
-- A setting survives saving and loading, and New game never carries over the last game's choices.
-
-### Build it in two steps
-1. The screen, the presets, starting supplies, wells, and the choice of trade with free sharing working for some or all towns.
-2. Fair trade with the scales. Mock-up with Adam first, because it changes the route panel.
-
----
-
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -738,7 +671,6 @@ Everything below is Claude's suggestion.
 - **NUDGE:** quite sure it is worth a try.
 - **MOVE:** quite sure that it can be done, not sure that it shows from his usual height.
 - **NEWCOMER:** quite sure that it finds some gaps. Not sure that it can be run in the cloud, or what it costs.
-- **START:** quite sure of the screen. Fair trade needs a few tries before it feels right.
 - If only one is built, build WHY. If two, add SEA.
 
 ## Questions for Adam (one topic at a time)
@@ -789,13 +721,6 @@ Everything below is Claude's suggestion.
 24. (Answered by his go: now, before WHY shows on the screen.)
 25. Is there someone who has never seen Borgo who could try it while he watches?
 
-**START**
-26. Is the choice of trade fixed for the whole game, or may it be changed later? Claude would fix it, as part of what kind of game it is.
-27. Does the first town count as one of the 1, 2, 3 or 4? Claude would not count it.
-28. Fair trade: may coin fill a small gap in value? Claude would allow it.
-29. Fair trade: is help for a new town free until it has 12 families?
-30. Which is the normal setting? Claude would pick free sharing, every town: it is today's game.
-
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -821,4 +746,3 @@ Everything below is Claude's suggestion.
 - 30 Dec, 12:01 am. NEWCOMER: "Yes please", when asked whether to put it on this sheet as something to talk over.
 - 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.
 - 30 Dec, 9:18 am. IDEAS: "Add in hard mode, where ships can sink". "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". "Things you have enough info for can start now".
-- 30 Dec, about 11:05 am. START: "Add to repo run sheet to do: Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options." His points on fair and free trade are in that part.
