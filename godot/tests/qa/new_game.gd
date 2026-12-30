@@ -49,6 +49,7 @@ const KEPT := {
 		"meets cfg", "steps_bank cfg", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _slabs",
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
+		"GameUI: _parts_left", "GameUI: _more_parts",    # (FPS2: the bar's words still to be brought up to date, filled anew twice a second and empty again a few pictures later. Seen as a left over once, 30 Dec)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
 		"Lighthouses: _next", "Lighthouses: spent",    # (the same: 0 to 0.4 s until it looks again, and how long the last look took, 30 Dec)
 		"Coming_0: pic", "Coming_1: pic", "Coming_2: pic", "Coming_3: pic",    # (COMING1: the picture of a hidden place in the row; it gets the right one before it is shown again)
