@@ -730,6 +730,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
 - **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
   lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
+- **Small hints show where** (HELP1, 30 Dec 2026): the box says what comes next, a hint beside the button, the house or the ground shows where. Twelve at most, one at a time, each once, by need and not by the clock:
+  only when nothing has got on for some seconds, or a click did nothing. On in a new game, off in a town saved before; the Menu switches them. All of it in `godot/data/hints.json`.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 

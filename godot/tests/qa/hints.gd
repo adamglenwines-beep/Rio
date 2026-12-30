@@ -111,6 +111,8 @@ func run(m_) -> void:
 	var quiet := 0
 	var end := Records.today + int(QA.arg("days", "12"))
 	while Play.families(0) < want and Records.today < end and fails < 12:
+		if f.tool == "place":                                  # (a hint does not move the camera: he looks at his piazza himself)
+			await look(Towns.book(0).at, 60.0)
 		var up := await wait_for(18.0 if Play.families(0) == 0 else 9.0, last)
 		if up:
 			quiet = 0
