@@ -30,6 +30,7 @@ Vernazza is the only one of the three where boats can lie and a piazza fits by t
     python3 tools/sea/isle_beds.py --plan --only=vernazza; python3 tools/sea/shore_waves.py --only=vernazza; python3 tools/sea/lace_ways.py --only=vernazza
     godot --headless --path godot -s res://tools/bake_hills.gd -- --land=vernazza
     tools/cliffs/bake.sh vernazza                                          (the rock on the steep ground)
+    python3 tools/textures/set_imports.py && godot --headless --path godot --import     (a new land: its rock pictures packed for the graphics card)
     python3 tools/seachart/draw_chart.py islands --only=vernazza
     python3 tools/island/check_island.py vernazza
     godot --headless --path godot -s tests/lands_test.gd
