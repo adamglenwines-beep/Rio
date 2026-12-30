@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1), and SPLIT (ARCH1, ARCH2).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -30,6 +30,10 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, Merchants, or Generalist. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
 - **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
 - **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
+- **CATS:** a cat for every placed chair, walking about by day and gone at night. Adam's idea, added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **DECOPLUS:** existing models as decorations, bunting and lights that go on click after click, and 12 new pieces from his Gemini sheet. Added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **Path and steps, blank walls:** a fault and an idea of Adam's, 30 Dec, 5:16 and 5:27 pm, for the next run.
+- **SPLIT:** shorten the running list, and split code files again where it helps. Adam, 30 Dec, 6:18 pm. At the start of the next run.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -75,6 +79,9 @@ something went wrong, and a late game with little left to do.
 | low | **SPEC** · Towns that specialise | Five paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
 | - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
 | - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
+| - | **CATS** · A cat for every chair | Sleeps, walks, goes home at night; the walk first | 4 to 6 rounds |
+| - | **DECOPLUS** · Existing models as decorations | About 40 models; lines that go on; 12 new pieces to choose from | 1 to 2 rounds, without the new pieces |
+| first | **SPLIT** · Files that have grown too large | The running list first, then three code files if the run works in them | Less than 1 round for the list; about 1 for the code |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -896,6 +903,92 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 
 ---
 
+## To talk over: CATS · A cat for every chair
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:13 pm, of the Gemini sheet: "Great idea with the cat! New discussion for next repo run: 1 cat per placed chair. it should be animated and walk around the town. doesn't sleep on chair at night (goes into a house or fades out)". 6:16 pm: "add this to next repo run, discuss first".
+
+**The look to aim for:** number 3 on the sheet in the private repo `Rio-reference`, `briefs/decorations-2-2026-12-30/` (a ginger cat asleep on a green rush chair). Model it anew, never copy the picture here.
+
+### What Adam has said
+1. One cat for every chair the player places, however many there are.
+2. By day it sleeps on its chair, walks and sits about the town.
+3. It sits by fish stalls and landed boats, walks along low walls, and rubs against or follows a villager.
+4. At night the chair is empty: the cat goes into a house, or fades out.
+5. A click: it meows, has a name, and the camera follows it.
+
+### Claude's picks, agreed by Adam (30 Dec, 6:21 pm)
+- Only for looks: no food, no money, never in anyone's way. Delete the chair and its cat goes too.
+- It stays within about 40 m of its chair. Far from the camera it is neither drawn nor worked out.
+- Several coats (ginger, black, tabby, white with patches). Each cat keeps its own coat and an Italian name, such as Micio or Nerina.
+- At dusk it walks to the nearest house and is gone at the door. No house near: it fades out. A camera that follows it stops at the door.
+
+### In this order (a guess: 4 to 6 rounds)
+1. Chair, sleeping cat, walk, going home at night, the click. **Adam judges the walk before anything else is built:** the rest depends on it.
+2. Sitting by fish stalls and landed boats.
+3. Rubbing against and following a villager. The two must line up, or the cat slides through the legs.
+4. Low walls. The riskiest. Still wrong after three tries: leave it out.
+
+**There already, to look at first (not read closely):** the walking mule (`kit/people/mule.res`), clicking a walker and following with the camera (DAY1, `one_day_view.gd`), gulls that come and go by the hour (`gulls.gd`).
+**How far (guesses):** about 85% of a real cat from his usual height, 60 to 70% close up. From high up it is mostly something small that moves.
+
+---
+
+## To talk over: DECOPLUS · Existing models as decorations, and lines that go on
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:05 pm: "could a player hypothetically place any 3d asset we already have? that would prevent us from making a million new ones (eg crabbing pots, pot plants, flowers, oars, washing lines like bunting etc etc)". And: "with bunting and lights, rather than ending after 1 click, continue lights until double click or enter pressed. right click goes back 1". 6:16 pm: "add this to next repo run, discuss first".
+
+### 1. Models the game has already
+- About 40 would suit. Harbour: lobster pot, eel trap, leaning oars, net heap, net rack, rope coil, grapnel, bollards. Plants: geranium, herbs, ivy, succulents, painted pots, urn, pot clusters, window boxes, wall pots. Street and osteria: benches, cafe set, handcart, trough, umbrella, bougainvillea, barrels, jars, baskets, crates.
+- `decor_tool.gd` can stand a `model` on the ground already (the pots do). Each needs its room and how it stands or hangs, in `decorations.json`. A guess: 1 to 2 rounds.
+- **Leave out:** buildings, boats, churches and wells, because players expect those to work.
+- **Goods (agreed by Adam, 30 Dec, 6:21 pm):** only empty crates and barrels may be placed, so that food he sees is always real. No fish, sacks, full baskets or full crates.
+- **Washing** between two points like bunting, with the new cloth of WASH1, so after it.
+- **First:** the speed test with 200 decorations on his PC (from DECO1), still to run.
+
+### 2. Bunting and lights that go on
+- Each click adds a stretch from where the last one ended. A stretch stays 24 m at most.
+- Double click or Enter ends the line. The second press of a double click must not add a stretch.
+- Right click takes back the last point. (Today it lets go of the first end.)
+- Claude's pick: each stretch is kept as its own piece, so if a house goes, only its stretches go with it.
+
+### 3. The 12 new ones Adam made with Gemini
+Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flower boat, ship's bell, hand pump and beehives; then drying table, figurehead, dovecote and sundial (the middle is Claude's pick); last bicycle, bird cage and climbing jasmine, because thin spokes, wires and leaves are the hardest. The chair comes with CATS.
+
+---
+
+## Fault: the path does not join the steps
+Adam, 30 Dec, 5:16 pm: "Path doesn't join steps properly", "for NEXT repo run". Seen on v1.588 (as he believes), in a new town.
+- His screenshot: a path being drawn from the shore round to the foot of the stone steps up to the well's piazza. The pale path strip ends beside the foot of the steps, with its blue edges broken and crossing there, and does not meet them cleanly.
+- Not yet looked into in the code.
+
+---
+
+## Idea: big blank walls
+Adam, 30 Dec, 5:27 pm, on a picture of a bare stone side wall: "Need more decorations for big blank walls like this - would be good to be able to add windows, balconies etc too". Asked whether the game should do it by itself or he should choose, he said 5:30 pm: "Both - I like the customisability".
+1. The game dresses big side walls by itself (windows, shutters, balconies, climbing plants), varied from house to house.
+2. He can also click a wall and choose what goes on it.
+- He also said he loves the decorations: "Well done on these!!"
+
+---
+
+## SPLIT · Files that have grown too large
+Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files again (like before) if of benefit / gotten too large". Read as: measure when the run starts, and split only where it helps.
+
+**Measured at `02ae9a4` (v1.589), in bytes:**
+- Since S2 (v1.532) three of the game's files are over its line of 100,000 again: `field/field_harbour.gd` 114,453, `game_ui.gd` 111,564, `field/field_live.gd` 101,783. Close below: `plots.gd` 95,258, `field/field_daily.gd` 94,520, `field/field_ground.gd` 93,381, `field/field_cards.gd` 91,109.
+- Not in the game itself: `tests/play/flags.gd` 121,102 and `tools/kit/props/buildings.py` 116,013. Leave these unless they get in the way.
+- **The running list `claude/plots-checks-and-cliffs-plan.md` is 250,181.** About half of it (124,933) is finished jobs. The standing rule has it read again in full after every chunk.
+
+**Claude's pick, in this order:**
+1. **The lists first: the clearer saving. GO (Adam, 30 Dec, 6:21 pm: "YES! move finished jobs to archive").** The first thing the next run does, now that the chat of 27 to 30 December has closed. It is ARCH1 on the running list.
+   - **Several archive files, one a subject** (his idea), in `claude/archive/`: about eight, for example sea and harbour, boats, houses and plots, carrying and stores, screens, looks and light, speed, town rules and trade. Not one a job: 162 small files are harder to search.
+   - **One short index,** `claude/archive/README.md`: one line for each job: name, version, subject file, what it did in a few words. Code reads the index only when it needs an old job, then only that job. The archive is never part of what is read after every chunk.
+   - Jobs move word for word. Nothing is deleted. Count them before and after: every finished job is in exactly one archive file and in the index.
+   - Rules inside a finished job that still hold stay in the list, together under one heading. Unfinished jobs, and those with a round still open, stay too.
+   - Then put right what points to the old places, `CLAUDE.md` among them.
+2. **The three code files over the line,** only if the next run has jobs in them (harbour, screens, carrying). By S2's rules: moving only, one file at a time, each its own version, one clear subject a file, and all checks and the speed exactly the same before and after. S2 found that this saves little usage; the gain is fewer clashes between helpers and finding one's place sooner.
+3. **When:** at the start of the run, before other jobs, with no helper at work in those files. The code files (ARCH2) only after the parked side branches have been joined.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -1005,3 +1098,6 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
 - 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
 - 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
+- 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
+- 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
+- 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
