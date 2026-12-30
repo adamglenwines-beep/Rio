@@ -1300,7 +1300,7 @@ func _ui() -> void:
 	picker.visible = false
 	layer.add_child(picker)
 	picker_box = VBoxContainer.new()
-	picker.add_child(picker_box)
+	picker_fit = FitScroll.between(picker, picker_box)       # FIT1: a card that is longer than the room there is scrolls (GameUI._place_popup)
 	_view_labels()
 	game_ui = GameUI.new()
 	game_ui.field = self

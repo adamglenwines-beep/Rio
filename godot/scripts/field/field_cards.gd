@@ -7,6 +7,8 @@ var well_tab := 0                            # issue 17: the town card's open ta
 var _card_for := ""
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
+var picker_fit: FitScroll                     # FIT1: between the two: what is longer than the screen scrolls
+var market_at := 0                            # FIT1: how far down the town card's Market list was moved: a press on its + fills the card anew
 var popup_at = null                          # where the pop-up's subject stands (Vector3), or null
 var popup_half := 4.0                        # and half its width in metres
 var _carrier_said := ""
@@ -330,6 +332,7 @@ func choose_function(use: String) -> String:
 
 func close_picker() -> void:
 	picked = null
+	market_at = 0
 	popup_at = null
 	terraces().picked = 0
 	if picker:
@@ -969,12 +972,23 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var has_part := part.get_child_count() > 0 or other_tab and well_tab != 1 and (Towns.cfg.perks.list as Array).any(func(pk) -> bool: return (Towns.book(int(s.get("town", 0))).get("perks", []) as Array).has(pk.id) or int(Towns.book(int(s.get("town", 0))).get("points", 0)) >= 1)
 		parts.append(part if has_part else null)
 		var mpart: VBoxContainer = null
+		var market_fit: FitScroll = null
 		if Market.on and not s.has("site"):            # A1: the Market tab: the most each good may sell in a day
 			mpart = VBoxContainer.new()
 			mpart.name = "MarketPart"
 			mpart.add_theme_constant_override("separation", 6)
 			if not other_tab or well_tab == 2:
-				HouseCard.market(self, int(s.get("town", 0)), mpart, func():
+				var goods := VBoxContainer.new()                  # FIT1: many goods: the list scrolls, Close stays in sight
+				goods.add_theme_constant_override("separation", 6)
+				market_fit = FitScroll.between(mpart, goods)
+				var bar := market_fit.get_v_scroll_bar()
+				var keep := [market_at]
+				bar.changed.connect(func() -> void:
+					if int(keep[0]) > 0 and bar.max_value > bar.page:
+						bar.value = keep[0]
+						keep[0] = 0)
+				bar.value_changed.connect(func(v: float) -> void: market_at = int(v))
+				HouseCard.market(self, int(s.get("town", 0)), goods, func():
 					refresh(false)                                      # the town's day is worked out again with the new cap
 					_fill_service_popup(s))
 			wc.add_child(mpart)
@@ -999,6 +1013,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 					continue
 				var tb := _button(tabs, " %s " % str(names[i]), "", func():
 					well_tab = i
+					market_at = 0
 					_fill_service_popup(s))
 				tb.name = "Tab%d" % i
 				tb.flat = true
@@ -1017,6 +1032,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				if parts[i] != null:
 					(parts[i] as Control).visible = well_tab == i
 		HouseCard.fit(picker_box, _card_room())
+		if market_fit != null:
+			market_fit.fit(_card_room() - float(GameUI.cfg.sizes.bar_height) - float(GameUI.cfg.speed.plate) - HouseCard.bottom_reserve() - 32.0 - picker_box.get_combined_minimum_size().y + market_fit.get_combined_minimum_size().y)
 	picker.visible = true
 
 

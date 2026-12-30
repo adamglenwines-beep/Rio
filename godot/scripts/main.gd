@@ -143,6 +143,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
+		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
@@ -1063,8 +1064,6 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
-	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
-		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
 	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = seen_now

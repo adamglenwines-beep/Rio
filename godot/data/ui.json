@@ -3,6 +3,7 @@
  "fade_in": 0.33,
  "hover_delay": 0.1,
  "toast_seconds": 7.0,
+ "toast_width": 760,
  "low_need": 0.5,
  "bar": {
   "_about": "Build-bar plan (v1.272; the layout learnt from Manor Lords): tool = the side of a square tool button, tool_icon = the picture in it, gap = between buttons, pad = the bar's own edge; group_w/group_h = a group tab; card_w/card_h/card_pic = a tall card and its picture's width; card_text = its words; badge = the small cost pictures; set_gap = the space between a group's sets; wrap = letters on one line of a tip.",
@@ -249,7 +250,8 @@
    "next_done": "Next, %s: everything is there.",
    "top": "The highest level.",
    "points": "Development points to spend at the well: %d.",
-   "switch": "Click the name for the next town.",
+   "switch": "Click: the town's own panel.",
+   "next_town": "The next town",
    "stuck": "Cannot go on: %d",
    "click": "Click a line to go there.",
    "to_production": "Click for the production graph.",

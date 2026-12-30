@@ -149,6 +149,10 @@ func open() -> void:
 	button.queue_redraw()
 
 
+func page() -> Control:                                       # FIT1: (what it lies over steps aside)
+	return _page
+
+
 func close() -> void:
 	visible = false
 	button.queue_redraw()
