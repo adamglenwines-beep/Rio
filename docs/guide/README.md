@@ -15,7 +15,7 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**Another land.** **Menu**, then under **New game on** one of **Capraia**, **Vernazza**, **Manarola**, **Riomaggiore**: the last three have the real ground of those towns. The one with a frame is where you are now. The game closes and opens again by itself. Each saved town opens on its own land.
+**Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
 
 ### Without Godot: the program
 

@@ -130,7 +130,7 @@ func _beasts(sheet: Rect2) -> void:
 					var p := Vector2(x, z) * float(s.cell) - Vector2.ONE * float(s.half)
 					reach = maxf(reach, p.length())
 					coast.append(p + s.at)
-		isles.append({"name": str(s.name), "at": s.at, "reach": reach, "known": str(s.name) == str(Island.isles[0].name)})
+		isles.append({"name": str(s.name), "at": s.at, "reach": reach, "known": str(s.name) == "capraia"})
 	# the free spots are free
 	var wrong := 0
 	for q in Rules.spots:
@@ -189,7 +189,7 @@ func _beasts(sheet: Rect2) -> void:
 	ok(Rules.beasts(77, less, [], []).size() == int(B.friends), "everything charted: only the friends")
 	# FOG1: with the cover over the unknown sea they lie anywhere in it and tell nothing: the same ones wherever the unknown islands are
 	for s in less:
-		s.known = str(s.name) == str(Island.isles[0].name)
+		s.known = str(s.name) == "capraia"
 	var dark := func(p: Vector2, _r: float) -> bool: return p.length() > 320.0
 	var moved := less.duplicate(true)
 	for s in moved:
