@@ -90,7 +90,7 @@ func _level() -> void:
 	for w in level.items:
 		_want(flow, w)
 	if (level.items as Array).is_empty():                      # (the highest level; or all is there, and the town rises when its families are next counted)
-		CardKit.label(flow, str(W.top if str(level.name) == "" else W.all), int(GoalBox.cfg.text), "800", "good")
+		CardKit.label(flow, str(W.top) % Towns.level_name(int(level.level)) if str(level.name) == "" else str(W.all), int(GoalBox.cfg.text), "800", "good")
 	var b := CardKit.bare(p, "Go", func() -> void:
 		ui._why_go({"do": "well", "tid": Towns.active}, ""), StyleBoxEmpty.new(), CardKit.box_style("over"))
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

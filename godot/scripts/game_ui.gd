@@ -1127,7 +1127,10 @@ func _fill_goal() -> void:
 		GoalBox.ready()
 		var here := str(Towns.book().name)
 		var next := "" if GoalBox.at_top() else Towns.level_name(int(Towns.book().get("level", 1)) + 1)
-		goal_head.text = whose + str(GoalBox.cfg.level.next) % next if next != "" else here if here != "" else Towns.level_name(99)
+		if next != "":
+			goal_head.text = str(GoalBox.cfg.level.next_of) % [here, next] if whose != "" else str(GoalBox.cfg.level.next) % next
+		else:
+			goal_head.text = here if here != "" else Towns.level_name(99)
 		goal_body.text = ""
 	else:
 		var g: Dictionary = goals[Coin.goal]
