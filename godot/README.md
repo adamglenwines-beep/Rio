@@ -1990,12 +1990,125 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - Checks: tests/book_drawings_test.gd, tests/town_window_test.gd, tests/town_book_test.gd; tests/qa/book_drawings.gd in a real town (45 checks).
 
 ## v1.566 · Loading a big town: up to speed sooner
-- After you load a big town the game should run at its usual speed at once. Until now it could be slow for more than a minute, with the clock standing still. The likely cause was found: the game threw away all the ways of the people that were saved with the town, because Git on Windows changes the line ends of our files. It now looks only at the words in a file. On your PC a save made there now keeps all its ways (2,092 of 2,092).
+- After you load a big town the game should run at its usual speed at once. Until now it could be slow for more than a minute, with the clock standing still. The likely cause was found: the game threw away all the ways of the people that were saved with the town, because Git on Windows changes the line ends of our files. It now looks only at the words in a file. **Put right on 30 Dec, after two more tests on your PC:** a town saved there keeps all its ways, but it did so before this version too: its clock stands for about 1 second after a load, with v1.550 and with this one. The ways are lost, and looked for again, when a town is loaded for the first time after a new version, or comes from another computer. That is the case this version makes quicker.
 - After a new version the ways do have to be found again, once. That takes about half as long now.
 - After a load the people are back on the lanes sooner.
 - Fewer small stutters in big towns. The top bar, the list of who is on the road and the drawing after a change in town now do their work in small parts, spread over several pictures.
 - Nothing looks different and every number of the game is the same.
-- **On Adam's PC** (271 families, High, 1x, against v1.550): in the first 20 seconds after loading 62 and 60 ms a picture, in the next 25 seconds 61 and **48**, after that 47 and 47: there his graphics card sets the pace. The late town is the same as before. A town that was saved on his own PC should gain more; that test is still running.
+- **On Adam's PC** (271 families, High, 1x, against v1.550): in the first 20 seconds after loading 62 and 60 ms a picture, in the next 25 seconds 61 and **48**, after that 47 and 47: there his graphics card sets the pace. The late town is the same as before. A town saved on his own PC gains nothing more: it was quick already.
+
+## v1.567 · The light by day, two rounds further
+- **The light by day, two rounds further.** Your target picture is still the aim, and the first new light (v1.559) is the start.
+- **No rose in the shade any more.** After the violet was gone, shade still leaned to plum. Now it is a plain warm brown-grey, all day, on plaster, stone and grass.
+- **The sea has its blue back in the morning.** Its own colours are set apart from the rest of the picture now, so the town can be softer without the sea turning grey.
+- **A town in the hill's shade early in the day is lighter:** about halfway back to how light it was before v1.559, and colours are a little stronger again.
+- **From about 14:00 to 16:30 the shade is lighter.** At 15:00 the hill already covers whole towns while the light was still set for noon. That was too dark; it now glides over.
+- **Late afternoon:** the shade a little lighter once more, colours a little stronger; sunny walls as before.
+- **Noon** keeps its brightness. From half past five in the evening to about half past six in the morning nothing changes.
+- **Both older lights are one click away:** Test tools, Look: "Light: before 30 December" and "Light: v1.559". F2 or moving a slider brings today's light back.
+- **If you had kept slider numbers of your own, the game has forgotten them once more**, because they were set on top of the light before.
+- It costs the graphics card nothing: only numbers changed.
+
+## v1.568 · A new land: the real Vernazza
+- **You can begin a game on the real ground of Vernazza**, one of the five towns of the Cinque Terre. **Menu, "New game: Vernazza".** The game closes and opens again by itself, then you stand there. "New game: Capraia" brings you back.
+- **Nothing you had has changed.** A new game still starts on Capraia, and all four islands are as they were, to the last number.
+- **It is the real place, at its real size:** the harbour behind its hook of rock, the castle's rock (34 metres high), the flat ground behind the harbour, the valley where the main street runs, and the steep slopes on both sides.
+- **Why Vernazza and not Riomaggiore:** of the three towns I measured it is the only one with a real harbour and flat ground right behind it, so boats, a piazza and the first houses have room.
+- **What is made up:** the back. The real mountain goes on up to 800 metres; here it drops into the sea over a wall of rock, and a low ridge closes the valley. So it is an island. The two rocks out in the bay are left out.
+- **It lies where Capraia lies**, with Giannutri, Palmaria and Gorgona around it as always. There is room for about a third more families than on Capraia.
+- **It can really be played.** A town was played there from the first well: 52 families after 46 days, a trading ship in the harbour, a boat out to Palmaria.
+- **I chose** the three springs, the woods, the quarries, the clay, the fishing grounds and where vines and lemons grow.
+- **Each saved town knows its land.** Load a Capraia town while you are on Vernazza and the game opens again on Capraia, and the other way round.
+- The heights come from the Region of Liguria's own height map (free to use, also in a game that is sold; the Region is named in the credits).
+- **A little heavier to draw than Capraia**, because there is twice as much land: about 10% from the usual height, 20% when all of it is in view. Capraia itself costs what it did.
+- Pictures: `docs/progress/adam-feedback-2026-12-30/vernazza-1-real-and-game.jpg` and `vernazza-2-town.jpg`.
+
+## v1.569 · Sea monsters on the old chart
+- **Sea monsters on the old sea chart.** Beside each island that nobody has been to yet lies a monster. Chart the island and its monster fades away.
+- There are six, drawn as on the charts of about 1540 to 1600: a sea serpent, a whale with two spouts, a sea horse, a great octopus, a giant lobster and a sea hog.
+- Two pictures are always there, also when everything is charted: a pair of dolphins and a crowned siren with two tails. In two corners a head blows the wind.
+- Same pen, ink and paper as before, with a thin wash of colour. All of it is drawn as lines by the chart's own tool, nothing is copied.
+- Which monsters you have, where they lie and which way they look belongs to your game: they stay the same and are kept in the save. Another game has others.
+- Nothing lies under a name, a coast, a route or a ship. When a boat sails over a monster, it dives and comes up again behind it. A new route over its place sends it to another one.
+- They stand towards you when you turn the chart, as the towns do.
+- To change them: `data/sea_chart.json`, part `beasts` (size, how near to the island, how strong the ink). The drawings: `tools/seachart/beasts.py`. After a change to an island's coast run `tools/seachart/draw_chart.py`: it also works out anew where the sea is free.
+
+## v1.570 · Decorations
+- The Build menu has a new tab, Decorations, with a picture for each piece: bunting, pale bunting, a string of lights, two lamp posts, two wall lamps, a lemon and a bay in a pot, and eight kinds of tree.
+- They are free, stand at once and change no number in the game. The piece stays in the hand for the next one. R turns it, or changes the colours of bunting and pots. Ctrl+Z takes it back; the bin at the end of the row (or the Delete tool) takes one away.
+- Bunting and lights are hung with two clicks: on a wall, on a lamp post, or on open ground, where a wooden post comes by itself. They hang in a curve, and higher by themselves where they would touch heads or carts.
+- Wall lamps look for a piece of plain wall near the pointer, clear of doors, windows and shutters. Pieces on the ground follow the slope and cannot stand on a lane, before a door, on steps, or where people, mules and carts walk today. Nothing goes into the sea.
+- When a house or a wall goes or is made bigger, or a lane is drawn, the pieces there move to the nearest place that fits, or go with it.
+- At dusk they light with the town's other lamps: glowing glass and bulbs and a soft pool on the ground. Only the ten lamps nearest to you are real lights.
+- Saved with the town; a new game starts without them.
+- Numbers and words: `godot/data/decorations.json`. Rules: `scripts/decor.gd`, the tool: `scripts/decor_tool.gd`, drawing: `scripts/decor_view.gd`, the row in the menu: `scripts/decor_bar.gd`.
+- Two asset sheets for Gemini, with the text to paste, in `docs/mockups/decorations/`. They are laid by `tools/run/decor_sheets.py` from pictures of `tests/qa/decor_sheet.gd`.
+- Checks: `tests/decor_test.gd` (rules), `tests/qa/decor.gd` (in a real town), pictures: `tests/qa/decor_shots.gd`.
+
+## v1.571 · Buy from the ship what the town cannot make
+**What a town cannot make yet, it can buy (TRADE1).**
+- The trading ship now also sells lemons (2 coin), wine (3), pottery (4), oil (5), clothing (5) and furniture (9): about three times what it pays you for them. It helps a town through until its own vines bear; making it yourself pays.
+- You choose at the trading post what the ship brings. Nothing is bought by itself.
+- The trading post has a new card in pictures and numbers: when the ship calls, how full its hold will be, what that costs of the purse, and a line for each good: how much lies here, the button that sells it, and - and + to ask for it.
+- A good is either sold or asked for, never both. Buying always costs more than selling brings, so no coin can be made by sending goods round in a circle.
+- The ship brings no more than is missing: what still lies unsold in the town is left out, and once you have makers of your own it brings only what they fall short by. So the buying fades by itself and never takes their work.
+- What is bought is carried like everything else: from the quay to a store house and from there to the stall. A stall nearer than the store gets what it needs first, and when no store has room it goes straight to the stall. Furniture is fetched by the families at the store house or, when there is none in their reach, at the quay.
+- While the ship brings a good, only the families that ask for it buy it. (Before, families who had not asked for wine drank two crates of every three.)
+- You can now ask for up to 40 of a good (30 before). The hold is 40 for all goods together and the ship calls every second day, so for 29 families that want wine it is enough every other day. A large town cannot live on the ship.
+- Clay, lime and flour had a price already but could not be asked for; now they can.
+- When a family goes without: "The ship brings too little wine", or "Buy wine from the ship" where nobody could make it; a click opens the trading post. The graph says it comes from the trading ship.
+- Checks: `tests/trade_test.gd`; the late town without winemakers on the ship's wine alone, saved with crates under way: `tests/qa/trade_buy.gd`; the card with real clicks: `tests/qa/trade_card.gd`.
+
+## v1.572 · The evening of lights: people who bend, turn and sit
+**The evening of lights on the water: the people live, and the lights drift like lights** (Claude's own idea, second go)
+
+- **Whoever sets a light goes to the water and bends down for it.** In a family with a child it is the child who does it.
+- **They look about.** Each follows a light with their head. Now and then two who stand beside each other turn to each other. A child may point at its light.
+- **Nobody stands like the next one.** Some hold their hands together. A few sit: on the beach with their arms round their knees, or on the quay with their legs over the edge. At most nine in a town.
+- **The lights gather and part** in a light breeze, another one each year. They go round boats, and none drifts on to the land.
+- **Some burn out early, and one burns longest,** alone on the dark water until just before dawn.
+- It is still the same quiet evening: no message, no reward, and no rule, price or number has changed.
+- **To see it tonight:** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the evening bell at 18:24.
+- On that evening the game works 0.6 to 0.7 thousandths of a second more for each picture (measured on a test machine, not on your graphics card). On other days nothing.
+- Not yet good: whoever is still at work can walk through the people who stand there, and in the dark ends of a harbour people are hardly seen.
+
+## v1.573 · The goal box leads the way
+The box under the goal now says the next step in one short line with a picture. Click the line and the tool is in your hand, or the work is marked.
+
+- **The first steps, one at a time:** a well, a road, plots, the tick, the red hammer. Before, the box told a newcomer to use the brush, and nobody was told about the Plots tool.
+- **Afterwards: what the town lacks now,** at most two lines: "No fish stall yet", "No woodcutter family yet", "Every home is taken: draw more plots". The answer comes from the same place as the line on a house's card. The box speaks of a terrace on the hill only when nothing basic is missing.
+- **The price of homes.** While you draw or approve plots, a row in the box shows how many homes are free and what the others take, as pictures: stone 0/1, wood 0/2. The same stands over the big red hammer. After approving, the game says "4 houses approved. 1 must wait for stone and wood."
+- **Plots that no road reaches.** The hammer passes over them. The box now says so and hands you the road tool: "No road reaches these plots: draw one".
+- **Wood.** A new town starts without wood and stone. Its first 6 homes are free, and one of them must stand near woods (80 m), or nobody can cut wood. The box now warns while there is still a free home left: "No home near the woods: nobody can cut wood".
+- **If all six stand too far away,** the town is not lost, but the way out is slow: save rent for a second well near other woods (8 stone and 50 coin, about 14 days). The box says so. No price, stock or rule was changed.
+- **The food number in the first days.** "~67%" with the wave means: a part of it is only promised, from the first catch. Fish that lies in a larder now counts in the number. So it no longer falls to 0% when the town grows on its first day. The approval and all rules count as before.
+- **The brush for approving** now says when there is nothing to approve yet.
+- New checks: `tests/goal_box_test.gd` (the prices), `tests/qa/goal_box.gd` (plays a new game with real clicks and does only what the box says), `tests/qa/no_wood.gd` (a town far from the woods), `tests/qa/first_food.gd` (the food number, hour by hour), `tests/qa/goal_time.gd` (how long the looking takes). Words and numbers: `data/goal_box.json`.
+
+## v1.574 · Where the wells reach, and where a cistern goes
+- **Cottages stop at level 2, for good** (COT2, Adam: "Cottages stop at level 2 yes"). Before, that held only while their water came from a cistern: a cottage that a later well reached went on to levels 3 and 4, the town paid, and nothing was seen, because the model has two levels. Now the house's card says "A country cottage goes no higher than level 2", it is never marked ready, and builders already at work on a third level are called off and paid back.
+- **New cottages keep out of every well's reach with their front door**, not only with their middle. At the edge of the reach a cottage could count as a house by the well.
+- **With the plots in hand (drawn or approved) the ground no well reaches is grey, with thin lines through it.** It is the plots' own rule, the walk along the lanes, asked of the ground every 4 metres. The legend says how far the walk to the well is from where the pointer rests ("Walk to the well: 37 of 140"). The coloured edges along the lanes are now only for the Roads tool, so there is one language at a time.
+- **With a cistern in hand:** green with a full disc = homes can come up round it; yellow with a half disc = its homes would be too far from the market. No colour = a well reaches it, no home has room there, or something is in the way. These are the colours and discs of the fertility view.
+- **"Too far from the market" is a warning, not a ban.** No rule ever stopped such a cistern. Its homes would stand further than a family walks to the food stalls (220 by the lanes, `households.json` needs.food.reach). The words beside the building in hand say so too, also when a well reaches the spot, no lane is near, or no home has room.
+- A small legend at the left shows each look with its words.
+- It is worked out in small pieces, only while one of these tools is in hand, and kept until a lane, a well, a stall or a house changes. Aimed at 5 thousandths of a second a picture; a few single pieces take 8 to 25 (GitHub's machine, no graphics card) when the tool is first taken: `late` half a second in all over 36 pictures, `town270` nearly a second over 73. Not timed on Adam's PC.
+- Numbers and words: `data/water_line.json` "ground"; `data/cisterns.json` "worth_...". Code: `scripts/well_ground.gd` (sums), `scripts/well_ground_view.gd` and `shaders/field.gdshader` (drawing).
+- Checks: `tests/cistern_test.gd`, `tests/cottages_test.gd`; `tests/qa/well_ground.gd` in a real town (the ground against the rules, spot by spot).
+
+## v1.575 · Land ahoy!
+**Land ahoy! (AHOY1)** When one of your exploring boats comes near its island, you are told, and the news waits for you.
+
+- **When:** when the boat has 90 metres of its own course left, about three quarters of a minute before it is there at 1x. On a very short way not before it has 60 % of it behind it.
+- **What:** two strokes of a ship's bell, and at the right edge of the screen a round green button with a telescope. The words "Land ahoy!" and the name of the island stand beside it for nine seconds; later they come back while the mouse is on it.
+- **A click takes the camera there,** out of the old sea chart too, if that is showing. The button stays until it is clicked, or until the second sunrise. Once the boat is there, it says "Giannutri, charted".
+- **The line of text of before is gone** when the button has told you: nothing is said twice.
+- The button keeps clear of every box, sign and card. If one is in the way it moves down, or to the left edge; under a very big card (the dock's, Production) it waits until that is closed.
+- The bell obeys the slider and the switch "Sound of the place" in the Menu, and rings at every speed. Two islands in the same moment: two buttons, one bell.
+- It is saved with the town: a loaded game shows its button again, without the bell. A new game has none.
+- **The bell** is a real recording, given to everybody by its maker (CC0): craigsmith, "S29-12 Ship's time bells", freesound.org.
+- Numbers: `godot/data/news.json`. More good news can use the same button: a kind in that file, a white picture in `godot/ui/news/`, and one line where it happens: `News.tell("land", key, where, "second line")` (see `scripts/news.gd`).
+- No price, hour, stock or rule changes.
 
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.

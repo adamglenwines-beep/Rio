@@ -23,7 +23,7 @@ func _init() -> void:
 	# what can be traded
 	ok(TP.can_export("wine") and TP.can_export("fish") and TP.can_export("lemons"), "wine, fish and lemons can be exported")
 	ok(TP.can_import("fibre") and not TP.can_export("fibre"), "fibre can only be imported")
-	ok(not TP.can_import("wine"), "wine cannot be imported")
+	ok(not TP.can_import("fish") and TP.can_import("wine"), "wine can be imported since TRADE1, fish cannot")
 	ok(TP.stored("stone") and not TP.stored("wine"), "stone is a stored good, wine a day good")
 	# settings
 	ok(TP.toggle_export(post, "wine") and post.export.has("wine"), "export of wine switched on")
@@ -31,7 +31,7 @@ func _init() -> void:
 	ok(TP.change_import(post, "fibre", 2) == 2 * int(C.import_step), "two clicks ask for two steps of fibre")
 	ok(TP.change_import(post, "fibre", 99) == int(C.import_most), "an import is held to the most allowed")
 	ok(TP.change_import(post, "fibre", -99) == 0 and not post.import.has("fibre"), "and can be taken back to nothing")
-	ok(TP.change_import(post, "wine", 1) == 0, "a good with no buying price cannot be imported")
+	ok(TP.change_import(post, "fish", 1) == 0, "a good with no buying price cannot be imported")
 	# the days between calls
 	var every := int(C.ship.every_days)
 	var called := false
@@ -50,8 +50,8 @@ func _init() -> void:
 	TP.toggle_export(post, "stone")
 	var r: Dictionary = TP.visit(book)
 	ok(int(r.sold.get("wine", 0)) == 6 and int(post.waiting.wine) == 0, "the ship buys the wine that waited")
-	ok(int(r.sold.get("stone", 0)) == 20 - int(C.keep.stone) and int(book.stock.stone) == int(C.keep.stone), "it buys stone down to what the town keeps")
-	ok(int(r.earned) == int(floor(6 * float(C.goods.wine.sell) + (20 - int(C.keep.stone)) * float(C.goods.stone.sell) + 0.0001)), "the coin earned is units times price, in whole coin (K1: a price may be part of a coin)")
+	ok(int(r.sold.get("stone", 0)) == 20 - TradePost.keeps("stone") and int(book.stock.stone) == TradePost.keeps("stone"), "it buys stone down to what the town keeps")
+	ok(int(r.earned) == int(floor(6 * float(C.goods.wine.sell) + (20 - TradePost.keeps("stone")) * float(C.goods.stone.sell) + 0.0001)), "the coin earned is units times price, in whole coin (K1: a price may be part of a coin)")
 	ok(int(book.purse) == int(r.earned), "the coin goes into that town's purse")
 	ok(int(post.days) == 0, "the count of days starts again")
 	# a visit: buys while the purse lasts

@@ -137,6 +137,17 @@ uniform vec4 soil_half = vec4(0.95, 0.72, 0.08, 0.5);
 uniform vec4 soil_none = vec4(0.80, 0.14, 0.08, 0.42);
 uniform float soil_dim = 0.92;
 uniform vec3 soil_sign = vec3(14.0, 1.5, 0.75);       // the discs on the ground: every so many metres, so big, so strong
+// COT2: how far the wells reach, and where a cistern does some good (scripts/well_ground_view.gd). well_map = the land from above: red = the walk to a well, green = to the food stalls (above a half: too far), blue = a cistern can stand there
+uniform float well_on = 0.0;
+uniform float well_what = 0.0;                         // 0 = grey with lines where no well reaches, 1 = where a cistern goes
+uniform sampler2D well_map : filter_linear, repeat_disable, hint_default_white;
+uniform vec4 well_box = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec4 well_dry = vec4(0.46, 0.47, 0.50, 0.62);
+uniform float well_dim = 0.72;
+uniform vec3 well_line = vec3(3.2, 0.32, 0.55);       // the lines: metres apart, metres wide, how strong
+uniform vec3 well_sign = vec3(13.0, 1.4, 0.75);       // the discs, as soil_sign
+uniform vec4 well_good = vec4(0.20, 0.62, 0.16, 0.5);
+uniform vec4 well_far = vec4(0.95, 0.72, 0.08, 0.5);
 uniform vec3 bare_earth = vec3(0.29, 0.215, 0.135);
 varying vec3 wn;
 varying vec3 wp;
@@ -180,6 +191,26 @@ void vertex() {
 
 // Which of two kinds of ground shows: `w` is how much the second is wanted (0 to 1), ha and hb
 // their heights at this spot.
+// O13, COT2: the discs on the ground, one every so many metres: from the middle of the nearest one to here ...
+vec2 sign_at(vec2 p, float every) {
+	vec2 g = p / every;
+	g.x += 0.5 * mod(floor(g.y), 2.0);
+	return (fract(g) - 0.5) * every;
+}
+
+// ... and how much of it is here: 2 = full, 1 = half, 0 = a cross. metres = the ground under one point of the screen
+float sign_of(vec2 q, int what, float metres, vec3 look) {
+	vec2 u = q / look.y;
+	float r = length(u);
+	float e = max(metres / look.y, 1e-4);
+	float inside = 1.0 - smoothstep(1.0 - e, 1.0 + e, r);
+	float ring = inside * smoothstep(0.80 - e, 0.80 + e, r);
+	float halfed = max(ring, inside * smoothstep(-e, e, -u.x));
+	float arm = min(abs(u.x + u.y), abs(u.x - u.y)) * 0.707;
+	float cross_ = inside * (1.0 - smoothstep(0.17 - e, 0.17 + e, arm));
+	return (what == 2 ? inside : what == 1 ? halfed : cross_) * look.z * (1.0 - smoothstep(0.35, 0.9, e));
+}
+
 float height_mix(float w, float ha, float hb) {
 	float a = ha * blend_height + (1.0 - w);
 	float b = hb * blend_height + w;
@@ -461,6 +492,29 @@ void fragment() {
 	n = normalize(n + vec3(nm.x, 0.0, -nm.y) * bw + rock_bend * rock_w);
 	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	vec3 lines_glow = vec3(0.0);
+	if (well_on > 0.0 && wp.y > 0.6) {
+		vec2 at = (wp.xz - well_box.xy) / well_box.zw;
+		vec3 v = at == clamp(at, vec2(0.0), vec2(1.0)) ? textureLod(well_map, at, 0.0).rgb : vec3(1.0, 1.0, 0.0);
+		float lit = dot(c, vec3(0.3, 0.6, 0.1));
+		if (well_what < 0.5) {
+			float out_ = smoothstep(0.495, 0.51, v.r) * well_on;
+			c = mix(c * mix(1.0, well_dim, out_), well_dry.rgb * (0.25 + 1.6 * lit), well_dry.a * out_);
+			float across = (wp.x + wp.z) * 0.7071 / well_line.x;
+			float px = max(fwidth(across), 1e-5);
+			float half_ = well_line.y * 0.5 / well_line.x;
+			float ln = 1.0 - smoothstep(half_ - px * 0.5, half_ + px * 0.5, abs(fract(across) - 0.5));
+			c = mix(c, vec3(0.05, 0.05, 0.06), ln * well_line.z * out_ * smoothstep(0.55, 0.25, px));
+		} else {
+			float may = smoothstep(0.45, 0.55, v.b) * smoothstep(0.495, 0.51, v.r) * well_on;
+			float far_ = smoothstep(0.495, 0.51, v.g);
+			vec4 col = mix(well_good, well_far, far_);
+			c = mix(c, col.rgb * (0.35 + 1.9 * lit), col.a * may);
+			lines_glow = col.rgb * col.a * 0.05 * may;
+			vec2 q = sign_at(wp.xz, well_sign.x);
+			vec3 w = textureLod(well_map, (wp.xz - q - well_box.xy) / well_box.zw, 0.0).rgb;
+			c = mix(c, vec3(0.95, 0.92, 0.82), sign_of(q, w.g > 0.5 ? 1 : 2, length(fwidth(wp.xz)), well_sign) * step(0.5, w.b) * step(0.5, w.r) * may);
+		}
+	}
 	if (soil_on > 0.0 && wp.y > 0.6) {
 		vec2 at = (wp.xz - soil_box.xy) / soil_box.zw;
 		float v = dot(textureLod(soil_map, at, 0.0), soil_crop);
@@ -470,22 +524,11 @@ void fragment() {
 		c = mix(c * mix(1.0, soil_dim, soil_on), col.rgb * (0.35 + 1.9 * lit), col.a * soil_on);
 		lines_glow = col.rgb * col.a * 0.05 * soil_on;
 		// the discs: full, half or a cross, by the ground in their middle
-		vec2 g = wp.xz / soil_sign.x;
-		g.x += 0.5 * mod(floor(g.y), 2.0);
-		vec2 q = (fract(g) - 0.5) * soil_sign.x;
+		vec2 q = sign_at(wp.xz, soil_sign.x);
 		vec2 mid = wp.xz - q;
 		float w = dot(textureLod(soil_map, (mid - soil_box.xy) / soil_box.zw, 0.0), soil_crop);
 		w = mix(w, step(0.5, w), soil_crop.a);
-		vec2 u = q / soil_sign.y;
-		float r = length(u);
-		float e = max(length(fwidth(wp.xz)) / soil_sign.y, 1e-4);
-		float inside = 1.0 - smoothstep(1.0 - e, 1.0 + e, r);
-		float ring = inside * smoothstep(0.80 - e, 0.80 + e, r);
-		float halfed = max(ring, inside * smoothstep(-e, e, -u.x));
-		float arm = min(abs(u.x + u.y), abs(u.x - u.y)) * 0.707;
-		float cross_ = inside * (1.0 - smoothstep(0.17 - e, 0.17 + e, arm));
-		float sign_ = w >= 0.75 ? inside : w >= 0.25 ? halfed : cross_;
-		sign_ *= soil_sign.z * soil_on * (1.0 - smoothstep(0.35, 0.9, e));
+		float sign_ = sign_of(q, w >= 0.75 ? 2 : w >= 0.25 ? 1 : 0, length(fwidth(wp.xz)), soil_sign) * soil_on;
 		c = mix(c, vec3(0.95, 0.92, 0.82), sign_);
 	}
 	if (lines_on > 0.0 && wp.y > 0.6) {

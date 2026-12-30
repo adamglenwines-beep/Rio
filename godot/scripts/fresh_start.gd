@@ -76,6 +76,9 @@ var _courses := []                # K2: courses of boats that have landed (the f
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/fresh_start.json"))
+		var other := "res://data/fresh_start_%s.json" % Lands.home  # CT1: another land has its own plan
+		if Lands.other() and FileAccess.file_exists(other):
+			cfg.merge(JSON.parse_string(FileAccess.get_file_as_string(other)), true)
 
 
 ## C1: a flag of a list that is among the game's flags ("" = none; "--shots" is also "--shots=<folder>").
@@ -526,6 +529,9 @@ func _do(s: Dictionary) -> String:
 			if lv_stone > 0:
 				cargo["stone"] = int(cargo.get("stone", 0)) + lv_stone
 				_say("levelling the new piazza will take %d stone: the boat carries it too" % lv_stone)
+			for g in Founding.store():                              # START1: and the new town's first store
+				if int(Founding.store()[g]) > 0:
+					cargo[g] = int(cargo.get(g, 0)) + int(Founding.store()[g])
 			var need := Voyages.coin_needed(cargo) + int(s.get("purse_left", 0))   # (UI6: a new town's well costs nothing)
 			if int(b.purse) < need:
 				return "waiting for %d coin in %s to load the boat (purse %d)" % [need, str(b.name), int(b.purse)]
@@ -1326,7 +1332,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		var gozzo_only: bool = Routes.no_dock_end(0, 1, "gozzo", {0: 0}) < 0 and Routes.no_dock_end(0, 1, "tartana", {0: 0}) == 1 and Routes.no_dock_end(0, 1, "leudo", {0: 0}) == 1   # A3 (v1.185)
 		var dh_ok: bool = lv0 >= 2 and float(tf.hours) < float(tb.hours) and (bool(tbeach.can) and gozzo_only if Routes.beach_rule() else true)
 		print("Fresh start: the dockhouse speeds loading; stone can be landed on a beach, by gozzo only: %s" % ("yes" if dh_ok else "NO"))
-		ok = ok and dh_ok
+		ok = ok and (dh_ok or cfg.get("short", false))           # (CT1: a short plan builds no dockhouse and has one town's stone)
 	if Origins.luxury_on():                                    # X2: Portoro for the Borgo's fountain and the grand church
 		var x2_tid := int(Towns.ids()[0])
 		var x2_miss := str(Towns.level_missing(5, {"portoro": Origins.luxury_held(Towns.book(x2_tid))}, {}))
@@ -1377,7 +1383,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 		print("Fresh start: placed buildings that took stone: %s" % (", ".join(boat_words) if not boat_words.is_empty() else "none"))
 		var far_town: bool = towns.size() < 2 or Origins.heap(Towns.book(int(towns[1]))).keys().any(func(k): return str(k) != str(Towns.book(int(towns[1])).get("stone_origin", "")))
 		print("Fresh start: stone from another island reached the second town by boat: %s; kinds seen in the game: %s" % ["yes" if far_town else "NO", ", ".join(seen.keys())])
-		ok = ok and far_town and seen.size() >= 2
+		ok = ok and far_town and (seen.size() >= 2 or cfg.get("short", false))
 	for r in Routes.list:
 		if int(r.get("short", 0)) > 0:
 			print("Fresh start: on the last day the route of %s to %s left %d behind for want of carriers" % [str(r.good), str(Towns.book(int(r.to)).name), int(r.short)])
