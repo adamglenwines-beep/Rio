@@ -15,7 +15,7 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
+**Another land.** **Menu**, then under **New game on** one of **Capraia**, **Vernazza**, **Manarola**, **Riomaggiore**: the last three have the real ground of those towns. The one with a frame is where you are now. The game closes and opens again by itself. Each saved town opens on its own land.
 
 ### Without Godot: the program
 
@@ -140,7 +140,6 @@ Do not change or commit anything while it says Detached HEAD: it would be lost. 
 - **The game hangs.** Wait a minute. Then press **F8** in Godot, or **Ctrl+Shift+Esc**, click the game, **End task**. Start again and load the Autosave: you lose one day of the town at most.
 - **It broke after an update.** Go back one version (part 3).
 - **It is slow.** **Menu**, **Graphics**, **Medium** or **Low**.
-- **It is not smooth.** **Menu**, **Graphics**, **Counter**, **On**. In the corner stands, for example, `24 a second · slowest 5%: 18`. The second number is the one you feel. It is good when it is at least four fifths of the first. When you close the game, the newest file in `freeze_logs` (part 6) ends with a line `SUM`: how smooth that evening was, and what made it stop. Give that file to whoever helps you.
 
 ## 5. Starting a new Claude, or another helper
 

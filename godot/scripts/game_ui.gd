@@ -288,13 +288,25 @@ func _top_bar() -> void:
 	add_child(menu)
 	var mb := VBoxContainer.new()
 	menu.add_child(mb)
-	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
-		menu.visible = false
-		ask_new_game()).name = "NewGame"
-	for L in Lands.others():                                 # CT1: the same on another land
-		_button(mb, str(L[1]), str(L[2]), func():
+	var lands := Lands.all()
+	var nl := style_label(Label.new(), "quiet")              # CT2: a new game: one button for each land, in a row; the frame is on the land the game stands on now
+	nl.text = str(Lands.cfg.words)
+	nl.name = "NewGameWords"
+	mb.add_child(nl)
+	var ng := GridContainer.new()
+	ng.name = "NewGames"
+	ng.columns = 4
+	mb.add_child(ng)
+	for L in lands:
+		var nb := _button(ng, str(L[1]), str(L[2]), func():
 			menu.visible = false
-			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
+			if bool(L[3]):
+				ask_new_game()
+			else:                                                # CT1: the same on another land
+				_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0]))))
+		nb.name = "NewGame" if bool(L[3]) else "NewGame_" + str(L[0])
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		style_button(nb, bool(L[3]))
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false

@@ -542,7 +542,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return service_keep(kind, spot, more, turn)
 		return service_shape({"kind": kind, "at": spot, "face": face, "turn": turn}, more)
 	if (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
-		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
+		return UnknownSea.no()
 	var on_deck := {}
 	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
 		on_deck = dockhouse_spot(clicked, level)
