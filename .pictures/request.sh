@@ -1,7 +1,6 @@
 AT='/home/user/wt/tuna1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-tuna1'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/tuna1b-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-tuna1b'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.sh')
+export QUIET='900'
