@@ -142,6 +142,7 @@ Newest at the bottom. Write "not recorded" for anything that was not measured. N
 | none | **v1.592** What is coming, beside the clock (COMING1) | 30 Dec | 30 Dec | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | no | not recorded | A row that only reads the rules can be made apart and joined in three lines. |
 | none | **v1.593** Rings only when they are wanted (RINGS1) | 30 Dec | 30 Dec | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | no | not recorded | What is always shown is soon not seen: ask what the tool in hand needs. |
 | none | **v1.594** A neighbour town across the water (NEIGH1) | 30 Dec | 30 Dec | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | no | not recorded | A town to look at needs a switch before it needs a number. |
+| [picture](../../docs/progress/adam-feedback-2026-12-30/mirror1-morning.jpg) | **v1.595** The harbour mirrors (MIRROR1) | 30 Dec | 30 Dec | Opus 5.6, high | 3 | not recorded | no | not recorded | A mirror needs only what is already in the picture, and nothing at all from the height he usually plays at. |
 
 **Beside the first audit (25 Dec 2026).** v1.459 to v1.464 took 45.7 units together, 23.2 of them for v1.464. Reading a long conversation again at full price after a wait was 3.4 of its 23.2 units (15%); in the first audit it was about 40% (V3). So the rule "never wait longer than 4½ minutes" works. What is left to win: v1.464's helpers grew to about 365,000 tokens, over the 250,000 of the rule.
 

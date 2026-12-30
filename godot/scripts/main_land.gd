@@ -1148,9 +1148,26 @@ func _shore_bake() -> void:
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
 		if valley_sea:
 			valley_sea.set_shore(r.img, r.rect)
+		if PlotField.land == "island":
+			_mirror_begin(r)                                   # MIRROR1
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
 	_shore_switch()
+
+
+## MIRROR1: calm water near land mirrors what stands beside it (sea_mirror.gd). r: the shore map.
+func _mirror_begin(r: Dictionary) -> void:
+	var was := get_node_or_null("SeaMirror")
+	if was != null:
+		remove_child(was)
+		was.queue_free()
+	if not Quality.can():
+		return
+	var M := SeaMirror.numbers()
+	var mirror := SeaMirror.new()
+	mirror.setup(valley_water, SeaMirror.squares(Island.isles, r.img, (valley_water.get_shader_parameter("depth_tex") as Texture2D).get_image(), r.rect,
+			func(p: Vector2) -> Vector2: return Island.to_map(p, 1), float(M.tile), float(M.land[1])))
+	add_child(mirror)
 
 
 var sea_due := LightSet.SEA            # LIGHT3: how strong and how bright the sea's own colours are at this hour (main.gd _apply_time)

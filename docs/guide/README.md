@@ -97,6 +97,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How many tuna a tartana brings** while the tuna run | `trades.json` | `"weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}}` | Season, week, tuna a day for each tartana. In all other weeks it is 5 | 6 to 30 |
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
+| **How strongly calm water mirrors the town** when you look low over it | `sea_mirror.json` | `"strength": 1.0,` | Up: more like a mirror. 1 is what real water does | 0.7 to 1.6 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
@@ -107,7 +108,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 236 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 237 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.

@@ -3678,7 +3678,7 @@ godot/scripts/fresh_plots.gd:475 func _near(spots: Array) -> String
 ```
 
 ## godot/scripts/fresh_start.gd
-82.2 KB, 1482 lines. K1 (depth run): the fresh-start game. A scripted player that starts a new game and plays
+82.4 KB, 1484 lines. K1 (depth run): the fresh-start game. A scripted player that starts a new game and plays
 ```
 godot/scripts/fresh_start.gd:77 static func ready() -> void
 godot/scripts/fresh_start.gd:86 static func _one_of(flags: Array, args: Array) -> String
@@ -3701,26 +3701,26 @@ godot/scripts/fresh_start.gd:258 func _brush_lane(lane: Array, side: float, step
 godot/scripts/fresh_start.gd:276 func _want_boat(tid: int, kind: String) -> String
 godot/scripts/fresh_start.gd:296 func _terrace(s: Dictionary, tid: int) -> String
 godot/scripts/fresh_start.gd:342 func _do(s: Dictionary) -> String
-godot/scripts/fresh_start.gd:655 func _store_room(tid: int, S: Dictionary) -> void
-godot/scripts/fresh_start.gd:682 func _reflex() -> void
-godot/scripts/fresh_start.gd:798 func _waited(tid: int) -> int
-godot/scripts/fresh_start.gd:803 func _look_at_carriers() -> void
-godot/scripts/fresh_start.gd:858 func _carry_line(tid: int) -> String
-godot/scripts/fresh_start.gd:886 func _staff_wanted(tid: int) -> int
-godot/scripts/fresh_start.gd:892 func _stall_for(tid: int, trade: String) -> bool
-godot/scripts/fresh_start.gd:906 func _keep_back(plan: Array) -> void
-godot/scripts/fresh_start.gd:923 func _try_number(what: String) -> void
-godot/scripts/fresh_start.gd:936 func _approve_but(tid: int) -> int
-godot/scripts/fresh_start.gd:951 func _coin_words(home: int) -> void
-godot/scripts/fresh_start.gd:977 func _food_day() -> void
-godot/scripts/fresh_start.gd:993 func _ahead(plan: Array) -> void
-godot/scripts/fresh_start.gd:1013 func _record() -> void
-godot/scripts/fresh_start.gd:1060 func run(f: PlotField, days_most := -1) -> bool
-godot/scripts/fresh_start.gd:1193 func _over() -> void
-godot/scripts/fresh_start.gd:1201 func _broke() -> bool
-godot/scripts/fresh_start.gd:1209 func _drawn_words() -> void
-godot/scripts/fresh_start.gd:1213 func _report(ms: int, plan_done: bool) -> bool
-godot/scripts/fresh_start.gd:1478 func _all_days(tid: int, good: String, why: String) -> int
+godot/scripts/fresh_start.gd:657 func _store_room(tid: int, S: Dictionary) -> void
+godot/scripts/fresh_start.gd:684 func _reflex() -> void
+godot/scripts/fresh_start.gd:800 func _waited(tid: int) -> int
+godot/scripts/fresh_start.gd:805 func _look_at_carriers() -> void
+godot/scripts/fresh_start.gd:860 func _carry_line(tid: int) -> String
+godot/scripts/fresh_start.gd:888 func _staff_wanted(tid: int) -> int
+godot/scripts/fresh_start.gd:894 func _stall_for(tid: int, trade: String) -> bool
+godot/scripts/fresh_start.gd:908 func _keep_back(plan: Array) -> void
+godot/scripts/fresh_start.gd:925 func _try_number(what: String) -> void
+godot/scripts/fresh_start.gd:938 func _approve_but(tid: int) -> int
+godot/scripts/fresh_start.gd:953 func _coin_words(home: int) -> void
+godot/scripts/fresh_start.gd:979 func _food_day() -> void
+godot/scripts/fresh_start.gd:995 func _ahead(plan: Array) -> void
+godot/scripts/fresh_start.gd:1015 func _record() -> void
+godot/scripts/fresh_start.gd:1062 func run(f: PlotField, days_most := -1) -> bool
+godot/scripts/fresh_start.gd:1195 func _over() -> void
+godot/scripts/fresh_start.gd:1203 func _broke() -> bool
+godot/scripts/fresh_start.gd:1211 func _drawn_words() -> void
+godot/scripts/fresh_start.gd:1215 func _report(ms: int, plan_done: bool) -> bool
+godot/scripts/fresh_start.gd:1480 func _all_days(tid: int, good: String, why: String) -> int
 ```
 
 ## godot/scripts/function_menu.gd
@@ -5511,7 +5511,7 @@ godot/scripts/main.gd:1496 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
-86.0 KB, 1804 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
+86.7 KB, 1821 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
 ```
 godot/scripts/main_land.gd:60 func _valley_ground(mat: Material) -> void
 godot/scripts/main_land.gd:147 func _island_ground(mat: Material) -> void
@@ -5536,23 +5536,24 @@ godot/scripts/main_land.gd:971 func terrace_icons() -> void
 godot/scripts/main_land.gd:997 func map_icon_under(pos: Vector2) -> String
 godot/scripts/main_land.gd:1016 func _water_numbers(m: ShaderMaterial) -> void
 godot/scripts/main_land.gd:1095 func _shore_bake() -> void
-godot/scripts/main_land.gd:1161 func _sea_light() -> void
-godot/scripts/main_land.gd:1176 func _floor_light() -> void
-godot/scripts/main_land.gd:1226 func _depth_bake(w: int, h: int) -> ImageTexture
-godot/scripts/main_land.gd:1262 func _hill_switched() -> void
-godot/scripts/main_land.gd:1273 func _stone_switched(what: String) -> void
-godot/scripts/main_land.gd:1355 func _shore_switch() -> void
-godot/scripts/main_land.gd:1387 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
-godot/scripts/main_land.gd:1425 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
-godot/scripts/main_land.gd:1522 static func _over_strips(bands: Array, lean: float) -> Array
-godot/scripts/main_land.gd:1539 func _hill_normal(g: Array, x: float, z: float) -> Vector3
-godot/scripts/main_land.gd:1554 func _clip_k(poly: Array, level: float, side: float) -> Array
-godot/scripts/main_land.gd:1571 func _vine_look() -> void
-godot/scripts/main_land.gd:1584 func _rock_look() -> void
-godot/scripts/main_land.gd:1634 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
-godot/scripts/main_land.gd:1736 func _crag_slope(p: Vector2) -> Vector3
-godot/scripts/main_land.gd:1747 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
-godot/scripts/main_land.gd:1763 func _valley_boulders() -> void
+godot/scripts/main_land.gd:1159 func _mirror_begin(r: Dictionary) -> void
+godot/scripts/main_land.gd:1178 func _sea_light() -> void
+godot/scripts/main_land.gd:1193 func _floor_light() -> void
+godot/scripts/main_land.gd:1243 func _depth_bake(w: int, h: int) -> ImageTexture
+godot/scripts/main_land.gd:1279 func _hill_switched() -> void
+godot/scripts/main_land.gd:1290 func _stone_switched(what: String) -> void
+godot/scripts/main_land.gd:1372 func _shore_switch() -> void
+godot/scripts/main_land.gd:1404 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
+godot/scripts/main_land.gd:1442 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
+godot/scripts/main_land.gd:1539 static func _over_strips(bands: Array, lean: float) -> Array
+godot/scripts/main_land.gd:1556 func _hill_normal(g: Array, x: float, z: float) -> Vector3
+godot/scripts/main_land.gd:1571 func _clip_k(poly: Array, level: float, side: float) -> Array
+godot/scripts/main_land.gd:1588 func _vine_look() -> void
+godot/scripts/main_land.gd:1601 func _rock_look() -> void
+godot/scripts/main_land.gd:1651 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
+godot/scripts/main_land.gd:1753 func _crag_slope(p: Vector2) -> Vector3
+godot/scripts/main_land.gd:1764 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
+godot/scripts/main_land.gd:1780 func _valley_boulders() -> void
 ```
 
 ## godot/scripts/map_layers.gd
@@ -5836,24 +5837,25 @@ godot/scripts/music.gd:119 func _loudness() -> void
 ```
 
 ## godot/scripts/neighbour_town.gd
-10.7 KB, 298 lines. NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it, nobody lives there, it
+10.9 KB, 304 lines. NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it, nobody lives there, it
 ```
 godot/scripts/neighbour_town.gd:28 static func ready() -> void
 godot/scripts/neighbour_town.gd:34 static func can_be() -> bool
 godot/scripts/neighbour_town.gd:41 static func on() -> bool
 godot/scripts/neighbour_town.gd:46 static func switched(main: Node3D) -> void
-godot/scripts/neighbour_town.gd:54 static func at() -> Vector2
-godot/scripts/neighbour_town.gd:60 static func floor_at(x: float, z: float) -> float
-godot/scripts/neighbour_town.gd:66 static func start(main: Node3D) -> void
-godot/scripts/neighbour_town.gd:78 func _piece(T: Dictionary, what: String, parent: Node3D, shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) -> MeshInstance3D
-godot/scripts/neighbour_town.gd:93 func _paint(key: String, T: Dictionary) -> Material
-godot/scripts/neighbour_town.gd:134 func _range(n: GeometryInstance3D, from: float, to: float) -> void
-godot/scripts/neighbour_town.gd:139 func _build() -> void
-godot/scripts/neighbour_town.gd:177 func _trees() -> void
-godot/scripts/neighbour_town.gd:195 func _lamps(bulbs: PackedVector3Array) -> void
-godot/scripts/neighbour_town.gd:228 func _light(p: Vector3, reach: float, how: float) -> void
-godot/scripts/neighbour_town.gd:247 func _moor(live: bool) -> void
-godot/scripts/neighbour_town.gd:266 func _process(_d: float) -> void
+godot/scripts/neighbour_town.gd:55 static func at() -> Vector2
+godot/scripts/neighbour_town.gd:61 static func floor_at(x: float, z: float) -> float
+godot/scripts/neighbour_town.gd:67 static func start(main: Node3D) -> void
+godot/scripts/neighbour_town.gd:79 func _piece(T: Dictionary, what: String, parent: Node3D, shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) -> MeshInstance3D
+godot/scripts/neighbour_town.gd:94 func _paint(key: String, T: Dictionary) -> Material
+godot/scripts/neighbour_town.gd:135 func _range(n: GeometryInstance3D, from: float, to: float) -> void
+godot/scripts/neighbour_town.gd:140 func _build() -> void
+godot/scripts/neighbour_town.gd:178 func _trees() -> void
+godot/scripts/neighbour_town.gd:196 func _lamps(bulbs: PackedVector3Array) -> void
+godot/scripts/neighbour_town.gd:229 func _light(p: Vector3, reach: float, how: float) -> void
+godot/scripts/neighbour_town.gd:248 func _moor(live: bool) -> void
+godot/scripts/neighbour_town.gd:267 func _exit_tree() -> void
+godot/scripts/neighbour_town.gd:272 func _process(_d: float) -> void
 ```
 
 ## godot/scripts/net_show.gd
@@ -8161,6 +8163,17 @@ godot/scripts/sea_mend.gd:21 static func open_water() -> bool
 godot/scripts/sea_mend.gd:27 static func words() -> Array
 godot/scripts/sea_mend.gd:48 static func shader() -> Shader
 godot/scripts/sea_mend.gd:61 static func numbers(m: ShaderMaterial, water: Dictionary) -> void
+```
+
+## godot/scripts/sea_mirror.gd
+5.3 KB, 123 lines. MIRROR1 (30 Dec 2026): calm water near land mirrors houses, boats, piers and lit windows. A thin sheet over the sea, in squares, only where there is water near land
+```
+godot/scripts/sea_mirror.gd:18 static func numbers() -> Dictionary
+godot/scripts/sea_mirror.gd:25 static func share(down: float) -> float
+godot/scripts/sea_mirror.gd:31 static func squares(isles: Array, shore: Image, heights: Image, rect: Vector4, to_map: Callable, wide: float, land: float) -> PackedVector2Array
+godot/scripts/sea_mirror.gd:57 func setup(water: ShaderMaterial, spots: PackedVector2Array) -> void
+godot/scripts/sea_mirror.gd:93 func take() -> void
+godot/scripts/sea_mirror.gd:98 func _process(_delta: float) -> void
 ```
 
 ## godot/scripts/sea_rocks.gd
