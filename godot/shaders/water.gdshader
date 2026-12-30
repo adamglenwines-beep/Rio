@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, 64;             // MIRROR1: a mark where the sea is seen, for the mirror that is laid over it (sea_mirror.gdshader)
 // The sea: rolling waves, turquoise by the land and deeper blue further out, ripples that catch the sun.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -16,7 +17,6 @@ uniform sampler2D shore_tex : repeat_disable, filter_linear;
 #include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/first_pass.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
-#include "res://shaders/sea_fog.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
 uniform float deep_at = 46.0;
 uniform vec3 lagoon_colour : source_color = vec3(0.30, 0.66, 0.62);
@@ -621,9 +621,6 @@ void fragment() {
 	vec2 slant_y = dFdy(wpos.xz);
 	float slant = -0.5 * far_crisp * abs(log2(max(dot(slant_x, slant_x), 1e-9) / max(dot(slant_y, slant_y), 1e-9)));
 	if (rest.y < clip_z) {
-		discard;
-	}
-	if (fog_on > 0.5 && fog_all(wpos.xz)) {       // FOG1: the cover over the unknown sea hides it wholly here
 		discard;
 	}
 	for (uint left = boats_near; left != 0u; left &= left - 1u) {
