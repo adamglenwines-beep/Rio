@@ -152,6 +152,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The map of light, first switch-on (v1.597):** Test tools, Look, "Map of light". The button counts; go on playing for about three minutes until the new light fades in.
 - **Riomaggiore and Manarola (v1.598):** Menu, New game on.
 - **The new game screen (v1.599):** it stands there when you open the game. Pick a land and Calm, Normal or Hard; "Change" shows the store and the wells.
+- **Vegetable gardens (v1.600):** fill a gap with a vegetable plot near a home, then click it: its crates and who tends it. Put a lemon stall in reach, and what is left over is sold there.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -324,6 +325,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **CT2:** Manarola got room for three boats, Riomaggiore for two, because the real cove of Manarola is wider; about 15 m of the tip of its headland is cut off; the back is made up: steep faces with ledges. Springs, woods, stone, clay and fields: `godot/data/islands/`.
 - **START1:** the screen comes every time the game opens, always set to Normal, and the clock stands still under it. Calm has 16 stone and 24 wood, Normal 8 and 12, Hard 4 and 6, in the first town only. All three keep wells on springs; "Anywhere" asks for dry ground, no more than 6 m of fall, 30 m from another well. Numbers: `data/game_start.json`.
 - **START1, your word of 30 Dec:** in the scripted game the rule about coin lying about too long counts for Normal only. Calm, Hard and "My own" are still played to the end, and the days are said.
+- **VEG1:** a crate each sunrise for every 60 m², two at most, half in winter; a filled gap is tended by the nearest home within 60 m, one garden to a home. The lemon stall sells them, so no new building is needed. Numbers: `godot/data/gardens.json` (`"on": false` = for the looks only, as before).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -507,6 +509,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT2, the first switch-on (v1.597):** not timed on your PC. One stop, just when the light is given out, is left; its cause was not found. The variant on `claude/parked-light2-threads` is untouched.
 - **CT2:** Riomaggiore's first valley is full with 15 houses and 27 families in the scripted town, and had no room for the osteria; nobody has played a long game on either land; not timed on his card.
 - **START1:** the scripted game now passes on all three cards, and on Calm and Hard the coin rule would have been kept as well: over 300 coin on 6 days (Calm) and 5 (Hard), 12 allowed for Normal; before the newer jobs it was 13 and 38. The three feel alike until FAIR1. Behind the first screen the island is dark, because the game begins at 6 in the morning.
+- **VEG1:** fish stays the backbone: with every gap filled, vegetables were 4 to 7% of the food eaten in two large towns. Pesto waits for the goats' cheese (GOAT1). Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -674,6 +677,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.597 | LIGHT2 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.598 | CT2 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.599 | START1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
+| v1.600 | VEG1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

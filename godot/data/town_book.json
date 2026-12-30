@@ -85,7 +85,7 @@
   "family": "one family", "families": "{n} families", "boat": "one boat", "boats": "{n} boats"
  },
  "goods_about": "Goods whose first making gets a line (the records' names: scripts/records.gd), and how the book calls them. Not fish (the first boat has its own line), nor stone, wood and firewood.",
- "goods": {"lemons": "lemons", "wine": "wine", "oil": "oil", "bread": "focaccia", "anchovies": "anchovies", "tuna": "tuna", "shellfish": "shellfish", "salted_fish": "salt fish", "fibre": "cloth", "clothing": "clothes", "furniture": "furniture", "pottery": "pottery", "salt": "salt", "lime": "lime", "tiles": "roof tiles"},
+ "goods": {"lemons": "lemons", "vegetables": "vegetables", "wine": "wine", "oil": "oil", "bread": "focaccia", "anchovies": "anchovies", "tuna": "tuna", "shellfish": "shellfish", "salted_fish": "salt fish", "fibre": "cloth", "clothing": "clothes", "furniture": "furniture", "pottery": "pottery", "salt": "salt", "lime": "lime", "tiles": "roof tiles"},
  "catch_about": "BOOK2: only the very first good a town makes for itself gets a line of its own; the others are told together at the year's end. These are fish, so they are never that first one.",
  "catch": ["anchovies", "tuna"],
  "churches": {"shrine": "shrine", "chapel": "chapel", "church_rustic": "rustic church", "church": "church"},

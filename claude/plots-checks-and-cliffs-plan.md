@@ -461,7 +461,7 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
   - **What is lost:** the boat and what is in her. **The crew always comes home,** a day later. The trading ship never sinks.
   - **The wreck stays** where she struck (DECO1's wrecks), and the day stands in the town's book. One picture in the news, with the way there.
   - *Done when* some hundred rough days played by script give those shares, on a rough day no boat leaves port that he did not send, everybody comes home, and Normal plays as without this job.
-- [ ] **VEG1 · go, after YARD1 is out · Vegetables and basil that people eat.** "Oh where did we get up to with vege plots and herb gardens. Basil surely is an essential ingredient". Today every vegetable and herb is for looks only.
+- [x] v1.600 **VEG1 · go, after YARD1 is out · Vegetables and basil that people eat.** "Oh where did we get up to with vege plots and herb gardens. Basil surely is an essential ingredient". Today every vegetable and herb is for looks only.
   - **His choice, 30 Dec: "All vegetable plots"** count: the garden of YARD1's cottage and the vegetable plots of "Fill a gap", those that stand already too.
   - **One new food, vegetables:** one more kind beside fish, bread and lemons (`time.json` `foods`, `own_food.gd`), so it helps a home to two and three kinds of food. A crate feeds a family for a sunrise, as a fish does. Sold at the lemon stall and the market stall, no new stall (pick).
   - **Who tends it:** the cottage's family; a filled gap: the nearest home, beside its own trade, at most one garden a home (picks). With nobody there is no harvest, and the card says so.

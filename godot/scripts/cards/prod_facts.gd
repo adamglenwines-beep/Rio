@@ -286,9 +286,13 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 			return wait
 		if float(R.made) > 0.0:                                      # (a works makes it, or it comes by boat: how much more would do is not known)
 			return {}
+		if key == Gardens.good():
+			return {"words": Gardens.words("more"), "pic": key, "sub": "", "at": null, "n": 0, "why": "garden"}
 		if trade == "":
 			return {"words": str(M.bring.words), "pic": "tartana", "sub": "", "at": null, "n": 0, "why": "bring"}
 		return {"words": one_more(str(M.nobody.words), job_of(trade)) if Trades.cfg.trades.has(trade) else one_more(str(M.nobody.works), trade.replace("_", " ")), "pic": maker_pic(key), "sub": "", "at": null, "n": 0, "why": "nobody"}
+	if key == Gardens.good():                                    # VEG1: no trade makes it, but the filled gaps
+		return {"words": Gardens.words("more"), "pic": key, "sub": "", "at": null, "n": 0, "why": "garden"}
 	if trade == "" or not Trades.cfg.trades.has(trade):
 		return {}
 	var per := float(amount) / float(fams) * serves(key)

@@ -71,6 +71,7 @@
   "tuna",
   "shellfish",
   "lemons",
+  "vegetables",
   "bread",
   "salted_fish"
  ],
@@ -80,6 +81,7 @@
   "tuna": 9.0,
   "shellfish": 9.0,
   "lemons": 9.5,
+  "vegetables": 8.5,
   "bread": 7.5,
   "salted_fish": 8.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0, "furniture": 10.0
  },

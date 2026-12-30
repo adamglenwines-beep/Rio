@@ -634,6 +634,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 		body.text = "%s of %s. Nobody lives here.\nEach morning a %s ferries %d worker famil%s out from the town's dock;\neach evening it brings them home with the day's %s (%d each), into %s's stock.\nThe boat costs %d coin a day.\n%s%s" % [
 			str(Outposts.cfg.kinds[oo.kind].name).capitalize(), str(ob.name), str(Outposts.cfg.boats[oo.boat].name), int(oo.workers), "y" if int(oo.workers) == 1 else "ies",
 			str(Outposts.cfg.kinds[oo.kind].good), int(Outposts.cfg.kinds[oo.kind].per_worker), str(ob.name), int(Outposts.cfg.boats[oo.boat].upkeep), Outposts.words(oo), "" if owhy == "" else "\nToday: " + owhy]
+	for gd in (Gardens.list if s.has("own_plot") else []):    # VEG1: the garden on its plot
+		if gd.cottage and (gd.m.of as Vector2).distance_squared_to(s.at) < 0.01:
+			_picture_lines(garden_lines(gd), "GardenLine", Gardens.words("size") % roundi(float(gd.area)))
 	if s.has("pools"):                            # O14
 		body.text = ""
 		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
@@ -1125,6 +1128,51 @@ func _salting_lines(s: Dictionary) -> void:
 	_picture_lines(Salting.card(Towns.book(owner_town(s.at)), str(s.at)), "SaltingLine", str(Works.cfg.works.salting_house.words.tip))
 
 
+## VEG1: the card of a vegetable garden: what it gives, who tends it, where it goes.
+func open_garden(g: Dictionary) -> void:
+	if picker == null:
+		return
+	carrier_open = {}
+	picker.add_theme_stylebox_override("panel", GameUI.panel_style(true))
+	picker_box.custom_minimum_size.x = 0
+	_card_for = ""
+	for c in picker_box.get_children():
+		picker_box.remove_child(c)
+		c.queue_free()
+	terraces().picked = 0
+	popup_at = Vector3(g.at.x, float(g.y) + 1.0, g.at.y)
+	popup_half = 3.0
+	picker.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	picker.grow_horizontal = Control.GROW_DIRECTION_END
+	picker.grow_vertical = Control.GROW_DIRECTION_END
+	var title := GameUI.style_label(Label.new(), "heading")
+	title.text = Gardens.words("title")
+	picker_box.add_child(title)
+	_picture_lines(garden_lines(g), "GardenLine", Gardens.words("size") % roundi(float(g.area)))
+	_button(picker_box, "Close", "", close_picker)
+	picker.visible = true
+
+
+## The same as lines with a picture: [{"icon", "words", "bad"}].
+func garden_lines(g: Dictionary) -> Array:
+	var season := SaltPans.season(maxi(1, Records.today))
+	var n := Gardens.rate(float(g.area), season)
+	var home := str(g.home)
+	var out := [{"icon": Gardens.good(), "words": "%s: %s" % [Gardens.words("rate" if NewTime.on else "rate_day"), Chain.num(n) if home != "" else "0"], "bad": home == ""}]
+	if home == "":
+		out.append({"icon": "families", "words": Gardens.words("empty" if g.cottage else "nobody"), "bad": true})
+		return out
+	out.append({"icon": "families", "words": "%s %s" % [Gardens.words("tended"), HomeFacts.surname(home, 0)], "bad": false})
+	if float(Gardens.cfg.seasons[season]) < 1.0:
+		out.append({"icon": "stuck", "words": Gardens.words("winter"), "bad": false})
+	if n > 1.0:
+		var sold := false                                      # (does any of it reach a stall or a store house?)
+		for tr in trade_by.get(int(g.town), {}).get("trips", []):
+			sold = sold or str(tr.id) == home and str(tr.good) == Gardens.good() and not tr.has("home")
+		out.append({"icon": "lemon_stall", "words": Gardens.words("sells" if sold else "no_stall"), "bad": not sold})
+	return out
+
+
 ## Lines of a card with a small picture before each: [{icon, words, bad}].
 func _picture_lines(lines: Array, called: String, tip: String) -> void:
 	for ln in lines:
@@ -1277,6 +1325,11 @@ func card_tabs(h: Dictionary) -> Dictionary:
 		fn.append({"label": str(Fw.made), "words": str(Fw.warms) % (Trades.supplies("woodcutter", h.get("near", {})) * maxi(1, fams.size()))})
 	elif use == "quarry":
 		fn.append({"label": str(Fw.made), "words": str(Fw.stone) % (int(Trades.cfg.trades.quarry.yield) * maxi(1, fams.size()))})
+	var gd := Gardens.of_home(id)                             # VEG1: the garden it tends beside its trade
+	if not gd.is_empty():
+		for ln in garden_lines(gd):
+			if str(ln.icon) != "families":
+				fn.append({"label": Gardens.words("made") if str(ln.icon) == Gardens.good() else "", "good": str(ln.icon), "words": str(ln.words)})
 	if use == PressYard.USE:                                  # O2
 		var L2: Array = presses().load_of(tid)
 		fn.append({"label": str(PressYard.cfg.words.presses), "words": str(PressYard.cfg.words.presses_n) % L2})

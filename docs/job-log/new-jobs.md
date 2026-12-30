@@ -147,6 +147,7 @@ Newest at the bottom. Write "not recorded" for anything that was not measured. N
 | none | **v1.597** The first switch-on of the map of light (LIGHT2) | 30 Dec | 30 Dec | Opus 5.6, high | 1 | not recorded | no | not recorded | A new shader used at once waits for its whole translation; ask for it first, give it out later. |
 | [picture](../../docs/progress/adam-feedback-2026-12-30/riomaggiore-2-town.jpg) | **v1.598** Riomaggiore and Manarola (CT2) | 30 Dec | 30 Dec | Opus 5.6, high | 1 | not recorded | no | not recorded | A narrow valley builds the town by itself: one street, the harbour at its foot. |
 | [picture](../../docs/progress/adam-feedback-2026-12-30/start1-new-game.jpg) | **v1.599** The settings of a new game (START1) | 30 Dec | 30 Dec | Opus 5.6, high | 1 | not recorded | no | not recorded | A card may only promise what is already in the game. |
+| [picture](../../docs/progress/adam-feedback-2026-12-28/veg1-gardens.jpg) | **v1.600** Vegetables people eat (VEG1) | 30 Dec | 30 Dec | Opus 5.6, high | 1 | not recorded | no | not recorded | A new food is one line in a dozen lists: write the lists down for the next one. |
 
 **Beside the first audit (25 Dec 2026).** v1.459 to v1.464 took 45.7 units together, 23.2 of them for v1.464. Reading a long conversation again at full price after a wait was 3.4 of its 23.2 units (15%); in the first audit it was about 40% (V3). So the rule "never wait longer than 4½ minutes" works. What is left to win: v1.464's helpers grew to about 365,000 tokens, over the 250,000 of the rule.
 

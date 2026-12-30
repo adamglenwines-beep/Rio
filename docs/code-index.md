@@ -1080,7 +1080,7 @@ godot/scripts/cards/prod_chart.gd:142 func _draw_day(i: int, x: float, r: Rect2)
 ```
 
 ## godot/scripts/cards/prod_facts.gd
-17.0 KB, 393 lines. UI2 (28 Dec 2026): the numbers of the production screen, read from the towns' records (records.gd) when it asks. Nothing is drawn here and nothing is kept.
+17.3 KB, 397 lines. UI2 (28 Dec 2026): the numbers of the production screen, read from the towns' records (records.gd) when it asks. Nothing is drawn here and nothing is kept.
 ```
 godot/scripts/cards/prod_facts.gd:11 static func num(e: Dictionary, key: String, field: String) -> float
 godot/scripts/cards/prod_facts.gd:21 static func serves(key: String) -> float
@@ -1103,12 +1103,12 @@ godot/scripts/cards/prod_facts.gd:207 static func mend(ids: Array, R: Dictionary
 godot/scripts/cards/prod_facts.gd:212 static func said(ids: Array, R: Dictionary) -> Dictionary
 godot/scripts/cards/prod_facts.gd:265 static func one_more(line: String, word: String) -> String
 godot/scripts/cards/prod_facts.gd:270 static func more_of(ids: Array, R: Dictionary) -> Dictionary
-godot/scripts/cards/prod_facts.gd:300 static func growing(ids: Array, key: String) -> Dictionary
-godot/scripts/cards/prod_facts.gd:319 static func maker_pic(key: String) -> String
-godot/scripts/cards/prod_facts.gd:325 static func makers(ids: Array, key: String) -> int
-godot/scripts/cards/prod_facts.gd:333 static func carried(ids: Array, key: String) -> Dictionary
-godot/scripts/cards/prod_facts.gd:348 static func causes(ids: Array, key: String, O: Dictionary) -> Array
-godot/scripts/cards/prod_facts.gd:381 static func people(ids: Array, key: String, way: String) -> Array
+godot/scripts/cards/prod_facts.gd:304 static func growing(ids: Array, key: String) -> Dictionary
+godot/scripts/cards/prod_facts.gd:323 static func maker_pic(key: String) -> String
+godot/scripts/cards/prod_facts.gd:329 static func makers(ids: Array, key: String) -> int
+godot/scripts/cards/prod_facts.gd:337 static func carried(ids: Array, key: String) -> Dictionary
+godot/scripts/cards/prod_facts.gd:352 static func causes(ids: Array, key: String, O: Dictionary) -> Array
+godot/scripts/cards/prod_facts.gd:385 static func people(ids: Array, key: String, way: String) -> Array
 ```
 
 ## godot/scripts/cards/sea_chart.gd
@@ -2438,7 +2438,7 @@ godot/scripts/field/field_boats.gd:1274 func boats_catch(good: String) -> Array
 ```
 
 ## godot/scripts/field/field_buildings.gd
-74.8 KB, 1499 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
+75.2 KB, 1503 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
 ```
 godot/scripts/field/field_buildings.gd:21 func _draw_water() -> void
 godot/scripts/field/field_buildings.gd:42 func town_cobble(s: Dictionary) -> Material
@@ -2469,29 +2469,29 @@ godot/scripts/field/field_buildings.gd:499 func stands_plain(s: Dictionary) -> b
 godot/scripts/field/field_buildings.gd:504 func show_now(s: Dictionary) -> void
 godot/scripts/field/field_buildings.gd:516 func _stonework_mats() -> Dictionary
 godot/scripts/field/field_buildings.gd:532 func services_changed() -> void
-godot/scripts/field/field_buildings.gd:644 func _breath() -> bool
-godot/scripts/field/field_buildings.gd:651 func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D
-godot/scripts/field/field_buildings.gd:833 func _draw_dressing() -> void
-godot/scripts/field/field_buildings.gd:895 func _draw_empty() -> void
-godot/scripts/field/field_buildings.gd:924 func _draw_trade_props() -> void
-godot/scripts/field/field_buildings.gd:961 func _before_a_door(h: Dictionary, p: Vector2) -> bool
-godot/scripts/field/field_buildings.gd:970 func _works_top(h: Dictionary) -> float
-godot/scripts/field/field_buildings.gd:977 func _draw_works() -> void
-godot/scripts/field/field_buildings.gd:1041 func _draw_life() -> void
-godot/scripts/field/field_buildings.gd:1150 func _sync_houses() -> void
-godot/scripts/field/field_buildings.gd:1251 func window_facts(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1257 func window_facts_all() -> void
-godot/scripts/field/field_buildings.gd:1264 func _drop_sites() -> void
-godot/scripts/field/field_buildings.gd:1277 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
-godot/scripts/field/field_buildings.gd:1290 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
-godot/scripts/field/field_buildings.gd:1363 func door_ground(p: Vector2) -> float
-godot/scripts/field/field_buildings.gd:1380 func no_wide_door(h: Dictionary) -> Array
-godot/scripts/field/field_buildings.gd:1408 func _house_stage(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1428 func _cottage_node(h: Dictionary) -> Node3D
+godot/scripts/field/field_buildings.gd:648 func _breath() -> bool
+godot/scripts/field/field_buildings.gd:655 func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D
+godot/scripts/field/field_buildings.gd:837 func _draw_dressing() -> void
+godot/scripts/field/field_buildings.gd:899 func _draw_empty() -> void
+godot/scripts/field/field_buildings.gd:928 func _draw_trade_props() -> void
+godot/scripts/field/field_buildings.gd:965 func _before_a_door(h: Dictionary, p: Vector2) -> bool
+godot/scripts/field/field_buildings.gd:974 func _works_top(h: Dictionary) -> float
+godot/scripts/field/field_buildings.gd:981 func _draw_works() -> void
+godot/scripts/field/field_buildings.gd:1045 func _draw_life() -> void
+godot/scripts/field/field_buildings.gd:1154 func _sync_houses() -> void
+godot/scripts/field/field_buildings.gd:1255 func window_facts(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1261 func window_facts_all() -> void
+godot/scripts/field/field_buildings.gd:1268 func _drop_sites() -> void
+godot/scripts/field/field_buildings.gd:1281 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
+godot/scripts/field/field_buildings.gd:1294 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
+godot/scripts/field/field_buildings.gd:1367 func door_ground(p: Vector2) -> float
+godot/scripts/field/field_buildings.gd:1384 func no_wide_door(h: Dictionary) -> Array
+godot/scripts/field/field_buildings.gd:1412 func _house_stage(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1432 func _cottage_node(h: Dictionary) -> Node3D
 ```
 
 ## godot/scripts/field/field_cards.gd
-89.0 KB, 1641 lines. The field: the cards (S2, out of field_screens.gd). What the card of a house, a placed building, a carrier, a dock or a store house says, and the picker of functions.
+91.6 KB, 1694 lines. The field: the cards (S2, out of field_screens.gd). What the card of a house, a placed building, a carrier, a dock or a store house says, and the picker of functions.
 ```
 godot/scripts/field/field_cards.gd:16 func cistern_lines(s: Dictionary) -> String
 godot/scripts/field/field_cards.gd:42 func cistern_words(h: Dictionary) -> String
@@ -2525,30 +2525,32 @@ godot/scripts/field/field_cards.gd:463 func open_dock_card(s, tid: int) -> void
 godot/scripts/field/field_cards.gd:489 func open_new_town(tid: int, dock = null) -> void
 godot/scripts/field/field_cards.gd:497 func open_store_card(s: Dictionary) -> void
 godot/scripts/field/field_cards.gd:522 func _fill_service_popup(s: Dictionary) -> void
-godot/scripts/field/field_cards.gd:1021 func _lime_limit(parent: Control, s: Dictionary) -> void
-godot/scripts/field/field_cards.gd:1043 func _label_in(parent: Control, words: String) -> Label
-godot/scripts/field/field_cards.gd:1051 func _carry_rows(s: Dictionary) -> void
-godot/scripts/field/field_cards.gd:1063 func seller_line(s: Dictionary) -> String
-godot/scripts/field/field_cards.gd:1072 func _fill_site_popup(s: Dictionary, body: Label) -> void
-godot/scripts/field/field_cards.gd:1084 func store_link_words(_st: Dictionary, l: Dictionary) -> String
-godot/scripts/field/field_cards.gd:1097 func house_facts(h: Dictionary) -> String
-godot/scripts/field/field_cards.gd:1124 func _salting_lines(s: Dictionary) -> void
-godot/scripts/field/field_cards.gd:1129 func _picture_lines(lines: Array, called: String, tip: String) -> void
-godot/scripts/field/field_cards.gd:1154 func _live_place_words(key: String) -> String
-godot/scripts/field/field_cards.gd:1163 func card_tabs(h: Dictionary) -> Dictionary
-godot/scripts/field/field_cards.gd:1304 func rest_words(y: Dictionary, tid: int) -> Dictionary
-godot/scripts/field/field_cards.gd:1318 func walk_effort(a: Vector2, b: Vector2) -> float
-godot/scripts/field/field_cards.gd:1326 func work_place(h: Dictionary) -> Dictionary
-godot/scripts/field/field_cards.gd:1368 func card_facts(h: Dictionary) -> Dictionary
-godot/scripts/field/field_cards.gd:1524 func house_lines(h: Dictionary) -> String
-godot/scripts/field/field_cards.gd:1562 func _goods_words(goods: Dictionary) -> String
-godot/scripts/field/field_cards.gd:1572 func need_tally(tids: Array, key: String) -> Dictionary
-godot/scripts/field/field_cards.gd:1598 func need_context(need: String, h: Dictionary) -> Dictionary
-godot/scripts/field/field_cards.gd:1639 static func need_words(needs: Array) -> Array
+godot/scripts/field/field_cards.gd:1024 func _lime_limit(parent: Control, s: Dictionary) -> void
+godot/scripts/field/field_cards.gd:1046 func _label_in(parent: Control, words: String) -> Label
+godot/scripts/field/field_cards.gd:1054 func _carry_rows(s: Dictionary) -> void
+godot/scripts/field/field_cards.gd:1066 func seller_line(s: Dictionary) -> String
+godot/scripts/field/field_cards.gd:1075 func _fill_site_popup(s: Dictionary, body: Label) -> void
+godot/scripts/field/field_cards.gd:1087 func store_link_words(_st: Dictionary, l: Dictionary) -> String
+godot/scripts/field/field_cards.gd:1100 func house_facts(h: Dictionary) -> String
+godot/scripts/field/field_cards.gd:1127 func _salting_lines(s: Dictionary) -> void
+godot/scripts/field/field_cards.gd:1132 func open_garden(g: Dictionary) -> void
+godot/scripts/field/field_cards.gd:1157 func garden_lines(g: Dictionary) -> Array
+godot/scripts/field/field_cards.gd:1177 func _picture_lines(lines: Array, called: String, tip: String) -> void
+godot/scripts/field/field_cards.gd:1202 func _live_place_words(key: String) -> String
+godot/scripts/field/field_cards.gd:1211 func card_tabs(h: Dictionary) -> Dictionary
+godot/scripts/field/field_cards.gd:1357 func rest_words(y: Dictionary, tid: int) -> Dictionary
+godot/scripts/field/field_cards.gd:1371 func walk_effort(a: Vector2, b: Vector2) -> float
+godot/scripts/field/field_cards.gd:1379 func work_place(h: Dictionary) -> Dictionary
+godot/scripts/field/field_cards.gd:1421 func card_facts(h: Dictionary) -> Dictionary
+godot/scripts/field/field_cards.gd:1577 func house_lines(h: Dictionary) -> String
+godot/scripts/field/field_cards.gd:1615 func _goods_words(goods: Dictionary) -> String
+godot/scripts/field/field_cards.gd:1625 func need_tally(tids: Array, key: String) -> Dictionary
+godot/scripts/field/field_cards.gd:1651 func need_context(need: String, h: Dictionary) -> Dictionary
+godot/scripts/field/field_cards.gd:1692 static func need_words(needs: Array) -> Array
 ```
 
 ## godot/scripts/field/field_daily.gd
-92.3 KB, 1957 lines. The field: the daily rules (F3). Families, needs, trade, building works, building sites and the end of the day.
+92.6 KB, 1959 lines. The field: the daily rules (F3). Families, needs, trade, building works, building sites and the end of the day.
 ```
 godot/scripts/field/field_daily.gd:31 func cistern_houses(s: Dictionary) -> Array
 godot/scripts/field/field_daily.gd:36 func house_capped(id: String, level: int) -> bool
@@ -2610,56 +2612,56 @@ godot/scripts/field/field_daily.gd:944 func _trade_picks(tid: int) -> Dictionary
 godot/scripts/field/field_daily.gd:950 func _trade_input_of(tid: int, town: Dictionary, svs: Array) -> Dictionary
 godot/scripts/field/field_daily.gd:956 func _trade_sig(w_in: Dictionary) -> int
 godot/scripts/field/field_daily.gd:966 func night_pump() -> void
-godot/scripts/field/field_daily.gd:1002 func _trades_ahead(houses_new: Array) -> void
-godot/scripts/field/field_daily.gd:1026 static func _ahead_sig(w_in: Dictionary) -> int
-godot/scripts/field/field_daily.gd:1033 func _households_turn() -> void
-godot/scripts/field/field_daily.gd:1044 func _households_trades() -> void
-godot/scripts/field/field_daily.gd:1146 func _households_needs() -> void
-godot/scripts/field/field_daily.gd:1162 func _households_after() -> void
-godot/scripts/field/field_daily.gd:1240 func town_counts(tid: int) -> Dictionary
-godot/scripts/field/field_daily.gd:1278 func take_perk(tid: int, id: String) -> String
-godot/scripts/field/field_daily.gd:1289 func town_kinds(tid: int) -> Dictionary
-godot/scripts/field/field_daily.gd:1298 func _well_looks() -> Dictionary
-godot/scripts/field/field_daily.gd:1316 func _play_tick(delta: float, played := false) -> void
-godot/scripts/field/field_daily.gd:1359 func _by_parts() -> bool
-godot/scripts/field/field_daily.gd:1364 func _rules_wait() -> bool
-godot/scripts/field/field_daily.gd:1369 func _only_ground() -> bool
-godot/scripts/field/field_daily.gd:1374 func _rules_step(seconds: float, day_ends: bool) -> void
-godot/scripts/field/field_daily.gd:1408 func sea_step(seconds: float, day_ends: bool) -> void
-godot/scripts/field/field_daily.gd:1436 func _input(e: InputEvent) -> void
-godot/scripts/field/field_daily.gd:1450 func _is_act(e: InputEvent) -> bool
-godot/scripts/field/field_daily.gd:1457 func finish_day() -> void
-godot/scripts/field/field_daily.gd:1473 func _day_part() -> void
-godot/scripts/field/field_daily.gd:1480 func _day_sums() -> void
-godot/scripts/field/field_daily.gd:1508 func _day_saved() -> void
-godot/scripts/field/field_daily.gd:1520 func _exit_tree() -> void
-godot/scripts/field/field_daily.gd:1525 func _day_routes() -> void
-godot/scripts/field/field_daily.gd:1545 func _day_boats() -> void
-godot/scripts/field/field_daily.gd:1556 func _day_told_all() -> void
-godot/scripts/field/field_daily.gd:1590 func _day_sites() -> void
-godot/scripts/field/field_daily.gd:1600 func _day_done(seconds: float) -> void
-godot/scripts/field/field_daily.gd:1607 func _day_arrivals(seconds: float) -> void
-godot/scripts/field/field_daily.gd:1624 func arrival_wait(tid: int) -> float
-godot/scripts/field/field_daily.gd:1629 func arrive(coming: Dictionary) -> void
-godot/scripts/field/field_daily.gd:1665 func drop_house_level(id: String) -> String
-godot/scripts/field/field_daily.gd:1678 func _level_floors() -> void
-godot/scripts/field/field_daily.gd:1690 func _calm_walls() -> Array
-godot/scripts/field/field_daily.gd:1706 func calm_share(q: Vector2, more := PackedVector2Array()) -> float
-godot/scripts/field/field_daily.gd:1716 func _calm_now() -> void
-godot/scripts/field/field_daily.gd:1730 func calm_at(q: Vector2) -> String
-godot/scripts/field/field_daily.gd:1739 func wall_calm(s: Dictionary) -> String
-godot/scripts/field/field_daily.gd:1753 func town_calm(tid: int) -> String
-godot/scripts/field/field_daily.gd:1763 func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> bool
-godot/scripts/field/field_daily.gd:1776 func works_tick(days: float) -> void
-godot/scripts/field/field_daily.gd:1802 func build_way(a: Vector2, b: Vector2, kind := "") -> float
-godot/scripts/field/field_daily.gd:1816 func works_spot(tid: int) -> Vector2
-godot/scripts/field/field_daily.gd:1824 func lane_reaches(a: Vector2, b: Vector2) -> bool
-godot/scripts/field/field_daily.gd:1829 func works_call_off(id: String) -> bool
-godot/scripts/field/field_daily.gd:1848 func _works_after() -> void
-godot/scripts/field/field_daily.gd:1856 func _pay_upgrade(fam: Dictionary, level: int) -> bool
-godot/scripts/field/field_daily.gd:1902 func upgrade_price(hid: String, level: int) -> Dictionary
-godot/scripts/field/field_daily.gd:1931 func _upgrade_waits(hid: String, level: int, cost: Dictionary, coin: int, tid: int) -> void
-godot/scripts/field/field_daily.gd:1943 func family_leaves(tid: int) -> bool
+godot/scripts/field/field_daily.gd:1004 func _trades_ahead(houses_new: Array) -> void
+godot/scripts/field/field_daily.gd:1028 static func _ahead_sig(w_in: Dictionary) -> int
+godot/scripts/field/field_daily.gd:1035 func _households_turn() -> void
+godot/scripts/field/field_daily.gd:1046 func _households_trades() -> void
+godot/scripts/field/field_daily.gd:1148 func _households_needs() -> void
+godot/scripts/field/field_daily.gd:1164 func _households_after() -> void
+godot/scripts/field/field_daily.gd:1242 func town_counts(tid: int) -> Dictionary
+godot/scripts/field/field_daily.gd:1280 func take_perk(tid: int, id: String) -> String
+godot/scripts/field/field_daily.gd:1291 func town_kinds(tid: int) -> Dictionary
+godot/scripts/field/field_daily.gd:1300 func _well_looks() -> Dictionary
+godot/scripts/field/field_daily.gd:1318 func _play_tick(delta: float, played := false) -> void
+godot/scripts/field/field_daily.gd:1361 func _by_parts() -> bool
+godot/scripts/field/field_daily.gd:1366 func _rules_wait() -> bool
+godot/scripts/field/field_daily.gd:1371 func _only_ground() -> bool
+godot/scripts/field/field_daily.gd:1376 func _rules_step(seconds: float, day_ends: bool) -> void
+godot/scripts/field/field_daily.gd:1410 func sea_step(seconds: float, day_ends: bool) -> void
+godot/scripts/field/field_daily.gd:1438 func _input(e: InputEvent) -> void
+godot/scripts/field/field_daily.gd:1452 func _is_act(e: InputEvent) -> bool
+godot/scripts/field/field_daily.gd:1459 func finish_day() -> void
+godot/scripts/field/field_daily.gd:1475 func _day_part() -> void
+godot/scripts/field/field_daily.gd:1482 func _day_sums() -> void
+godot/scripts/field/field_daily.gd:1510 func _day_saved() -> void
+godot/scripts/field/field_daily.gd:1522 func _exit_tree() -> void
+godot/scripts/field/field_daily.gd:1527 func _day_routes() -> void
+godot/scripts/field/field_daily.gd:1547 func _day_boats() -> void
+godot/scripts/field/field_daily.gd:1558 func _day_told_all() -> void
+godot/scripts/field/field_daily.gd:1592 func _day_sites() -> void
+godot/scripts/field/field_daily.gd:1602 func _day_done(seconds: float) -> void
+godot/scripts/field/field_daily.gd:1609 func _day_arrivals(seconds: float) -> void
+godot/scripts/field/field_daily.gd:1626 func arrival_wait(tid: int) -> float
+godot/scripts/field/field_daily.gd:1631 func arrive(coming: Dictionary) -> void
+godot/scripts/field/field_daily.gd:1667 func drop_house_level(id: String) -> String
+godot/scripts/field/field_daily.gd:1680 func _level_floors() -> void
+godot/scripts/field/field_daily.gd:1692 func _calm_walls() -> Array
+godot/scripts/field/field_daily.gd:1708 func calm_share(q: Vector2, more := PackedVector2Array()) -> float
+godot/scripts/field/field_daily.gd:1718 func _calm_now() -> void
+godot/scripts/field/field_daily.gd:1732 func calm_at(q: Vector2) -> String
+godot/scripts/field/field_daily.gd:1741 func wall_calm(s: Dictionary) -> String
+godot/scripts/field/field_daily.gd:1755 func town_calm(tid: int) -> String
+godot/scripts/field/field_daily.gd:1765 func _works_start(hid: String, level: int, tid: int, cost := {}, coin := 0) -> bool
+godot/scripts/field/field_daily.gd:1778 func works_tick(days: float) -> void
+godot/scripts/field/field_daily.gd:1804 func build_way(a: Vector2, b: Vector2, kind := "") -> float
+godot/scripts/field/field_daily.gd:1818 func works_spot(tid: int) -> Vector2
+godot/scripts/field/field_daily.gd:1826 func lane_reaches(a: Vector2, b: Vector2) -> bool
+godot/scripts/field/field_daily.gd:1831 func works_call_off(id: String) -> bool
+godot/scripts/field/field_daily.gd:1850 func _works_after() -> void
+godot/scripts/field/field_daily.gd:1858 func _pay_upgrade(fam: Dictionary, level: int) -> bool
+godot/scripts/field/field_daily.gd:1904 func upgrade_price(hid: String, level: int) -> Dictionary
+godot/scripts/field/field_daily.gd:1933 func _upgrade_waits(hid: String, level: int, cost: Dictionary, coin: int, tid: int) -> void
+godot/scripts/field/field_daily.gd:1945 func family_leaves(tid: int) -> bool
 ```
 
 ## godot/scripts/field/field_drawing.gd
@@ -2894,7 +2896,7 @@ godot/scripts/field/field_harbour.gd:2478 func _ramp_way_y(s: Dictionary, p: Vec
 ```
 
 ## godot/scripts/field/field_live.gd
-99.4 KB, 2010 lines. The field: the live goods (S2, out of field_daily.gd). The ways that carriers go, the plan of each town's day for its goods, and that plan going on hour by hour.
+99.9 KB, 2016 lines. The field: the live goods (S2, out of field_daily.gd). The ways that carriers go, the plan of each town's day for its goods, and that plan going on hour by hour.
 ```
 godot/scripts/field/field_live.gd:11 func _carry_place(key: String, _tid: int) -> String
 godot/scripts/field/field_live.gd:48 func _cart_way(a: Vector2, b: Vector2) -> bool
@@ -2948,39 +2950,39 @@ godot/scripts/field/field_live.gd:1124 func _way_eff(a: Vector2, b: Vector2, eff
 godot/scripts/field/field_live.gd:1131 static func _eff_key(a: Vector2, b: Vector2) -> String
 godot/scripts/field/field_live.gd:1136 func _cart_eff(a: Vector2, b: Vector2) -> float
 godot/scripts/field/field_live.gd:1146 func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary, at_of: Dictionary, eff: Callable, breathe: Callable, taken := {}) -> void
-godot/scripts/field/field_live.gd:1289 func live_porters(w: Dictionary) -> int
-godot/scripts/field/field_live.gd:1295 func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary) -> void
-godot/scripts/field/field_live.gd:1341 func _live_caps(tid: int, w: Dictionary, idx: Array, key_of: Callable) -> Dictionary
-godot/scripts/field/field_live.gd:1361 func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
-godot/scripts/field/field_live.gd:1450 func ship_brings(tid: int) -> Dictionary
-godot/scripts/field/field_live.gd:1456 func lands_soon(tid: int, key: String) -> Array
-godot/scripts/field/field_live.gd:1484 func live_spot(key: String, T: Dictionary)
-godot/scripts/field/field_live.gd:1509 func live_replan(tid: int) -> void
-godot/scripts/field/field_live.gd:1520 func gatherers(tid: int) -> Array
-godot/scripts/field/field_live.gd:1546 func live_look() -> void
-godot/scripts/field/field_live.gd:1558 func look_on() -> void
-godot/scripts/field/field_live.gd:1569 func _place_gone(i: int) -> void
-godot/scripts/field/field_live.gd:1611 func _say_gone(nm: String, moved: Dictionary, lost: Dictionary, stored: bool) -> void
-godot/scripts/field/field_live.gd:1629 func moving_on(ln: Dictionary, on_the_way: Dictionary) -> bool
-godot/scripts/field/field_live.gd:1640 func moving_ends() -> Dictionary
-godot/scripts/field/field_live.gd:1664 func gather_now(good: String) -> Array
-godot/scripts/field/field_live.gd:1682 func live_hour() -> float
-godot/scripts/field/field_live.gd:1689 func live_tick(new_day: bool, only := -1) -> void
-godot/scripts/field/field_live.gd:1700 func plans_ahead() -> bool
-godot/scripts/field/field_live.gd:1715 func _live_plans_ahead(in_a_pause := false) -> bool
-godot/scripts/field/field_live.gd:1776 func _harbour_first() -> bool
-godot/scripts/field/field_live.gd:1787 func _live_key() -> String
-godot/scripts/field/field_live.gd:1797 func _fish_berths() -> int
-godot/scripts/field/field_live.gd:1818 func _dawn_evening(tid: int) -> void
-godot/scripts/field/field_live.gd:1841 func _dawn_plan(tid: int) -> void
-godot/scripts/field/field_live.gd:1860 func _plan_in_parts(tid: int, until: int, look := false) -> bool
-godot/scripts/field/field_live.gd:1880 func _dawn_day(tid: int) -> void
-godot/scripts/field/field_live.gd:1895 func _dawn_on() -> Array
-godot/scripts/field/field_live.gd:1899 func _dawn_begin(tid: int, out: Dictionary) -> void
-godot/scripts/field/field_live.gd:1923 func _look_on(look: Dictionary) -> void
-godot/scripts/field/field_live.gd:1933 func _look_off(look: Dictionary) -> void
-godot/scripts/field/field_live.gd:1944 func _live_tick(new_day: bool, only := -1) -> void
-godot/scripts/field/field_live.gd:1979 func _live_hours(tid: int, T: Dictionary, hour: float) -> void
+godot/scripts/field/field_live.gd:1295 func live_porters(w: Dictionary) -> int
+godot/scripts/field/field_live.gd:1301 func _live_plan_town(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: Callable, at_key: Dictionary) -> void
+godot/scripts/field/field_live.gd:1347 func _live_caps(tid: int, w: Dictionary, idx: Array, key_of: Callable) -> Dictionary
+godot/scripts/field/field_live.gd:1367 func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
+godot/scripts/field/field_live.gd:1456 func ship_brings(tid: int) -> Dictionary
+godot/scripts/field/field_live.gd:1462 func lands_soon(tid: int, key: String) -> Array
+godot/scripts/field/field_live.gd:1490 func live_spot(key: String, T: Dictionary)
+godot/scripts/field/field_live.gd:1515 func live_replan(tid: int) -> void
+godot/scripts/field/field_live.gd:1526 func gatherers(tid: int) -> Array
+godot/scripts/field/field_live.gd:1552 func live_look() -> void
+godot/scripts/field/field_live.gd:1564 func look_on() -> void
+godot/scripts/field/field_live.gd:1575 func _place_gone(i: int) -> void
+godot/scripts/field/field_live.gd:1617 func _say_gone(nm: String, moved: Dictionary, lost: Dictionary, stored: bool) -> void
+godot/scripts/field/field_live.gd:1635 func moving_on(ln: Dictionary, on_the_way: Dictionary) -> bool
+godot/scripts/field/field_live.gd:1646 func moving_ends() -> Dictionary
+godot/scripts/field/field_live.gd:1670 func gather_now(good: String) -> Array
+godot/scripts/field/field_live.gd:1688 func live_hour() -> float
+godot/scripts/field/field_live.gd:1695 func live_tick(new_day: bool, only := -1) -> void
+godot/scripts/field/field_live.gd:1706 func plans_ahead() -> bool
+godot/scripts/field/field_live.gd:1721 func _live_plans_ahead(in_a_pause := false) -> bool
+godot/scripts/field/field_live.gd:1782 func _harbour_first() -> bool
+godot/scripts/field/field_live.gd:1793 func _live_key() -> String
+godot/scripts/field/field_live.gd:1803 func _fish_berths() -> int
+godot/scripts/field/field_live.gd:1824 func _dawn_evening(tid: int) -> void
+godot/scripts/field/field_live.gd:1847 func _dawn_plan(tid: int) -> void
+godot/scripts/field/field_live.gd:1866 func _plan_in_parts(tid: int, until: int, look := false) -> bool
+godot/scripts/field/field_live.gd:1886 func _dawn_day(tid: int) -> void
+godot/scripts/field/field_live.gd:1901 func _dawn_on() -> Array
+godot/scripts/field/field_live.gd:1905 func _dawn_begin(tid: int, out: Dictionary) -> void
+godot/scripts/field/field_live.gd:1929 func _look_on(look: Dictionary) -> void
+godot/scripts/field/field_live.gd:1939 func _look_off(look: Dictionary) -> void
+godot/scripts/field/field_live.gd:1950 func _live_tick(new_day: bool, only := -1) -> void
+godot/scripts/field/field_live.gd:1985 func _live_hours(tid: int, T: Dictionary, hour: float) -> void
 ```
 
 ## godot/scripts/field/field_piazzas.gd
@@ -3378,7 +3380,7 @@ godot/scripts/field/field_walks.gd:1505 func _pad_at(p: Vector2) -> float
 ```
 
 ## godot/scripts/first_cause.gd
-36.7 KB, 773 lines. WHY1 (29 Dec 2026): why does a family go without something? The one place that follows the way of a good back, from the family's door to the first thing that is stuck: the stall, the store house,
+36.9 KB, 775 lines. WHY1 (29 Dec 2026): why does a family go without something? The one place that follows the way of a good back, from the family's door to the first thing that is stuck: the stall, the store house,
 ```
 godot/scripts/first_cause.gd:18 static func ready() -> void
 godot/scripts/first_cause.gd:24 static func num(key: String) -> float
@@ -3398,35 +3400,35 @@ godot/scripts/first_cause.gd:245 static func _can_have(C: Dictionary, fam: Dicti
 godot/scripts/first_cause.gd:259 static func _uneven(C: Dictionary, want: int) -> Dictionary
 godot/scripts/first_cause.gd:277 static func _nobody(q: Dictionary, g: String) -> bool
 godot/scripts/first_cause.gd:281 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool
-godot/scripts/first_cause.gd:287 static func _foods(C: Dictionary) -> Array
-godot/scripts/first_cause.gd:294 static func _known(C: Dictionary, fam: Dictionary, goods: Array) -> String
-godot/scripts/first_cause.gd:305 static func _stalls(C: Dictionary, g: String) -> Array
-godot/scripts/first_cause.gd:319 static func stalls(C: Dictionary, g: String) -> Array
-godot/scripts/first_cause.gd:325 static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary
-godot/scripts/first_cause.gd:334 static func _door_of(C: Dictionary, fam: Dictionary, hid: String, g: String) -> Dictionary
-godot/scripts/first_cause.gd:370 static func _to_door(C: Dictionary, fam: Dictionary, g: String, reach: float) -> Dictionary
-godot/scripts/first_cause.gd:376 static func _buyers(C: Dictionary, g: String) -> Dictionary
-godot/scripts/first_cause.gd:392 static func supply(C: Dictionary, g: String) -> Dictionary
-godot/scripts/first_cause.gd:400 static func _supply(C: Dictionary, g: String, deep := 0) -> Dictionary
-godot/scripts/first_cause.gd:408 static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary
-godot/scripts/first_cause.gd:565 static func _ship(C: Dictionary, sum: String) -> Dictionary
-godot/scripts/first_cause.gd:576 static func _input(C: Dictionary, g: String, deep: int) -> Dictionary
-godot/scripts/first_cause.gd:595 static func _works(C: Dictionary, g: String, deep: int) -> Dictionary
-godot/scripts/first_cause.gd:628 static func _is(_C: Dictionary, y: Dictionary, g: String) -> bool
-godot/scripts/first_cause.gd:634 static func _trade(g: String) -> String
-godot/scripts/first_cause.gd:644 static func _each(trade: String, g: String) -> float
-godot/scripts/first_cause.gd:654 static func _no_outlet(C: Dictionary, g: String, hid: String) -> String
-godot/scripts/first_cause.gd:664 static func _stopped(C: Dictionary, service: int, sum: String) -> bool
-godot/scripts/first_cause.gd:674 static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String
-godot/scripts/first_cause.gd:686 static func _in_stores(C: Dictionary, g: String) -> int
-godot/scripts/first_cause.gd:695 static func _stairs(C: Dictionary, from: String, to: String, g: String) -> bool
-godot/scripts/first_cause.gd:716 static func _spot(C: Dictionary, key: String)
-godot/scripts/first_cause.gd:728 static func _lying(list: Array, g: String) -> Array
-godot/scripts/first_cause.gd:733 static func _want(C: Dictionary, need: String) -> float
-godot/scripts/first_cause.gd:737 static func _short(C: Dictionary, need: String) -> int
-godot/scripts/first_cause.gd:741 static func _tally(C: Dictionary, need: String) -> Array
-godot/scripts/first_cause.gd:755 static func _rank(q: Dictionary) -> int
-godot/scripts/first_cause.gd:761 static func _pick(faults: Array, short: int, g: String) -> Dictionary
+godot/scripts/first_cause.gd:289 static func _foods(C: Dictionary) -> Array
+godot/scripts/first_cause.gd:296 static func _known(C: Dictionary, fam: Dictionary, goods: Array) -> String
+godot/scripts/first_cause.gd:307 static func _stalls(C: Dictionary, g: String) -> Array
+godot/scripts/first_cause.gd:321 static func stalls(C: Dictionary, g: String) -> Array
+godot/scripts/first_cause.gd:327 static func _door(C: Dictionary, fam: Dictionary, g: String) -> Dictionary
+godot/scripts/first_cause.gd:336 static func _door_of(C: Dictionary, fam: Dictionary, hid: String, g: String) -> Dictionary
+godot/scripts/first_cause.gd:372 static func _to_door(C: Dictionary, fam: Dictionary, g: String, reach: float) -> Dictionary
+godot/scripts/first_cause.gd:378 static func _buyers(C: Dictionary, g: String) -> Dictionary
+godot/scripts/first_cause.gd:394 static func supply(C: Dictionary, g: String) -> Dictionary
+godot/scripts/first_cause.gd:402 static func _supply(C: Dictionary, g: String, deep := 0) -> Dictionary
+godot/scripts/first_cause.gd:410 static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:567 static func _ship(C: Dictionary, sum: String) -> Dictionary
+godot/scripts/first_cause.gd:578 static func _input(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:597 static func _works(C: Dictionary, g: String, deep: int) -> Dictionary
+godot/scripts/first_cause.gd:630 static func _is(_C: Dictionary, y: Dictionary, g: String) -> bool
+godot/scripts/first_cause.gd:636 static func _trade(g: String) -> String
+godot/scripts/first_cause.gd:646 static func _each(trade: String, g: String) -> float
+godot/scripts/first_cause.gd:656 static func _no_outlet(C: Dictionary, g: String, hid: String) -> String
+godot/scripts/first_cause.gd:666 static func _stopped(C: Dictionary, service: int, sum: String) -> bool
+godot/scripts/first_cause.gd:676 static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String
+godot/scripts/first_cause.gd:688 static func _in_stores(C: Dictionary, g: String) -> int
+godot/scripts/first_cause.gd:697 static func _stairs(C: Dictionary, from: String, to: String, g: String) -> bool
+godot/scripts/first_cause.gd:718 static func _spot(C: Dictionary, key: String)
+godot/scripts/first_cause.gd:730 static func _lying(list: Array, g: String) -> Array
+godot/scripts/first_cause.gd:735 static func _want(C: Dictionary, need: String) -> float
+godot/scripts/first_cause.gd:739 static func _short(C: Dictionary, need: String) -> int
+godot/scripts/first_cause.gd:743 static func _tally(C: Dictionary, need: String) -> Array
+godot/scripts/first_cause.gd:757 static func _rank(q: Dictionary) -> int
+godot/scripts/first_cause.gd:763 static func _pick(faults: Array, short: int, g: String) -> Dictionary
 ```
 
 ## godot/scripts/first_pass.gd
@@ -4047,6 +4049,24 @@ godot/scripts/gap_view.gd:526 func outline(mb: MeshBuilder, g: Dictionary, k: St
 godot/scripts/gap_view.gd:565 func _process(_dt: float) -> void
 godot/scripts/gap_view.gd:574 func panel(tool, g: Dictionary) -> void
 godot/scripts/gap_view.gd:640 static func _cost(to: Control, icon: String, words: String, short: bool) -> void
+```
+
+## godot/scripts/gardens.gd
+5.1 KB, 141 lines. VEG1 (30 Dec 2026): the vegetable gardens people eat from: the vegetable plots of "Fill a gap" and the garden of a cottage on a plot of four corners. Rules only, no drawing; numbers in data/gardens.json.
+```
+godot/scripts/gardens.gd:15 static func ready() -> void
+godot/scripts/gardens.gd:20 static func reset() -> void
+godot/scripts/gardens.gd:25 static func good() -> String
+godot/scripts/gardens.gd:30 static func words(k: String) -> String
+godot/scripts/gardens.gd:35 static func is_garden(m: Dictionary) -> bool
+godot/scripts/gardens.gd:41 static func area_of(m: Dictionary) -> float
+godot/scripts/gardens.gd:50 static func rate(area: float, season := -1) -> float
+godot/scripts/gardens.gd:56 static func crates(area: float, day: int, seed_: int) -> int
+godot/scripts/gardens.gd:63 static func for_town(tid: int, day: int, houses: Array, services: Array) -> Dictionary
+godot/scripts/gardens.gd:77 static func know(houses: Array, services: Array) -> void
+godot/scripts/gardens.gd:96 static func _tend(houses: Array, services: Array) -> void
+godot/scripts/gardens.gd:129 static func of_home(id: String) -> Dictionary
+godot/scripts/gardens.gd:137 static func at(p: Vector2) -> Dictionary
 ```
 
 ## godot/scripts/gather.gd
@@ -5940,13 +5960,13 @@ godot/scripts/net_throw.gd:213 func _speed(left: float) -> float
 ```
 
 ## godot/scripts/new_game.gd
-14.1 KB, 200 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
+14.2 KB, 201 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
 ```
 godot/scripts/new_game.gd:16 static func forget() -> void
-godot/scripts/new_game.gd:107 static func strip(f: PlotField) -> void
-godot/scripts/new_game.gd:174 static func remember(f: PlotField) -> void
-godot/scripts/new_game.gd:180 static func start(f: PlotField) -> void
-godot/scripts/new_game.gd:199 static func _copy(v)
+godot/scripts/new_game.gd:108 static func strip(f: PlotField) -> void
+godot/scripts/new_game.gd:175 static func remember(f: PlotField) -> void
+godot/scripts/new_game.gd:181 static func start(f: PlotField) -> void
+godot/scripts/new_game.gd:200 static func _copy(v)
 ```
 
 ## godot/scripts/new_time.gd
@@ -6258,15 +6278,15 @@ godot/scripts/outposts.gd:136 static func words(o: Dictionary) -> String
 ```
 
 ## godot/scripts/own_food.gd
-4.6 KB, 99 lines. FOOD1 (29 Dec 2026): a family that makes food (fishers, gatherers, lemon growers, bakers) used to put a crate of its own in its larder every day. The larder was always full of that, so it never went to a
+5.1 KB, 105 lines. FOOD1 (29 Dec 2026): a family that makes food (fishers, gatherers, lemon growers, bakers) used to put a crate of its own in its larder every day. The larder was always full of that, so it never went to a
 ```
 godot/scripts/own_food.gd:12 static func plan(P: Dictionary, asks: Dictionary) -> void
 godot/scripts/own_food.gd:44 static func _sells(L: Dictionary) -> bool
 godot/scripts/own_food.gd:49 static func keeps(T: Dictionary, f: String, good: String, kinds: int) -> bool
 godot/scripts/own_food.gd:63 static func share(T: Dictionary, L: Dictionary) -> void
-godot/scripts/own_food.gd:76 static func wants(T: Dictionary, S: Dictionary, want: Array) -> Array
-godot/scripts/own_food.gd:87 static func old_left(T: Dictionary, good: String) -> int
-godot/scripts/own_food.gd:96 static func waits(T: Dictionary, S: Dictionary, n: int) -> bool
+godot/scripts/own_food.gd:82 static func wants(T: Dictionary, S: Dictionary, want: Array) -> Array
+godot/scripts/own_food.gd:93 static func old_left(T: Dictionary, good: String) -> int
+godot/scripts/own_food.gd:102 static func waits(T: Dictionary, S: Dictionary, n: int) -> bool
 ```
 
 ## godot/scripts/own_plot.gd
@@ -6783,7 +6803,7 @@ godot/scripts/plot_edit.gd:551 static func from_save(d: Dictionary) -> void
 ```
 
 ## godot/scripts/plot_field.gd
-73.2 KB, 1702 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+73.5 KB, 1709 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
 ```
 godot/scripts/plot_field.gd:23 func _ready() -> void
 godot/scripts/plot_field.gd:112 func refresh_soon(replan := false) -> void
@@ -6831,29 +6851,29 @@ godot/scripts/plot_field.gd:873 func _ground_under(pos: Vector2) -> bool
 godot/scripts/plot_field.gd:894 func _unhandled_input(e: InputEvent) -> void
 godot/scripts/plot_field.gd:1028 func _click() -> void
 godot/scripts/plot_field.gd:1161 func _click_use() -> void
-godot/scripts/plot_field.gd:1242 func _back_words(s: Dictionary) -> String
-godot/scripts/plot_field.gd:1268 func service_under(pos: Vector2)
-godot/scripts/plot_field.gd:1305 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
-godot/scripts/plot_field.gd:1323 func house_between(to: Vector3) -> bool
-godot/scripts/plot_field.gd:1341 func house_under(pos: Vector2)
-godot/scripts/plot_field.gd:1365 func roads() -> RoadTool
-godot/scripts/plot_field.gd:1371 func finish_path() -> void
-godot/scripts/plot_field.gd:1401 func route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1409 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1427 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1442 func is_cliff(q: Vector2) -> bool
-godot/scripts/plot_field.gd:1449 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1474 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1489 func _path_len(pts: Array) -> float
-godot/scripts/plot_field.gd:1497 func cart_refusal(so_far: Array, to: Vector2) -> String
-godot/scripts/plot_field.gd:1507 func set_cart_mode(v: bool) -> void
-godot/scripts/plot_field.gd:1514 func _route_why(r: Dictionary) -> String
-godot/scripts/plot_field.gd:1530 func _route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1601 func undo_point() -> void
-godot/scripts/plot_field.gd:1608 func cancel_path() -> void
-godot/scripts/plot_field.gd:1621 func drop_half_done() -> void
-godot/scripts/plot_field.gd:1647 func set_tool(t: String) -> void
-godot/scripts/plot_field.gd:1699 func load_example(name: String) -> void
+godot/scripts/plot_field.gd:1249 func _back_words(s: Dictionary) -> String
+godot/scripts/plot_field.gd:1275 func service_under(pos: Vector2)
+godot/scripts/plot_field.gd:1312 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
+godot/scripts/plot_field.gd:1330 func house_between(to: Vector3) -> bool
+godot/scripts/plot_field.gd:1348 func house_under(pos: Vector2)
+godot/scripts/plot_field.gd:1372 func roads() -> RoadTool
+godot/scripts/plot_field.gd:1378 func finish_path() -> void
+godot/scripts/plot_field.gd:1408 func route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1416 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1434 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1449 func is_cliff(q: Vector2) -> bool
+godot/scripts/plot_field.gd:1456 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1481 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1496 func _path_len(pts: Array) -> float
+godot/scripts/plot_field.gd:1504 func cart_refusal(so_far: Array, to: Vector2) -> String
+godot/scripts/plot_field.gd:1514 func set_cart_mode(v: bool) -> void
+godot/scripts/plot_field.gd:1521 func _route_why(r: Dictionary) -> String
+godot/scripts/plot_field.gd:1537 func _route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1608 func undo_point() -> void
+godot/scripts/plot_field.gd:1615 func cancel_path() -> void
+godot/scripts/plot_field.gd:1628 func drop_half_done() -> void
+godot/scripts/plot_field.gd:1654 func set_tool(t: String) -> void
+godot/scripts/plot_field.gd:1706 func load_example(name: String) -> void
 ```
 
 ## godot/scripts/plot_rows.gd
@@ -9998,7 +10018,7 @@ godot/scripts/trade_post.gd:228 static func lines(book: Dictionary) -> String
 ```
 
 ## godot/scripts/trades.gd
-67.1 KB, 1131 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
+68.9 KB, 1150 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
 ```
 godot/scripts/trades.gd:23 static func ready() -> void
 godot/scripts/trades.gd:29 static func planted(trade: String) -> bool
@@ -10025,9 +10045,9 @@ godot/scripts/trades.gd:302 static func _resting(town: Dictionary, houses: Array
 godot/scripts/trades.gd:330 static func _rests(how: String, good: String, n: int, of: int, held: Array, h: Dictionary) -> Dictionary
 godot/scripts/trades.gd:341 static func _put_out(stalls: Array, good: String, n: int, G: Dictionary) -> void
 godot/scripts/trades.gd:360 static func work(town: Dictionary, hh: Households) -> Dictionary
-godot/scripts/trades.gd:1091 static func colour(function: String, seed: int, avoid := -1) -> Dictionary
-godot/scripts/trades.gd:1118 static func soften(c: Color) -> Color
-godot/scripts/trades.gd:1126 static func key_colour(function: String) -> Color
+godot/scripts/trades.gd:1110 static func colour(function: String, seed: int, avoid := -1) -> Dictionary
+godot/scripts/trades.gd:1137 static func soften(c: Color) -> Color
+godot/scripts/trades.gd:1145 static func key_colour(function: String) -> Color
 ```
 
 ## godot/scripts/trodden.gd
