@@ -1,5 +1,5 @@
-AT='/home/user/wt/start1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-start1'
-LIMIT=1740
+AT='/home/user/wt/help1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-help1'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/start1/goal.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-driver' 'opengl3' '--rendering-method' 'gl_compatibility' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/goal_box.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/start1/p_goal' '--days=6')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/help1/qa.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--hints' '--qa=res://tests/qa/hints.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/help1/qa' '--draw' '--families=10' '--days=14')

@@ -287,7 +287,7 @@ func _N37() -> void:
 		Boatyard.add(f.boat_book(0), "gozzo")
 	var at := Vector2(18.0, -529.0)
 	await _build_on("fountain", at)                             # UI6: the well over the sea opens the dock card's New town page with that spring
-	await _send(4, 10, int(Founding.needs().wood))              # (START1: and the wood of the first store; the routes bring the rest)
+	await _send(4, 10)
 	check(Voyages.list.size() == 1, "the first boat is ordered with the well's stone (%s)" % str(f.note))
 	await pt._in_key(KEY_ESCAPE)
 	var tids: Array = f.town_sites().keys()
@@ -333,7 +333,7 @@ func _N37() -> void:
 	check(int(site.stone) == 6 and int(site.coin) == 10, "both boats have landed (%d stone, %d coin)" % [int(site.stone), int(site.coin)])
 	var day := 0
 	var beached := false
-	while f.town_sites().has(tid) and day < 20:                 # (START1: 8 stone more)
+	while f.town_sites().has(tid) and day < 12:
 		await _secs(float(Coin.cfg.rent.every_seconds) * 0.05)
 		for r in Routes.list.slice(n0):
 			var node: Node3D = f._route_boats.get(int(r.id))
@@ -359,8 +359,8 @@ func _N37() -> void:
 
 
 ## So much taken for a new town, on the dock's New town page, and Set sail.
-func _send(stone: int, coin: int, wood := 0) -> void:
-	for want in [["stone", stone], ["coin", coin], ["wood", wood], ["food", 0], ["settlers", 1]]:
+func _send(stone: int, coin: int) -> void:
+	for want in [["stone", stone], ["coin", coin], ["wood", 0], ["food", 0], ["settlers", 1]]:
 		for i in 40:
 			var P: Dictionary = f.fleet_plan
 			var now := int(P.get("settlers", 0)) if want[0] == "settlers" else int(P.get("take", {}).get(want[0], 0))

@@ -18,7 +18,6 @@ var _moorings: Mooring
 var _quays: QuayTool = null
 var _terraces: TerraceTool = null             # K7: the Terraces tool (scripts/terrace_tool.gd)
 var fertility_view: FertilityView = null      # O13: the wash over the land that shows what grows where, its column of icons and the disc beside the pointer (set by itself)
-var well_view: WellGroundView = null          # COT2: the ground no well reaches, and where a cistern goes (made when it is first asked for)
 var terrace_view: TerraceView = null          # K7: what draws the player's terraces, and the height lines on the hill (set by itself)
 var _ramps: RampTool = null                 # R1
 ## True if p is within `keep` metres of a placed dock (boats sail round it, C1).

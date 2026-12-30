@@ -111,23 +111,6 @@ func _init() -> void:
 	ok(hh.house_level_of("well") >= 3, "the same house beside the well goes on to level %d" % hh.house_level_of("well"))
 	ok(hh.house_level_of(full[0]) == 1 and hh.house_level_of("far") == 1, "a house with no water stays at level 1")
 	ok(CI.capped("cistern", 2) and not CI.capped("cistern", 1) and not CI.capped("well", 2) and not CI.capped("full", 2), "the cap holds a cistern house at level 2 only")
-	# COT2: a cottage stops there too when a well reaches it, and is not offered the next level
-	var by_well: Dictionary = houses.filter(func(h): return h.id == "well")[0].duplicate()
-	by_well.id = "cot:1"
-	var cot = H.new()
-	var asked := []
-	cot.pay_upgrade = func(_fam: Dictionary, level: int) -> bool:
-		asked.append(level)
-		return true
-	var ct := town.duplicate()
-	ct["houses"] = [by_well]
-	ct["supply"] = {"food2": {"cot:1/0": "x", "cot:1/1": "x"}, "food3": {"cot:1/0": "x", "cot:1/1": "x"}}
-	for day in 8:
-		cot.step(ct)
-	ok(str(cot.water_from["cot:1"].by) == "well" and cot.house_level_of("cot:1") == 2 and asked == [2], "a cottage beside a well rises to level 2 and no further, and nothing is asked for more (asked %s)" % str(asked))
-	CI.off = true
-	ok(cot.water_capped("cot:1", 2) and not cot.water_capped("cot:1", 1) and not cot.water_capped("well", 2), "a cottage is held with the cisterns switched off too, another house by a well is not")
-	CI.off = false
 	# switched off: a cistern feeds nobody
 	CI.off = true
 	var off = H.new()
