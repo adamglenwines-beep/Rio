@@ -1078,16 +1078,6 @@ func gaps() -> GapTool:                                         # N14, N15: the 
 	return _gaps
 
 
-const OwnPlotTool := preload("res://scripts/own_plot_tool.gd")
-var _own_plots: OwnPlotTool = null
-
-
-func own_plots() -> OwnPlotTool:                                # YARD1: a placed building on a plot of four corners
-	if _own_plots == null:
-		_own_plots = OwnPlotTool.new(self)
-	return _own_plots
-
-
 const DecorTool := preload("res://scripts/decor_tool.gd")
 var _decor: DecorTool = null
 

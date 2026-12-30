@@ -450,7 +450,6 @@ func _draw_preview() -> void:
 		_wall_preview(mb)
 	if tool == "place" and place_kind == "quay":               # Q1
 		quays().preview(mb)
-	own_plots().preview(mb)                                   # YARD1
 	if tool == "terrace":                                      # K7: the height line under the pointer, or the wall and its flat ground as they will be
 		terraces().preview(mb)
 	if terraces().picked > 0 and picker != null and picker.visible and Terraces.some:   # K7: the wall whose card is open

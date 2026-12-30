@@ -572,15 +572,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   also when a well reaches them later (Adam, 30 Dec); new ones come up only where no well reaches. With plots in hand the ground
   no well reaches is grey with lines; with a cistern in hand green = homes can come, yellow = too far from the market. A
   cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
-- **A placed building on a plot of four corners (YARD1, Adam, 30 Dec 2026; three to try).** "Exactly like Manor Lords, with
-  size affecting what gets into the plot (no 2nd house though, just decorations)." For the chapel, the store house and a country
-  cottage with a cistern of its own there are two ways to build: the building only, as before, or four clicks round a piece of
-  ground. The building does and costs the same; the ground round it is levelled in terraces with steps, walled, and furnished: a
-  churchyard with cypresses, a working yard, a kitchen garden with basil in the row nearest the house and fruit trees above it.
-  A larger plot gets more, and costs a little coin and stone for each square metre. **For looks only:** no second house, no
-  goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
-  `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
-  follow, or not, once Adam has tried these three.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road

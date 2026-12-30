@@ -649,15 +649,15 @@ Everything below is Claude's view. Nothing has been tried.
    - Not mended: gaps and weeds, and unloading a quarter slower. Nothing ever falls down, and mending puts it right.
 7. **Statue maker.** After the stonemason: a trade for a level 3 house. 4 stone, or 1 piece of Portoro, for a statue each season; it stands on a piazza or goes to the leudo for about 12 coin.
 8. **Glassmaker.** "Maybe add in glassmaker, ala murano glass". Bought from the leudo first (the "luxuries" of today stand for glass, lace and spices). A furnace later, for a town of 40 families: hungry for firewood, dear to sell. Liguria's own glass town is Altare.
-9. **Cheese.** "CHEESE!!!" A goat pen on a plot of four corners (a fourth beside YARD1's three, which are built: `claude/yard1-notes.md`): poor steep ground that nothing else wants, more goats on a bigger plot. Goat cheese keeps through the winter and is one more kind of food.
+9. **Cheese.** "CHEESE!!!" A goat pen on a plot of four corners (YARD1's fourth): poor steep ground that nothing else wants, more goats on a bigger plot. Goat cheese keeps through the winter and is one more kind of food.
 10. **Vegetables and basil** (30 Dec: "Oh where did we get up to with vege plots and herb gardens. Basil surely is an essential ingredient").
     - Today: the vegetable plot of "Fill a gap" has a row of basil among its six plants, and basil stands in pots. All of it is for looks (27 Dec: "just visuals for now"). Nobody eats any of it.
-    - Suggested: the kitchen garden of the cottage on a plot (YARD1: built, with basil always in the row nearest the house, for looks so far) is the first that feeds people. One new food, "vegetables", more of it from a bigger garden. The family eats first and sells the rest.
+    - Suggested: the kitchen garden of the cottage on a plot (YARD1) is the first that feeds people. One new food, "vegetables", more of it from a bigger garden. The family eats first and sells the rest.
     - Basil is no meal by itself. Basil, olive oil, goat cheese and pine nuts from the stone pines make **pesto**: the treat of level 3 homes and of the osteria. So vegetables first, then cheese, then pesto.
 11. **Sailing round an island himself.** "Explore islands by moving ship yourself only see small part of island (and blocked by high mountains) until whole mountain has been circumnavigated"; "Shift click to set up waypoints, clicking on mini map too".
     - Suggested: not steering by hand, but on the old sea chart: click the boat, Shift-click its way. The coast is inked in where she has passed, up to the ridge; the far side stays blank until she has been round.
     - There are only three islands to find, so it wants more to find: eight to ten small things along the coasts (a wreck with some crates, a rich fishing ground, a spring in a cove).
-    - About 4 rounds. After trade and rough seas. (FOG1, a go since 30 Dec, does a part of this: ground nobody has been to is covered. What is left: the way clicked on the chart, the coast that comes out as she passes, the small finds.)
+    - About 4 rounds. After trade and rough seas.
 12. **Day length by season.** "MAYBE change day length based on seasons". Only the light: dark about an hour and a half earlier in winter and later in summer. Working hours stay as they are, or winter would punish twice. With LH1 it makes the lighthouse count more in winter.
 13. **A building that takes the drawn shape itself.** "Place 4 corners like manor lords and it puts a building that matches the footprint formed". YARD1 fits the ground to the building. The building itself can only follow the shape where it is made like a house (osteria, store house, workshop). After he has judged YARD1.
 

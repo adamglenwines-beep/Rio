@@ -124,8 +124,6 @@ static func strip(f: PlotField) -> void:
 	f.decor().forget()                                        # DECO1
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
-	f.own_plots().with_plot = {}                              # YARD1: (its corners went with the tool)
-	f.own_plots().rules.forget()
 	if f.who_pills != null:
 		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
