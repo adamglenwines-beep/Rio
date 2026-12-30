@@ -19,7 +19,6 @@ var boats: Array = []
 var dark: Array = []
 var shows := Rect2()                    # what is seen, in metres
 var picture := true                     # (the valley and the test grounds have no chart: plain sea)
-var fog := false                        # FOG1: fog lies on what nobody has sailed, and the "?" of `dark` stand for a side of the sea, not for a place
 var _over := ""                         # what the mouse is on: "town 2", "boat r5", "isle palmaria"
 var _labels: Array = []                 # Rect2 of each town's name, worked out once a change
 var _beside := {}                       # boat id -> the middle of a boat in harbour, and
@@ -57,19 +56,6 @@ func show_these() -> void:
 
 func to_px(p: Vector2) -> Vector2:
 	return (p - shows.position) / shows.size * size
-
-
-static var _veil: ImageTexture
-static var _veil_for := -1
-
-
-## The cover on what nobody has seen: the same map as in the world, made anew only when something of it was opened.
-func _fog() -> Texture2D:
-	if _veil_for != UnknownSea.version or UnknownSea.given.size() < Chart.seen.size():
-		var pic := UnknownSea.picture()
-		_veil_for = UnknownSea.version
-		_veil = ImageTexture.create_from_image(pic)
-	return _veil
 
 
 ## A course drawn softly: straight pieces with their corners taken off, never off the way by more than a boat's length or two.
@@ -119,11 +105,7 @@ func _draw() -> void:
 	if picture:
 		var sea := rect_of_sea()                                 # (UI6: a part of it, where only a part is shown)
 		_sheet(sea)
-		if fog:
-			var M: Array = UnknownSea.cfg.map.rect
-			var a_ := to_px(Vector2(M[0], M[1]))
-			draw_texture_rect(_fog(), Rect2(a_, to_px(Vector2(M[0] + M[2], M[1] + M[3])) - a_), false, CardKit.col("fog"))
-		for d in ([] if fog else dark):
+		for d in dark:
 			var r := Rect2(to_px(d.at - Vector2.ONE * float(d.half)), Vector2.ONE * float(d.half) * 2.0 / shows.size * size).intersection(all)
 			if not r.has_area():
 				continue
