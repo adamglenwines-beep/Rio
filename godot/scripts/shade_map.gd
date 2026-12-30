@@ -470,12 +470,15 @@ func _known(m: Material, mesh: Mesh) -> bool:
 		_asked += 1
 		_pot[key] = {"at": 0, "when": 0, "cold": true, "meshes": {}, "rids": [], "s": null, "own": null if m is BaseMaterial3D else m.shader,
 			"make": (func() -> Shader: return _twin_shader(m)) if m is BaseMaterial3D else (func() -> Shader: return _copy(m.shader.code))}
-	if mesh != null and _pot[key].at < 2 and _pot[key].meshes.size() < 16:
-		var how := []                                              # (the card's programs differ with what a mesh holds: colours, second coordinates ...)
-		for i in mesh.get_surface_count():
-			how.append([mesh.surface_get_primitive_type(i), mesh.surface_get_format(i)] if mesh is ArrayMesh else mesh.get_class())
-		if not _pot[key].meshes.has(how):
-			_pot[key].meshes[how] = mesh
+	if mesh != null and _pot[key].at < 2:
+		var M: Dictionary = _pot[key].meshes                         # (the card's programs differ with what a surface holds: colours, second coordinates ...)
+		if mesh is ArrayMesh:
+			for i in mesh.get_surface_count():
+				var how := [mesh.surface_get_primitive_type(i), mesh.surface_get_format(i), mesh.shadow_mesh != null]
+				if not M.has(how):
+					M[how] = mesh
+		elif not M.has(mesh.get_class()):
+			M[mesh.get_class()] = mesh
 	return false
 
 
@@ -518,7 +521,11 @@ func _cook() -> void:
 				P.when = now + int(float(A.programs[k]) * 1000.0 * _slow)
 				P.mat = ShaderMaterial.new()
 				P.mat.shader = P.s
+				var had := {}
 				for mesh: Mesh in P.meshes.values():
+					if had.has(mesh):
+						continue
+					had[mesh] = true
 					var r := RenderingServer.instance_create2(mesh.get_rid(), main.get_world_3d().scenario)
 					RenderingServer.instance_geometry_set_material_override(r, P.mat.get_rid())
 					RenderingServer.instance_set_layer_mask(r, 0)       # (no camera and no light looks for it)

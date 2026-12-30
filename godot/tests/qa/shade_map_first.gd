@@ -98,12 +98,21 @@ func _on(r: String) -> void:
 	var t := t0
 	var at := "switch"
 	var ready_for := 0
+	var d := _draws()
+	var mats := 0
+	var twins := 0
 	map.switch(true)
 	while ready_for < 100 and Time.get_ticks_usec() - t0 < (900 if QA.has("bare") else 400) * 1000000:
 		await tree.process_frame
 		var t2 := Time.get_ticks_usec()
 		if not by.has(at): by[at] = []; order.append(at)
 		by[at].append((t2 - t) / 1000.0)
+		if _draws() > d:                                             # (which one was not ready?)
+			print("PC test: first: %-6s a picture of %.0f ms waited for %d programs at '%s'; just given out: %s" % [r, (t2 - t) / 1000.0, _draws() - d, at,
+				map._mats.values().slice(mats).map(func(x): return (x[0].get_ref().shader.resource_path as String).get_file() if x[0].get_ref() != null else "?") + map._twins.keys().slice(twins).map(func(x): return str(ShadeMap._parts(x)))])
+			d = _draws()
+		mats = map._mats.size()
+		twins = map._twins.size()
 		t = t2
 		ready_for += 1 if map.step == "ready" else 0
 		at = ("ahead" if map._hold else "given out") if map.step == "paint" else "box %d" % map._stage if map.step == "box" else map.step
