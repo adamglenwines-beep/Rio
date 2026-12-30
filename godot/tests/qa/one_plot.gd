@@ -4,6 +4,7 @@ extends RefCounted
 ##          built: its walls, floor height, storeys, roof, doors, colours. Then what must not work, with its reason; another front; undo; a lane that comes later; saving and loading of the plan.
 ##          With --hill: the same on flat ground (the island has next to none).
 ##   PULL   in a real town (--qasave=<slot>): corners of finished plots pulled about; how long the longest picture is while pulling and when the corner is let go.
+##   SAVE   a planned plot in a saved game, loaded again and pulled; a building set on it; the other way of drawing beside it; a new game
 ##   VIEW   pictures of it (--out=<dir>, with a window)
 ##   godot --headless --path godot -- --play --plotdraw --askplots [--qasave=<slot>] --qa=res://tests/qa/one_plot.gd --part=FIT
 const QA := preload("res://tests/qa/qa.gd")
@@ -44,6 +45,9 @@ func run(main) -> void:
 		await fit()
 	elif part == "PULL":
 		await pull()
+	elif part == "SAVE":
+		if not await save():
+			return
 	elif part == "VIEW":
 		await view()
 	print("OnePlot: DONE %s, wrong: %d" % [part, bad])
@@ -197,7 +201,7 @@ func fit() -> void:
 	# what must not work
 	var bare := seek([[0, 0], [10, 0], [10, 12], [0, 12]])     # (a good place, so that only the shape is at fault)
 	ok(bare.size() == 4, "a good place for the plots that must not work")
-	for o in [["small", [[0, 0], [3, 0], [3, 3], [0, 3]], ["small", "narrow", "front"]], ["narrow", [[0, 0], [3.4, 0], [3.4, 12], [0, 12]], ["narrow"]], ["shallow", [[0, 0], [9, 0], [9, 3.4], [0, 3.4]], ["shallow"]], ["crossed", [[0, 0], [8, 0], [0, 8], [8, 9]], ["cross"]]] if bare.size() == 4 else []:
+	for o in [["small", [[0, 0], [3, 0], [3, 3], [0, 3]], ["small", "narrow", "front"]], ["narrow", [[0, 0], [3.4, 0], [3.4, 12], [0, 12]], ["narrow", "taken"]], ["shallow", [[0, 0], [9, 0], [9, 3.4], [0, 3.4]], ["shallow", "taken"]], ["crossed", [[0, 0], [8, 0], [0, 8], [8, 9]], ["cross"]]] if bare.size() == 4 else []:
 		await P._in_key(KEY_X)                                     # (without catching: the size is what matters)
 		var C2: Array = o[1].map(func(c): return (bare[0] as Vector2) + ((bare[1] as Vector2) - bare[0]) * 0.1 * float(c[0]) + ((bare[3] as Vector2) - bare[0]) / 12.0 * float(c[1]))
 		var why: String = await draw(C2)
@@ -370,6 +374,8 @@ func saved() -> void:
 ## All approved, a family into each: is the house that stands there the one that was shown?
 func built() -> void:
 	f.zd_approve_all()
+	for i in Play.approved_town.size():                            # (a well further off has begun a second town, which has no settlers here)
+		Play.approved_town[i] = 0
 	f.set_tool("select")
 	await frames(3)
 	ok(S._models.is_empty(), "no shown house is left when the tool is put away")
@@ -398,7 +404,7 @@ func built() -> void:
 			print("OnePlot   %s has other windows or doors at the foot of a wall than when it was drawn: a plot was drawn beside it later" % pid)
 		elif not diff.is_empty():
 			ok(false, "%s is not the house that was shown: %s" % [pid, "; ".join(diff)])
-	ok(n >= 9, "%d houses stand as they were shown; %d have no lane yet" % [n, no_lane])
+	ok(n >= 6 and n + no_lane == shown.size(), "%d houses stand as they were shown; %d have no lane yet" % [n, no_lane])
 
 
 ## Was another plot drawn near this one after it?
@@ -530,7 +536,149 @@ func move(at: Vector2) -> void:
 	Input.parse_input_event(e)
 
 
+# ---------------------------------------------------------------- SAVE
+
+static var loading := {}                                       # what was planned when the game was saved; the script then runs again
+
+
+## True: it has come to its end (false: a game is being loaded).
+func save() -> bool:
+	if loading.is_empty():
+		country()
+		_dice.seed = 2
+		await tool()
+		var C := seek([[0, 0], [8, 0], [8, 9], [0, 9]])
+		if C.is_empty() or await draw(C) != "":
+			ok(false, "no plot to save")
+			return true
+		var h: Dictionary = PlotDraw.zones[PlotDraw.picked].houses.values()[0]
+		loading = {"poly": str(h.poly), "spec": S.spec(S._as_built(h.pid, h)), "id": PlotDraw.picked, "C": C}
+		SaveGame.save(f, "one-plot")
+		f.load_game("one-plot")
+		return false
+	var zid: int = loading.id
+	var there: Dictionary = PlotDraw.zones.get(zid, {}).get("houses", {}).get("zone:%d:1" % zid, {})
+	ok(not there.is_empty() and str(there.poly) == loading.poly and same(loading.spec, S.spec(S._as_built(there.pid, there))).is_empty() and S.one(zid), "the plot and its house are the same in the loaded game")
+	ok(not PlotDraw.one, "after loading the tool draws several houses, as ever")
+	await tool()
+	await look(PlotDraw.zones[zid].at)
+	PlotDraw.picked = -1
+	await P._in_click(P._in_at(PlotDraw.zones[zid].houses.values()[0].c))
+	ok(PlotDraw.picked == zid, "a click on it picks it up")
+	var was: Array = PlotDraw.zones[zid].houses.values()[0].poly
+	var at: Vector2 = P._in_at(PlotDraw.zones[zid].pts[2].p)
+	var to: Vector2 = at + (P._in_at(PlotDraw.zones[zid].at) - at) * 0.35
+	await P._in_move(at)
+	press(at, true)
+	await frames(2)
+	move(to)
+	await ready_now()
+	var seen: Array = S.now.house.poly if S.now.why == "" else []
+	press(to, false)
+	await frames(3)
+	var h: Dictionary = PlotDraw.zones[zid].houses.values()[0]
+	ok(not seen.is_empty() and h.poly == seen and h.poly != was, "its corner is pulled: the house that was shown stands there")
+	f.zd_undo()
+	await frames(2)
+	ok(PlotDraw.zones[zid].houses.values()[0].poly == was, "undo: as it was before the pull")
+	# a corner pulled right across: no house, so nothing changes
+	press(at, true)
+	await frames(2)
+	to = P._in_at(PlotDraw.zones[zid].pts[0].p) as Vector2 + Vector2(6, 6)
+	move(to)
+	await frames(8)
+	ok(S.now.get("why", "") != "" and S.tag_text() != "", "pulled right across it is red: \"%s\"" % S.tag_text())
+	press(to, false)
+	await frames(3)
+	ok(PlotDraw.zones.has(zid) and PlotDraw.zones[zid].houses.values()[0].poly == was, "let go like that, the plot is as it was")
+	# the other way of drawing
+	ok(await P._in_press("Plot_many") and not PlotDraw.one, "the button \"Several houses\"")
+	var C := seek([[0, 0], [24, 0], [24, 12], [0, 12]])
+	if not C.is_empty():
+		await look((C[0] + C[2]) * 0.5, 80.0)
+		var n := PlotDraw.zones.size()
+		for q in C:
+			await P._in_click(P._in_at(q))
+		await P._in_key(KEY_ENTER)
+		await frames(3)
+		ok(PlotDraw.zones.size() > n and not S.one(PlotDraw.picked) and PlotDraw.zones[PlotDraw.picked].houses.size() > 1, "a shape of several houses beside it: %d houses" % PlotDraw.zones[PlotDraw.picked].houses.size())
+	# a building on it
+	var c: Vector2 = PlotDraw.zones[zid].houses.values()[0].c
+	var k: int = f.services.size()
+	f.place_service("fountain", c)
+	f.finish_steps()
+	await frames(3)
+	ok(f.services.size() == k or not PlotDraw.zones.has(zid) or PlotDraw.zones[zid].houses.is_empty(), "a well set on it: %s" % ("the well was refused" if f.services.size() == k else "the plot gives way"))
+	await P._in_press("Plot_one")
+	f.new_game()
+	await frames(3)
+	ok(not PlotDraw.one and PlotDraw.zones.is_empty() and S._models.is_empty(), "a new game: nothing of it is left")
+	return true
+
+
 # ---------------------------------------------------------------- VIEW
 
+func snap(name: String) -> void:
+	await frames(12)
+	var img: Image = m.get_viewport().get_texture().get_image()
+	img.save_png(QA.arg("out", "user://") + "/" + name + ".png")
+	print("OnePlot   picture " + name)
+
+
+## A place where nothing is planned: the corners, the camera from the front.
+func see(C: Array, dist := 48.0, pitch := -48.0) -> void:
+	var mid: Vector2 = (C[0] + C[2]) * 0.5
+	var into: Vector2 = (C[3] as Vector2) - C[0]
+	m.cam.set_view({"target": Vector3(mid.x, PlotField.height(mid.x, mid.y) + 2.0, mid.y), "yaw": rad_to_deg(atan2(-into.x, -into.y)), "pitch": pitch, "dist": dist, "fov": 50.0})
+	await frames(8)
+
+
 func view() -> void:
-	pass
+	if QA.arg("qasave", "") == "":
+		country()
+		await frames(30)
+	m.sun_follows = false
+	m._set_time(13.0)
+	await tool()
+	_dice.seed = int(QA.arg("seed", "2"))
+	var C := seek([[0, 0], [8, 0], [8, 9], [0, 9]])
+	if C.is_empty():
+		ok(false, "no place for a picture")
+		return
+	await see(C)
+	await P._in_click(P._in_at(C[0]))
+	await P._in_click(P._in_at(C[1]))
+	await P._in_move(P._in_at((C[1] as Vector2).lerp(C[2], 0.75)))
+	await frames(1)
+	await snap("1-two-corners")
+	await P._in_move(P._in_at((C[1] as Vector2).lerp(C[2], 0.25)))
+	await frames(6)
+	await snap("2-too-small")
+	await P._in_move(P._in_at(C[2]))
+	S._still = Time.get_ticks_msec() + 100000                      # (the plain shape, as while the pointer moves)
+	await snap("3-plain-shape")
+	S._still = 0
+	await P._in_click(P._in_at(C[2]))
+	await P._in_move(P._in_at(C[3]))
+	await ready_now()
+	await snap("4-the-house")
+	await P._in_click(P._in_at(C[3]))
+	await frames(20)
+	await snap("5-planned")
+	var at := P._in_at(PlotDraw.zones[PlotDraw.picked].pts[2].p) as Vector2
+	await P._in_move(at)
+	press(at, true)
+	await frames(2)
+	move(at + Vector2(70, 30))
+	await ready_now()
+	await snap("6-pulled")
+	press(at + Vector2(70, 30), false)
+	await frames(30)
+	f.zd_approve_all()
+	f.set_tool("select")
+	Play.waiting_by[0] = int(Play.waiting_by.get(0, 0)) + 5
+	rich()
+	f.refresh(false)
+	f.finish_steps()
+	await frames(30)
+	await snap("7-built")

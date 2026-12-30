@@ -663,6 +663,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **One plot, one house (PLOT1, Adam, 31 Dec 2026):** the Plots tool has a second way beside this one: "ability to draw single plot. This would calculate the house that would fit the area as player
+  draws or resizes". Four clicks; from the second corner on the house that will be built stands there and follows the pointer, also when a corner of the plot is pulled later. Red with a few words when none
+  fits. What is shown and what is built come from the same search. A house is at most 9.6 m wide and 12 m deep; the rest of a larger plot stays free ground. R and T turn it to another front.
+  Rules `single_plot.gd`, tool `single_plot_tool.gd`, numbers `data/single_plot.json`.
   **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
   2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
   quay, a breakwall) goes away when another tool is picked.

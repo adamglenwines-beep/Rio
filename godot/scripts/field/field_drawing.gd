@@ -780,6 +780,8 @@ func _zd_draw_fill() -> void:
 			if tool == "zone":
 				_zd_tint(mb, z.poly, z.holes, PlotDraw.colour("picked_tint" if int(zid) == PlotDraw.picked else "tint"), 0.1)
 			for pid in z.houses:
+				if tool == "zone" and show_houses and singles().one(int(zid)) and bool(z.houses[pid].get("road", true)):
+					continue                                             # (PLOT1: the house itself stands there; without a lane its yellow front is still wanted)
 				_zd_house(mb, z.houses[pid])
 	zd_fill_mi.mesh = mb.commit({"zfill": zd_fill_mat})
 	zd_fill_mi.visible = zd_on() and (tool == "zone" or not PlotDraw.zones.is_empty())

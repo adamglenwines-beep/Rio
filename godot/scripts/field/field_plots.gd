@@ -1626,7 +1626,7 @@ func _zd_watch_camera() -> void:
 
 ## Where the tool's round buttons go, on the screen: beside the shape, never on it. {} = no buttons.
 func zd_button_spot() -> Dictionary:
-	if tool != "zone" or not zd_on():
+	if tool != "zone" or not zd_on() or singles().pulling():   # (PLOT1: nothing in the way while a corner is pulled)
 		return {}
 	var pts := PackedVector2Array()
 	var what := ""
@@ -1709,6 +1709,8 @@ func zd_ui_key() -> String:
 
 ## Where a planned house's small buttons go on the screen ({} = hidden: not shown, or too small on the screen).
 func zd_house_spot(pid: String) -> Dictionary:
+	if singles().one(PlotDraw.zone_of(pid)) and (singles().pulling() or PlotDraw.all_houses().size() < 2):   # PLOT1: the only house planned: the plot's own hammer and bin do, and the house is not covered
+		return {}
 	if tool != "zone" or not zd_on() or not PlotDraw.drawing.is_empty():
 		return {}
 	var zid := PlotDraw.zone_of(pid)

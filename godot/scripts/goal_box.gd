@@ -75,14 +75,14 @@ static func steps(f) -> Array:
 		return [_step("brush", {"do": "tool", "tool": "approve"}, f.tool == "approve")] if has + room == 0 else []
 	var planned := _planned(-1)
 	if f.tool == "zone" and has + room > 0 and PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):   # (a later shape is under the hand: the tick comes next there too)
-		out.append(_step("tick", {}, true))
+		out.append(_step("corner" if PlotDraw.one else "tick", {}, true))
 	elif planned > 0 and int(_reached(f).all) > 0:
 		out.append(_step("hammer", {"do": "plots", "zone": _zone(f)}, false))
 	elif planned > 0:
 		out.append(_step("off", {"do": "lane", "at": _reached(f).off}, f.tool == "draw"))
 	elif has + room == 0:
 		if PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
-			out.append(_step("tick", {}, f.tool == "zone"))
+			out.append(_step("corner" if PlotDraw.one else "tick", {}, f.tool == "zone"))
 		else:
 			out.append(_step("plots", {"do": "plots"}, f.tool == "zone"))
 	if not out.is_empty() and has + room == 0:
@@ -91,7 +91,7 @@ static func steps(f) -> Array:
 	if not w.is_empty():
 		out.append(w)
 	var goals: Array = Coin.goals_of()                         # the first goal is about homes: is there room for all of them?
-	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0 and not out.any(func(r): return r.id == "tick"):
+	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0 and not out.any(func(r): return r.id in ["tick", "corner"]):
 		var g: Dictionary = goals[Coin.goal]
 		if int(g.get("families", 0)) > has + room and not g.has("needs") and not g.has("prosperous_share"):
 			var s := _step("more", {"do": "plots"}, f.tool == "zone")

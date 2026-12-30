@@ -277,10 +277,8 @@ func finish(last := {}) -> bool:
 	PlotDraw.picked = zid
 	drop()
 	PlotDraw.version += 1
-	f.note = Rules.words("done")
+	f.note = ""                                                   # (the line over the tool bar says it: hint())
 	f.replan_plots()                                             # (draws and says everything anew: once is enough)
-	if f.game_ui:
-		f.game_ui.toast(f.note)
 	ms["finish"] = (Time.get_ticks_usec() - t0) / 1000.0
 	return true
 
@@ -425,7 +423,6 @@ func _model(h: Dictionary) -> Node3D:
 	var node: Node3D = f.build_house.call(spec(h))
 	for g in node.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).transparency = float(Rules.cfg.show.clear)
-		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 
@@ -451,7 +448,7 @@ func draw(mb: MeshBuilder, mpp: float) -> void:
 	var ring := PlotDraw.outline(C, f.zd_rings())
 	if ring.size() < 3:
 		return
-	if good and not now.is_empty() and not (now.piece as Dictionary).is_empty() and _job.is_empty():
+	if good and not now.is_empty() and not (now.piece as Dictionary).is_empty() and _job.is_empty() and not _models.has("hand"):      # (never over the house itself)
 		_flat(mb, now.piece.poly, colour("free"))
 	elif not good:
 		_flat(mb, ring, colour("no_fill"))
@@ -579,7 +576,8 @@ func _place_tag() -> void:
 	label.modulate = Color(1.0, 0.55, 0.45) if now.why != "" else Color.WHITE
 	_tag.visible = true
 	var vs := f.get_viewport().get_visible_rect().size
-	var at := f.get_viewport().get_mouse_position() + Vector2(24, 20)
+	var held: Dictionary = PlotDraw.zones[f.zd_drag_zone].pts[f.zd_drag] if pulling() else f.zd_hover
+	var at: Vector2 = (f._zd_screen(held.p) if not held.is_empty() else f.get_viewport().get_mouse_position()) + Vector2(24, 20)
 	_tag.position = at.clamp(Vector2(8, 60), vs - _tag.size - Vector2(8, 120)).round()
 
 
@@ -596,7 +594,7 @@ func ui_key() -> String:
 	return "one%s%s" % [offers(), PlotDraw.one]
 
 
-## Two pictures over the tool bar: several houses, or one.
+## Two pictures over the tool bar, before Undo: several houses, or one.
 func buttons(row: HBoxContainer) -> void:
 	if f.tool != "zone" or not offers():
 		return
@@ -606,7 +604,7 @@ func buttons(row: HBoxContainer) -> void:
 		b.name = "Plot_" + n
 		b.icon = load("res://ui/tools/%s.svg" % ("own_plot" if single else "plots"))
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 40)
+		b.add_theme_constant_override("icon_max_width", 26)
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.custom_minimum_size = Vector2(60, 56)
+		b.custom_minimum_size = Vector2(46, 34)
 		GameUI.square_style(b, PlotDraw.one == single, true)

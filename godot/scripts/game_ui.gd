@@ -1321,7 +1321,7 @@ func _fill_strip() -> void:
 					field.set_tool("select")
 					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
-			field.singles().buttons(strip_cards)                  # PLOT1: several houses, or one
+			field.singles().buttons(strip_box)                    # PLOT1: several houses, or one (in this row: a second one would cover the round buttons by the shape)
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or deleted.", func():
 				field.zd_undo()
 				update())
