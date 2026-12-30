@@ -77,7 +77,6 @@ func _ready() -> void:
 	add_child(one_day)
 	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
 	add_child(feast)
-	add_child(LighthouseView.new(self))                       # LH1: the lighthouses' light, and the lamps of the boats that wait outside
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -173,13 +172,7 @@ func _town_ahead() -> void:
 		if await breathe.call():
 			return
 	await feet().lanes_ahead(_hh_lanes(false), breathe)
-	if await breathe.call():
-		return
-	var W := walk_facts()
-	if await breathe.call():
-		return
-	await Households.lanes_ahead(W.lanes, W.piazzas, int(W.walk_key), breathe)     # SMOOTH1
-	for c: Callable in [walk_map, meets]:
+	for c: Callable in [walk_facts, walk_map, meets]:
 		if await breathe.call():
 			return
 		c.call()
@@ -719,27 +712,6 @@ var _picture_from := 0
 func crowded(waited := 0) -> bool:
 	var S: Dictionary = Play.cfg.get("spread", {})
 	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
-
-
-## SMOOTH1 (30 Dec 2026): after a load, and after a change to the lanes, three look for ways at once: the day's plan, the carriers, and the people of the streets. Each kept to its own 20 to 24 ms a picture,
-## and together they held up picture after picture for ten seconds (0.14 to 0.2 s each on Adam's PC in a town of 271 families). Now they share one purse (play.json spread.purse_ms):
-## who has ways to look for says so, and gets an even part of it, or all he asks for when he is alone. The same ways are found, a little later.
-var _hungry := {}                          # who -> the last picture in which he had ways to look for
-
-
-func hungry(who: String) -> void:
-	_hungry[who] = Engine.get_process_frames()
-
-
-## How many ms of this picture one of them may take, who would take `want`.
-func purse(want: float) -> float:
-	if not spread or Pace.old:
-		return want
-	var n := 0
-	for who in _hungry:
-		if Engine.get_process_frames() - int(_hungry[who]) <= 2:
-			n += 1
-	return minf(want, float(Play.cfg.get("spread", {}).get("purse_ms", 26.0)) / maxi(1, n))
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).

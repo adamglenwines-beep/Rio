@@ -844,10 +844,6 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 	var name := good if _stock_good(good) else GoodsLive.key_of(good)
 	var to := _named(f, tid, store)
 	var key := key_at(T.plan.quay_at, "" if to == "" else "to" + to)
-	var into := _yard(f, tid, T, name, n, why, parts) if to == "" else 0      # HARB1: what a work at the harbour still needs is put down in its yard
-	n -= into
-	if n <= 0:
-		return
 	LiveFish._put(T, key, [[n, int(T.day), name]])
 	T.count.start = int(T.count.start) + n
 	_came(T, name, why, n)
@@ -865,24 +861,6 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 		if D != null:
 			D._at(fetch_hour(T, key, name), "")
 	T["next"] = minf(float(T.get("next", INF)), float(T.hour))   # (it is looked at now)
-
-
-## HARB1: stone and wood that a boat brings to a town with a quay, pier or breakwall being built near its landing place go straight into the roped yard beside it, as much as that work takes in the next sunrises.
-## The rest lies on the quay and goes to the store house, as ever. Returns how much. (It is the town's, and in the work, at once: it never was in the stock.)
-static func _yard(f, tid: int, T: Dictionary, name: String, n: int, why: String, parts: Dictionary) -> int:
-	if not name in HarbourSite.GOODS or not BuildLive.on():
-		return 0
-	var got := 0
-	for s in f.services:
-		if got >= n or int(s.get("town", 0)) != tid or not s.has("site") or not HarbourSite.waits(s) or not HarbourSite.paced(s.site) or (s.site.get("yard", []) as Array).is_empty():
-			continue
-		if WorksYard.middle(s.site.yard).distance_to(T.plan.quay_at) > float(WorksYard.cfg().boats):
-			continue
-		var more := mini(n - got, int(HarbourSite.asks(s).get(name, 0)))
-		if more > 0:
-			f.yard_got(s, name, more, why, Origins.take(parts, more) if name == "stone" else {})
-			got += more
-	return got
 
 
 static func _came(T: Dictionary, good: String, why: String, n: int) -> void:

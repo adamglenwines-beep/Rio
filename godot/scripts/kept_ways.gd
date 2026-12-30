@@ -11,7 +11,7 @@ const LAND_RULES := ["res://scripts/foot_ways.gd", "res://scripts/movers.gd", "r
 	"res://scripts/levelling.gd", "res://scripts/terraces.gd", "res://scripts/own_stairs.gd", "res://scripts/ramps.gd", "res://scripts/ramp_tool.gd", "res://scripts/salt_pans.gd", "res://scripts/kept_ways.gd",
 	"res://data/foot_ways.json", "res://data/movers.json", "res://data/households.json", "res://data/carrying.json", "res://data/levelling.json"]
 const BOAT_RULES := ["res://scripts/sea_traffic.gd", "res://scripts/boat_ways.gd", "res://scripts/comes_in.gd", "res://scripts/fish_trips.gd", "res://scripts/sea_lanes.gd", "res://scripts/kept_ways.gd",
-	"res://scripts/lie_off.gd", "res://data/lie_off.json", "res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json"]
+	"res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json"]
 
 static var land := {}                     # from the save, until the first walking map that fits: {"key", "ways", "near" (the ground looked at), "ends", "effort"}
 static var boats := {}                    # the same for the boats: {"days": BoatWays._had, "alone"}

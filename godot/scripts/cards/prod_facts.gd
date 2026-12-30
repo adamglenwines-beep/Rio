@@ -281,9 +281,6 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 			amount += int(m.amount)
 	var trade := trade_of(key)
 	if fams <= 0 or amount <= 0:
-		var wait := growing(ids, key)                            # GROW1
-		if not wait.is_empty():
-			return wait
 		if float(R.made) > 0.0:                                      # (a works makes it, or it comes by boat: how much more would do is not known)
 			return {}
 		if trade == "":
@@ -294,25 +291,6 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 	var per := float(amount) / float(fams) * serves(key)
 	var add := int(ceilf(float(short) / per))
 	return {"words": str(M.add.words) % [add, job_of(trade), "y" if add == 1 else "ies"], "pic": maker_pic(key), "sub": str(M.add.sub) % roundi(per), "at": null, "n": 0, "why": "add", "add": add}
-
-
-## GROW1: the good comes from trees that still grow on his terraces: how long it takes, and that it can be bought until then. {} = no, or some bear all already.
-static func growing(ids: Array, key: String) -> Dictionary:
-	if not FixFacts.grows.is_valid():
-		return {}
-	var best := {}
-	var buys := false
-	for tid in ids:
-		var G: Dictionary = FixFacts.grows.call(int(tid), key)
-		if not G.is_empty() and (best.is_empty() or bool(G.more) and not bool(best.more) or bool(G.more) == bool(best.more) and int(G.left) < int(best.left)):
-			best = G
-		var B := Towns.book(int(tid))
-		buys = buys or TradePost.can_import(key) and not (TradePost.of(B).import as Dictionary).has(key)
-	if best.is_empty():
-		return {}
-	var W: Dictionary = CardKit.cfg.production.mend.growing
-	var words := str(W.more) % int(best.left) if bool(best.more) else str(W.one) if int(best.left) == 1 else str(W.words) % int(best.left)
-	return {"words": words, "pic": key, "sub": str(W.buy) if buys and not bool(best.more) else "", "at": best.at, "n": 0, "why": "growing"}
 
 
 ## The picture for who makes it.

@@ -1324,26 +1324,10 @@ func terraces_next() -> String:
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
 			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
-		var G := terraces_growing()                                # GROW1: nothing to pick yet
-		if not G.is_empty():
-			return str(Terraces.cfg.say.next_growing).format(G)
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
 	return ""
-
-
-## GROW1: his planted terraces when none of them bears anything yet: the one that will first: {"what", "n" (in words), "at", "icon"}; {} = one bears already, or none is planted.
-func terraces_growing() -> Dictionary:
-	var best := {}
-	if land == "island" and Terraces.some and Terraces.walls.all(func(w) -> bool: return Terraces.fields(w).is_empty()):
-		for r in Terraces.growing_all():
-			if best.is_empty() or int(r.left) < int(best.left):
-				best = r
-	if best.is_empty():
-		return {}
-	var W: Dictionary = Terraces.cfg.say.grow
-	return {"what": Terraces.crop_of(str(best.kind)).what, "n": str(W.one) if int(best.left) == 1 else str(W.many) % int(best.left), "at": best.at, "icon": Terraces.crop_of(str(best.kind)).icon}
 
 
 ## N42: how full the active town's plots are, for the goal box when nothing is missing.

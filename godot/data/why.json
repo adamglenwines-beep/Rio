@@ -27,7 +27,6 @@
   "no_worker": {"words": "The {maker}'s house stands empty", "go": "at"},
   "no_press": {"words": "Too few olive presses", "go": "place", "place": "olive_press"},
   "no_terrace": {"words": "The {maker} has no terrace near", "go": "at"},
-  "growing": {"words": "The {what} bear in {n} sunrises", "one": "The {what} bear at the next sunrise", "more": "Young {what}: more in {n} sunrises", "go": "at"},
   "no_pans": {"words": "The {maker} has no salt pans near", "go": "at"},
   "no_boat": {"words": "The {maker} has no boat", "go": "dock"},
   "maker_no_way": {"words": "No lane from the {maker}'s house", "go": "lane"},
@@ -63,8 +62,8 @@
   "none": "Nobody makes {good} yet"
  },
  "sign": {
-  "about": "The small sign over the free plots when the next home cannot be built (scripts/cards/why_sign.gd): none = nobody makes what is missing yet; waits = somebody does, it only takes time. text and pic in pixels, above = metres over the plot, tail = the point under it, far = metres from the camera beyond which it is not shown, not_with = the tools with which something else hangs on the mouse there.",
-  "none": "No new homes", "waits": "Next home", "text": 18, "pic": 32, "above": 4.0, "tail": 9, "far": 700, "not_with": ["place", "terrace", "draw", "cart", "edit", "gaps", "logistics", "delete"]
+  "about": "The small sign over the free plots when the next home cannot be built (scripts/cards/why_sign.gd): none = nobody makes what is missing yet; waits = somebody does, it only takes time. text and pic in pixels, above = metres over the plot, tail = the point under it, far = metres from the camera beyond which it is not shown, not_with = the tools with which something else hangs on the mouse there, or that click on the ground themselves (the sign would take the click).",
+  "none": "No new homes", "waits": "Next home", "text": 18, "pic": 32, "above": 4.0, "tail": 9, "far": 700, "not_with": ["place", "terrace", "draw", "cart", "edit", "gaps", "logistics", "delete", "zone", "approve", "paint", "suggest", "spring"]
  },
  "fell_by": 25,
  "rests": {"door": "%d %s lie here: no %s yet"},
