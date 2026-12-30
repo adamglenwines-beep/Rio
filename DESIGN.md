@@ -568,12 +568,14 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   can still feed. Numbers in `data/cisterns.json` and `data/coin.json`; rules in `scripts/cisterns.gd`.
   Not yet: cisterns running dry, seasons.
 - **Country cottages (v1.217).** Adam, 15 Dec: round a cistern stand country cottages, not plots fitted to the lane. They
-  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2. A
+  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2,
+  also when a well reaches them later (Adam, 30 Dec); new ones come up only where no well reaches. With plots in hand the ground
+  no well reaches is grey with lines; with a cistern in hand green = homes can come, yellow = too far from the market. A
   cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
-  get no plots there. Built and approved houses are never removed. The lanes show the line while a road or
-  the approve tool is picked. Cisterns (W2) are how homes come back to the hill.
+  get no plots there. Built and approved houses are never removed. The lanes show the line while a road
+  is picked, the ground itself while plots are drawn or approved. Cisterns (W2) are how homes come back to the hill.
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
@@ -717,7 +719,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   fish stall, which needs a seller from a plain home in reach and feeds only families in
   reach of it.
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
-- **A short ladder of goals** gives something to aim at and pays a reward.
+- **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
+  lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
@@ -898,6 +901,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   coast with "Terra incognita". A click on a town flies there, a click on a boat tells its load and its way. It never comes while something
   needs the ground (a tool in hand, a layer on the map). Under it the 3D picture is not drawn at all. Menu, Graphics switches it off.
   Numbers: `sea_chart.json`; the islands' drawings are made from the ground files by `tools/seachart/draw_chart.py`: run it when a coast changes.
+- **Good news waits for a click** (AHOY1, Adam, 30 Dec 2026: "land ahoy or similar alert"). When an exploring boat sights its island: a ship's bell and a round green
+  button with a telescope at the edge of the screen, until it is clicked or for two sunrises. A click goes there. Other good news may use the same button; warnings do not.
 - **Monsters on the sea chart** (CHART3, Adam: "be informed and inspired by old sea charting maps, with illustrations and sea monsters"). Beside
   each island nobody has been to lies a sea monster, and it goes when the island is charted. Two dolphins, a siren and two heads that blow the winds are
   always there. Few and well placed; nothing lies under a name, a coast, a course or a ship. A game always has the same ones.
