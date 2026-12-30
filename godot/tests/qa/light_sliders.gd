@@ -79,7 +79,7 @@ func _key(code: int) -> void:
 ## Every number of the light as the engine has it now.
 func _now() -> Array:
 	return [m.sun.light_energy, m.sun.light_color, m.fill.light_energy, m.fill.light_color, m.bounce.light_energy, m.env.ambient_light_color, m.env.ambient_light_energy, m.env.adjustment_saturation, m.env.fog_density,
-		m.sun.global_transform.basis.z, m.env.adjustment_contrast, m.env.tonemap_exposure, m.corner_full]
+		m.sun.global_transform.basis.z, m.env.adjustment_contrast, m.env.tonemap_exposure, m.corner_full, m.sea_due]
 
 
 func run(main) -> void:
@@ -146,6 +146,19 @@ func _clicks() -> void:
 	ok(_now() == before_light, "it stays when that window is closed")
 	await _key(KEY_F2)
 	ok(_now() == new_light and not LightSet.before, "F2 takes him back to the new light")
+	u.set_test(true)                                            # LIGHT3: "Light: v1.559"
+	await _frames(4)
+	await _click(s.first_btn)
+	var first_light := _now()
+	ok(first_light != new_light and first_light != before_light and LightSet.first and not LightSet.before and s.first_btn.text.ends_with(": on ") and not LightSet.moved(), "Test tools: the light of v1.559 (%s)" % s.first_btn.text)
+	await _click(s.before_btn)
+	ok(_now() == before_light and LightSet.before and not LightSet.first and s.first_btn.text.ends_with(": off "), "the other old light takes its place, never both")
+	await _click(s.first_btn)
+	ok(_now() == first_light and not LightSet.before and s.before_btn.text.ends_with(": off "), "and back")
+	u.set_test(false)
+	await _frames(3)
+	await _key(KEY_F2)
+	ok(_now() == new_light and not LightSet.first, "F2 takes him back from there too")
 	m._set_time(16.0)
 	await _frames(3)
 	ok(s.shown == "late" and s._held.is_empty(), "16:00: by itself the late set")
