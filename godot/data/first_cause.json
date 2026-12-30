@@ -34,6 +34,7 @@
   "stairs": {"who": "town", "end": "way", "about": "The town's people are all out, and its carts cannot go this way: there are stairs."},
   "no_carrier": {"who": "town", "end": "way", "about": "The town has nobody who could carry it."},
   "few_carriers": {"who": "town", "end": "way", "about": "Everybody who could carry it is out, for hours: too few carriers."},
+  "few_bought": {"who": "player", "end": "town", "about": "TRADE1: the trading ship brings it, but less than the families want: more can be asked for at the trade post."},
   "no_import": {"who": "town", "end": "town", "about": "It is not made here and no boat brings it."},
   "route_stopped": {"who": "player", "end": "town", "about": "The boat route that brings it is paused, or cannot sail (no dock, berth or depth)."},
   "route_empty": {"who": "town", "end": "town", "about": "The boat that should bring it finds nothing to load."},

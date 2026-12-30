@@ -26,8 +26,6 @@ static func forget() -> void:
 	TownWindow.reset()                                        # WINDOW1
 	Routes.reset()
 	Voyages.reset()
-	LieOff.reset()                                            # LH1
-	Lighthouse.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
@@ -48,6 +46,7 @@ static func forget() -> void:
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
+	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
@@ -120,6 +119,7 @@ static func strip(f: PlotField) -> void:
 		f.one_day.forget()
 	if f.feast != null:                                       # FEAST1
 		f.feast.forget()
+	f.decor().forget()                                        # DECO1
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
