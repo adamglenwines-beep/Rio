@@ -21,6 +21,7 @@
 | MIRROR1 (a priority): the harbour mirrors houses and boats (`wt-mirror1`) | 1:10 | Opus 5.6 | high |
 | GULL1 is built, in its whole check; its helper looks for why some cliff plants are drawn white | 1:10 | Opus 5.6 | medium |
 | GROW1: trees that take years (`wt-grow1`) | 1:40 | Opus 5.6 | high |
-| Next, the six of 11:20 am (function before looks): SHIP1 after LH1, FAIR1 after START1, HARB1, MASON1; WINTER1 when LIGHT2 is back | | | |
+| HARB1: harbour works take long (`wt-harb1`) | 1:55 | Opus 5.6 | high |
+| Next: SHIP1 after LH1, FAIR1 after START1, MASON1 after HARB1, WINTER1 when LIGHT2 is out; WASH1 (looks) after BRUSH1 and MIRROR1 | | | |
 | SMOOTH1: no stops, steer by the slowest pictures (`wt-smooth1`) | 1:35 | Opus 5.6 | high |
 | Next: COLOUR1 when BRUSH1 is out, then PAINT1 | | | |
