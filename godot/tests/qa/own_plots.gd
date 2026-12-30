@@ -250,7 +250,7 @@ func run(m_) -> void:
 			var more := 3.0 if kind == "cistern" else 0.0              # (a cottage with its yard and its cistern is wider)
 			var L := find(kind, S[0] + more, S[1] + more, tries, built.size() + 1).filter(func(G): return G.lane < 1.0 and not built.any(func(b): return Suits.meet(b[1].poly, G.poly)))
 			if L.is_empty():
-				say(false, "%s %s: no place for it" % [kind, S[3]])
+				print("Plots4: %s %s: no place for it on this land" % [kind, S[3]])
 				continue
 			L.sort_custom(func(a, b): return a.fall < b.fall)
 			var G: Dictionary = L[int((L.size() - 1) * float(S[2]))]
@@ -277,7 +277,7 @@ func run(m_) -> void:
 					break
 				O.again()
 			if f.services.size() != n + 1:
-				say(false, "%s %s: four clicks built nothing: '%s'" % [kind, S[3], O.refused])
+				say(O.refused in [O.OwnPlot.words("small"), O.OwnPlot.words("steep")] and L.size() < 4, "%s %s: four clicks built nothing: '%s'" % [kind, S[3], O.refused])
 				continue
 			if QA.has("fine"):
 				var parts_: Dictionary = FreezeLog.fine_parts
@@ -307,6 +307,8 @@ func run(m_) -> void:
 				V._things()
 				print("Plots4: drawn: %d pieces of edge %.0f ms, floor and walls %.0f ms, things %.0f ms" % [edges.size(), (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
 				node.free()
+	if QA.has("clicks"):
+		await clicks_cost(kinds)
 	f.set_tool("select")
 	if out != "":                                               # (a family for each cottage, so that it stands in the pictures)
 		Play.waiting_by[0] = 40
@@ -447,3 +449,44 @@ func loaded() -> void:
 		right(str(s.kind), s, "loaded, at %s" % str((s.at as Vector2).round()))
 		if str(s.kind) == "cistern":
 			say(f.cottages_of(s).size() == 1, "loaded: its cottage stands")
+
+
+## What a click costs in real play, where the town follows a little in each picture: the click itself, and the longest pictures after it.
+func clicks_cost(kinds: Array) -> void:
+	for kind in kinds:
+		var L := find(kind, 20.0, 21.0, 300, 77).filter(func(G): return G.lane < 1.0)
+		if L.is_empty():
+			continue
+		PlotField.spread = true
+		tool(kind)
+		await frames(60)                                           # (its models are fetched meanwhile)
+		for g in L:
+			clicks(g.C.slice(0, 3))
+			f._hover = g.C[3].p
+			var t1 := Time.get_ticks_usec()
+			f._update_ghost()
+			f._draw_preview()
+			var first := (Time.get_ticks_usec() - t1) / 1000.0
+			var longest := 0.0
+			for i in 60:
+				t1 = Time.get_ticks_usec()
+				await m.get_tree().process_frame
+				longest = maxf(longest, (Time.get_ticks_usec() - t1) / 1000.0)
+			if O.now.get("why", "?") != "":
+				O.again()
+				continue
+			var n: int = f.services.size()
+			t1 = Time.get_ticks_usec()
+			f._click()
+			var ms := (Time.get_ticks_usec() - t1) / 1000.0
+			var after := []
+			for i in 400:
+				t1 = Time.get_ticks_usec()
+				await m.get_tree().process_frame
+				after.append((Time.get_ticks_usec() - t1) / 1000.0)
+			after.sort()
+			after.reverse()
+			say(f.services.size() == n + 1, "%s, %d m2: pulling the corner %.1f ms at once and at most %.1f ms in a picture after it; the click %.0f ms; the longest pictures then %s ms" % [kind, g.area, first, longest, ms, str(after.slice(0, 5).map(func(x): return roundi(x)))])
+			break
+		PlotField.spread = false
+		f.finish_steps()

@@ -42,12 +42,35 @@ func on() -> bool:
 func pick(kind: String, plot: bool) -> void:
 	with_plot[kind] = plot
 	drop()
+	if plot:
+		_fetch(kind)
 	f._ghost = {}
 	if f._hover_ok:
 		f._update_ghost()
 	f._draw_preview()
 	if f.game_ui:
 		f.game_ui.update()
+
+
+## The models of all that can stand there, one in each picture, while he looks for a spot: the click does not have to wait for them.
+var _fetched := {}
+func _fetch(kind: String) -> void:
+	if _fetched.has(kind):
+		return
+	_fetched[kind] = true
+	var want := {}
+	for D in OwnPlot.cfg.kinds[kind].parts:
+		for W: Dictionary in D.things:
+			for e in W.get("grid", []):
+				want[e] = true
+			for k in W.get("trees", {}):
+				want[["tree:" + k, ""]] = true
+			if W.has("p"):
+				for v in (W.v if W.get("v") is Array else [W.get("v", "")]):
+					want[[W.p, v]] = true
+	for e in want:
+		await f.get_tree().process_frame
+		f.gaps().View.pieces(str(e[0]), str(e[1]), {})
 
 
 # ------------------------------------------------------------------ the corners
@@ -133,8 +156,7 @@ func hover() -> void:
 		f._ghost = {}
 		_say_now()
 		return
-	var step := float(OwnPlot.cfg.step_m)
-	var key := hash([C.map(func(c): return ((c.p as Vector2) / step).round()), turn, f.place_kind, PlaceRules.picked(f.place_kind), Fills.version, f.services.size(), Play.fixed.size()])
+	var key := _key(C)
 	if key != _now_for:
 		_now_for = key
 		_job += 1
@@ -142,6 +164,11 @@ func hover() -> void:
 		return                                                   # (it says what it found when it is ready)
 	_ghost()
 	_say_now()
+
+
+## All that a plan hangs on, as far as it can change while the tool is in hand.
+func _key(C: Array) -> int:
+	return hash([C.map(func(c): return ((c.p as Vector2) / float(OwnPlot.cfg.step_m)).round()), turn, f.place_kind, PlaceRules.picked(f.place_kind), Fills.version, f.services.size(), Play.fixed.size(), f.plots.paths.size()])
 
 
 ## The plan for these corners, some milliseconds in each picture, so that the pointer never waits for it: the outline follows it at once, the rest a moment later.
@@ -258,17 +285,20 @@ func click() -> void:
 		_look()
 		return
 	var C := pts + [s]
-	if build(f.place_kind, C, turn):
+	var known := now if _key(C) == _now_for and now.has("C") and (now.C[3].p as Vector2).distance_to(s.p) < 0.02 else {}      # (what he sees is what he gets, and it need not be worked out twice)
+	if build(f.place_kind, C, turn, known):
 		drop()
 		f._ghost = {}
 	_look()
 
 
 ## The four corners built: true if it stands.
-func build(kind: String, C: Array, turned := 0) -> bool:
+func build(kind: String, C: Array, turned := 0, known := {}) -> bool:
 	_job += 1
-	rules.forget()
-	var P := rules.plan(kind, C, turned, PlaceRules.picked(kind))
+	var P: Dictionary = known
+	if P.is_empty():
+		rules.forget()
+		P = rules.plan(kind, C, turned, PlaceRules.picked(kind))
 	if P.why == "":
 		P["poor"] = short_of(P)
 	refused = _why(P)
