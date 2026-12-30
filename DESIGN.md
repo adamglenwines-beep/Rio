@@ -717,7 +717,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   fish stall, which needs a seller from a plain home in reach and feeds only families in
   reach of it.
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
-- **A short ladder of goals** gives something to aim at and pays a reward.
+- **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
+  lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
@@ -885,6 +886,11 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
   `trade_post.json`.
+- **What a town cannot make yet, it can buy (TRADE1, 29 Dec 2026).** The trading ship also sells lemons, wine, oil, pottery, clothing and
+  furniture, at about three times what it pays for them, in whole coin: it helps a town through, and making it yourself pays. Nothing is bought
+  by itself. A good is sold or asked for, never both. The ship brings what was asked for less what still lies unsold in the town; once
+  the town has makers of its own, only what they fall short by, so bought goods never take their work. From the quay they go to the store house and from there to the stalls,
+  as the town's own do; while the ship brings a good, only the families that ask for it buy it.
 - **Outposts** (v1.94): a work camp at a stone or wood resource on another island, with no town; a boat
   ferries families with no job out each morning and brings the produce home each evening (`outposts.json`).
 - **Far out the picture is an old sea chart** (CHART1, Adam's idea, 28 Dec 2026). When a house is no more than a dot (about 850 m), the picture
@@ -915,11 +921,8 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
-- **Three more home grounds: Vernazza, Manarola and Riomaggiore** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, in Capraia's
-  place; the other three islands stay round it. It is chosen in the Menu ("New game on"); a new game otherwise stays Capraia. Vernazza and Manarola have their real size,
-  Riomaggiore is shrunk to 70% each way. The back is made up. `tools/island/VERNAZZA.md`.
-- **On those three the ground itself is the limit** (Adam, 30 Dec): small towns, where the player chooses his buildings with care. The shores differ on purpose: many boats can be drawn up
-  at Vernazza, two or three at Manarola, one or two at Riomaggiore. Flat ground is not widened to be kind.
+- **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
+  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

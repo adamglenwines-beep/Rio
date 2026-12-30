@@ -1,5 +1,5 @@
-AT='/home/user/wt/twotowns'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-twotowns'
-LIMIT=1320
+AT='/home/user/wt/tuna1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-tuna1'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1300' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/h/menus.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/menus.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.sh')
