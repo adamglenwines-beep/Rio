@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.574 · Where the wells reach, and where a cistern goes"
+const VERSION := "v1.575 · Land ahoy!"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -142,7 +142,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
-		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
+		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
@@ -216,7 +216,6 @@ func _ready() -> void:
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
 	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
-	ShadeMap.start(self)                                       # LIGHT2: the map of light (off as delivered)
 	if field != null and field.game_ui != null:
 		preload("res://scripts/news_buttons.gd").start(field.game_ui)   # AHOY1: good news at the edge of the screen
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
@@ -274,6 +273,7 @@ func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> Me
 		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1
 	var mi := House.build(spec, mats, wm)
 	mi.name = spec.name
 	return mi
@@ -311,6 +311,8 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
+	else:
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1: the hand that painted it
 	return wm
 
 
@@ -826,7 +828,6 @@ func _environment() -> void:
 	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
-		sea_fog = SeaFog.start(self, valley_water)           # FOG1: the cover over the unknown sea, another such sheet
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting()
 
@@ -919,8 +920,6 @@ func _apply_time() -> void:
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
-	if sea_fog != null:
-		sea_fog.hour(low, night, sky_due)                     # FOG1
 	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
@@ -1004,7 +1003,6 @@ func _corner_shade() -> void:
 	var at: Vector3 = cam.global_position
 	var above := minf(at.y - cam.cur_target.y, at.y - cam.ground_h(at.x, at.z))    # over a hill it is nearer than over the spot looked at
 	var share := LessPainting.corner_share(cam.cur_dist, LessPainting.nearest(above, -cam.cur_pitch, deg_to_rad(cam.fov)))
-	share *= ShadeMap.corners_left()                         # LIGHT2: none where the map of light takes their place (1 while it is off)
 	env.ssao_intensity = corner_full * share
 	env.ssao_enabled = share > 0.0 and Quality.corners()
 
@@ -1054,9 +1052,8 @@ func _process(delta: float) -> void:
 			sea_map_shift = shift
 	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
 		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
-	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
-	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
-		_chart_v = seen_now
+	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
+		_chart_v = Chart.version
 		_chart_look()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
@@ -1141,7 +1138,7 @@ func _ui() -> void:
 		b.text = " %d " % (i + 1)
 		b.tooltip_text = views[i].name
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func(): cam.to_preset(i))
+		b.pressed.connect(func(): cam.set_view(views[i]))
 		row.add_child(b)
 	for z in [["  +  ", 0.8], ["  −  ", 1.25]]:
 		var b2 := Button.new()
@@ -1332,6 +1329,16 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
+	Brush.ready()                                             # BRUSH1
+	var brb := Button.new()
+	brb.text = " Brush marks: on " if Brush.on else " Brush marks: off "
+	brb.name = "BrushSwitch"
+	brb.tooltip_text = "BRUSH1: the strokes of the lime brush on painted walls. Off = the smooth walls of before. How deep, how broad, which way: data/brush.json"
+	brb.focus_mode = Control.FOCUS_NONE
+	brb.pressed.connect(func():
+		Brush.turn(not Brush.on)
+		brb.text = " Brush marks: on " if Brush.on else " Brush marks: off ")
+	row.add_child(brb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "

@@ -161,6 +161,24 @@
     "eave": 16.3,
     "half_w": 1.5,
     "gone": 0.3
+   },
+   "church_rustic": {
+    "stain": 0.0,
+    "foot_k": 0.0,
+    "faint": 0.0,
+    "gone": 0.0
+   },
+   "boatyard_shed": {
+    "stain": 0.0,
+    "foot_k": 0.0,
+    "faint": 0.0,
+    "gone": 0.0
+   },
+   "dockhouse": {
+    "stain": 0.0,
+    "foot_k": 0.0,
+    "faint": 0.0,
+    "gone": 0.0
    }
   }
  }

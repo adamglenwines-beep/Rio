@@ -307,7 +307,7 @@ func _open_eye(size: Vector2i, eye: Vector3, aim: Vector3, lens: float) -> void:
 static func isles_near(m, cam: Camera3D, eye: Vector3, aim: Vector3) -> Array:
 	var out := []
 	for o in m.other_islands:
-		if o.is_near or not UnknownSea.shows(str(o.name)):         # (FOG1: nor one that lies in the fog)
+		if o.is_near:
 			continue
 		var d := INF
 		for p: Vector3 in [eye, aim]:
