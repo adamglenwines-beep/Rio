@@ -114,11 +114,6 @@ static func plan(tid: int, w: Dictionary, P: Dictionary, at_of: Dictionary, at_k
 			if not (all[b[2]][3] as Array).has(place):
 				(all[b[2]][3] as Array).append(place)
 		buys[g] = all.values()
-		if (w.get("asked_only", {}) as Dictionary).has(str(g0)):   # TRADE1: only so many families of each house, its upper ones, buy this (Trades.work)
-			var few := {}
-			for h in all:
-				few[h] = int(all[h][2])
-			(P.get_or_add("few", {}) as Dictionary)[g] = few
 	P["buys"] = buys
 	Furniture.plan(T, w, P, key_for)                                    # O16: furniture is fetched at its maker's door
 
@@ -220,10 +215,7 @@ static func _buy(T: Dictionary, D: LiveDay, good: String, fam: String, places: A
 static func walk(T: Dictionary, D: LiveDay, fam: String) -> void:
 	var house := fam.get_slice("/", 0)
 	var buys := D.buys_of(house)
-	var few: Dictionary = T.plan.get("few", {})
 	for g in buys:
-		if not few.is_empty() and few.has(g) and int(fam.get_slice("/", 1)) >= int(few[g].get(house, 0)):   # TRADE1
-			continue
 		if not bought(T, g, fam):
 			_buy(T, D, g, fam, buys[g])
 
