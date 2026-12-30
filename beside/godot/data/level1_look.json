@@ -1,0 +1,101 @@
+{
+ "about": "Part H (stone and quay run): how Level 1 houses, the bare stone ones, look (scripts/main.gd _house_wall_mat, shaders/plaster.gdshader). Looks only: no rule reads this. walls = the built stone walls a house may have, each with its own bumps (made by tools/textures/level1_walls.py), and how often each is taken; a house keeps its wall. metres = how wide one picture is on the wall. colour = the wall's colour on an island, laid over the picture, for islands whose houses are not built in the colour of the quarry's stone; an island that is not named keeps its own stone's colour (stone.json). Piazzas, lanes, placed buildings and stone goods never read it. stone_varies, warm_varies = how much each stone's light and warmth differ from house to house. house_varies = how much whole houses differ. bumps = strength of the bumps. foot_h = up to about this height, in metres, the wall is laid in larger stones, foot_scale times the size. old_plaster = how much old plaster still clings (0 none; poorer houses more), plaster_col its colour. damp, streaks = the darker foot and the stains run down the wall. trims (H2) = the worked stone of surrounds, sills, string courses and cornices: the wall's own average colour (mean, as the pictures have it) mixed `pale` of the way to pale_col. corners = the corner stones: by wealth, how far they lean to that pale stone (0 = the wall's own colour); every house has them. string_course = by wealth, whether a house may have one. foot = by wealth, whether a low foot of rough stones runs round the house: grey = how much greyer than the wall, moss = how much moss. base_band: false = no pale band and no change of stone at the floor line where the house stands on a slope. foot.up_to = no foot where more than this many metres of base shows below the floor (the wall carries on down instead). grass = the dirt, weeds and tufts at the foot of the walls (what grows is data/lane_look.json foot): gaps = the chance of a bare spot each 0.6 m, door = how many metres either side of a door stay clear.",
+ "walls": [
+  {
+   "colour": "level1_wall_a_c.webp",
+   "bumps": "level1_wall_a_n.webp",
+   "share": 0.5,
+   "metres": 2.6
+  },
+  {
+   "colour": "level1_wall_b_c.webp",
+   "bumps": "level1_wall_b_n.webp",
+   "share": 0.5,
+   "metres": 2.4
+  }
+ ],
+ "colour": {
+  "capraia": [
+   1.1,
+   1.04,
+   0.93
+  ]
+ },
+ "stone_varies": 0.14,
+ "warm_varies": 0.035,
+ "house_varies": 0.05,
+ "bumps": 0.8,
+ "foot_h": 0.75,
+ "foot_scale": 1.55,
+ "old_plaster": 0.5,
+ "plaster_col": [
+  0.86,
+  0.79,
+  0.65
+ ],
+ "damp": 0.3,
+ "streaks": 0.18,
+ "mean": [
+  0.636,
+  0.572,
+  0.479
+ ],
+ "trims": {
+  "pale": 0.72,
+  "pale_col": [
+   0.9,
+   0.88,
+   0.84
+  ],
+  "vary": 0.05,
+  "warm": 0.02,
+  "grime": {
+   "poor": 0.55,
+   "middle": 0.4,
+   "rich": 0.22
+  }
+ },
+ "corners": {
+  "pale": {
+   "poor": 0.1,
+   "middle": 0.2,
+   "rich": 0.85
+  },
+  "vary": 0.16,
+  "warm": 0.04
+ },
+ "string_course": {
+  "poor": false,
+  "middle": false,
+  "rich": true
+ },
+ "foot": {
+  "poor": false,
+  "middle": true,
+  "rich": false,
+  "grey": 0.55,
+  "moss": 0.55,
+  "up_to": 0.6
+ },
+ "painted_foot_about": "D7 (Adam, 24 Dec 2026: 'honey stone for all level of houses'): houses of every level stand on a base of the Level 1 stone, with no grey rubble and no grey band; the painted walls stay painted. painted_foot = the low foot some painted houses have round their walls, in that same stone: scale = how much larger its stones are than the wall's, grey = how much greyer, moss = how much moss. It is left out where foot.up_to or more of the base shows.",
+ "painted_foot": {
+  "scale": 1.55,
+  "grey": 0.1,
+  "moss": 0.2
+ },
+ "stairs_about": "D7 (Adam, 25 Dec 2026: 'the stairs should be honey stone'): the outside stairs up to a door, their landing and the low step at a door on the level: sides in the wall's stone, tops in its worked stone, as the corner stones. pale = how far the tops lean to the pale stone of the trims (0 = the wall's own colour; 0.72, as the door surrounds, looked white in the sun). was = the grey the stair pieces carry in their own corners, taken out again so that it does not darken the stone; moss = how much moss on their sides.",
+ "stairs": {
+  "pale": 0.2,
+  "was": [
+   0.76,
+   0.715,
+   0.665
+  ],
+  "moss": 0.0
+ },
+ "base_band": false,
+ "grass": {
+  "gaps": 0.16,
+  "door": 1.15
+ }
+}

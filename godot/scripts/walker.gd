@@ -12,6 +12,8 @@ var steps_y: PackedFloat32Array
 var room_out: PackedFloat32Array           # how far aside there is room, on the way out and back (empty: as far as it likes)
 var room_back: PackedFloat32Array
 var length := 1.0
+var round_out := PackedFloat32Array()      # FEAST2: on the evening of lights on the water: so much farther to the side it goes, every quarter of a metre from the way's beginning (empty: nobody is in its way)
+var round_back := PackedFloat32Array()
 
 var kind := "man"                          # "man", "woman", "mule", "cart"
 var folk := true                           # somebody on two feet
@@ -119,6 +121,9 @@ func goes_to(s: float, back_: bool, still_: bool) -> void:
 		if by < 0.0:                                           # (PAIR1: who walks on the other side of the middle, beside somebody)
 			var other := room_out if back_ else room_back
 			by = maxf(by, -lerpf(other[i - 1], other[i], u))
+	var past := round_back if back_ else round_out
+	if not past.is_empty():
+		by += past_at(past, s)
 	var e := dir if dir != Vector2.ZERO else Vector2(0, 1)
 	var b: Basis
 	if folk:
@@ -136,6 +141,11 @@ func goes_to(s: float, back_: bool, still_: bool) -> void:
 		var m := fposmod(walked / stride + step, 1.0) * frames
 		f = int(m) % frames
 		on_ = m - floorf(m)
+
+
+static func past_at(past: PackedFloat32Array, s: float) -> float:
+	var k := clampi(int(s * 4.0), 0, past.size() - 2)
+	return lerpf(past[k], past[k + 1], clampf(s * 4.0 - k, 0.0, 1.0))
 
 
 ## A trip of the day at `now` (seconds since dawn; it is between start and end).

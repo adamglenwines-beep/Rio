@@ -46,7 +46,7 @@ static func to_open() -> String:
 
 ## A flag of this file's: it chooses the ground and says nothing about how the game is played (main.gd: a run with other flags is a scripted one).
 static func mine(arg: String) -> bool:
-	return arg.begins_with("--land=") or arg.begins_with("--open=") or GameStart.mine(arg)
+	return arg.begins_with("--land=") or arg.begins_with("--open=")
 
 
 static func _flag(name: String) -> String:

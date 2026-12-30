@@ -34,7 +34,7 @@ static func spots(f, tid: int) -> Array:
 		if bool(sites[t].site.get("boat", false)):
 			var w: Dictionary = f.site_wants_left(t)
 			if not w.is_empty():
-				out.append({"at": sites[t].at, "isle": f.isle_name_at(sites[t].at), "name": f.site_name(t), "need": {"stone": int(w.get("stone", 0)), "wood": int(w.get("wood", 0)), "coin": int(w.get("coin", 0))}, "site": t, "plots": 0})
+				out.append({"at": sites[t].at, "isle": f.isle_name_at(sites[t].at), "name": f.site_name(t), "need": {"stone": int(w.get("stone", 0)), "coin": int(w.get("coin", 0))}, "site": t, "plots": 0})
 	for q in f.springs():
 		var s := spot(f, tid, q)
 		if not s.is_empty():
@@ -50,7 +50,7 @@ static func spot(f, tid: int, at: Vector2) -> Dictionary:
 		return {}
 	var why := _may(f, tid, at, false)
 	return {"at": at, "isle": f.isle_name_at(at), "name": Towns.name_for(at, f._named_places(), Towns.books.size() + 1), "site": -1, "plots": 0 if why == "" else f.approved_under(f.service_keep(str(Towns.cfg.well), at, float(Households.cfg.services.clear), 0)).size(),
-		"need": Founding.needs(int(f.level_cost(at)))}
+		"need": {"stone": int(Founding.cfg().stone) + int(f.level_cost(at)), "coin": int(Founding.cfg().coin)}}
 
 
 ## The game's own rule for a well there, asked for a founding by sea (nothing is changed).
@@ -68,8 +68,8 @@ static func choose(f, tid: int, s: Dictionary) -> void:
 	var D: Dictionary = Voyages.cfg.default
 	if P.is_empty() or int(P.town) != tid:
 		var fams := 0 if int(s.site) >= 0 else mini(int(D.settlers), families(f, tid))
-		P = {"town": tid, "need": {"stone": 0, "wood": 0, "coin": 0}, "take": {"stone": 0, "coin": 0, "food": int(D.food) if fams > 0 else 0, "wood": 0}, "settlers": fams, "boats": {}, "auto": true, "fishing": {}}
-	for g in Founding.GOODS:
+		P = {"town": tid, "need": {"stone": 0, "coin": 0}, "take": {"stone": 0, "coin": 0, "food": int(D.food) if fams > 0 else 0, "wood": 0}, "settlers": fams, "boats": {}, "auto": true, "fishing": {}}
+	for g in ["stone", "coin"]:
 		P.take[g] = maxi(0, int(P.take[g]) - int(P.need[g])) + int(s.need[g])
 	P["need"] = (s.need as Dictionary).duplicate()
 	P["site"] = s.at
@@ -125,7 +125,7 @@ static func cannot(f, tid: int, take: Dictionary, settlers: int, boats: Dictiona
 	return ""
 
 
-## The fleet sets sail: the well's site is begun where it stands free, the load is shared out over the boats (stone, coin and wood first), each is loaded at the quay, and when all are ready they leave one
+## The fleet sets sail: the well's site is begun where it stands free, the load is shared out over the boats (stone and coin first), each is loaded at the quay, and when all are ready they leave one
 ## after another. What found no room stays in the town. Returns {"why", "left": {good: n, "settlers": n}, "voyages": [...]}.
 static func send(f, tid: int, at: Vector2, take: Dictionary, settlers: int, boats: Dictionary, plots := false) -> Dictionary:
 	var out := {"why": cannot(f, tid, take, settlers, boats), "left": {}, "voyages": []}

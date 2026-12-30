@@ -116,11 +116,6 @@ static func basket(post: Dictionary, purse: int, less := {}) -> Dictionary:
 	return out
 
 
-## How much of a stored good the ship never takes: `keep`, and never less than the store a town begins with (START1: a town that sells stone or wood keeps what its first homes are built of).
-static func keeps(good: String) -> int:
-	return maxi(int(cfg.keep.get(good, 0)), int(Founding.store().get(good, 0)))
-
-
 ## The ship calls. It buys the exports (day goods that wait, and stored goods above what the
 ## town keeps), up to its hold; then sells the imports asked for, up to its hold and while
 ## the purse lasts. Changes book.purse, book.stock and the post. Returns
@@ -138,7 +133,7 @@ static func visit(book: Dictionary, took = null, landed := Callable(), less := {
 			continue
 		var have := 0
 		if stored(g):
-			have = maxi(0, int(book.stock.get(g, 0)) - keeps(str(g)))
+			have = maxi(0, int(book.stock.get(g, 0)) - int(cfg.keep.get(g, 0)))
 		else:
 			have = int(post.waiting.get(g, 0))
 		if took != null:

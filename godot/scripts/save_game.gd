@@ -82,7 +82,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"town_names": Towns.ids().map(func(t): return str(Towns.book(t).name)),
 		"families": Play.arrived,
 		"land": PlotField.land,
-		"start": GameStart.to_save(),                          # START1: Calm, Normal, Hard or his own
 		"home": Lands.home,                                    # CT1: Capraia, or another land in its place
 		"hill": PlotField.hill,
 		"paths": Plots.saved,
@@ -106,7 +105,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts},
-		"news": preload("res://scripts/news.gd").to_save(),     # AHOY1: good news nobody has clicked yet
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
@@ -369,7 +367,6 @@ static func load_into_statics(slot: String) -> bool:
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
 	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
-	GameStart.from_save(d.get("start"))                        # START1
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play
@@ -411,7 +408,6 @@ static func load_into_statics(slot: String) -> bool:
 	Chart._next = int(d.chart.next)
 	Chart.beasts = int(d.chart.get("beasts", 1))
 	Chart.version += 1
-	preload("res://scripts/news.gd").from_save(d.get("news"))  # AHOY1
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
 	Records._last = d.records.last
