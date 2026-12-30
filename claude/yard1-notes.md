@@ -34,18 +34,39 @@ exactly like manor lords, with size affecting what gets into the plot (no 2nd ho
   (walkers go in at the gate; the lane's kerb is open there), `households` (whose cistern), `field_buildings` (that cottage brings no yard walls
   of its own), `quay_tool`, `place_help` (size and whole price on the plate), `place_ground` (no FS1 ground round it), `decor_tool`, `game_ui`.
 
-## Checked (v1.573 with this branch, 30 Dec)
-- `godot/tests/qa/own_plots.gd` (its head says how to run it): a new town, all three kinds in four sizes from nearly flat to steep, built with
-  clicks: paid as shown, floors level, nothing outside the plot or in a wall, every flight walkable, lanes and house shapes go round, no other
-  building on it, a family moves in and draws from its own cistern, deleting gives half back and the ground is as it was, Ctrl+Z gives all
-  back. `--save=<slot>`, then `--qasave=<slot> --loaded`: all of it is there again after a load. `--out=<dir> --tool`: pictures (PC renderer).
-- Rule tests: cistern, cottages, gaps, place_ground, place_rules, plot_draw, plot_edit, households, water_line, half_drawn, stands, foot_ways,
-  open_ground, kept_ways, lane_route, levelling, separate_towns, save_safe, on_quay, quay, ui, fixed_plots, approval: all pass.
+## Checked (v1.575 with this branch, 30 Dec, in the cloud)
+- `godot/tests/qa/own_plots.gd` (its head says how to run it), 0 wrong: a new town, all three kinds, small to extra large, from nearly flat to
+  steep, built with clicks: paid as shown, floors level, nothing outside the plot or in a wall, every flight walkable, lanes and house shapes go
+  round, no other building on it; a family moves in and draws from its own cistern, the cottage stops at level 2 and cannot be deleted while
+  they live there; deleting gives half back and the ground is as it was; Ctrl+Z gives all back.
+- `--save=own4`, then `--qasave=own4 --loaded`: every plot is there again, 0 wrong. `tools/run/redraw_check.sh own4` (a town with these plots in
+  it): 28 changes, 0 faults, PASS.
+- Rule tests, 23 passed: cistern, cottages, gaps, place_ground, place_rules, plot_draw, plot_edit, households, water_line, half_drawn, stands,
+  foot_ways, open_ground, kept_ways, lane_route, levelling, separate_towns, save_safe, on_quay, quay, ui, fixed_plots, approval. All 221 were not run.
+- `tools/run/fresh_start.sh`: PASS (day 88: 116 families in the first town, 20 in the second), so a game without these plots plays through.
+- **What a click costs** (`--clicks`, processor only, nothing drawn, the cloud's two cores), beside the same building without a plot:
+
+| | the click | the longest pictures after it |
+|---|---|---|
+| chapel on 405 m2, new town | 60 ms (without a plot 30) | 79, 69, 55 ms (57, 54, 44) |
+| store house on 304 m2, new town | 99 ms (30) | 78, 64, 36 ms (56, 55, 41) |
+| cottage and cistern on 383 m2, new town | 42 ms (17) | 84, 75, 71 ms (58, 57, 34) |
+| store house on 255 m2, in `late` | 36 ms (36) | 258, 160, 132 ms (234, 199, 132) |
+
+  Pulling the last corner: 7 to 12 ms at once, at most 37 ms in a picture after it.
+
+## Mended on the way (not only for these plots)
+- `live_view.gd`, `_way()`: a load on its way from the loose heap to a store house that is taken away meanwhile (Ctrl+Z, Delete) goes from the
+  town's well to the town's well. A way of one point gave a script error in every picture until that load was done, and the carriers after it in
+  the list were not drawn. Found with `--clicks`; it can happen with any store house.
 
 ## Not done, or weak
-- **Not tried on Adam's PC.** In the cloud the preview takes 5 to 70 ms for one plan, cut into pieces of 4 ms; a click's own share was not
-  measured there in real play.
+- **Not tried on Adam's PC**: neither the look nor the speed. Pictures were taken with the PC renderer in the cloud.
 - Very steep ground (over about 0.6 m a metre) is refused. Capraia has much of it.
+- Pictures (PC renderer): `docs/progress/yard1-2026-12-30/`.
+- On a plot with a lane in the middle of it the ground goes round the lane and looks torn. It is allowed, and the preview shows it.
 - The buildings themselves keep their shape and size; only the ground follows what he draws (IDEAS 13 on the next run sheet).
 - The vegetables feed nobody yet (IDEAS 10).
+- With the cistern in hand COT2's green ground shows where a **plain** cistern does some good. For a cottage on a plot it is a guide too (no well
+  reaches there), but not exact: the plot needs no room for other homes.
 - `game_ui.gd`, `plot_field.gd` and `field_harbour.gd` were changed by DECO1 at the same lines; that merge is done here.
