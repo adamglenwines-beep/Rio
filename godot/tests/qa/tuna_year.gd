@@ -2,6 +2,7 @@ extends RefCounted
 ## TUNA1 (30 Dec 2026): weeks of a saved town, one line each: what every tartana landed, and of every food what was made, eaten by its makers, sold, salted and what spoiled; the coin, who went hungry. Run it once as it is
 ## and once with --notunarun, and compare: the same weeks, but for those of the tuna.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/tuna_year.gd [--days=17] [--steps=240] [--notunarun] [--build: a salting house beside the first fish stall] [--salt=200: so much salt to begin with]
+## [--tartanas=2: so many fishing houses of the first town, those with the most families, get a tartana as a present: for a save that has none]
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -17,6 +18,8 @@ func run(m) -> void:
 			Towns.book(tid).stock["salt"] = int(QA.arg("salt", "0"))
 	if "--build" in OS.get_cmdline_user_args():
 		preload("res://tests/qa/salting.gd").new()._build(f)
+	if QA.arg("tartanas", "") != "":
+		_tartanas(f, int(QA.arg("tartanas", "2")))
 	f.refresh(false)
 	print("Tuna: starts at %s (day %d), mode %s" % [RealCarry.season_words(Records.today), Records.today, TunaRun.mode])
 	var bad := 0
@@ -31,11 +34,12 @@ func run(m) -> void:
 				for tid in LiveFish.towns:
 					for L in LiveFish.towns[tid].plan.landings:
 						if str(L.get("good", "")) == "tuna":
-							landed[str(L.house)] = int(L.n)
+							var n := int(L.n) - (L.get("gave", []) as Array).size()   # (the crews' own crates that they send on besides)
+							landed[str(L.house)] = n
 							var boats := int(Trades.fleet_of("fishing", f.households.house_level_of(str(L.house).get_slice("#", 0)), (f.fam_by_house.get(str(L.house).get_slice("#", 0), []) as Array).size()).get("leudo_sail", 0))
-							if int(L.n) != boats * maxi(TunaRun.usual(), TunaRun.each(day)):
+							if n != boats * maxi(TunaRun.usual(), TunaRun.each(day)):
 								bad += 1
-								print("Tuna: WRONG: week %d: %d tartanas land %d" % [day, boats, int(L.n)])
+								print("Tuna: WRONG: week %d: %d tartanas land %d" % [day, boats, n])
 					for w in f.trade_by[tid].why:
 						if w.reason == "tuna_run":
 							said[str(w.words)] = true
@@ -61,3 +65,15 @@ func run(m) -> void:
 				"families": Play.families(tid), "without": fed, "note": T.get("salt_note", {}).get("why", {}), "saved": T.get("salt_note", {}).get("saved", {}), "said": said.keys(), "book": TownBook.entries(tid).filter(func(x): return str(x.kind) == "tuna").map(func(x): return "%d %s" % [int(x.week), x.text])}))
 	print("Tuna: %s" % ("PASS" if bad == 0 else "FAIL"))
 	m.get_tree().quit()
+
+
+func _tartanas(f, n: int) -> void:
+	var all := []
+	for h in f.plots.houses:
+		if str(h.get("kind", "")) != "annex" and str(h.get("use", "")) == "fishing" and int(h.get("town", 0)) == int(Towns.active):
+			all.append([-int(h.get("families", 1)), f.house_id(h)])
+	all.sort()
+	for e in all.slice(0, n):
+		f.households.house_levels[e[1]] = 3
+		Play.homes[e[1]] = maxi(2, -int(e[0]))
+	print("Tuna: fishing houses [-families, which]: %s" % str(all))
