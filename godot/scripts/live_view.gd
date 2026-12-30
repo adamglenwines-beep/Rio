@@ -895,6 +895,8 @@ func _way(key0: String, p: PackedVector2Array, foot := true) -> Dictionary:
 	var key := key0 if foot else key0 + "#"                       # (X2: mules and carts stay off the steps at the doors)
 	if not _ways.has(key):
 		var f := Movers._fine(p)
+		if f.size() == 1:                                          # YARD1: from a spot to the same spot (a load from the loose heap to a store house that has been taken away since: both are the town's well): he stands there
+			f.append(f[0] + Vector2(0.02, 0.0))
 		var cum := PackedFloat32Array([0.0])
 		for i in range(1, f.size()):
 			cum.append(cum[i - 1] + f[i].distance_to(f[i - 1]) * preload("res://scripts/stair_round.gd").metre(f[i], f[i - 1]))      # (ST3: slower on a spiral)

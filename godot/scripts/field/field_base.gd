@@ -567,6 +567,8 @@ static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
+	if s.has("own_plot"):                                     # YARD1: with all its plot
+		return [service_shape(s, extra)] + Geometry2D.decompose_polygon_in_convex(s.own_plot.poly).map(func(q): return Array(q))
 	return [service_shape(s, extra)]
 
 
