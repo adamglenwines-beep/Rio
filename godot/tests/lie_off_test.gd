@@ -193,15 +193,9 @@ func _json(n: String) -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % n))
 
 
-## LieOff.opens with a second reason beside the first.
+## The darkness and a second reason together.
 func _both(f, when: float, other: Callable) -> float:
-	var t := when
-	for again in 8:
-		var was := t
-		t = maxf(LieOff.dark(f, 0, t), other.call(t))
-		if t == was:
-			break
-	return t
+	return LieOff.clear(when, [LieOff.dark.bind(f, 0), other])
 
 
 func _away(boat: String, course: PackedVector2Array) -> Dictionary:

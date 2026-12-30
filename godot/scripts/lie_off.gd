@@ -10,8 +10,8 @@ extends RefCounted
 ##   an exploring one t.lies = the same, for its way home; Chart.whole() counts it
 ## A boat makes up its mind when it turns for home; when the light is lit while one lies there, it comes in at once.
 ##
-## WHY it waits is a list (reasons): each is a function (field, town, moment) -> the first moment from then on at which this reason does not hold. Moments are in days from today's dawn (1.25 = tomorrow at
-## 0.25 of the day). It waits until none of them holds: a second one (rough water) needs its function here and its name in the file, nothing else.
+## WHY it waits is a list (reasons): each is a function (moment, field, town) -> the first moment from then on at which this reason does not hold. Moments are in days from today's dawn (1.25 = tomorrow at
+## 0.25 of the day). It waits until none of them holds: a second one (rough water) needs its function here, its line in opens() and its name in the file, nothing else.
 
 static var cfg := {}
 static var asked := 0                       # how often a place to lie was looked for, and
@@ -39,7 +39,7 @@ static func on(f) -> bool:
 # ------------------------------------------------------------------ why it waits
 
 ## Dark: from dusk to dawn, unless the harbour's light is lit. tid < 0: a place with no town.
-static func dark(_f, tid: int, when: float) -> float:
+static func dark(when: float, _f, tid: int) -> float:
 	Coin.ready()
 	if when - floorf(when) <= float(Coin.cfg.day.night_from) or Lighthouse.lit(tid):
 		return when
@@ -50,20 +50,23 @@ static func dark(_f, tid: int, when: float) -> float:
 static func opens(f, tid: int, when: float) -> float:
 	if not on(f):
 		return when
+	var why := []
+	for r in cfg.reasons:
+		match str(r):
+			"dark":
+				why.append(dark.bind(f, tid))
+	return clear(when, why)
+
+
+## The first moment from `when` on at which none of these reasons holds; each is a function (moment) -> the first moment from then on at which it does not hold itself.
+static func clear(when: float, why: Array) -> float:
 	var t := when
 	for again in 8:                                            # (one may be over only when another has begun)
 		var was := t
-		for r in cfg.reasons:
-			t = maxf(t, _until(str(r), f, tid, t))
+		for r: Callable in why:
+			t = maxf(t, r.call(t))
 		if t == was:
 			break
-	return t
-
-
-static func _until(reason: String, f, tid: int, t: float) -> float:
-	match reason:
-		"dark":
-			return dark(f, tid, t)
 	return t
 
 
