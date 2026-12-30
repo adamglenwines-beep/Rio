@@ -89,7 +89,8 @@
    "lemons",
    "vegetables",
    "bread",
-   "salted_fish"
+   "salted_fish",
+   "cheese"
   ]
  },
  "live_stock": {"about": "O11 step 4 (28 Dec 2026): the goods of a town's stock lie as crates in its store houses (or on its loose heap) and are carried there from their makers' doors by somebody. goods: the names of the stock (wood is timber here; firewood is fuel, in live_goods). sold: those of them a stall sells from the stock, and how many crates lie on it: days = enough for days_out days of the families that buy there, share = a part of what the town has (trades.json stall_share), the rest waits for the trading ship. Whatever a building, a workshop or a boat needs still leaves the stock at once. [] = the stock is only a number, as before.",

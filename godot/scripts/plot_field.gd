@@ -408,6 +408,7 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	Goats.know(services)                                       # GOAT1
 	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	_fn = FreezeLog.fine("terraces measured", _fn)

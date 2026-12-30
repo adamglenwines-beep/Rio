@@ -1499,7 +1499,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND if use == "salt_worker" else Goats.KIND].name) if use in ["salt_worker", Goats.TRADE] else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:

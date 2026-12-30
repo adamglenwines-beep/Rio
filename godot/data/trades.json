@@ -133,6 +133,25 @@
    "far": "the nearest lemon trees are %d m away; they must be within 70 m of the house. Build a terrace nearer by with the Terraces tool and plant lemons on it",
    "idle": "no terrace with lemons within 70 m of the house (build one with the Terraces tool, or plant one again)"
   },
+  "cheesemaker": {
+   "about": "GOAT1 (30 Dec 2026): makes cheese from the goats of a pen (data/goats.json: how many goats, how much cheese). herd = what it makes comes from its pen, not from feeds (feeds = the most one pen gives). planted = the house keeps the trade when the pen is gone, and says so.",
+   "name": "cheesemaker family",
+   "job": "Cheesemaker",
+   "good": "cheese",
+   "feeds": 3,
+   "herd": true,
+   "near": "goats",
+   "near_name": "a goat pen",
+   "near_within": 70.0,
+   "carry_reach": 220.0,
+   "own": "its own cheese",
+   "own_quiet": true,
+   "own_quiet_about": "as the fishers: all that the goats give is on its way to the stall, and its own family takes its meal from it at home only when its larder has room (live), so that a small pen feeds somebody too.",
+   "planted": true,
+   "none": "there is no goat pen yet: build one within 70 m of the house (Build menu, on a slope nothing else wants)",
+   "far": "the nearest goat pen is %d m away; it must be within 70 m of the house",
+   "idle": "no goat pen within 70 m of the house"
+  },
   "winemaker": {
    "name": "winemaker family",
    "job": "Winemaker",
@@ -308,6 +327,8 @@
   },
   "bread_stall": {
    "good": "bread",
+   "also": ["cheese"],
+   "also_about": "GOAT1: the bread stall sells cheese too, with the same seller; its counts are kept apart (cheese is its own kind of food).",
    "job": "Market seller",
    "staff_reach": 220.0
   },
@@ -442,6 +463,16 @@
    "place": "bread stall",
    "verb": "eaten by the bakers",
    "keeps_days": -1
+  },
+  "cheese": {
+   "need": "food",
+   "from": "the bread stall",
+   "name": "cheese",
+   "maker": "cheesemaker famil",
+   "place": "bread stall",
+   "verb": "eaten by the cheesemakers",
+   "keeps_days": -1,
+   "about": "GOAT1: goat cheese: its own kind of food, it does not spoil, and it does as the delicacy of level 4 (households.json needs.delicacy)."
   },
   "oil": {
    "need": "oil",
@@ -696,6 +727,7 @@
     ]
    ]
   },
+  "cheesemaker": {"about": "GOAT1: a warm grey brown, as of a goat's coat: between the clay digger's brown and the pale homes (Claude's pick).", "shades": [[0.68, 0.62, 0.55], [0.64, 0.58, 0.5], [0.72, 0.66, 0.58], [0.62, 0.57, 0.52], [0.7, 0.62, 0.52]]},
   "winemaker": {
    "shades": [
     [
@@ -947,6 +979,7 @@
  },
  "props": {
   "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall. G3: face=true turns the piece to look straight out from the wall (the winemaker's cellar door, a Blender model with casks and demijohns beside it; it needs about 4.6 m of wall).",
+  "cheesemaker": {"prop": "cheese_crate", "along": 1.1, "out": 0.55},
   "quarry": {
    "prop": "stone_stack",
    "along": 1.1,
@@ -1032,7 +1065,7 @@
   "rest": {
    "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
    "on": true,
-   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing", "wood", "furniture"],
+   "goods": ["lemons", "bread", "cheese", "oil", "wine", "pottery", "clothing", "wood", "furniture"],
    "wood_about": "O11 (28 Dec 2026): wood here is the firewood; the woodcutters fell timber as before while they rest. Its crates are carried live now, so more than is burnt must not be made without end.",
    "names": {"wood": "firewood"},
    "days": 3,
