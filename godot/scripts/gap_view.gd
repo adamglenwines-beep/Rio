@@ -287,8 +287,14 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 				var outer := PackedVector2Array()
 				for k in line.size():
 					outer.append(line[k] + (edges[mini(i + k, j)][6] as Vector2) * thick)
-				sw.wall(line, bot, top, side, tint, true, thick + 0.06, Callable(), 0.0)
-				sw.wall(outer, bot, top, -side, tint, false, 0.0, Callable(), 0.0)
+				if m.has("ring"):                                     # GOAT1: on a slope the outer stones end in steps: the cap stones reach out over them
+					var C: Dictionary = StoneWall.w()
+					var under := PackedFloat32Array(Array(top).map(func(t): return t - float(C.cap.height)))
+					sw.wall(line, bot, top, side, tint, true, thick + 2.0 * (float(C.proud) + float(C.cap.overhang)), Callable(), 0.0)
+					sw.wall(outer, bot, under, -side, tint, false, 0.0, Callable(), 0.0)
+				else:
+					sw.wall(line, bot, top, side, tint, true, thick + 0.06, Callable(), 0.0)
+					sw.wall(outer, bot, top, -side, tint, false, 0.0, Callable(), 0.0)
 				for e in [0, line.size() - 1]:
 					var ends := PackedVector2Array([line[e], outer[e]])
 					sw.wall(ends, PackedFloat32Array([bot[e], bot[e]]), PackedFloat32Array([top[e], top[e]]), side * (1.0 if e == 0 else -1.0), tint, false, 0.0, Callable(), 0.0)

@@ -218,6 +218,10 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 	if float(up[1]) > float(C.steep_most) or _broken(P, land, float(C.step_most)) > float(C.broken_most):
 		out.why = "steep_pen"
 		return out
+	var bare := _broken(P, land, -1.0)                              # (how much of it is a cliff's rock: no goat lives of that)
+	if bare > float(C.rock_most):
+		out.why = "rock_pen"
+		return out
 	if breathe.is_valid() and await breathe.call():
 		return null
 	var c := (drawn[0] + drawn[1] + drawn[2] + drawn[3]) * 0.25
@@ -270,7 +274,7 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		var G := {}
 		for u: float in [0.5, 0.35, 0.65, 0.2, 0.8]:
 			var q := ga.lerp(gb, u) + gn * 0.6
-			if not Geometry2D.is_point_in_polygon(q, P):
+			if not Geometry2D.is_point_in_polygon(q, P) or Terraces.on_rock(q) or Terraces.on_rock(q + gn * 1.5):
 				continue
 			var g := _gate(P, q, -gn, float(K.gate))
 			if g.is_empty() or Suits.meet(Ground._strip(g.at, -(g.out as Vector2), float(C.gate_free), float(g.half) + 0.3), F):
@@ -288,7 +292,7 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		out["steps"] = []
 		out["rows"] = []
 		out["ring"] = G.poly
-		out["goats"] = Goats.count(float(out.area))
+		out["goats"] = Goats.count(float(out.area) * (1.0 - bare))
 		out["free"] = float(out.area) - Suits.size_of(S.box)
 		out["wall"] = _low_wall([{"poly": G.poly}], G.poly, G)
 		var around := 0.0
@@ -301,7 +305,7 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 	return out
 
 
-## The share of a plot's ground where it breaks off too steeply (a cliff, a terrace's wall): more than `most` metres up for one along.
+## The share of a plot's ground where it breaks off too steeply (a cliff, a terrace's wall): more than `most` metres up for one along. most < 0: the share under a cliff's rock.
 static func _broken(P: PackedVector2Array, land: Callable, most: float) -> float:
 	var B := Quay.box_of(P)
 	var n := 0
@@ -313,6 +317,10 @@ static func _broken(P: PackedVector2Array, land: Callable, most: float) -> float
 			var p := Vector2(x, z)
 			if Geometry2D.is_point_in_polygon(p, P):
 				n += 1
+				if most < 0.0:
+					bad += int(Terraces.on_rock(p))
+					x += 1.0
+					continue
 				var y: float = land.call(p)
 				if maxf(absf((land.call(p + Vector2(0.5, 0)) as float) - y), absf((land.call(p + Vector2(0, 0.5)) as float) - y)) > most * 0.5:
 					bad += 1
@@ -343,7 +351,7 @@ func _pen_things(out: Dictionary, K: Dictionary, S: Dictionary, F: PackedVector2
 		if want <= 0:
 			break
 		var p := B.position + Vector2(rng.randf(), rng.randf()) * B.size
-		if not Geometry2D.is_point_in_polygon(p, out.poly) or PiazzaShape.edge_dist(out.poly, p) > -float(R.wall) or taken.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < float(R.off)):
+		if not Geometry2D.is_point_in_polygon(p, out.poly) or PiazzaShape.edge_dist(out.poly, p) > -float(R.wall) or Terraces.on_rock(p) or taken.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < float(R.off)):
 			continue
 		want -= 1
 		var s := rng.randf_range(float(R.s[0]), float(R.s[1]))

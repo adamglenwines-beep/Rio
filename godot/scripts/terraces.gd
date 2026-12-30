@@ -844,6 +844,21 @@ static func rock_of(i: int) -> PackedByteArray:
 	return _rocks[i]
 
 
+## GOAT1: does the solid rock of a cliff stand on this spot? (its skin is drawn over the ground: who stands there is inside it)
+static func on_rock(p: Vector2) -> bool:
+	var i := Island.which(p.x, p.y) if Island.n > 0 and PlotField.land == "island" else -1
+	if i < 0:
+		return false
+	var s: Dictionary = Island.isles[i]
+	var rock := rock_of(i)
+	var n: int = s.n
+	var x := roundi(p.x - (s.at as Vector2).x + float(s.half))
+	var z := roundi(p.y - (s.at as Vector2).y + float(s.half))
+	if rock.is_empty() or x < 0 or z < 0 or x >= n or z >= n:
+		return false
+	return rock[z * n + x] > int(cfg.limits.rock_from)
+
+
 static var _keep := {}                   # island -> [[middle, how far squared, word], ...]: the quarry, the clay, the woods, the springs
 static func _areas(i: int) -> Array:
 	if not _keep.has(i):

@@ -2,7 +2,7 @@ extends "res://tests/qa/own_plots.gd"
 ## GOAT1 (30 Dec 2026): a goat pen in a real town, built with four clicks as Adam does it: on steep ground the other three refuse, a family makes cheese, the town eats it, no goat is in a wall.
 ##   --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/goats.gd        lines begin with "Plots4" or "Goats", the last one counts what was wrong
 ##   --save=<slot>: saved at the end; then --qasave=<slot> --loaded: is all of it there after a load?      --days=5: how long the town lives with it
-##   --out=<dir>: pictures too (PC renderer): from the usual height, near, at noon, at night, the tool in hand. --few: only the first.      --tries=N places looked at
+##   --out=<dir>: pictures too (PC renderer): from the usual height, near, at noon, at night, the tool in hand. --all: of every pen, not only the first.      --tries=N places looked at
 
 
 func goats_view() -> Node3D:
@@ -81,7 +81,7 @@ func run(m_) -> void:
 	for s in built:
 		if out != "":
 			await looks(s, out + "/" + str(built.find(s)))
-			if QA.has("few"):
+			if not QA.has("all"):
 				break
 	print("Goats done, %d wrong" % bad)
 	m.get_tree().quit(1 if bad > 0 else 0)
@@ -160,6 +160,8 @@ func hours(s: Dictionary) -> void:
 			bad_ways += int(H._way(H.gate_in(), H.hop[0]).is_empty())
 	print("Goats: from the gate to the hop %s; from the hop to the door %s; the hop is %.2f m high" % ["yes" if bad_ways == 0 else "NO WAY", "yes" if not H.hop.is_empty() and H.clear(H.hop[1], H._front(0)) else "NO WAY", absf(H.height(H.hop[0]) - H.height(H.hop[1])) if not H.hop.is_empty() else -1.0])
 	say(int(by.get("night", 0)) * 100 / all > 20, "they are in the shed at night (%d%% of the day)" % (int(by.get("night", 0)) * 100 / all))
+	var in_rock := H.goats.filter(func(g): return Terraces.on_rock(g.at)).size()
+	say(in_rock == 0, "none stands in a cliff's rock (%d)" % in_rock)
 	say(wrong == 0, "18 hours: no goat in a wall or outside (%d) %s" % [wrong, first])
 	say(jump < 0.5 and air < 0.06, "none jumps from place to place (%.2f m in a tenth of a second at most), all stand on the ground (%.2f m off)" % [jump, air])
 	await frames(1)
@@ -225,16 +227,32 @@ func looks(s: Dictionary, name: String) -> void:
 	var yaw := rad_to_deg(atan2(o.x, o.y))
 	var big := sqrt(float(s.own_plot.area))
 	var y := PlotField.height(mid.x, mid.y)
-	for V: Array in [["day", 10.0, 24.0, 38.0, 1.55, 12.0], ["near", 10.6, -28.0, 20.0, 0.85, 4.0], ["noon", 13.0, 62.0, 30.0, 1.1, 6.0], ["night", 20.6, 12.0, 24.0, 0.95, 5.0], ["high", 10.0, 24.0, 48.0, 3.4, 20.0]]:
+	for V: Array in [["day", 10.0, 24.0, 38.0, 1.55, 12.0], ["near", 10.6, -28.0, 20.0, 0.85, 4.0], ["noon", 13.0, 62.0, 30.0, 1.1, 6.0], ["night", 21.0, 12.0, 24.0, 0.95, 5.0], ["high", 10.0, 24.0, 48.0, 3.4, 20.0]]:
 		if QA.has("few") and V[0] != "day":
 			break
 		m.sun_follows = V[0] == "night"
 		QA.prep(m, float(V[1]))
+		var day: Dictionary = Coin.cfg.day                           # (the goats go by the game's own clock)
+		var part := (float(V[1]) - float(day.dawn_hour)) / (float(day.dusk_hour) - float(day.dawn_hour))
+		Coin.clock = float(Coin.cfg.rent.every_seconds) * (part * float(day.night_from) if part < 1.0 else 0.93)
 		m._set_time(float(V[1]))
 		goats_view().clear()
 		QA.look(m, Vector3(mid.x, y + 0.8, mid.y), yaw + float(V[2]), -float(V[3]), float(V[5]) + big * float(V[4]))
 		Growth.speed = "normal" if Play.cfg.arrivals.speeds.has("normal") else "slow"
-		await frames(50)
+		await frames(12)
 		Growth.speed = "paused"
 		await QA.snap(m, "%s-%s.jpg" % [name, V[0]])
+		if V[0] in ["day", "noon"]:                                  # and one of them close by, where most of them are
+			var G: Array = goats_view().pens.values().filter(func(q): return (q.s.at as Vector2).distance_to(s.at) < 0.1)[0].herd.goats
+			var best: Dictionary = G[0]
+			var most := -1
+			for g in G:
+				var n: int = G.filter(func(h): return (h.at as Vector2).distance_to(g.at) < 5.0 and not h.has("in")).size()
+				if n > most and not g.has("in"):
+					most = n
+					best = g
+			QA.look(m, Vector3(best.at.x, float(best.y) + 0.45, best.at.y), rad_to_deg(float(best.yaw)) + 70.0, -16.0, 5.5)
+			await frames(4)
+			await QA.snap(m, "%s-%s-close.jpg" % [name, V[0]])
+		print("Goats: picture %s; their movements %.3f ms a picture, %d goats in the shed" % [V[0], goats_view().us / 1000.0, goats_view().pens.values().map(func(q): return q.herd.goats.filter(func(g): return g.has("in")).size()).reduce(func(a, b): return a + b, 0)])
 	m.get_viewport().disable_3d = true

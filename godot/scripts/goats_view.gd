@@ -176,7 +176,7 @@ static func facts(s: Dictionary) -> Dictionary:
 			rocks.append({"at": e.at, "r": float(T[0]) * float(e.s), "top": float(e.y) + float(T[1]) * float(e.s)})
 		else:
 			solid.append(OwnPlot.round_of(e, 0.0))
-	return {"poly": PackedVector2Array(s.own_plot.poly), "floor": {"poly": F.poly, "y": float(F.y)}, "shed": PackedVector2Array([s.at + z - x, s.at + z + x, s.at - z + x, s.at - z - x]), "solid": solid, "rocks": rocks,
+	return {"poly": PackedVector2Array(s.own_plot.poly), "floor": {"poly": F.poly, "y": float(F.y)}, "shed": PackedVector2Array([s.at + z - x, s.at + z + x, s.at - z + x, s.at - z - x]), "solid": solid, "rocks": rocks, "rock": Terraces.on_rock,
 		"gate": s.own_plot.gate}
 
 

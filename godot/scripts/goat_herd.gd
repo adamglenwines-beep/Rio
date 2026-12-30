@@ -13,6 +13,7 @@ var solid: Array = []
 var rocks: Array = []
 var gate: Array = []
 var land: Callable                          # the ground's height at a spot
+var rock := Callable()                      # does a cliff's rock stand there? (none: nowhere)
 var goats: Array = []                       # {"at": Vector2, "y", "yaw", "slope": Vector2 (how much it rises a metre, to x and z), "does", "left": seconds, "way": [Vector3], "w": metres gone on it, "hops": ..., "phase", "walk", "head", "lie", "coat", "size", "cell", "speed"}
 var hop := []                               # [the spot on the hill, the spot on the floor]
 var beds: Array = []                        # the places in the shed, the ones at the back first
@@ -37,6 +38,7 @@ func _init(pen: Dictionary, n: int, of_seed: int, height: Callable) -> void:
 	rocks = pen.get("rocks", [])
 	gate = pen.gate
 	land = height
+	rock = pen.get("rock", Callable())
 	_rng.seed = of_seed
 	_box = Quay.box_of(poly)
 	# (the shed's outline begins at its front left corner, seen from the one who looks at its door from inside: own_plot.gd _rect)
@@ -77,6 +79,8 @@ func open_at(p: Vector2, by := -1.0) -> bool:
 	if PiazzaShape.edge_dist(shed, p) < r * 0.9 or solid.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < r * 0.75):
 		return false
 	if rocks.any(func(R): return (R.at as Vector2).distance_to(p) < float(R.r) + r * 0.6):
+		return false
+	if rock.is_valid() and (rock.call(p) or range(4).any(func(k): return rock.call(p + Vector2.from_angle(k * PI * 0.5 + 0.4) * (r + 0.35)))):
 		return false
 	if absf(PiazzaShape.edge_dist(floor_.poly, p)) < r * 0.8:          # (not half on the floor)
 		return false
