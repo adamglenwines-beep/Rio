@@ -40,7 +40,16 @@
      "line": "Its boats: %s.", "needs_head": "A fishing house's boats", "banner": "Ready for level %d, but its boats are not", "free": "Needs a free gozzo (the town has %d free)", "free_ok": "A free gozzo: the town has %d", "boatyard": "Needs a boatyard in the town", "boatyard_ok": "A boatyard in the town", "berth": "Needs a berth with %s m of water for a tartana (the deepest has %s m)", "berth_ok": "A berth deep enough for a tartana (%s m)", "build": "The boatyard builds the tartana: %d wood and %d coin", "short": "A fishing house is ready for level %d, but: %s.", "tuna": "Each tartana also brings %d tuna a day."},
     "by_families": {"1": {"gozzo": 1}, "2": {"gozzo": 2}, "3": {"gozzo": 1, "tartana": 1}, "4": {"tartana": 2}},
     "crew": {"gozzo": 1, "tartana": 2},
-    "catch": {"gozzo": {"fish": 5}, "tartana": {"fish": 10, "tuna": 5}}
+    "catch": {"gozzo": {"fish": 5}, "tartana": {"fish": 10, "tuna": 5}},
+    "run": {
+     "about": "TUNA1 (30 Dec 2026): the tuna run. weeks: what ONE tartana brings of `good` a day in these weeks of the year, instead of the number in catch above; a week that is not named, or a number below the everyday one, changes nothing: a gift, never a loss. Where from: at the fixed net of Camogli in Liguria April to June brought 80 to 98% of a year's tuna in ten of the eleven years listed, about 87% on average (Cattaneo-Vietti and others 2014, Marine Ecology; docs/research/README.md, 4). WHEN they come is measured; HOW MANY a tartana brings, and which of the game's weeks, is picked. on: false, or the flag --notunarun, = 5 all year. words: tip = at the small tuna beside the season, why = the line in Production, button = in Test tools.",
+     "on": true,
+     "good": "tuna",
+     "weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}},
+     "words": {"tip": "The tuna are here: a tartana brings {n} a day, not {usual}.", "why": "The tuna are here: {n} a tartana, not {usual}",
+      "button": {"year": "Tuna run: in spring", "always": "Tuna run: every week", "off": "Tuna run: off"},
+      "button_tip": "In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings more tuna. Every week: the best week all year, to look at it. Off: 5 a day all year. Boats that have landed today bring no more; the rest follow at once."}
+    }
    },
    "rod": {
     "about": "N1 (28 Dec 2026): a fishing family without a boat stands at the shore with a rod. feeds = how many OTHER families one such family feeds (its own meal comes on top, as with own_quiet). on: false, or the flag --norod, = it is idle, as before. words = what the town's lists say of one and of several. Where, when and how they stand there: data/rod.json.",

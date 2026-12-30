@@ -1494,8 +1494,9 @@ func card_facts(h: Dictionary) -> Dictionary:
 		if T is Dictionary and T.has("good") and T.has("feeds"):
 			if Trades.growing(use, h.get("near", {})).is_empty():     # (GROW1: nothing yet)
 				gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
-		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
-		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
+		var tuna: Dictionary = TunaRun.for_day(Records.today).get("run", {})   # TUNA1: what a tartana brings today, not the everyday 5, while the tuna run
+		var ea: Dictionary = Trades.fleet_of(use, level, -1, tuna).get("extra", {})
+		var eb: Dictionary = Trades.fleet_of(use, level + 1, -1, tuna).get("extra", {})
 		for g in eb:
 			gives.goods[str(g).replace("_", " ")] = int(eb[g]) - int(ea.get(g, 0))
 		inp["gives"] = gives
