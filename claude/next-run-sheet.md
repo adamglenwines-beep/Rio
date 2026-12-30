@@ -1009,8 +1009,9 @@ Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flowe
    - *Not settled:* his second picture shows a red stretch, which means the game refused that part. Probably the planned house close beside it, not the wall. That terrace is not in the copy of the save that was looked at.
 
 **Added by Adam, 31 Dec, 6:07 am: one more wall height, and deeper flats.** "1 new hgt 4.7m (ie stair max)", "increase 14m max to what you recommend (30m??)". This replaces his 6:05 am wish for 6.4 and 9.6 m.
-- **New height: 4.8 m**, beside 1.6, 2.4 and 3.2 (`terraces.json heights`). Not 4.7: a height must be a whole number of 0.8 m. Stairs go from 26 to 27 steps (`stairs.json most`; 27 x 0.18 = 4.86 m), so one flight still reaches the top.
-- **Deepest flat: 21 m, not 14** (`limits.most_deep`; Claude's pick). A 4.8 m wall then fits hills as gentle as a 3.2 m wall does today. 30 m would flatten very wide strips of hill. Not measured on the islands. Check the speed of the preview and the look of a 21 m flat.
+- **New height: 4.6 m** (Adam, 31 Dec, 6:26 am: "go with 4.6m (no new step needed), max 21m"), beside 1.6, 2.4 and 3.2. Stairs stay at 26 steps (4.68 m).
+- **Watch:** heights are whole numbers of 0.8 m today (`parts`), so that the next wall up can begin where a flat ends. 4.6 is not one. Make that work for 4.6; do not change his number without asking.
+- **Deepest flat: 21 m, not 14** (`limits.most_deep`; agreed by Adam). A 4.6 m wall then fits hills as gentle as a 3.2 m wall does today. 30 m would flatten very wide strips of hill. Not measured on the islands. Check the speed of the preview and the look of a 21 m flat.
 - A button picture for it (`plan.icons` has three; four are needed). After mends 1 to 4. A guess: 1 to 2 more rounds.
 
 **Houses that are sunk already:** an approved house keeps its floor (`HouseFloor.settle`), so the new rule alone does not lift this one. Lift such houses once, when a town is loaded.
