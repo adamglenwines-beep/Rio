@@ -8,8 +8,8 @@ Adam closed the chat early, because the usage was nearly gone. Adam: "please com
 ## What is out since the last handoff's end
 v1.577 gulls · v1.578 the map of light (off at first) · v1.579 fog of war over the unknown sea · v1.580 plots of four corners for chapel, store and cottage · v1.581 the game tells how smooth it runs · v1.582 a small store of stone and wood at the start · v1.583 the decorations as on his sheet · v1.584 three roadside shrines · v1.585 the tuna run.
 
-## What was still going out as this was written
-Each had, or was in, its last whole check, and goes out by itself only if every part is green: **v1.586** harbour works (HARB1), **v1.587** the lighthouse (LH1), **v1.588** the feast, rounds 3 and 4 (FEAST2). The label in `godot/scripts/main.gd` on `main` says how far it came. v1.584 (three shrines) and v1.585 (the tuna run) are out.
+## The last three that went out
+**v1.586** harbour works (HARB1), **v1.587** the lighthouse (LH1), **v1.588** the feast, rounds 3 and 4 (FEAST2). v1.587 and v1.588 passed every part of the whole check. The stories run of v1.586 by itself hung on GitHub's machine and never ended; the same harbour works passed all 14 stories inside v1.587 and v1.588. v1.588 is the newest.
 The scripted game's words, in order: v1.584 `3b7d28ba...` / `ed2148b1...`; v1.586 `f01aa924...`; v1.587 and v1.588 `74ff3072...`; with GROW1 `0cdbcfeb...`. Where the houses stand is the same in all.
 
 ## Parked jobs: one side branch each, all pushed
