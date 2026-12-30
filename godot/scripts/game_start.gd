@@ -9,15 +9,20 @@ static var now := {}                       # this game: row -> choice
 static var next := {}                      # what the game about to begin was given on the screen; reset() takes it
 
 
-static func ready() -> void:
+static func _read() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/game_start.json"))
+
+
+static func ready() -> void:
+	_read()
 	if now.is_empty():
 		now = usual()
 
 
 ## The choices of a card.
 static func card(key: String) -> Dictionary:
+	_read()
 	for c in cfg.cards:
 		if str(c.key) == key:
 			return (c.set as Dictionary).duplicate()
@@ -25,8 +30,7 @@ static func card(key: String) -> Dictionary:
 
 
 static func usual() -> Dictionary:
-	if cfg.is_empty():
-		ready()
+	_read()
 	return card(str(cfg.usual))
 
 
