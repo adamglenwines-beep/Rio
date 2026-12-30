@@ -34,6 +34,8 @@ Nothing half done is on `godot-v1` or `main`. For each job the helper's notes, t
 Done and in the handover: 086 to 092. Laid and not to be started without a new word from him ("no more timings on my PC", 30 Dec): 094 and 095 (decorations), 096 (mirror), 097 and 098 (smoothness). The request files still lie there.
 
 ## Not begun: for the new chat
+**First: ARCH1** (added by the project chat, 30 Dec, 6:25 pm): finished jobs out of the list, into archive files. It stands near the top of the list. ARCH2, the code files, only after the parked branches are joined.
+
 SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. COMING1, NEIGH1, PHOTO1 and RINGS1 are marked TAKEN: leave them alone. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
 
 ## What he said in this chat that counts from now on

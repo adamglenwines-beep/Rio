@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1), and SPLIT (ARCH1, ARCH2).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -978,14 +978,14 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - **The running list `claude/plots-checks-and-cliffs-plan.md` is 250,181.** About half of it (124,933) is finished jobs. The standing rule has it read again in full after every chunk.
 
 **Claude's pick, in this order:**
-1. **The lists first: the clearer saving. GO (Adam, 30 Dec, 6:21 pm: "YES! move finished jobs to archive").** The first thing the next run does, once the run going now has closed; not before, as it still ticks jobs in that file.
+1. **The lists first: the clearer saving. GO (Adam, 30 Dec, 6:21 pm: "YES! move finished jobs to archive").** The first thing the next run does, now that the chat of 27 to 30 December has closed. It is ARCH1 on the running list.
    - **Several archive files, one a subject** (his idea), in `claude/archive/`: about eight, for example sea and harbour, boats, houses and plots, carrying and stores, screens, looks and light, speed, town rules and trade. Not one a job: 162 small files are harder to search.
    - **One short index,** `claude/archive/README.md`: one line for each job: name, version, subject file, what it did in a few words. Code reads the index only when it needs an old job, then only that job. The archive is never part of what is read after every chunk.
    - Jobs move word for word. Nothing is deleted. Count them before and after: every finished job is in exactly one archive file and in the index.
    - Rules inside a finished job that still hold stay in the list, together under one heading. Unfinished jobs, and those with a round still open, stay too.
    - Then put right what points to the old places, `CLAUDE.md` among them.
 2. **The three code files over the line,** only if the next run has jobs in them (harbour, screens, carrying). By S2's rules: moving only, one file at a time, each its own version, one clear subject a file, and all checks and the speed exactly the same before and after. S2 found that this saves little usage; the gain is fewer clashes between helpers and finding one's place sooner.
-3. **When:** at the start of the run, before other jobs, with no helper at work in those files and no side branch waiting to be merged.
+3. **When:** at the start of the run, before other jobs, with no helper at work in those files. The code files (ARCH2) only after the parked side branches have been joined.
 
 ---
 
