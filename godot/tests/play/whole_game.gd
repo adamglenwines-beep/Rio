@@ -87,6 +87,7 @@ func _play_island(nm: String) -> void:
 			print(tag, "(the script adds %d coin and %d stone to %s so the boat can be loaded)" % [maxi(0, need), maxi(0, short_stone), str(fb.name)])
 			fb.purse = int(fb.purse) + maxi(0, need)
 			fb.stock["stone"] = int(fb.stock.get("stone", 0)) + maxi(0, short_stone)
+		fb.stock["wood"] = maxi(int(fb.stock.get("wood", 0)), int(BT.cargo.get("wood", 0)))   # (START1: the new town's first store)
 		print(tag, "a well across the sea with no boats -> ", game.field.place_service("fountain", well))
 		var lw := FoundFleet.cannot(game.field, from_tid, BT.cargo, int(BT.settlers), {str(BT.boat): 1})
 		print(tag, "the boat at the dock at %s: %s%s" % [dock.at, Voyages.words(str(BT.boat), BT.cargo, int(BT.settlers)), "" if lw == "" else " REFUSED: " + lw])
@@ -132,9 +133,12 @@ func _play_island(nm: String) -> void:
 				var cargo2 := {}
 				if int(w2.stone) > 0:
 					cargo2["stone"] = int(w2.stone)
+				if int(w2.wood) > 0:
+					cargo2["wood"] = int(w2.wood)
 				if int(w2.coin) > 0:
 					cargo2["coin"] = int(w2.coin)
 				fb2.stock["stone"] = maxi(int(fb2.stock.get("stone", 0)), int(w2.stone))
+				fb2.stock["wood"] = maxi(int(fb2.stock.get("wood", 0)), int(w2.wood))
 				fb2.purse = maxi(int(fb2.purse), Voyages.coin_needed(cargo2))
 				if Boatyard.on and Boatyard.owned(fb2, str(Play.cfg.test_boat.boat)) == 0:   # the first boat stays with the new town
 					Boatyard.add(fb2, str(Play.cfg.test_boat.boat))
