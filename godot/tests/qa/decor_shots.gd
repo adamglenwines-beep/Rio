@@ -76,6 +76,20 @@ func run(main) -> void:
 					T.view.visible = false
 					await QA.snap(m, "%s/bare-%s-%s.png" % [out, part[0], q[0]], 4)
 					T.view.visible = true
+	if "lights" in only:                                        # DECO2: the same looks at night with other real lights: how much would one see of it? [reach, energy, attenuation]
+		m._set_time(21.5)
+		var L: Dictionary = D.cfg.light.duplicate()
+		for q in [["town16"], ["lamp_post"], ["lamp_wall_long"], ["high"]]:
+			var v: Array = [mid, 25.0, -40.0, 58.0] if q[0] == "high" else (shots.filter(func(a): return a[0] == q[0]) + [["", mid, 25.0, -22.0, 24.0]])[0].slice(1)
+			QA.look(m, v[0], v[1], v[2], v[3])
+			for w in [[8.0, 1.1, 1.2], [7.0, 1.008, 1.059], [6.0, 0.904, 0.872]]:
+				D.cfg.light.merge({"energy": w[1]}, true)
+				for l in T.view._reals:
+					l.omni_range = w[0]
+					l.omni_attenuation = w[2]
+				T.view._t = 0.0
+				await QA.snap(m, "%s/lights-%s-%d.png" % [out, q[0], int(w[0])], 4)
+		D.cfg.light.merge(L, true)
 	print("Decor: pictures done")
 	m.get_tree().quit()
 
