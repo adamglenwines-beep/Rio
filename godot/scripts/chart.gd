@@ -11,6 +11,7 @@ static var cfg := {}
 static var seen := {}                 # island name -> true
 static var trips: Array = []
 static var version := 0               # goes up whenever an island becomes known (for the drawing)
+static var beasts := 0                # CHART3: the game's own number for the monsters of the sea chart (0 = none given yet: the chart gives one when it is made)
 static var _next := 1
 
 
@@ -34,6 +35,7 @@ static func reset(home: String) -> void:
 	ready()
 	seen = {home: true}
 	trips = []
+	beasts = 0
 	_next = 1
 	version += 1
 

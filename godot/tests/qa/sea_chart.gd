@@ -3,12 +3,15 @@ extends RefCounted
 ## otherwise):  -- --play --plotdraw --askplots --seachart --qasave=<slot> --qa=res://tests/qa/sea_chart.gd --parts=...
 ##   play    it comes and goes with the wheel, quick turns, tools, turning, clicks on towns and boats, keys, the small map, F2, the switch; nothing on the ground is
 ##           touched; every node is afterwards as it was. (works without a window)
-##   load    New game in the chart, then this save loaded in the chart
+##   load    New game in the chart, then this town, saved with a number of its own for the monsters, loaded in the chart
 ##   count   draw calls and time with the chart and without, at 1500 m (a window; in the cloud a processor stands in for the card)
+##   beasts  CHART3: the monsters and pictures: from all sides, for many games, with islands charted: nothing lies under a name, a coast, a course or a ship; their
+##           number is kept in the save; how long it takes (works without a window)
 ##   pics    the pictures for the job. --out=<dir>
 
 const QA := preload("res://tests/qa/qa.gd")
 const Rules := preload("res://scripts/sea_chart_rules.gd")
+const SAVES := preload("res://scripts/save_game.gd")
 var m
 var f
 var ui
@@ -363,20 +366,128 @@ func _play() -> void:
 	ok(c.share == 1.0, "switched on again")
 
 
+## Which drawings lie on something, worked out anew from what is on the sheet: corners of names, ships, courses and coasts inside a drawing's own box.
+func lies_on() -> Array:
+	var said := []
+	var yaw: float = cam.cur_yaw
+	var k: float = c._tall()
+	var r := Vector2(cos(yaw), -sin(yaw))
+	var d := Vector2(sin(yaw), cos(yaw))
+	for id in c.beasts:
+		var o: Dictionary = c.beasts[id]
+		if not (o.up and o.there):
+			continue
+		var box := Rules.beast_box(o.b.cell, o.b.mirrored, k)
+		var inside := func(p: Vector2) -> bool:
+			var q: Vector2 = p - o.b.at
+			return box.has_point(Vector2(q.dot(r), q.dot(d)))
+		for x in c._vp.get_children():
+			if x is Label3D and x.visible:
+				var w: float = c._wide(x)
+				for i in 21:
+					for j in [-0.5, 0.0, 0.5]:
+						if inside.call(Vector2(x.position.x, x.position.z) + r * w * (i / 20.0 - 0.5) + d * 96.0 * x.pixel_size * k * j):
+							said.append("%s: the name %s" % [id, x.text])
+		for s in c.ships:
+			if inside.call(c.ships[s].p) and c.ships[s].there:
+				said.append("%s: the ship %s" % [id, s])
+		for w in c._courses + c._ways:
+			for i in w.size() - 1:
+				for j in 9:
+					if inside.call(w[i].lerp(w[i + 1], j / 8.0)):
+						said.append("%s: a course" % id)
+		for i in 21:
+			for j in 21:
+				var q: Vector2 = box.position + box.size * Vector2(i, j) / 20.0
+				var p: Vector2 = o.b.at + r * q.x + d * q.y
+				if Island.which(p.x, p.y) >= 0 and Island.coast(p.x, p.y) > 0.0:
+					said.append("%s: land" % id)
+	return said
+
+
+func _beasts() -> void:
+	still(true)
+	await look(1000.0)
+	await secs(1.2)
+	var was: Dictionary = Chart.seen.duplicate()
+	var number: int = Chart.beasts
+	ok(number != 0, "the game has its number")
+	ok(int(SAVES.collect(f).chart.beasts) == number, "and saves it")
+	var wrong := {}
+	var looks := 0
+	var up := 0
+	var there := 0
+	var worst := 0.0
+	var plan := 0.0
+	var all_ms := 0.0
+	for g in 24:
+		Chart.beasts = g + 1
+		Chart.version += 1
+		Chart.seen = [{"capraia": true}, was, {"capraia": true, "gorgona": true}, {"capraia": true, "palmaria": true}][g % 4].duplicate()
+		var t0 := Time.get_ticks_usec()
+		c._plan_beasts()
+		plan = maxf(plan, (Time.get_ticks_usec() - t0) / 1000.0)
+		for y in 8:
+			QA.look(m, Vector3(225, 0, -190), y * 45.0 + g * 7.0, [-36.0, -75.0, -50.0][y % 3], [860.0, 1150.0, 1500.0][(y + g) % 3])
+			await frames(3)
+			looks += 1
+			for x in lies_on():
+				wrong[x] = true
+			there += c.beasts.values().filter(func(o): return o.there).size()
+			up += c.beasts.values().filter(func(o): return o.there and o.up).size()
+			var t1 := Time.get_ticks_usec()
+			c._beast_seen = ""
+			c._see_beasts(0.0)
+			worst = maxf(worst, (Time.get_ticks_usec() - t1) / 1000.0)
+			all_ms += (Time.get_ticks_usec() - t1) / 1000.0
+	ok(wrong.is_empty(), "nothing under a name, a coast, a course or a ship, %d looks (%s)" % [looks, wrong.keys().slice(0, 8)])
+	ok(up > there * 0.75, "and nearly all are to be seen (%d of %d)" % [up, there])
+	print("SC beasts: %d looks, %d of %d to be seen; planned in at most %.1f ms, looked at in %.2f ms (at most %.2f); the sheet made in %.0f ms" % [looks, up, there, plan, all_ms / looks, worst, c.build_ms])
+	# one is charted while he looks
+	Chart.beasts = number
+	Chart.version += 1
+	Chart.seen = {"capraia": true}
+	QA.look(m, Vector3(225, 0, -190), 0.0, -75.0, 1150.0)
+	await secs(1.5)
+	var n0: int = c.beasts.size()
+	Chart.see("gorgona")
+	await secs(0.2)
+	ok(c.beasts.keys().any(func(id): return id.begins_with("monster gorgona")), "it does not vanish at once")
+	await secs(1.5)
+	ok(c.beasts.size() == n0 - 1 and not c.beasts.keys().any(func(id): return id.begins_with("monster gorgona")), "charted: its monster has gone, the others are there (%d, %d)" % [n0, c.beasts.size()])
+	# a ship sails over one
+	var id: String = c.beasts.keys()[0]
+	var at: Vector2 = c.beasts[id].b.at
+	c.set_process(false)
+	c._ship("test", {"id": "test", "kind": "gozzo", "town": 0, "row": {}}, at, true)
+	c._beast_seen = ""
+	c._see_beasts(0.1)
+	ok(not c.beasts[id].up, "a ship comes: it dives")
+	c.ships.erase("test")
+	c._beast_seen = ""
+	c._see_beasts(1.0)
+	ok(c.beasts[id].up, "the ship has passed: it is back")
+	c.set_process(true)
+	Chart.seen = was
+
+
 func _load() -> void:
 	await look(1100.0)
 	await secs(1.0)
 	c._warm = 1000
 	ok(c.share == 1.0, "in the chart")
+	Chart.beasts = 4321                                        # (a number no other game here has: it has to come back with the save)
+	ok(SAVES.save(f, "sc_number"), "saved")
 	f.new_game()
 	await secs(2.5)
 	ok(c.share == 1.0 and c.towns.is_empty() and c.ships.is_empty(), "New game in the chart: no town, no boat is left on it (%d, %d)" % [c.towns.size(), c.ships.size()])
 	ok(c._isles.values().filter(func(o): return o.known > 0.5).size() == 1, "and only the home island is charted")
 	if out != "":
 		await _snap("no_town")
+	ok(Chart.beasts != 4321 and Chart.beasts != 0, "a new game has monsters of its own (%d)" % Chart.beasts)
 	Engine.set_meta("sc_loaded", bad)
 	print("SC: %d checks, %d failed before the load" % [n, bad])
-	f.load_game(QA.arg("qasave"))
+	f.load_game("sc_number")
 
 
 ## After the load: the scene is new, the camera where it was.
@@ -388,6 +499,7 @@ func _loaded() -> void:
 	await frames(60)
 	ok(m.get_tree().root.disable_3d, "and the town is not drawn once it is ready")
 	ok(c.towns.size() == Towns.ids().size(), "its towns are on it")
+	ok(Chart.beasts == 4321 and not c.beasts.is_empty(), "and the monsters of this game, no others (%d)" % Chart.beasts)
 	await wheel(true, 12)
 	await secs(1.0)
 	ok(c.share == 0.0 and not m.get_tree().root.disable_3d, "the wheel brings the town back")
@@ -490,6 +602,7 @@ func _pics() -> void:
 	m._set_time(11.0)
 	var was: Dictionary = Chart.seen.duplicate()
 	Chart.seen = {"capraia": true}
+	Chart.version += 1
 	await secs(0.4)
 	await _snap("chart_unknown")
 	Chart.seen = was
