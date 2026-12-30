@@ -1,0 +1,85 @@
+{
+  "about": "LOOK1 (28 Dec 2026) and LOOK4 (29 Dec): the light sliders, so that Adam sets the light himself (scripts/light_set.gd: what they do; scripts/light_sliders.gd: the panel, Test tools, Look). Three sets, each with ten sliders from -100 to 100. own = where the sliders stand in the game as it is delivered. ADAM'S KEPT NUMBERS GO THERE: copy the 'light' line of his report (report.txt), and that is the game's own light. All 0 = the light before 30 December (v1.508 to v1.553); it is kept in before, for the button in Test tools (start word --oldlight). LIGHT3 (30 Dec 2026): own is new again; first = the light of v1.559 to v1.563, for its button in Test tools (start word --light559). touches = what the game adds to the sliders at hours of its own: hours = when it begins, is all there, begins to go, is gone (never before 6.7 or after 17.3: there the lamps begin); add = slider numbers, and four without a slider: rose (takes the rose out of the light in the shade; at 100 stone turns greenish, about 50 is neutral), sea (how strong the sea's own colours are), sea_bright, sea_blue (its deep pushed to blue). They stand under the player's own sliders too. morning: the greyed sea gets its blue back, and a town in the hill's shade is lighter; afternoon: around 15:00 the hill shades whole towns while the noon set still counts, so the shade is lighter then. LIGHT1 (30 Dec 2026): own is no longer 0. The morning was found by a program that compared the game with Adam's target picture (docs/mockups/light-map/README.md); noon only takes the violet out of the shade; late is the morning's with a lighter shade, tried at 16:40 in a town with sun and in towns the hill shades by then: there the morning's dark shade was gloomy, and it grew lighter again towards dusk. key = old and new. from, to = how much the noon set counts: nothing while the sun is lower than 'from', all of it above 'to' (the sine of the sun's height by the clock: 0 at 6 am and 6 pm, 1 at noon; the same two numbers as the shade by day in look.json, so his sets change when the game's own light does; all of it from about 9:15 to 14:45). night: before and after that the morning and the late set count: all of them above 'to' (7:20, 16:40), nothing below 'from' (6:37, 17:23: there the lamps begin), so the night stays as it is. keep_frames = 'Keep this' waits this many frames before each of its six pictures. hours = the hour the sun is held at while he sets each one.",
+  "sets": ["morning", "noon", "late"],
+  "hours": {"morning": 7.33334, "noon": 12.0, "late": 16.66666},
+  "own": {
+    "morning": {"sun": 47, "warm": 3, "high": 0, "shade": 40, "blue": -64, "corner": 0, "colour": -15, "contrast": -11, "bright": -15, "haze": 0},
+    "noon": {"sun": 10, "warm": 0, "high": 0, "shade": 0, "blue": -64, "corner": 0, "colour": -10, "contrast": 5, "bright": 0, "haze": 0},
+    "late": {"sun": 47, "warm": 3, "high": 0, "shade": -4, "blue": -64, "corner": 0, "colour": -12, "contrast": -11, "bright": 0, "haze": 0}
+  },
+  "first": {
+    "morning": {"sun": 47, "warm": 3, "high": 0, "shade": 62, "blue": -64, "corner": 0, "colour": -25, "contrast": -11, "bright": -15, "haze": 0},
+    "noon": {"sun": 10, "warm": 0, "high": 0, "shade": 0, "blue": -64, "corner": 0, "colour": -10, "contrast": 5, "bright": 0, "haze": 0},
+    "late": {"sun": 47, "warm": 3, "high": 0, "shade": 10, "blue": -64, "corner": 0, "colour": -15, "contrast": -11, "bright": 0, "haze": 0}
+  },
+  "touches": [
+    {"name": "day", "hours": [6.7, 7.33, 16.67, 17.3], "add": {"rose": 50, "sea": 8, "sea_blue": 40}},
+    {"name": "morning", "hours": [6.7, 7.33, 8.6, 9.6], "add": {"rose": 15, "sea": 12, "sea_bright": 15, "sea_blue": 60}},
+    {"name": "afternoon", "hours": [13.5, 15.0, 15.3, 16.6], "add": {"shade": -30, "contrast": -5}}
+  ],
+  "before": {
+    "morning": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
+    "noon": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0},
+    "late": {"sun": 0, "warm": 0, "high": 0, "shade": 0, "blue": 0, "corner": 0, "colour": 0, "contrast": 0, "bright": 0, "haze": 0}
+  },
+  "keep_frames": 12,
+  "key": "F2",
+  "from": 0.35,
+  "to": 0.75,
+  "night": {"from": 0.16, "to": 0.34},
+  "effect": {
+    "about": "What a slider does at 100; at -100 the opposite. sun, colour: times this. shade: the light in the shade divided by this. warm, blue: laid over the sun's colour and over the light in the shade; the first for 100, the second for -100, both about as bright as white. haze: added to the haze at 100 (0.0002 a metre is about there by day now; 0.003 takes a third of a house 130 m away); at -100 the last trace is gone. high: degrees up at 100; at -100 down to this share of its height, but never lower than 'least' degrees (at 10 a house of 10 m throws a shadow of 57 m), or as low as the clock has it. contrast, bright: times this (the picture's own contrast is 1.04, about middle grey; its brightness is the exposure); kept mild, so that no shade is solid black and no wall solid white. corner: times this; none at -100. rose: as blue, over the light in the shade, on top of it. sea, sea_bright: times this; sea_blue: laid over the deep sea's colour.",
+    "sun": 1.7,
+    "warm": [[1.12, 0.98, 0.7], [0.93, 1.01, 1.18]],
+    "shade": 2.4,
+    "blue": [[0.8, 1.0, 1.45], [1.2, 0.98, 0.72]],
+    "colour": 1.7,
+    "haze": 0.003,
+    "high": {"up": 20.0, "down": 0.4, "least": 10.0},
+    "contrast": 1.12,
+    "bright": 1.3,
+    "corner": 1.8,
+    "rose": [[0.92, 1.03, 0.92], [1.08, 0.97, 1.08]],
+    "sea": 1.7,
+    "sea_bright": 1.3,
+    "sea_blue": [[1.0, 0.93, 1.3], [1.05, 1.03, 0.75]]
+  },
+  "order": ["sun", "warm", "high", "shade", "blue", "corner", "colour", "contrast", "bright", "haze"],
+  "sliders": {
+    "about": "word = beside its picture. tip = when the mouse rests on it. track = the colours of the slider from left to right: they show what it does.",
+    "sun": {"word": "Sun", "tip": "How strong the sun is.", "track": ["33301f", "8d8250", "fff3c4"]},
+    "warm": {"word": "Warmth", "tip": "How warm the sun's light is.", "track": ["b9d2ff", "f4efe2", "ff9d3c"]},
+    "high": {"word": "Sun height", "tip": "How high the sun stands. Left: lower, long shadows. Right: higher, short ones. The clock stays as it is.", "track": ["e8803a", "c9b98a", "fff6d8"]},
+    "shade": {"word": "Shade", "tip": "How dark the shade is.", "track": ["c9c4bb", "6b665e", "0c0b0a"]},
+    "blue": {"word": "Blue shade", "tip": "How blue the shade is. Left: warm brown.", "track": ["7a5a3c", "77726f", "3f6fd0"]},
+    "corner": {"word": "Corners", "tip": "How dark it is under eaves and at the foot of walls. It fades as you go up and is gone from far off. It does nothing where Dark corners is off in Menu, Graphics.", "track": ["cfc8ba", "8a8274", "2a2621"]},
+    "colour": {"word": "Colours", "tip": "How strong all colours are.", "track": ["8a8a8a", "8f9a6a", "4fae3f", "e8b01e", "e0442a"]},
+    "contrast": {"word": "Contrast", "tip": "How far light and dark lie apart.", "track": ["8f8f8f", "6a6a6a", "111111", "f4f4f4"]},
+    "bright": {"word": "Brightness", "tip": "How bright the whole picture is.", "track": ["1d1d1f", "77766f", "fbf7ea"]},
+    "haze": {"word": "Haze", "tip": "How hazy it is, more so far away.", "track": ["2f5f86", "7f9db2", "e6eef4"]}
+  },
+  "width": 200,
+  "words": {
+    "button": "Light sliders",
+    "button_tip": "Ten sliders for the light, in the morning, at noon and in the late afternoon. They work at once, on your own town. Nothing changes until you move one.",
+    "before": "Light: before 30 December",
+    "before_tip": "The light by day as it was until 30 December, without your sliders. Off: the new light. Moving a slider or the old and new key takes you back too.",
+    "first": "Light: v1.559",
+    "first_tip": "The light by day as it was from v1.559 to v1.563, the first new one, without your sliders. Off: today's light. Moving a slider or the old and new key takes you back too.",
+    "sets": {
+      "morning": ["Morning", "The light at 7:20. The sun is held there while you set it. Click again to let it go."],
+      "noon": ["Noon", "The light at 12:00. The sun is held there while you set it. Click again to let it go."],
+      "late": ["Late", "The light at 16:40, late afternoon. The sun is held there while you set it. Click again to let it go."]
+    },
+    "copy_tip": "Copy this light to the other two hours.",
+    "uncopy_tip": "Take the copy back.",
+    "back": "Back to the light as delivered: all ten, at this hour.",
+    "one_back": "Put this one back.",
+    "new": "New · %s",
+    "old": "Old · %s",
+    "look_tip": "The light as delivered, or yours. The key works with this closed too.",
+    "keep": "Keep this",
+    "keep_tip": "Packs your numbers, pictures of all three hours (yours and the old light) and your town into one zip file and opens its folder. Put that file in a chat. Nothing is sent by itself.",
+    "close_tip": "Close. Your light stays."
+  }
+}
