@@ -81,9 +81,11 @@ func _list(m) -> void:
 		var d := Vector2(b.x - a.x, b.z - a.z)
 		walls.append({"m": Vector2(a.x + b.x, a.z + b.z) * 0.5, "out": Vector2(-d.y, d.x).normalized(), "len": d.length(), "y": node.global_position.y, "wealth": str(h.wealth), "use": str(h.use), "floors": int(h.floors)})
 	print("LIST ", use)
+	for s in f.services:
+		var id := str(s.get("building", s.kind))
+		if HillGrass.cfg.plaster.buildings.has(id) or HillGrass.cfg.plaster.buildings.has(str(s.kind)):
+			print("LIST placed: %s %s at %.1f,%.1f y %.1f turned %s" % [s.kind, id, s.at.x, s.at.y, f.height(s.at.x, s.at.y), str(s.get("yaw", 0.0))])
 	for w in walls:
-		if w.out.dot((w.m as Vector2) - Vector2(0, 0)) == 0.0:
-			pass
 		w["n"] = 0.0
 		for v in walls:
 			var to: Vector2 = v.m - w.m
