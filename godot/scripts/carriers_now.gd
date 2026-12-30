@@ -140,18 +140,23 @@ static func at_home(f, tid: int, kind: String) -> Array:
 	return out
 
 
-## Where each of these stands or walks: adds "at" (Vector2, or null).
+## Where he is at this moment (Vector2, or null): who is out is looked for among all that walk in the town, so ask for one, not for all of them (18 ms).
+static func where(f, tid: int, c: Dictionary) -> Variant:
+	if c.kind == "boat" or not c.out or f.live_view == null:
+		return c.get("at")
+	var seen: Dictionary = f.live_view.carrier_named(tid, str(c.id))
+	if seen.is_empty() and not (c.ld as Dictionary).is_empty():
+		seen = f.live_view.carrier_named(tid, str(c.ld.carrier))
+	return null if seen.is_empty() else Vector2(seen.at.x, seen.at.z)
+
+
+## Where those stand who stand: adds "at" (Vector2, or null: he is out, where() knows it).
 static func place(f, tid: int, T: Dictionary, list: Array) -> void:
 	var homes := {}
 	var nth := {}
 	for c in list:
 		c["at"] = null
 		if c.out:
-			var seen: Dictionary = f.live_view.carrier_named(tid, str(c.id)) if f.live_view != null else {}
-			if seen.is_empty() and not (c.ld as Dictionary).is_empty():
-				seen = f.live_view.carrier_named(tid, str(c.ld.carrier))
-			if not seen.is_empty():
-				c.at = Vector2(seen.at.x, seen.at.z)
 			continue
 		if str(c.of) != "":
 			c.at = f.live_spot(str(c.of) if not str(c.of).begins_with("land:") else "home:%s/0" % str(c.of).substr(5), T)

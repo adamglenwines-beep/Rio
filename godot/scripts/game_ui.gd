@@ -1249,7 +1249,8 @@ func _fill_strip() -> void:
 			var cw: Dictionary = CarriersNow.cfg.words
 			var cb := _button(strip_box, str(cw.button), wrap_tip(str(cw.tip)), func():
 				carriers_here().wanted = not carriers_here().wanted
-				_strip_for = "")
+				_strip_for = ""
+				update())
 			cb.name = "Logistics_carriers"
 			cb.icon = icon("mules")
 			cb.expand_icon = true

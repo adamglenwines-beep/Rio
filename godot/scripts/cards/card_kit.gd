@@ -589,7 +589,7 @@ static func _host(c: Node) -> Control:
 	var n := c.get_parent()
 	while n != null:
 		if n.has_meta(&"hover_host"):
-			return n as Control
+			return n.get_meta(&"hover_host") if n.get_meta(&"hover_host") is Control else n as Control   # (a container would stretch the box over all of itself: it names a plain sheet that lies over it)
 		n = n.get_parent()
 	return null
 

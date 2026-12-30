@@ -15,6 +15,7 @@ var _box: VBoxContainer
 var _heads := {}
 var _said := ""
 var _words := {}                          # row -> its label that tells the time (it changes without the row being made anew)
+var _made := {}                           # row -> its control: it is kept as long as the row says the same
 var _next := 0.0
 var _town := -99
 
@@ -26,8 +27,12 @@ static func add(ui_) -> CarrierList:
 	l.ui = ui_
 	l.name = "CarrierList"
 	l.visible = false
-	l.set_meta(&"hover_host", true)
 	l._build()
+	var over := Control.new()                                 # (what opens on pointing lies on this: the list itself would stretch it over all the rows)
+	over.name = "Over"
+	over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(over)
+	l.set_meta(&"hover_host", over)
 	ui_.add_child(l)
 	ui_.move_child(l, 0)
 	l.signs = CarrierSigns.new()
@@ -174,22 +179,39 @@ func rows() -> Array:
 	return out
 
 
+## Only the rows that are new are made (somebody sets off all the time, and 40 rows take 28 ms); the others move to their places.
 func _fill(R: Array, T: Dictionary, tid: int) -> void:
-	DockCard.clear(_box)
-	_words = {}
+	if tid != _town:
+		_made = {}
+	var made := {}
+	var words := {}
+	for q in R:
+		var k := "%s x%d" % [q.key, q.n]
+		made[k] = _made.get(k)
+		if _words.has(q.key) and made[k] != null:
+			words[q.key] = _words[q.key]
+	_words = words
+	for b in _box.get_children():
+		if not made.values().has(b):
+			_box.remove_child(b)
+			b.queue_free()
 	var i := 0
 	for q in R:
-		_row(q, i, T, tid)
+		var k := "%s x%d" % [q.key, q.n]
+		if made[k] == null:
+			made[k] = _row(q, T, tid)
+		_box.move_child(made[k], i)
 		i += 1
+	_made = made
 	if R.is_empty():
 		CardKit.label(_box, W("nobody"), 18, "500", "quiet")
 
 
-func _row(q: Dictionary, i: int, T: Dictionary, tid: int) -> void:
+func _row(q: Dictionary, T: Dictionary, tid: int) -> Control:
 	var c: Dictionary = q.c
 	var f = ui.field
 	var px := int(C().pic)
-	var b := CardKit.bare(_box, "Row_%d" % i, func() -> void: _show(q.key), CardKit.box_style(""), CardKit.box_style("over"))
+	var b := CardKit.bare(_box, "Row", func() -> void: _show(q.key), CardKit.box_style(""), CardKit.box_style("over"))
 	b.custom_minimum_size.y = float(C().high)
 	var h := CardKit.row(b, 7)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -240,6 +262,7 @@ func _row(q: Dictionary, i: int, T: Dictionary, tid: int) -> void:
 	for x in h.find_children("*", "Control", true, false):
 		(x as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	CardKit.hover(b, _more.bind(c, T, tid), 250.0)
+	return b
 
 
 func _cut(l: Label) -> Label:
@@ -307,8 +330,10 @@ static func _short(t: String) -> String:
 ## A click: the view goes to him, or to where he stands.
 func _show(key: String) -> void:
 	for q in rows():
-		if q.key == key and q.c.at is Vector2 and ui.field.jump_to.is_valid():
-			ui.field.jump_to.call(q.c.at)
+		if q.key == key and ui.field.jump_to.is_valid():
+			var at = CarriersNow.where(ui.field, int(Towns.active), q.c)
+			if at is Vector2:
+				ui.field.jump_to.call(at)
 			return
 
 

@@ -143,10 +143,32 @@ func key(code: int) -> void:
 		await frames(3)
 
 
+func who_button() -> Control:
+	await move(Vector2(view().size.x * 0.6, view().size.y * 0.4))   # (the row of buttons may just be made anew)
+	return ui.strip_box.find_child("Logistics_carriers", true, false)
+
+
 func click(c: Control) -> void:
 	await move(c.get_global_rect().get_center())
 	await press(c.get_global_rect().get_center())
 	await frames(3)
+
+
+## COST: what the parts of a look take, in ms (headless is good enough for that).
+func _COST() -> void:
+	await until(float(QA.arg("hour", "8")))
+	var tid := int(Towns.active)
+	var T := CarryNow.town(tid)
+	var A := [CarriersNow.all(T, CarryNow.waits_of(tid))]
+	var what := {"waits, asked again": func(): CarryNow.waits_of(tid), "waits, new": func(): CarryNow.forget(); CarryNow.waits_of(tid), "everybody": func(): A[0] = CarriersNow.all(T, CarryNow.waits_of(tid)),
+		"where they are": func(): CarriersNow.place(f, tid, T, A[0]), "boats": func(): CarriersNow.boats(f, tid), "boats: free": func(): DockFacts._free(f, tid), "boats: fishing": func(): DockFacts._fishing(f, tid),
+		"boats: routes": func(): DockFacts._on_routes(f, tid), "boats: camps": func(): DockFacts._camps(f, tid), "boats: trips": func(): DockFacts._trips(f, tid), "boats: ordered": func(): DockFacts._ordered(f, tid),
+		"porters' homes": func(): CarriersNow.at_home(f, tid, "porter"), "jobless": func(): f.jobless_homes(tid)}
+	for k in what:
+		var t0 := Time.get_ticks_usec()
+		for i in 10:
+			(what[k] as Callable).call()
+		print("Logistics: %s: %.2f ms" % [k, (Time.get_ticks_usec() - t0) / 10000.0])
 
 
 func _VIEW() -> void:
@@ -166,6 +188,17 @@ func _VIEW() -> void:
 		var kept := L.all.filter(func(c): return str(c.of) != "")
 		ok(kept.size() == int(QA.arg("keep")), "%d mules are shown as kept for a building: %s" % [kept.size(), kept.map(func(c): return [c.id, c.out, c.get("why", "")])])
 		ok(kept.all(func(c): return c.out or str(c.why) in ["kept", "load", "own", "full", "rest", "no_way", "night"]), "and those who stand say so")
+	var times := [0, 0]                                       # what the open list costs: a look with nothing new, and with every row made anew
+	for again in [0, 1]:
+		for i in 10:
+			if again == 1:
+				L._said = ""
+				L._made = {}
+			var t0 := Time.get_ticks_usec()
+			L.look()
+			times[again] += Time.get_ticks_usec() - t0
+	print("Logistics: a look takes %.1f ms, with all rows made anew %.1f ms; one every %.1f s" % [times[0] / 10000.0, times[1] / 10000.0, CarriersNow.cfg.look_s])
+	await frames(4)
 	for k in ["mule", "boat"]:
 		await click(L._heads[k][0])
 		await frames(20)
@@ -179,7 +212,11 @@ func _VIEW() -> void:
 			var b := L._box.get_child(i) as Control
 			await move(b.get_global_rect().get_center())
 			await frames(20)
-			ok(L.get_node_or_null("HoverBox") != null, "pointing at a row tells more")
+			var box := L.get_node_or_null("Over/HoverBox") as Control
+			ok(box != null, "pointing at a row tells more")
+			if box != null:
+				var R := box.get_global_rect()
+				ok(R.size.y < L.size.y * 0.5 and view().encloses(R) and not R.intersects(b.get_global_rect().grow(-4)), "its box is small, on the screen, and not over the row itself: %s, the row %s" % [R, b.get_global_rect()])
 			await shot("hover")
 			await press(b.get_global_rect().get_center())
 			await frames(10)
@@ -188,11 +225,25 @@ func _VIEW() -> void:
 			await shot("shown")
 			break
 		i += 1
+	var gone := L.rows().filter(func(q): return q.c.out and q.c.kind == "porter")
+	if not gone.is_empty():                                   # (one who walks is found when his row is clicked)
+		var at = CarriersNow.where(f, int(Towns.active), gone[0].c)
+		L._show(gone[0].key)
+		ok(at is Vector2 and Vector2(m.cam.target.x, m.cam.target.z).distance_to(at) < 3.0, "and to one who is on the road")
+	var kept := L._box.get_children()                           # rows that say the same are not made anew
+	Growth.speed = "fast"
+	await frames(240)
+	Growth.speed = "paused"
+	var same := L._box.get_children().filter(func(b): return kept.has(b)).size()
+	var R := L.rows()
+	ok(same > 0 and range(R.size()).all(func(j): return L._box.get_child(j) == L._made.get("%s x%d" % [R[j].key, R[j].n])), "the rows are in their order")
+	ok(same > 0 and same < R.size(), "the game goes on: %d of %d rows stayed as they were" % [same, L._box.get_child_count()])
+	ok(L._box.get_child_count() == L.rows().size(), "and there is still a row for each")
 	await _town_near()
-	await click(ui.strip_box.find_child("Logistics_carriers", true, false))
+	await click(await who_button())
 	await frames(10)
 	ok(not L.visible and not L.signs.visible, "its button takes the list away")
-	await click(ui.strip_box.find_child("Logistics_carriers", true, false))
+	await click(await who_button())
 	await frames(10)
 	ok(L.visible, "and brings it back")
 	await key(KEY_ESCAPE)
