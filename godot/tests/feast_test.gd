@@ -26,9 +26,6 @@ func _init() -> void:
 	the_night()
 	walking()
 	lights()
-	life()
-	free_ways()
-	past()
 	lanterns()
 	book()
 	print("feast: %d checks, %d failed" % [checks, fails])
@@ -144,100 +141,9 @@ func walking() -> void:
 			ok(stood > 100, "and they stand a while: %d" % stood)
 
 
-## FEAST2, third round: who comes does not go through those who stand there, and families do not walk in one another.
-func free_ways() -> void:
-	var P := {"taken": PackedVector2Array([Vector2(0, 5)]), "moves": {}}
-	ok(not Feast._passes(P, Vector2.ZERO, Vector2(0.2, 9.0)) and Feast._passes(P, Vector2.ZERO, Vector2(2.0, 9.0)), "a way through somebody is none, one beside them is")
-	var W := {"path": PackedVector2Array([Vector2.ZERO, Vector2(10, 0), Vector2(20, 0)]), "cum": PackedFloat32Array([0, 10, 20]), "ys": PackedFloat32Array([0, 1, 2]), "len": 20.0, "room": [PackedFloat32Array([1, 1, 1]), PackedFloat32Array([1, 1, 1])]}
-	var own := Feast.joined(W, 1, {"path": PackedVector2Array([Vector2(10, 0), Vector2(13, 4)]), "cum": PackedFloat32Array([0, 5]), "ys": PackedFloat32Array([1, 0.5]), "len": 5.0, "room": [PackedFloat32Array([0, 0]), PackedFloat32Array([0, 0])]})
-	ok(own.path == PackedVector2Array([Vector2.ZERO, Vector2(10, 0), Vector2(13, 4)]) and own.cum == PackedFloat32Array([0, 10, 15]) and own.ys == PackedFloat32Array([0, 1, 0.5]) and own.len == 15.0 and own.room[1].size() == 3, "their own way: the family's, and then to their place: %s" % own)
-	var speed := Movers.speed_of("people")
-	var groups := []
-	for i in 6:
-		var G := {"hid": "h%d" % i, "fam": 0, "way": W, "folk": [{"behind": 0.0, "leaves": 2, "len": 20.0 + i}, {"behind": 0.9, "leaves": 2, "len": 23.0}]}
-		G["t0"] = Feast._slot(P, G, 600.0, 580.0, 60.0, false)
-		groups.append(G)
-	var gone := groups.map(func(G): return float(G.t0))
-	gone.sort()
-	ok(range(1, 6).all(func(i): return (gone[i] - gone[i - 1]) * speed > 1.2), "six families who would set out together go one after the other: %s" % [gone])
-	P["groups"] = groups
-	for k in 6:
-		Feast._goes_home(P, k)
-	ok(range(1, 6).all(func(i): return groups[i].t1 < groups[i - 1].t1), "who came last goes first: %s" % [groups.map(func(G): return G.t1)])
-	for G in groups:
-		var a: Dictionary = G.folk[0]
-		var b: Dictionary = G.folk[1]
-		var t := float(G.t1) + 9.0 / speed
-		ok(absf(absf(Feast.where(G, a, t, speed).s - Feast.where(G, b, t, speed).s) - 0.9) < 0.001, "on the lane the family is together again, though one had farther to it")
-
-
-class FakeShore:
-	var wall := []
-	func walk_y(p: Vector2) -> float:
-		return 0.0 if p.y < 1.0 else -3.0                          # (a quay's edge a metre to the one side)
-	func feet() -> FakeShore:
-		return self
-	var _solid: Array:
-		get:
-			return wall
-	func depth(_p) -> float:
-		return 0.0
-
-
-## And whoever still works goes round them.
-func past() -> void:
-	var path := PackedVector2Array()
-	var cum := PackedFloat32Array()
-	for i in 41:
-		path.append(Vector2(i * 0.5, 0.0))
-		cum.append(i * 0.5)
-	var ys := PackedFloat32Array()
-	ys.resize(41)
-	var W := {"path": path, "cum": cum, "ys": ys, "len": 20.0}
-	for kind: String in ["people", "mule", "cart"]:
-		for back: bool in [false, true]:
-			for at: Vector2 in [Vector2(10, 0.1), Vector2(10, -0.2)]:
-				var f := FakeShore.new()
-				var B := FeastPass.new(f)
-				var F := {"at": at, "child": false}
-				B._stands([at, 0.0, 100.0, 0.22, F])
-				var J := B.way(W, 10.0, 0.7, back, 0.0, kind, 1, 0.0)
-				var n := 0
-				while not B.goes_on(J) and n < 99:
-					n += 1
-				var out: PackedFloat32Array = J.out
-				ok(out.size() > 80 and B.tight == 0, "%s, back %s: there is a way past %s" % [kind, back, at])
-				var near := INF
-				var edge := -INF
-				var jump := 0.0
-				for q in 80:
-					var side := out[q] * (-1.0 if back else 1.0)
-					near = minf(near, Vector2(q * 0.25, side).distance_to(at))
-					edge = maxf(edge, side)
-					jump = maxf(jump, absf(out[q + 1] - out[q]))
-				var wide: float = Feast.cfg["pass"].body[kind][0]
-				ok(near > wide + 0.18, "%s goes past %s, not through: %.2f m" % [kind, at, near])
-				ok(edge + wide < 1.0, "and not over the quay's edge: %.2f" % edge)
-				ok(jump < 0.101 and absf(out[0]) < 0.01 and absf(out[80]) < 0.01, "softly, and on his own way before and after: %.2f" % jump)
-				ok(F.has("passes") and absf(float(F.passes[0][0]) - (10.0 + 10.0 / 0.7)) < 0.6, "whoever is passed closely turns the head: %s" % [F.get("passes")])
-	var B := FeastPass.new(FakeShore.new())
-	B._stands([Vector2(10, 0), 0.0, 12.0, 0.22, {"at": Vector2(10, 0), "child": false}])
-	ok((B.way(W, 10.0, 0.7, false, 0.0, "people", 1, 0.0).out as PackedFloat32Array).is_empty(), "who has gone by then is in nobody's way")
-	var w := Walker.new()
-	w.takes(W)
-	w.goes_to(5.0, false, false)
-	var was := w.where.origin
-	w.round_out.resize(82)
-	w.round_out.fill(0.5)
-	w.goes_to(5.0, false, false)
-	ok(absf(w.where.origin.distance_to(was) - 0.5) < 0.001 and w.at == Vector2(5, 0), "only the figure goes to the side: %s" % w.where.origin)
-	var F := {"at": Vector2.ZERO, "y": 0.0, "out": Vector2(0, 1), "face": Vector2(0, 1), "lamp": false, "acts": [], "passes": [[100.0, Vector2(1, 0)]]}
-	ok(FeastLife.how(F, 100.0, Vector2.INF).to == "left" and FeastLife.how(F, 100.0, Vector2.INF).on > 0.6 and FeastLife.how(F, 103.0, Vector2.INF).on == 0.0, "the head turns to him, and back")
-
-
 func lights() -> void:
-	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0, "seed": 0.3}
-	ok(float(Feast.light_at(q, 570.0 - float(Feast.cfg.water.hand_s))[2]) < 0.001 and float(Feast.light_at(q, 569.9)[2]) > 0.9 and float(Feast.light_at(q, 569.9)[1]) == 0.0, "lit in the hand, just before it is set")
+	var q := {"t": 570.0, "from": Vector2(10, 5), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.8, "phase": 1.0, "out": 690.0}
+	ok(float(Feast.light_at(q, 569.9)[2]) == 0.0, "not there before it is set")
 	ok((Feast.light_at(q, 570.0)[0] as Vector2).distance_to(q.from) < 0.01, "put down where they stand")
 	var was: Vector2 = q.from
 	var fast := 0.0
@@ -253,74 +159,6 @@ func lights() -> void:
 	ok(float(Feast.light_at(q, 691.0)[2]) == 0.0 and float(Feast.light_at(q, 640.0)[2]) == 1.0, "it burns until it is burnt down")
 	var a := Feast.light_at(q, 612.3)
 	ok(a == Feast.light_at(q.duplicate(true), 612.3), "where it is hangs on the clock alone: after a load it is there again")
-	# the breeze (FEAST2)
-	q["flow"] = float(Feast.cfg.water.flow_m)
-	q["wind"] = 1.3
-	var near := q.duplicate()
-	near.from = Vector2(10.8, 5.0)
-	was = q.from
-	fast = 0.0
-	var apart := [INF, 0.0]
-	for i in 230:
-		var t := 570.0 + i * 0.5
-		var p: Vector2 = Feast.light_at(q, t)[0]
-		fast = maxf(fast, p.distance_to(was) * 2.0)
-		was = p
-		var d := p.distance_to(Feast.light_at(near, t)[0])
-		apart = [minf(apart[0], d), maxf(apart[1], d)]
-	ok(fast < 1.0, "with the breeze, too, it drifts: %.2f m a second at most" % fast)
-	ok(apart[0] < 0.75 and apart[1] > 0.85 and apart[1] < 2.0, "two beside each other come closer and part, but stay together: %.2f to %.2f m" % apart)
-	ok(Feast.light_at(q, 640.0) == Feast.light_at(q.duplicate(true), 640.0), "and that, too, hangs on the clock alone")
-	var P := {"lights": [q, {"far": 5.0, "seed": 0.9, "out": 600.0}, {"far": 20.0, "seed": 0.1, "out": 600.0}]}
-	Feast._last_one(P)
-	ok(absf(float(q.out) - Feast.bell() - float(Feast.cfg.times.last)) < 0.01 and float(P.lights[1].out) == 600.0, "one that is far out burns longest")
-	ok(Feast.bell() + float(Feast.cfg.times.last) < float(Coin.cfg.rent.every_seconds) and float(Feast.cfg.times.last) > float(Feast.cfg.times.burnt[1]), "until just before dawn, after all the others")
-	ok(Feast._in_a_hull([[Vector2(0, 0), Vector2(0, 1), 3.0, 1.0]], Vector2(1.3, 2.0), 0.45) and not Feast._in_a_hull([[Vector2(0, 0), Vector2(0, 1), 3.0, 1.0]], Vector2(1.6, 0.0), 0.45), "none drifts into a boat that lies there")
-
-
-## What they do while they stand there (FEAST2): four beside each other at a quay's edge, one of them a child that sets a light.
-func life() -> void:
-	var folk := []
-	for i in 4:
-		folk.append({"at": Vector2(i * 0.8, 0.0), "y": 1.0, "out": Vector2(0, 1), "edge": 0.6, "gap": 0.6, "quay": true, "face": Vector2(0, 1), "kind": "man", "child": i == 1, "tall": 0.7 if i == 1 else 1.0, "behind": 0.0, "lamp": i == 3})
-	var bell := Feast.bell()
-	var q := {"t": bell + 40.0, "who": [0, 1], "from": Vector2(0.8, 1.0), "dir": Vector2(0, 1), "far": 20.0, "slows": 30.0, "sway": 0.0, "phase": 0.0, "out": bell + 150.0, "seed": 0.5}
-	folk[1]["sets"] = {"t": q.t, "ahead": 0.2, "y": 1.0}
-	var P := {"groups": [{"folk": folk, "t0": bell, "t1": bell + 95.0, "way": {"len": 14.0}}], "lights": [q], "lines": [], "taken": PackedVector2Array(folk.map(func(F): return F.at))}
-	FeastLife.plan(FakeQuay.new(), P)
-	ok(folk.all(func(F): return F.has("acts") and int(F.eyes) == 0), "everybody has something to look at")
-	var h := FeastLife.how(folk[1], float(q.t), Vector2.INF)
-	ok(h.to == "stoop" and h.on == 1.0 and absf(h.ahead - 0.2) < 0.001, "the hand lets go when they are down at the water: %s" % h)
-	h = FeastLife.how(folk[1], float(q.t) - 5.0, Vector2.INF)
-	ok(h.from == "stand" and h.ahead == 0.0 and absf(h.on) < 0.95, "before that they stand at their place: %s" % h)
-	for F in folk:
-		var last := -INF
-		for a in F.acts:
-			ok(float(a.a) >= last and float(a.b) > float(a.a), "one thing after the other: %s" % [F.acts])
-			last = a.b
-			ok(not F.has("sets") or float(a.b) < float(q.t) - FeastLife.before(0.2) or float(a.a) > FeastLife.done_at(folk[1].sets), "nobody is spoken to while they set a light")
-	h = FeastLife.how({"at": Vector2.ZERO, "y": 0.0, "out": Vector2(0, 1), "face": Vector2(0, 1), "lamp": false, "acts": []}, bell, Vector2(20, 20))
-	ok(h.to == "left" and h.on > 0.8, "a light out to the left: the head turns left: %s" % h)   # (+x is the left of somebody who looks along +z)
-	h = FeastLife.how({"at": Vector2.ZERO, "y": 0.0, "out": Vector2(0, 1), "face": Vector2(0, 1), "lamp": true, "acts": []}, bell, Vector2(-5, 20))
-	ok(h.to == "lamp_right" and h.on < 0.5, "to the right, a little, with the lantern in the hand: %s" % h)
-	var E: Dictionary = (load(FeastFolk.RES) as Resource).get_meta("evening")
-	for k in ["stand", "left", "right", "down", "point", "stoop_1", "stoop_2", "stoop", "sit_1", "sit_2", "sit_3", "sit", "sit_left", "sit_right", "sit_low", "rest_1", "rest_2", "rest_3", "rest", "rest_left", "rest_right", "clasp", "clasp_left", "clasp_right", "lamp", "lamp_left", "lamp_right"]:
-		ok((E["keys"] as PackedStringArray).has(k), "there is a posture for it: " + k)
-	var W: Dictionary = (load("res://kit/people/people.res") as Resource).get_meta("people")
-	for kind in ["man", "woman"]:                              # (the postures belong to these very figures: whoever makes people.res anew makes evening.res anew)
-		for level in ["frames", "far"]:
-			var v: PackedVector3Array = ((W[kind][level] as Array)[-1] as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-			var img: Image = E[kind][level][0]
-			var off := 0.0
-			for i in range(0, v.size(), 37):
-				var c := img.get_pixel(i % 128, i / 128)
-				off = maxf(off, Vector3(c.r, c.g, c.b).distance_to(v[i]))
-			ok(off < 0.003 and img.get_height() == int(E[kind][level][2]) * (E["keys"] as PackedStringArray).size(), "%s %s: standing is standing as in people.res: %.4f" % [kind, level, off])
-
-
-class FakeQuay:
-	func walk_y(_p) -> float:
-		return 1.0
 
 
 func lanterns() -> void:

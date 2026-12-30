@@ -121,12 +121,8 @@ func _look_at(tid: int, P: Dictionary) -> int:
 			var q: Dictionary = f.quays().at(p, 0.0)
 			if not q.is_empty():
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
-	_lives(P)
-	_go_free(P)
 	for q in P.lights:
-		for t: float in [0.0, 5.0, 11.0, 20.0, 33.0, 47.0, 60.0, 80.0, 100.0]:
-			if float(q.t) + t > float(q.out):                      # (burnt down)
-				break
+		for t: float in [0.0, 5.0, 20.0, 60.0, 100.0]:
 			var p: Vector2 = Feast.light_at(q, float(q.t) + t)[0]
 			ok(f.height(p.x, p.y) < -0.1 and f.feet().deck_at(p) < -100.0, "a light is on the water: %s %.2f" % [p, f.height(p.x, p.y)])
 	if Feast.pieces(f, tid).any(func(s): return str(s.kind) == "quay"):
@@ -140,91 +136,14 @@ func _look_at(tid: int, P: Dictionary) -> int:
 	return n
 
 
-## FEAST2: what they do while they stand there, all evening long: nobody jumps from one posture to another, nobody steps into the water or into anybody, everybody stands again before they go home.
-func _lives(P: Dictionary) -> void:
-	var speed := Movers.speed_of("people")
-	var did := {"sets": 0, "sits": 0, "clasp": 0, "acts": 0}
-	var at := []
-	var worst := 0.0
-	var where := ""
-	for G in P.groups:
-		for F in G.folk:
-			for k in did:
-				did[k] += int(F.has(k) and (k != "acts" or not F.acts.is_empty()))
-			var had := {}
-			var a: float = float(G.t0) + (float(G.way.len) + float(F.behind)) / speed + 1.1
-			var b: float = float(G.t1) + float(F.behind) / speed
-			var t := a
-			var least := INF
-			while t < b:
-				var eyes := Vector2.INF
-				if int(F.eyes) >= 0 and t > float(P.lights[F.eyes].t) + 1.0:
-					eyes = Feast.light_at(P.lights[F.eyes], t)[0]
-				var h := FeastLife.how(F, t, eyes)
-				var now := {h.from: 1.0 - float(h.on)}
-				now[h.to] = float(now.get(h.to, 0.0)) + float(h.on)
-				now["yaw"] = float(h.yaw)
-				now["ahead"] = float(h.ahead)
-				now["y"] = float(h.y)
-				now["out"] = float(h.out)
-				if not had.is_empty():
-					for k in now.keys() + had.keys():
-						var d := absf(float(now.get(k, 0.0)) - float(had.get(k, 0.0)))
-						if k in ["left", "right", "clasp_left", "clasp_right", "sit_left", "sit_right", "rest_left", "rest_right", "lamp_left", "lamp_right"] and eyes != Vector2.INF and t < float(P.lights[F.eyes].t) + 1.2:
-							continue                                    # (the moment their light begins to be there)
-						if k in ["stand", "clasp", "sit", "rest", "lamp"] and eyes != Vector2.INF and t < float(P.lights[F.eyes].t) + 1.2:
-							continue
-						if d > worst:
-							worst = d
-							where = "%s at %.1f: %s, was %s" % [k, t, now, had]
-				had = now
-				var p: Vector2 = F.at + F.out * float(h.ahead)
-				ok(f.quays().at(p, 0.0).size() > 0 if F.quay else f.height(p.x, p.y) > 0.02, "nobody steps into the water: %s" % p) if float(h.ahead) > 0.0 else null
-				t += 0.05
-			ok(float(had.get("ahead", 0.0)) == 0.0 and float(had.get("stand", 0.0)) + float(had.get("left", 0.0)) + float(had.get("right", 0.0)) + float(had.get("lamp", 0.0)) + float(had.get("lamp_left", 0.0)) + float(had.get("lamp_right", 0.0)) > 0.99,
-				"and stands when they go home: %s" % had)
-			if F.has("sits"):
-				var p: Vector2 = F.at + F.out * float(F.sits.ahead)
-				ok(at.all(func(q): return (q as Vector2).distance_to(p) > 0.5), "nobody sits in anybody: %s" % p)
-				at.append(p)
-	ok(worst < 0.2, "nobody jumps: %.2f in a twentieth of a second: %s" % [worst, where])
-	ok(did.sets == P.lights.size() and did.sits > 0 and did.clasp > 0 and did.acts > 0, "they set lights, sit, hold their hands together, turn to each other: %s" % did)
-	print("Feast: what they do: %s, quickest change %.2f" % [did, worst])
-
-
-## FEAST2, third round: on their way there and home they go through nobody who stands there, and families do not walk in one another (a brush of the sleeve now and then may be).
-func _go_free(P: Dictionary) -> void:
-	var B := FeastPass.new(f)
-	for G in P.groups:
-		B.family(G)
-	var at := {}                                               # every half second: where they walk
-	for k: Vector3i in B.moves:
-		(at.get_or_add(k.z, []) as Array).append_array(B.moves[k])
-	var many := 0
-	var through := 0
-	var beside := 0
-	for k: int in at:
-		var L: Array = at[k]
-		many += L.size()
-		for i in L.size():
-			for j in i:
-				beside += int((L[i][0] as Vector2).distance_to(L[j][0]) < 0.25)
-			for x in B.still.values():
-				for e in x:
-					through += int(k * Feast.TICK > float(e[1]) + 1.0 and k * Feast.TICK < float(e[2]) - 1.0 and (L[i][0] as Vector2).distance_to(e[0]) < 0.25)
-	ok(many == 0 or float(through) / many < 0.01 and float(beside) / many < 0.02, "they go through nobody: of %d places on their ways %d in somebody who stands there, %d in one another" % [many, through, beside])
-	print("Feast: on their way: %d places, %d in somebody who stands there, %d in one another" % [many, through, beside])
-
-
 ## What it costs in things to draw: one of each kind for all towns, one rope mesh a town, at most three real lights, no shadow from any.
 func _drawn() -> void:
 	var lamps: Array = f.feast.find_children("*", "OmniLight3D", true, false)
-	var many: Array = f.feast.get_children().filter(func(n): return n is MultiMeshInstance3D)
+	var many: Array = f.feast.find_children("*", "MultiMeshInstance3D", true, false)
 	var ropes: Array = f.feast.find_children("*", "MeshInstance3D", true, false)
 	ok(many.size() == 3 and ropes.size() <= Feast.plans.size(), "three kinds of picture and the ropes: %d, %d" % [many.size(), ropes.size()])
 	ok(lamps.size() <= 3 and not lamps.any(func(l): return l.shadow_enabled), "at most three real lights, without shadow: %d" % lamps.size())
-	ok(f.feast.folk.get_child_count() == 6, "and the people who stand there: men and women, near, their shadow, far: %d" % f.feast.folk.get_child_count())
-	ok((many + ropes).all(func(g): return g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "nothing of the lanterns throws a shadow")
+	ok((many + ropes).all(func(g): return g.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF), "nothing of it throws a shadow")
 
 
 func _loaded() -> void:

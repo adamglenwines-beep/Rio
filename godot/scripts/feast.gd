@@ -6,9 +6,7 @@ extends RefCounted
 ## Everything goes by the game's clock (Coin.clock: seconds since dawn) and by the town as it stands, with seeded chance: so at 5x and 10x it goes by faster, a pause stops it, and after a load it is where it was.
 ## Nothing of it is saved. The plan of one town (plan()) is made in small jobs, a few in each picture:
 ##   "front"   {"mid", "out", "spots": [{"at", "out", "edge" (metres to the water), "quay"}], "gathers": [Vector2]}
-##   "groups"  [{"hid", "way" (as LiveView keeps ways: path, cum, len, ys ..), "t0", "t1", "folk": [{"at", "y", "face", "kind", "tall", "look", "step", "behind", "by", "lamp",
-##             "way" (FEAST2: their own: the family's as far as "leaves", from there straight to their place), "len" (its length), "fade" (metres of it on which the family opens out), "wait" (metres the
-##             others have farther back to the lane)}]}]
+##   "groups"  [{"hid", "way" (as LiveView keeps ways: path, cum, len, ys ..), "t0", "t1", "folk": [{"spot", "at", "y", "face", "kind", "tall", "look", "step", "behind", "by", "lamp"}]}]
 ##   "lights"  [{"t", "who" [group, person], "from", "dir", "far", "slows", "sway", "phase", "out", "seed"}]
 ##   "lines"   [{"at": Vector3, "t", "out", "seed"}], "ropes": [PackedVector3Array]
 
@@ -254,13 +252,12 @@ static func _on_quay(f, s: Dictionary, F: Dictionary, had: Dictionary) -> void:
 		var u := 0.4
 		while u < a.distance_to(b) - 0.3:
 			for q in cfg.front.quay:
-				var gap := float(q) + 0.35 * (rnd([a, q, u]) - 0.3)
-				var p := a + d * (u + 0.3 * (rnd([a, u, q]) - 0.5)) - out * gap
+				var p := a + d * (u + 0.3 * (rnd([a, u, q]) - 0.5)) - out * (float(q) + 0.35 * (rnd([a, q, u]) - 0.3))
 				if not Geometry2D.is_point_in_polygon(p, poly) or FootWays._in_walls(p, had.things, 0.3):
 					continue
 				if blocks.any(func(B): return (B[1] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, B[0])):
 					continue
-				F.spots.append({"at": p, "out": out, "edge": float(q), "gap": gap, "quay": true, "k": float(q) * 2.0 + rnd(p)})
+				F.spots.append({"at": p, "out": out, "edge": float(q), "quay": true, "k": float(q) * 2.0 + rnd(p)})
 			u += float(cfg.front.cell)
 
 
@@ -283,7 +280,7 @@ static func _row(f, F: Dictionary, had: Dictionary, row: int, n: int, cell: floa
 			e += 0.3
 		if e < float(C.beach[0]) or e > float(C.beach[1]) or float(f.height(p.x + out.x * (e + 2.0), p.y + out.y * (e + 2.0))) > -0.1:
 			continue
-		F.spots.append({"at": p, "out": out, "edge": e, "gap": e, "quay": false, "k": e + rnd(p) * 1.2})
+		F.spots.append({"at": p, "out": out, "edge": e, "quay": false, "k": e + rnd(p) * 1.2})
 
 
 ## The spots to which the ways of the town lead: some of the places, well apart, where there is open water before them and not too far from the middle.
@@ -424,37 +421,14 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 		return []
 	var fams := families(f, tid).filter(func(q): return P.ways.has(q.hid))
 	fams.sort_custom(func(a, b): return rnd([a.hid, a.fam]) < rnd([b.hid, b.fam]))
-	var speed := Movers.speed_of("people")
-	var some := []
-	var many := 0
-	for q in fams:                                             # FEAST2: places are given in the order in which they come, so that nobody has to go through those who stand there already
-		if many >= int(float(cfg.folk.most) * 1.6):          # (not everybody finds a place)
-			break
-		q["kinds"] = _kinds([q.hid, q.fam])
-		many += (q.kinds as Array).size()
-		q["there"] = maxf(bell() + 1.0 + 3.0 * rnd([[q.hid, q.fam], 4]) + float(P.ways[q.hid][0].len) / speed, bell() + pick(cfg.times.there, rnd([[q.hid, q.fam], 5])))   # (who has far to go sets out first)
-		some.append(q)
-	some.sort_custom(func(a, b): return a.there < b.there)
 	P["taken"] = PackedVector2Array()
-	P["tails"] = []                                            # (each one's way from the lane to their place: [from, to, the family's number])
-	P["moves"] = {}
 	P["boats"] = _boats(f, P.front.mid, float(cfg.front.reach_m) + 5.0)   # (they were out when the places were looked for in the morning)
-	var jobs := [_keep_ways_free.bind(f, P)]
-	for q in some:
-		for part in 5:                                          # (a few thousandths of a second each)
-			jobs.append(_family.bind(f, P, q))
-	for k in int(cfg.folk.most) + 3:
-		jobs.append(_own_way.bind(f, P, k))
-	for k in some.size():
-		jobs.append(_goes_home.bind(P, k))
-	jobs.append(func() -> void:
-		FeastLife._ready_()
-		P["set_by"] = _set_by(P)
-		P.front["hulls"] = hulls(f.feast.sea, P.front.mid, float(cfg.front.reach_m) + float(cfg.water.far[1]) + 8.0))
+	var jobs := []
+	for q in fams:
+		jobs.append(_family.bind(f, P, q))
+	jobs.append(func() -> void: P["set_by"] = _set_by(P))
 	for k in int(cfg.water.most):
 		jobs.append(_light.bind(f, P, k))
-	jobs.append(func() -> void: _last_one(P))
-	jobs.append(func() -> void: FeastLife.plan(f, P))
 	return jobs
 
 
@@ -465,272 +439,51 @@ static func _free(P: Dictionary, p: Vector2) -> bool:
 	return true
 
 
-## Who comes of a family: two grown-ups and two children at most.
-static func _kinds(who: Array) -> Array:
+static func _family(f, P: Dictionary, q: Dictionary) -> void:
+	var F: Dictionary = P.front
+	var T: Dictionary = cfg.times
 	var C: Dictionary = cfg.folk
-	var kinds := ["adult"]
+	if (P.taken as PackedVector2Array).size() >= int(C.most):
+		return
+	var W: Dictionary = P.ways[q.hid][0]
+	var g: Vector2 = P.ways[q.hid][1]
+	var who := [q.hid, q.fam]
+	var kinds := ["adult"]                                      # (a family is two grown-ups and two children)
 	if rnd([who, 1]) < float(C.second_adult):
 		kinds.append("adult")
 	if rnd([who, 2]) < float(C.child):
 		kinds.append("child")
 		if rnd([who, 3]) < float(C.second_child):
 			kinds.append("child")
-	return kinds
-
-
-## FEAST2: nobody stands where the others, or whoever still works, walk: the places beside the lanes and beside the families' ways are left out, as long as enough are left.
-static func _keep_ways_free(f, P: Dictionary) -> void:
-	var F: Dictionary = P.front
-	var r := float(cfg.front.reach_m) + 2.0
-	var cell := 0.3
-	var on := {}
-	var lines := []
-	for hid in P.ways:
-		lines.append(P.ways[hid][0].path)
-	for l in f._walk.get("lanes", []):
-		lines.append(Movers._fine(PackedVector2Array(l.pts if l is Dictionary else l)))
-	for L: PackedVector2Array in lines:
-		for i in range(1, L.size()):
-			if L[i].distance_to(F.mid) < r:
-				for k in 3:
-					on[Vector2i((L[i - 1].lerp(L[i], k / 3.0) / cell).round())] = true
-	var keep := float(cfg.front.way_m)
-	var n := int(keep / cell)
-	var near := {}
-	for c: Vector2i in on:
-		for x in range(-n, n + 1):
-			for y in range(-n, n + 1):
-				if x * x + y * y <= n * n:
-					near[c + Vector2i(x, y)] = true
-	var free: Array = (F.spots as Array).filter(func(sp): return not near.has(Vector2i(((sp.at as Vector2) / cell).round())))
-	free = free.filter(func(sp): return not _in_a_boat(sp.at, P.boats))
-	P["open"] = free if free.size() >= int(cfg.folk.most) * 2 else F.spots.filter(func(sp): return not _in_a_boat(sp.at, P.boats))
-
-
-## Is the straight way from a to b free of those who stand there already?
-static func _passes(P: Dictionary, a: Vector2, b: Vector2) -> bool:
-	var r := pow(float(cfg.folk.past_m), 2.0)
-	for q in P.taken:
-		if Geometry2D.get_closest_point_to_segment(q, a, b).distance_squared_to(q) < r:
-			return false
-	return true
-
-
-## Where they leave the family's way for this place, so that they get there straight and past everybody: the number of its point; -1 = nowhere.
-static func _leaves(f, P: Dictionary, W: Dictionary, from: Array, at: Vector2) -> int:
-	var r := pow(float(cfg.folk.past_m), 2.0)
-	var no := (P.groups as Array).size()
-	for k in range((P.tails as Array).size() - 1, -1, -1):      # (nor where those of the same family, or who come at about the same time, still have to pass)
-		var q: Array = P.tails[k]
-		if int(q[2]) < no - 6:
-			break
-		if Geometry2D.get_closest_point_to_segment(at, q[0], q[1]).distance_squared_to(at) < r:
-			return -1
-	var tries := 0
-	for i: int in from:
-		var a: Vector2 = W.path[i]
-		if tries < 2 and int(P.asked) > 0 and a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at):
-			tries += 1
-			P.asked -= 1
-			if a.distance_to(at) < 0.3 or _straight(f, a, at):
-				return i
-	return -1
-
-
-## A family finds its places. Called several times for each, one after the other, until it has (q.done) or there is none.
-static func _family(f, P: Dictionary, q: Dictionary) -> void:
-	var T: Dictionary = cfg.times
-	var C: Dictionary = cfg.folk
-	if q.has("done") or (P.taken as PackedVector2Array).size() >= int(C.most):
-		return
-	var W: Dictionary = P.ways[q.hid][0]
-	var g: Vector2 = P.ways[q.hid][1]
-	var who := [q.hid, q.fam]
-	var kinds: Array = q.kinds
-	var from := []                                             # (the farthest from the way's end first: then they cut across to their place as people do)
-	for back: float in [6.5, 5.0, 3.5, 2.2, 1.0, 0.0]:
-		var i := clampi((W.cum as PackedFloat32Array).bsearch(float(W.len) - back), 0, (W.path as PackedVector2Array).size() - 1)
-		if (i > 0 or back == 0.0) and not from.has(i):
-			from.append(i)
-	if not q.has("could"):
-		var could := []
-		for sp in P.open:
-			var d := (sp.at as Vector2).distance_to(g)
-			if d <= float(cfg.front.own_m):
-				could.append([d * 0.45 + float(sp.k), sp])
-		could.sort_custom(func(a, b): return a[0] < b[0])
-		q["could"] = could.slice(0, 60)
-		q["next"] = 0
-		return
+	var could := []
+	for sp in F.spots:
+		var d := (sp.at as Vector2).distance_to(g)
+		if d <= float(cfg.front.own_m) and _free(P, sp.at) and not _in_a_boat(sp.at, P.boats):
+			could.append([d * 0.45 + float(sp.k), sp, d])
+	could.sort_custom(func(a, b): return a[0] < b[0])
 	var best := {}
-	var at := -1
-	P["asked"] = 5
-	while int(q.next) < (q.could as Array).size() and int(P.asked) > 0:   # (the best to which they can walk straight)
-		var sp: Dictionary = q.could[q.next][1]
-		at = _leaves(f, P, W, from, sp.at)
-		if at >= 0:
-			best = sp
+	for c in could.slice(0, 12):                                # (the best to which they can walk straight)
+		if c[2] < 0.3 or _straight(f, g, c[1].at):
+			best = c[1]
 			break
-		q.next += 1
 	if best.is_empty():
 		return
-	q["done"] = true
-	P["asked"] = 12
 	var speed := Movers.speed_of("people")
-	var G := {"hid": q.hid, "fam": q.fam, "way": W, "folk": [], "g": g, "there": q.there}
-	var near: Array = P.open.filter(func(sp): return (sp.at as Vector2).distance_to(best.at) < 2.0)
+	var kids := kinds.has("child")
+	var G := {"hid": q.hid, "fam": q.fam, "way": W, "folk": [], "g": g}
+	G["t0"] = maxf(bell() + 1.0 + 3.0 * rnd([who, 4]), bell() + pick(T.there, rnd([who, 5])) - float(W.len) / speed)   # (who has far to go sets out first)
+	G["t1"] = bell() + pick(T.home, rnd([who, 6]) * (0.55 if kids else 1.0))
+	var near: Array = F.spots.filter(func(sp): return (sp.at as Vector2).distance_to(best.at) < 2.0)
 	near.sort_custom(func(a, b): return (a.at as Vector2).distance_squared_to(best.at) < (b.at as Vector2).distance_squared_to(best.at))
 	for sp in near:
 		var i := (G.folk as Array).size()
 		if i >= kinds.size():
 			break
-		if not _free(P, sp.at):
+		if not _free(P, sp.at) or _in_a_boat(sp.at, P.boats):
 			continue
-		if i > 0:
-			at = _leaves(f, P, W, from, sp.at)
-			if at < 0:
-				continue
 		P.taken.append(sp.at)
 		(G.folk as Array).append(_person(f, G, who, kinds, i, sp))
-		P.tails.append([W.path[at], sp.at, (P.groups as Array).size()])
-		G.folk[-1]["leaves"] = at
-	G["t0"] = _slot(P, G, float(q.there) - float(W.len) / speed, bell() + 1.0, 30.0, false)
-	G["t1"] = bell() + float(T.home[0])                         # (_goes_home)
 	P.groups.append(G)
-	for F in G.folk:                                            # (nobody else stands so near to them)
-		P.open = P.open.filter(func(sp): return (sp.at as Vector2).distance_squared_to(F.at) >= pow(float(C.apart_m), 2.0))
-
-
-## FEAST2: number k's own way: the family's to where they leave it, and from there to their place.
-static func _own_way(f, P: Dictionary, k: int) -> void:
-	for G in P.groups:
-		if k >= (G.folk as Array).size():
-			k -= (G.folk as Array).size()
-			continue
-		var F: Dictionary = G.folk[k]
-		var W: Dictionary = G.way
-		var i: int = F.leaves
-		var from: Vector2 = W.path[i]
-		if from.distance_to(F.at) < 0.05:
-			F["way"] = W
-		else:
-			f.live_view._ways.erase("feast>own")
-			F["way"] = joined(W, i, f.live_view._way("feast>own", PackedVector2Array([from, F.at])))
-			f.live_view._ways.erase("feast>own")
-		F["len"] = float(F.way.len)
-		F["fade"] = maxf(1.0, float(F.len) - float(W.cum[i]))
-		return
-
-
-## A way as LiveView keeps them, as far as its point i, and then another one, which begins there.
-static func joined(A: Dictionary, i: int, B: Dictionary) -> Dictionary:
-	var s: float = A.cum[i]
-	var out := {}
-	var path := (A.path as PackedVector2Array).slice(0, i + 1)     # (a list of numbers that lies in a dictionary is copied by "as")
-	path.append_array((B.path as PackedVector2Array).slice(1))
-	var cum := (A.cum as PackedFloat32Array).slice(0, i + 1)
-	for k in range(1, (B.cum as PackedFloat32Array).size()):
-		cum.append(s + B.cum[k])
-	out["path"] = path
-	out["cum"] = cum
-	out["len"] = float(cum[-1])
-	if A.has("ys") and B.has("ys"):
-		var ys := (A.ys as PackedFloat32Array).slice(0, i + 1)
-		ys.append_array((B.ys as PackedFloat32Array).slice(1))
-		out["ys"] = ys
-		if not (A.get("treads", []) as Array).is_empty() or not (B.get("treads", []) as Array).is_empty():
-			var ta: Array = A.treads if not (A.get("treads", []) as Array).is_empty() else [A.cum, A.ys]
-			var tb: Array = B.treads if not (B.get("treads", []) as Array).is_empty() else [B.cum, B.ys]
-			var at := PackedFloat32Array()
-			var y := PackedFloat32Array()
-			for k in (ta[0] as PackedFloat32Array).size():
-				if float(ta[0][k]) < s - 0.01:
-					at.append(ta[0][k])
-					y.append(ta[1][k])
-			for k in (tb[0] as PackedFloat32Array).size():
-				at.append(s + tb[0][k])
-				y.append(tb[1][k])
-			out["treads"] = [at, y]
-	if A.has("room") and B.has("room"):
-		out["room"] = [0, 1].map(func(side):
-			var r := (A.room[side] as PackedFloat32Array).slice(0, i + 1)
-			r.append_array((B.room[side] as PackedFloat32Array).slice(1))
-			return r)
-	return out
-
-
-## FEAST2: they go home in the other order: who came last goes first, so that the way back, too, is free. Who lives near may stay longest.
-static func _goes_home(P: Dictionary, k: int) -> void:
-	if k >= (P.groups as Array).size():
-		return
-	var T: Dictionary = cfg.times
-	var speed := Movers.speed_of("people")
-	if k == 0:
-		P["last"] = bell() + float(T.home[0])
-	var G: Dictionary = P.groups[P.groups.size() - 1 - k]
-	var far := 0.0
-	for F in G.folk:
-		far = maxf(far, F.len)
-	for F in G.folk:
-		F["wait"] = far - float(F.len)
-	var most := minf(bell() + float(T.late), float(Coin.cfg.rent.every_seconds) - 10.0 - far / speed)
-	G["t1"] = _slot(P, G, minf(most, float(P.last) + 2.0 * float(T.apart) * rnd([G.hid, G.fam, 6])), bell() + float(T.home[0]), most, true)
-	P.last = maxf(P.last, minf(G.t1, float(P.last) + 3.0 * float(T.apart)))
-
-
-const TICK := 0.5
-## FEAST2: the second nearest to `want` at which this family sets out (or goes home) without walking in another one on a lane they share. In P.moves lies where all of them are, every half second.
-static func _slot(P: Dictionary, G: Dictionary, want: float, from: float, to: float, home: bool) -> float:
-	var speed := Movers.speed_of("people")
-	var W: Dictionary = G.way
-	var back := 0.0
-	var leaves := INF
-	var far := 0.0
-	for F in G.folk:
-		back = maxf(back, F.behind)
-		leaves = minf(leaves, W.cum[F.leaves])
-		far = maxf(far, F.get("len", 0.0))
-	if (G.folk as Array).is_empty():
-		return want
-	if not home:
-		to = want + to
-	var half := back * 0.5 + 0.3
-	var at := PackedVector2Array()
-	var path: PackedVector2Array = W.path
-	var cum: PackedFloat32Array = W.cum
-	var n := int((far if home else leaves) / speed / TICK) + 1
-	for i in n:
-		var s := far + back * 0.5 - i * TICK * speed if home else i * TICK * speed - back * 0.5
-		if s < 0.0 or s > leaves + 0.5:
-			at.append(Vector2.INF)
-			continue
-		var j := clampi(cum.bsearch(s), 1, cum.size() - 1)
-		at.append(path[j - 1].lerp(path[j], clampf((s - cum[j - 1]) / maxf(0.001, cum[j] - cum[j - 1]), 0.0, 1.0)))
-	var first := roundi(want / TICK)
-	var best := first
-	var least := INF
-	for k in 80:
-		var t0 := first + ((k + 1) if k % 2 == 1 else -k)       # (a second later, a second earlier, two seconds later ..)
-		if t0 * TICK < from or t0 * TICK > to:
-			continue
-		var bad := 0
-		for i in range(0, n, 2):
-			if at[i] == Vector2.INF:
-				continue
-			for q in P.moves.get(t0 + i, []):
-				if (q[0] as Vector2).distance_to(at[i]) < half + float(q[1]) + 0.15:
-					bad += 1
-			if bad >= least:
-				break
-		if bad < least:
-			least = bad
-			best = t0
-			if bad == 0:
-				break
-	for i in n:
-		if at[i] != Vector2.INF:
-			(P.moves.get_or_add(best + i, []) as Array).append([at[i], half])
-	return best * TICK
 
 
 static func _person(f, G: Dictionary, who: Array, kinds: Array, i: int, sp: Dictionary) -> Dictionary:
@@ -742,14 +495,14 @@ static func _person(f, G: Dictionary, who: Array, kinds: Array, i: int, sp: Dict
 	var pair: bool = kinds.size() == 2 and child                # (one grown-up and a child: beside each other)
 	var S := Abreast.spot(i if pair else [0, 2, 1, 3][i], float(f.live_view.cfg.child_behind_m), float(A.side_m))
 	var woman: bool = G.folk[0].kind == "man" if i == 1 else rnd([me, 7]) < 0.45
-	return {"at": sp.at, "y": f.walk_y(sp.at), "out": sp.out, "edge": sp.edge, "gap": sp.gap, "quay": sp.quay, "face": (sp.out as Vector2).rotated(deg_to_rad(float(C.turn)) * (rnd([me, 6]) * 2.0 - 1.0)),
+	return {"at": sp.at, "y": f.walk_y(sp.at), "out": sp.out, "edge": sp.edge, "quay": sp.quay, "face": (sp.out as Vector2).rotated(deg_to_rad(float(C.turn)) * (rnd([me, 6]) * 2.0 - 1.0)),
 		"kind": "woman" if woman else "man", "child": child,
 		"tall": float(f.live_view.cfg.child_tall) * lerpf(0.9, 1.12, rnd([me, 8])) if child else lerpf(0.95, 1.04, rc),
 		"look": Color(rc, fposmod(rc * 7.3, 1.0), fposmod(rc * 13.7, 1.0), 0.0), "step": rc, "behind": S[0], "by": S[1] + lerpf(0.15, 0.45, rnd(who)),
 		"lamp": i == 0 and rnd([who, 9]) < float(C.lantern)}
 
 
-## Who sets a light on the water, in what order: whoever of a family stands nearest to it, one or two of each. A child rather than a grown-up, and not whoever has the lantern (FEAST2).
+## Who sets a light on the water, in what order: whoever of a family stands nearest to it, one or two of each.
 static func _set_by(P: Dictionary) -> Array:
 	var W: Dictionary = cfg.water
 	var out := []
@@ -757,11 +510,10 @@ static func _set_by(P: Dictionary) -> Array:
 	for gi in (P.groups as Array).size():
 		var G: Dictionary = P.groups[gi]
 		var by := range((G.folk as Array).size())
-		var wants := func(F: Dictionary) -> float: return float(F.edge) - (float(cfg.life.child_first) if F.child else 0.0) + (3.0 if F.lamp else 0.0) + (2.5 if FeastLife.seat(F) else 0.0)
-		by.sort_custom(func(a, b): return wants.call(G.folk[a]) < wants.call(G.folk[b]))
+		by.sort_custom(func(a, b): return float(G.folk[a].edge) < float(G.folk[b].edge))
 		var n := int(float(W.per_family) + rnd([G.hid, G.fam, "n"]))
 		for k in mini(n, by.size()):
-			out.append({"g": gi, "i": by[k], "there": there(G, G.folk[by[k]], speed) + 3.0, "e": float(G.folk[by[k]].edge) + rnd([G.hid, G.fam, k]) * 1.5})
+			out.append({"g": gi, "i": by[k], "there": float(G.t0) + float(G.way.len) / speed + 4.0, "e": float(G.folk[by[k]].edge) + rnd([G.hid, G.fam, k]) * 1.5})
 	out.sort_custom(func(a, b): return a.e < b.e)
 	out = out.slice(0, int(W.most))
 	out.sort_custom(func(a, b): return a.there < b.there)
@@ -770,29 +522,7 @@ static func _set_by(P: Dictionary) -> Array:
 
 ## Is there open water here: deep enough, no planks over it, no quay, breakwall or rock?
 static func open_water(f, F: Dictionary, p: Vector2) -> bool:
-	return float(f.height(p.x, p.y)) < -float(cfg.water.depth) and f.feet().deck_at(p) < -100.0 and not Mooring.within(F.stops, p) and not _in_a_hull(F.get("hulls", []), p, 0.45)
-
-
-## FEAST2: is this inside a boat that lies there, or nearer to it than `keep`? hulls: [[where, which way it looks, half its length, half its width], ..]
-static func _in_a_hull(hulls: Array, p: Vector2, keep: float) -> bool:
-	for b in hulls:
-		var d: Vector2 = p - b[0]
-		if absf(d.dot(b[1])) < float(b[2]) + keep and absf(d.dot((b[1] as Vector2).orthogonal())) < float(b[3]) + keep:
-			return true
-	return false
-
-
-## The boats that ride the water near p (Sea keeps them), as _in_a_hull reads them.
-static func hulls(sea: Sea, p: Vector2, r: float) -> Array:
-	var out := []
-	if sea != null:
-		for q in sea.floats:
-			if is_instance_valid(q.node) and (q.node as Node3D).is_visible_in_tree():
-				var B := (q.node as Node3D).global_transform
-				var at := Vector2(B.origin.x, B.origin.z)
-				if at.distance_to(p) < r:
-					out.append([at, Vector2(B.basis.z.x, B.basis.z.z).normalized(), float(q.half_len), float(q.half_wid)])
-	return out
+	return float(f.height(p.x, p.y)) < -float(cfg.water.depth) and f.feet().deck_at(p) < -100.0 and not Mooring.within(F.stops, p)
 
 
 ## Quays, breakwalls and big rocks near the harbour, as [box, outline] (f.sea_blocks() has the room a boat keeps from them, and from piers: far too much for a light).
@@ -827,27 +557,13 @@ static func _light(f, P: Dictionary, k: int) -> void:
 	var G: Dictionary = P.groups[q.g]
 	var F: Dictionary = G.folk[q.i]
 	var who := [G.hid, G.fam, q.i, "light"]
-	var step := FeastLife.ahead(f, P, F)                         # (FEAST2: a few steps to the water, and they bend down)
-	var there: float = float(q.there) + FeastLife.before(step)
-	var t := maxf(first_light() + float(T.lights) * (float(k) / maxf(1.0, n - 1.0)), there)
+	var t := maxf(first_light() + float(T.lights) * (float(k) / maxf(1.0, n - 1.0)), float(q.there))
 	if k == 0:
-		t = maxf(first_light(), there)
-	if step > 0.0:                                             # (not while somebody who comes later passes between them and the water)
-		var to: Vector2 = F.at + (F.out as Vector2) * step
-		var late := []
-		for i in (P.tails as Array).size():
-			var T0: Array = P.tails[i]
-			if int(T0[2]) > int(q.g) and Geometry2D.get_closest_points_between_segments(T0[0], T0[1], F.at, to)[0].distance_to(Geometry2D.get_closest_points_between_segments(T0[0], T0[1], F.at, to)[1]) < 0.5:
-				var O: Dictionary = P.groups[T0[2]]
-				late.append(float(O.t0) + float(O.way.len) / Movers.speed_of("people"))
-		late.sort()
-		for a: float in late:
-			if a > t - 5.0 and a < t + 7.0:
-				t = a + 5.0
+		t = maxf(first_light(), float(q.there))
 	var from: Vector2 = F.at + (F.out as Vector2) * (float(F.edge) + 0.4)
-	var off := 0.0
-	while off < 4.0 and not open_water(f, P.front, from):               # (off the beach, to where it floats)
-		off += 0.35
+	var step := 0.0
+	while step < 4.0 and not open_water(f, P.front, from):               # (off the beach, to where it floats)
+		step += 0.35
 		from += (F.out as Vector2) * 0.35
 	if not open_water(f, P.front, from):
 		return
@@ -865,34 +581,11 @@ static func _light(f, P: Dictionary, k: int) -> void:
 	far = clampf(far - 1.0, 0.0, want)
 	var L := {"t": t, "who": [q.g, q.i], "from": from, "dir": dir, "far": far, "slows": pick(W.slows, rnd([who, 3])), "sway": float(W.sway) * (rnd([who, 4]) * 2.0 - 1.0) * smoothstep(0.0, 6.0, far),
 		"phase": rnd([who, 5]) * TAU, "out": bell() + pick(T.burnt, rnd([who, 6])), "seed": rnd([who, 7])}
-	for i in range(1, int(far / 0.6) + 2):                      # (where it swings, too, there must be water)
-		if not open_water(f, P.front, _drifted(L, minf(far, i * 0.6))):
+	for i in range(1, 11):                                      # (where it swings, too, there must be water)
+		if not open_water(f, P.front, _drifted(L, far * i / 10.0)):
 			L.sway = 0.0
 			break
-	if rnd([who, 8]) < float(W.early):                           # FEAST2: a few burn down long before the others
-		L.out = minf(L.out, t + float(W.lower_s) + pick(W.early_s, rnd([who, 9])))
-	L["wind"] = rnd([Records.today, "breeze"]) * TAU
-	for much: float in [1.0, 0.6, 0.3, 0.0]:                    # and what the breeze does with it: as much of it as leaves it on open water all its time
-		L["flow"] = much * float(W.flow_m)
-		var free := true
-		var at := t + float(W.lower_s) + 3.0
-		while free and much > 0.0 and at < float(L.out):
-			free = open_water(f, P.front, light_at(L, at)[0])
-			at += 2.0
-		if free:
-			break
-	F["sets"] = {"t": t, "ahead": step, "y": f.walk_y(F.at + (F.out as Vector2) * step)}
 	P.lights.append(L)
-
-
-## FEAST2: one of those that drift far burns longest, alone on the dark water until just before dawn.
-static func _last_one(P: Dictionary) -> void:
-	var best := {}
-	for q in P.lights:
-		if float(q.far) > 9.0 and (best.is_empty() or float(q.seed) > float(best.seed)):
-			best = q
-	if not best.is_empty():
-		best.out = bell() + float(cfg.times.last)
 
 
 # ---------------------------------------------------------------- the lanterns of the harbour
@@ -1003,29 +696,14 @@ static func _hang(P: Dictionary, a: Vector3, b: Vector3, L: Dictionary) -> int:
 
 # ---------------------------------------------------------------- at this moment
 
-## Where a light is at second t: [where (x, z), how much of the way from the hand to the water it has come (0 to 1), how bright (0 to 1): before it is set it is already in their hand, and lit there].
+## Where a light is at second t: [where (x, z), how much of the way from the hand to the water it has come (0 to 1), how bright (0 to 1)].
 static func light_at(q: Dictionary, t: float) -> Array:
 	var W: Dictionary = cfg.water
 	var e: float = t - float(q.t)
 	var down := clampf(e / float(W.lower_s), 0.0, 1.0)
 	var on := maxf(0.0, e - float(W.lower_s))
 	var s := float(q.far) * (1.0 - exp(-on / float(q.slows)))
-	var p := _drifted(q, s)
-	if on > 0.0 and float(q.get("flow", 0.0)) > 0.0:
-		p += breeze(p, t, q.wind) * float(q.flow) * smoothstep(0.0, 16.0, on)
-	var how := smoothstep(-float(W.hand_s), 0.0, e) if e < 0.0 else 1.0
-	var left: float = float(q.out) - t
-	if left < 7.0:                                             # (it gutters before it goes out)
-		how *= smoothstep(0.0, 5.0, left) * (1.0 - 0.45 * maxf(0.0, sin(t * 5.3 + float(q.seed) * 40.0) * sin(t * 3.1 + float(q.seed) * 90.0)) * smoothstep(7.0, 5.0, left))
-	return [p, down, how]
-
-
-## FEAST2: what the evening's breeze does to a light at p: a slow pattern over the whole bay, about 1 at most in each direction, the same for all: so those near each other go together, and between two such places
-## they come closer or part.
-static func breeze(p: Vector2, t: float, wind: float) -> Vector2:
-	var a := p.x * 0.41 + p.y * 0.23 + t * 0.085 + wind
-	var b := p.y * 0.47 - p.x * 0.19 - t * 0.067 + wind * 2.0
-	return Vector2(sin(a) + 0.5 * sin(b * 1.7 + 1.0), sin(b) + 0.5 * sin(a * 1.6 + t * 0.05 + 2.0))
+	return [_drifted(q, s), down, (1.0 - smoothstep(float(q.out) - 5.0, float(q.out), t)) if e >= 0.0 else 0.0]
 
 
 ## Where it is after `s` metres.
@@ -1039,29 +717,19 @@ static func lit(q: Dictionary, t: float) -> float:
 	return smoothstep(float(q.t), float(q.t) + 1.5, t) * (1.0 - smoothstep(float(q.out), float(q.out) + 1.5, t))
 
 
-## The second at which somebody is at their place, and the one at which they leave it.
-static func there(G: Dictionary, F: Dictionary, speed: float) -> float:
-	return float(G.t0) + (float(F.get("len", G.way.len)) + float(F.behind)) / speed
-
-
-static func leaves(G: Dictionary, F: Dictionary, speed: float) -> float:
-	return float(G.t1) + (float(F.behind) + float(F.get("wait", 0.0))) / speed
-
-
-## Where somebody of group G is at second t: {} = at home, else {"s" (metres along their way), "back", "still", "k" (0 on the way with the others, 1 at their own place), "turn" (0 to 1: turned to the sea)}.
+## Where somebody of group G is at second t: {} = at home, else {"s" (metres along the way), "back", "still", "k" (0 on the way, 1 on their own place), "turn" (0 to 1: turned to the sea)}.
 static func where(G: Dictionary, F: Dictionary, t: float, speed: float) -> Dictionary:
-	var far := float(F.get("len", G.way.len))
-	var fade := float(F.get("fade", 3.0))
+	var far := float(G.way.len)
 	var out: float = (t - float(G.t0)) * speed - float(F.behind)
 	if out <= 0.0:
 		return {}
-	var home: float = (t - float(G.t1)) * speed - float(F.behind) - float(F.get("wait", 0.0))
+	var home: float = (t - float(G.t1)) * speed - float(F.behind)
 	if home >= far:
 		return {}
 	if home > 0.0:
-		return {"s": far - home, "back": true, "still": false, "k": 1.0 - smoothstep(0.0, fade, home), "turn": 1.0 - smoothstep(0.0, 0.9, home)}
+		return {"s": far - home, "back": true, "still": false, "k": 1.0 - smoothstep(0.0, 3.0, home), "turn": 1.0 - smoothstep(0.0, 0.9, home)}
 	if out < far:
-		return {"s": out, "back": false, "still": false, "k": smoothstep(fade, 0.0, far - out), "turn": 0.0}
+		return {"s": out, "back": false, "still": false, "k": smoothstep(3.0, 0.0, far - out), "turn": 0.0}
 	return {"s": far, "back": false, "still": true, "k": 1.0, "turn": smoothstep(0.0, 1.1, out - far)}
 
 
