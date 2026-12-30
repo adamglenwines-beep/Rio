@@ -19,7 +19,7 @@ func _init() -> void:
 	# an L: 24 m out, then 12 m along
 	var L := [Vector2(0, 0), Vector2(0, 24), Vector2(12, 24)]
 	ok(absf(Breakwall.length(L) - 36.0) < 0.001, "its length is along both runs")
-	ok(int(Breakwall.cost(36.0).stone) == 30 and int(Breakwall.cost(2.4).stone) == 2 and int(Breakwall.cost(2.5).stone) == 4, "2 stone for every 2.4 m, rounded up (%s)" % str(Breakwall.cost(36.0)))
+	ok(int(Breakwall.cost(36.0).stone) == 90 and int(Breakwall.cost(2.4).stone) == 6 and int(Breakwall.cost(2.5).stone) == 12, "6 stone for every 2.4 m, rounded up (%s)" % str(Breakwall.cost(36.0)))
 	ok(int(Breakwall.back({"stone": 30}, 0.5).stone) == 15, "half its stone comes back")
 	var sh := Breakwall.shapes(L)
 	ok(sh.size() == 2 and absf(((sh[0][0] as Vector2) - (sh[0][3] as Vector2)).length() - float(Breakwall.cfg.width)) < 0.001, "each run is a box 4 m wide")

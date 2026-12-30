@@ -1223,6 +1223,19 @@ func _ui() -> void:
 				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
+	var tun := Button.new()                                   # TUNA1
+	TunaRun.ready()
+	tun.name = "TunaRunSwitch"
+	tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+	tun.tooltip_text = str(TunaRun.C().words.button_tip)
+	tun.focus_mode = Control.FOCUS_NONE
+	tun.pressed.connect(func():
+		TunaRun.next_mode()
+		tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+		if field != null:
+			field._live_sig = ""
+			field.refresh(false))
+	row.add_child(tun)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"
