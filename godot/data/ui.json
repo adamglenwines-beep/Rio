@@ -49,7 +49,6 @@
    "lighthouse": "dock",
    "pottery_stall": "clothing_stall",
    "lime_kiln": "store_house",
-   "goat_pen": "goat_pen",
    "bread_stall": "lemon_stall",
    "mill": "store_house",
    "oil_stall": "lemon_stall",
@@ -76,7 +75,6 @@
    "salt_worker": "salt",
    "potter": "pottery",
    "baker": "bread",
-   "cheesemaker": "cheese",
    "olive_grower": "olives",
    "olive_press": "olive_press",
    "furniture_maker": "furniture"
@@ -305,7 +303,7 @@
   "rows": 2, "square": 42, "picture": 36, "gap": 4, "group_gap": 16, "mark": 11, "count": 10, "edge": 3, "dim": 0.3,
   "levels": [
    ["home", "fishing", "woodcutter", "quarry"],
-   ["anchovy", "lemon_grower", "fibre_gatherer", "baker", "cheesemaker"],
+   ["anchovy", "lemon_grower", "fibre_gatherer", "baker"],
    ["winemaker", "osteria_house", "clothing_workshop", "clay_digger", "furniture_maker"],
    ["shellfish", "potter", "olive_grower", "salt_worker"]
   ],
@@ -322,7 +320,6 @@
    "anchovy": {"name": "Anchovies", "from": [], "to": ["anchovy"], "line": "By an anchovy ground", "no": "No anchovies near"},
    "lemon_grower": {"name": "Lemon grower", "from": [], "to": ["lemon_grower"], "line": "Near a lemon terrace", "no": "No lemons near"},
    "fibre_gatherer": {"name": "Fibre gatherer", "from": [], "to": ["fibre_gatherer"], "line": "Near the fibre field", "no": "No fibre near"},
-   "cheesemaker": {"name": "Cheesemaker", "from": [], "to": ["cheese"], "line": "Near a goat pen", "no": "No goat pen near"},
    "baker": {"name": "Baker", "from": [], "to": ["bread"], "line": "Needs flour"},
    "furniture_maker": {"name": "Furniture maker", "from": ["wood"], "to": ["furniture"], "line": "Needs wood"},
    "winemaker": {"name": "Winemaker", "from": [], "to": ["winemaker"], "line": "Near a vine terrace", "no": "No vines near"},
@@ -501,7 +498,6 @@
     "mule_stable",
     "small_mule_stable",
     "cart_shed",
-    "goat_pen",
     "lime_kiln",
     "mill",
     "salting_house",

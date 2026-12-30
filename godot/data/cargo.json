@@ -83,10 +83,6 @@
    "prop": "sack",
    "scale": 1.2
   },
-  "cheese": {
-   "prop": "cheese_crate",
-   "scale": 1.2
-  },
   "bread": {
    "prop": "crate",
    "variant": "Closed",

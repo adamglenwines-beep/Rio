@@ -10,7 +10,7 @@
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
  "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post",
   "osteria_house": "osteria", "fountain": "well", "second_well": "well", "cistern": "water", "church_rustic": "church", "pottery_stall": "pottery", "bread_stall": "bread", "oil_stall": "olives", "salted_fish_stall": "salted_fish", "cloth_stall": "fibre_gatherer", "luxury_stall": "trade_post", "boatyard": "slipway", "market_stall": "food", "salt_pans": "salt_worker", "small_mule_stable": "mules", "mule_stable": "mules", "olive oil": "olives", "clothes": "clothing_workshop", "cloth": "fibre_gatherer", "shop": "home", "workshop": "home",
-  "potter": "pottery", "furniture_maker": "furniture", "baker": "bread", "cheesemaker": "cheese", "goat_pen": "cheese", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
+  "potter": "pottery", "furniture_maker": "furniture", "baker": "bread", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
  "hover_s": 0.06,
  "trade": {"about": "TRADE1 (29 Dec 2026): the trading post's card (scripts/cards/trade_card.gd). picture = the height of the strip with the ship, rows = how many goods are seen at once, look_s = how often it looks again.", "width": 392, "picture": 98, "rows": 7, "look_s": 0.5},
  "store": {"about": "UI4 (28 Dec 2026): the store house's card (scripts/cards/store_card.gd). picture = the height of the picture with the space on it, rows = how many rows of goods are seen at once, rounds = round pictures in a row before the rest become a +n, side = the width of the box beside the card, tag_rows and tag_up = the tag over the store: at most so many goods, so many metres up.", "width": 400, "side": 316, "picture": 92, "rows": 3, "rounds": 4, "tag_rows": 6, "tag_up": 9.0, "look_s": 0.5},
@@ -26,7 +26,6 @@
    "no_press": {"words": "Build an olive press", "pic": "olive_press"},
    "no_terrace": {"words": "Plant a terrace nearby", "pic": "olives"},
    "no_pans": {"words": "Lay out more salt pans", "pic": "salt_worker"},
-   "no_pen": {"words": "Build a goat pen nearby", "pic": "goat_pen"},
    "no_workers": {"words": "A family is missing here", "pic": "families"},
    "no_carrier": {"words": "More porters or mules", "pic": "porters"},
    "no_way": {"words": "Join it to a lane", "pic": "porters"},
@@ -46,7 +45,7 @@
   },
   "mend_by": {
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
-   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans", "no_pen": "no_pen",
+   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
    "no_carrier": "no_carrier", "few_carriers": "no_carrier", "maker_no_way": "no_way", "store_far": "out_of_reach", "maker_far": "out_of_reach", "no_stall": "out_of_reach",
    "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "few_bought": "bring", "poor_place": "add", "few_makers": "add"
   }

@@ -1,5 +1,7 @@
-AT='/home/user/wt/goat1'
-DATA=''
-LIMIT=1500
+AT='/home/user/wt/smooth1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/goat1/icons.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/goat1/far_kit.sh' 'icons')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/smooth2-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/smooth2-stories-out.log'
+export T='1500'
