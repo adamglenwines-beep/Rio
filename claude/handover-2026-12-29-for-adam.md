@@ -451,7 +451,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **GULL1:** from high up they are small and the foam looks like them; a few brush a sail in the big town (65 of 250,000 looks).
 - **LIGHT2:** in the long narrow lane the shade at 8:00 and 16:00 is about 18% darker; less shade under balconies close by.
 - **LIGHT2 on his PC (082 and 083, High):** 36.4 down to 33.6 ms at the usual height in `late`, 37.7 to 34.5 in town270; about 2.7 less close by. The first switch-on has a few stops of up to 2.9 s (1.9 in town270); that is being mended.
-- **FOG1, timed on your PC (086, 087; High, the cover shown and hidden in turns):** the usual view over the town 0.7 ms (late) and 0.2 ms (town270); over the harbour 1.7 and 1.3; low, out to sea 1.0 and 0.4; the whole island from high 1.0 and 1.2. The aim was under half a millisecond, so it falls short in most views. Left as it is; making it lighter is open. No picture of a trading ship coming out of the cover.
+- **FOG1:** not timed on his card yet; no picture of a trading ship coming out of the cover.
 - **YARD1:** very steep ground is refused; round a lane in the middle of a plot the ground looks torn; not tried on his PC yet.
 - **SMOOTH1:** step 1 only names the stops; step 2 mends them. The whole round on his PC (088, 089) is laid.
 - **STORE1:** a town with no woods at all now stops at 12 homes, not 6, and must buy wood from the ship before it can found another; founding by boat often needs one gozzo more; in the scripted game oil, salted fish and the dockhouse came 8 to 11 days later, nobody looked into why.

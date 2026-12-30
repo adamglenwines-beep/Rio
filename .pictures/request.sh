@@ -1,7 +1,7 @@
-AT='/home/user/wt/brush1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/grow1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-grow1'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/brush1-tests.log' 'bash' 'tools/run/tests.sh')
-export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-brush1'
-export J='4'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-six.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-six.log')
+export T='2600'
+export QUIET='1500'
