@@ -57,10 +57,8 @@ func _init() -> void:
 	# 3. the same facts give the same ways, in one go or a little at a time
 	var u := SeaTraffic.new([a.duplicate(true), b.duplicate(true)])
 	var steps := 1
-	var end := Time.get_ticks_msec() + 60000                   # (part of the work is done on another core: on a busy machine it needs its turn first, as between two pictures of the game)
-	while not u.work(0.01) and Time.get_ticks_msec() < end:
+	while not u.work(0.01) and steps < 9999:
 		steps += 1
-		OS.delay_usec(200)
 	ok(str(u.chosen) == str(t.chosen) and steps > 2, "worked out in %d small steps: the same ways" % steps)
 	# 4. narrow water: no side, so one waits
 	var none := func(_p: Vector2) -> bool: return false
