@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SOUND1: makes godot/sounds/*.ogg from the recordings named in SOURCES (all CC0, freesound.org; see CREDITS.md).
 
-  python3 -I tools/sound/make_place_sounds.py DOWNLOADS OUT        (DOWNLOADS/<number>/a.ogg = the sound's preview file in high quality)
+  python3 -I tools/sound/make_place_sounds.py DOWNLOADS OUT [name ...]        (only these; DOWNLOADS/<number>/a.ogg = the sound's preview file in high quality)
 
 A loop: a piece of the recording whose end runs over into its beginning (both at full strength together), so that no seam is heard.
 A phrase: a piece with soft ends (some blows, a few steps, a few calls), played once now and then.
@@ -45,6 +45,7 @@ SOURCES = {
     "gulls_3":   (538015, 11.2, 18.6, 500, 0, 1, 0, {}),
     "bell_chapel": (815855, 19.72, 28.1, 250, 0, 1, 0, {"out": 1.5}),
     "bell_church": (816058, 54.85, 67.0, 220, 0, 1, 0, {"out": 3.0}),
+    "bell_ship": (675694, 12.2, 16.6, 200, 0, 1, 0, {"out": 2.0}),                       # AHOY1: two slow strokes
 }
 LOOP, PHRASE, PEAK = -23.0, -28.0, -3.0
 
@@ -54,10 +55,11 @@ def read(p, a, b, ch):
     return np.frombuffer(r.stdout, np.float32).reshape(-1, ch).astype(np.float64)
 
 
-def main(down, out):
+def main(down, out, *only):
     os.makedirs(out, exist_ok=True)
     made = {}
     for name, (num, a, b, hp, lp, ch, ends, more) in SOURCES.items():
+        if only and name not in only: continue
         x = read(f"{down}/{num}/a.ogg", a, b, ch)
         x -= x.mean(0)
         if hp: x = sosfiltfilt(butter(2, hp, "high", fs=R, output="sos"), x, axis=0)
@@ -85,4 +87,4 @@ def main(down, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:])

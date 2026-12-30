@@ -12,6 +12,7 @@
   "osteria_house": "osteria", "fountain": "well", "second_well": "well", "cistern": "water", "church_rustic": "church", "pottery_stall": "pottery", "bread_stall": "bread", "oil_stall": "olives", "salted_fish_stall": "salted_fish", "cloth_stall": "fibre_gatherer", "luxury_stall": "trade_post", "boatyard": "slipway", "market_stall": "food", "salt_pans": "salt_worker", "small_mule_stable": "mules", "mule_stable": "mules", "olive oil": "olives", "clothes": "clothing_workshop", "cloth": "fibre_gatherer", "shop": "home", "workshop": "home",
   "potter": "pottery", "furniture_maker": "furniture", "baker": "bread", "clay_digger": "clay", "olive_grower": "olives", "mill": "flour", "salting_house": "salted_fish", "lime_kiln": "lime"},
  "hover_s": 0.06,
+ "trade": {"about": "TRADE1 (29 Dec 2026): the trading post's card (scripts/cards/trade_card.gd). picture = the height of the strip with the ship, rows = how many goods are seen at once, look_s = how often it looks again.", "width": 392, "picture": 98, "rows": 7, "look_s": 0.5},
  "store": {"about": "UI4 (28 Dec 2026): the store house's card (scripts/cards/store_card.gd). picture = the height of the picture with the space on it, rows = how many rows of goods are seen at once, rounds = round pictures in a row before the rest become a +n, side = the width of the box beside the card, tag_rows and tag_up = the tag over the store: at most so many goods, so many metres up.", "width": 400, "side": 316, "picture": 92, "rows": 3, "rounds": 4, "tag_rows": 6, "tag_up": 9.0, "look_s": 0.5},
  "dock": {"width": 1480, "height": 800, "list": 560, "map": [920, 626], "found_map": 336, "look_s": 0.25},
  "production": {
@@ -46,7 +47,7 @@
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
    "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
    "no_carrier": "no_carrier", "few_carriers": "no_carrier", "maker_no_way": "no_way", "store_far": "out_of_reach", "maker_far": "out_of_reach", "no_stall": "out_of_reach",
-   "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "poor_place": "add", "few_makers": "add"
+   "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "few_bought": "bring", "poor_place": "add", "few_makers": "add"
   }
  },
  "side": {
@@ -62,6 +63,7 @@
  },
  "chart": {"rect": [-492, -657, 1415, 963], "found_edge": 90, "sail": 74, "round": 3, "near": 60, "beside": 52, "apart": 44},
  "words": {
+  "trade": {"sell": "Sell", "buy": "Buy", "today": "Today", "day": "In 1 day", "days": "In %d days", "have": "%d here", "selling": "%s: sold to the ship", "sell_it": "Sell %s", "brings": "Next: %d %s"},
   "store": {"goods": "Goods", "routes": "Routes", "workers": "Workers", "from": "Supplied by", "to": "Deliver to", "level": "LEVEL %d", "upgrade": "Upgrade to Level %d", "no_room": "No room: %s", "land": "land", "all": "Allow all", "none": "Allow none", "delete": "Delete",
    "here": "%d here", "low": "Fetch below", "high": "Fill to", "never": "Never store it here", "again": "Store it here", "warnings": "Warnings", "space": "Space", "full": "Full", "no_supplier": "No supplier",
    "why": {"no_way": "No way there", "idle": "Nobody works there", "far": "Too far"}, "metres": "%d m", "requested": "Requested", "on_way": "On the way", "pick": "Pick in the town", "only": "Only picked ones", "off": "Take off", "stop": "Never from here",
