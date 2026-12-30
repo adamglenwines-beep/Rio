@@ -83,8 +83,7 @@ static func can(trade: String, shore: float, near := {}) -> String:
 ## "leudo_sail": leudos crewed, "gozzo_crews": gozzos it wants from the town, "extra": {good: units a day
 ## beyond the trade's own good, from the crewed leudos}, "extra_crew": the families who eat of the extra
 ## themselves (the whole house: none of them buys it back)}. {} for a trade with no table, or the table off.
-## TUNA1: run = {good: what one tartana brings of it while it runs (TunaRun)}: never less than the everyday number.
-static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Dictionary:
+static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
 	ready()
 	if fleet_off or not cfg.trades.has(trade) or not (cfg.trades[trade] is Dictionary):
 		return {}
@@ -100,7 +99,7 @@ static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Di
 	var extra := {}
 	for g in F.catch.get("tartana", {}):
 		if g != str(cfg.trades[trade].good) and sail_l > 0:
-			extra[g] = sail_l * maxi(int(F.catch.tartana[g]), int(run.get(g, 0)))
+			extra[g] = sail_l * int(F.catch.tartana[g])
 	return {"boats": boats, "leudo_sail": sail_l, "gozzo_crews": gz, "extra": extra, "extra_crew": fam if not extra.is_empty() else 0}
 
 
@@ -495,12 +494,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
 		passes.append({"h": h0})
-		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)), town.get("run", {}))
-		if not (fl.get("extra", {}) as Dictionary).is_empty():   # TUNA1
-			(out.get_or_add("tartanas_out", {}) as Dictionary)[h0.id] = int(fl.leudo_sail)
-			for g2 in town.get("run", {}):
-				out["run"] = town.run
-				out.why.append({"good": str(g2), "reason": "tuna_run", "n": int(fl.extra_crew), "at": h0.at, "id": h0.id, "soft": true, "words": str(town.run_words)})
+		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)))
 		for g2 in fl.get("extra", {}):
 			var T0: Dictionary = cfg.trades[str(h0.function)]
 			passes.append({"h": h0, "n": int(fl.extra_crew), "f0": int(h0.get("home_floors", 1)) - int(fl.extra_crew), "total": int(fl.extra[g2]),
@@ -695,7 +689,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var quiet := 1 if bool(T.get("own_quiet", false)) and not quiet_own_off and left_over > 0 else 0
 		G.makers += fishers
 		G.caught += left_over + fishers * quiet
-		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": left_over, "can": fishers * maxi(0, each - 1 + quiet)})   # (TRADE1: can = for the others, when nobody rests)
+		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": left_over})
 		G.own += fishers
 		if quiet == 1:
 			G["own_quiet"] = int(G.get("own_quiet", 0)) + fishers
@@ -889,25 +883,6 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	# 3. sales: every other family buys at a staffed stall in reach of its door, the nearest served first
 	var pairs := []
 	var buys := []
-	# TRADE1: town.asked_only = {good: true}: what the town has the trading ship bring is dear: only the families that ask for it buy it (the rest took two thirds of it, and those who asked went without).
-	# They are the upper ones of a house (Households.rung), so the first so many of its floors.
-	var asked_only: Dictionary = town.get("asked_only", {}).duplicate()
-	var buyers := func(h: Dictionary, good: String) -> int:
-		var n := int(h.get("home_floors", 1))
-		if not asked_only.has(good):
-			return n
-		var k := 0
-		while k < n and (Households.cfg.levels[str(Households.rung(int(h.get("level", 1)), k))].needs as Array).has(str(cfg.goods[good].need)):
-			k += 1
-		return k
-	for good in asked_only.keys():                             # once the town's own makers can make enough for all, everybody buys again
-		var can := 0
-		for mk in out.makers:
-			can += int(mk.get("can", 0)) if str(mk.good) == good else 0
-		if can > 0 and can >= houses.reduce(func(n, h): return n + int(h.get("home_floors", 1)), 0):
-			asked_only.erase(good)
-	if not asked_only.is_empty():
-		out["asked_only"] = asked_only
 	for k in stalls.size():
 		if not stalls[k].staffed:
 			continue
@@ -916,20 +891,18 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			var fn := str(h.get("function", "home"))
 			if cfg.trades.has(fn) and cfg.trades[fn].get("good", "") == stalls[k].good:
 				continue                                     # they supply themselves
-			var many: int = buyers.call(h, str(stalls[k].good))
-			if efforts[k][h.id] <= reach and many > 0:
+			if efforts[k][h.id] <= reach:
 				if GoodsLive.has(GoodsLive.key_of(str(stalls[k].good))):   # O11: who can buy it where, for the live count
-					buys.append([float(efforts[k][h.id]), str(stalls[k].good), int(stalls[k].service), h.id, many])
-				for f in many:
+					buys.append([float(efforts[k][h.id]), str(stalls[k].good), int(stalls[k].service), h.id, int(h.get("home_floors", 1))])
+				for f in int(h.get("home_floors", 1)):
 					pairs.append([efforts[k][h.id], k, "%s/%d" % [h.id, f]])
 	var sellers: Array = stalls + doors                        # A2: a door sells like a stall, to those in reach of it
 	for d in doors.size():
 		for h in houses:
-			var many: int = buyers.call(h, str(doors[d].good))
-			if doors[d].eff.has(h.id) and many > 0:
+			if doors[d].eff.has(h.id):
 				if GoodsLive.has(GoodsLive.key_of(str(doors[d].good))):
-					buys.append([float(doors[d].eff[h.id]), str(doors[d].good), str(doors[d].door), h.id, many])
-				for f in many:
+					buys.append([float(doors[d].eff[h.id]), str(doors[d].good), str(doors[d].door), h.id, int(h.get("home_floors", 1))])
+				for f in int(h.get("home_floors", 1)):
 					pairs.append([float(doors[d].eff[h.id]), stalls.size() + d, "%s/%d" % [h.id, f]])
 	buys.sort_custom(func(a, b): return [a[0], a[3], str(a[2])] < [b[0], b[3], str(b[2])])
 	for b in buys:

@@ -164,7 +164,7 @@
   "order": ["paused", "slow", "fast", "fastest"],
   "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
   "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
-  "plate": 38, "tuna": 26, "width": 38,
+  "plate": 38, "width": 38,
   "gap": 2,
   "key": "Space",
   "paused": "Paused (Space goes on)"
@@ -196,7 +196,6 @@
    "needed": "Needed per day: %d", "goods_head": "Goods your families use", "food_head": "Food",
    "food_has": "%d families have",
    "food_need": "%d families need",
-   "food_promised": "%d of them from the first catch",
    "no_room": "%d families are waiting for a home and no approved plot is free",
    "families": "Families%s: %d",
    "free": "Free (no trade, not staffing anything): %d",
@@ -338,7 +337,7 @@
    "key": "L",
    "icon": "res://ui/tools/roads.svg",
    "name": "Roads",
-   "tip": "Draw paths: click points on the ground, Enter to finish. Then draw plots beside it with Plots."
+   "tip": "Draw paths: click points on the ground, Enter to finish. Plots appear beside the lane."
   },
   {
    "id": "cart",

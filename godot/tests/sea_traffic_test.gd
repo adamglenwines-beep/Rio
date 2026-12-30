@@ -57,10 +57,9 @@ func _init() -> void:
 	# 3. the same facts give the same ways, in one go or a little at a time
 	var u := SeaTraffic.new([a.duplicate(true), b.duplicate(true)])
 	var steps := 1
-	var end := Time.get_ticks_msec() + 60000                   # (part of the work is done on another core: on a busy machine it needs its turn first, as between two pictures of the game)
-	while not u.work(0.01) and Time.get_ticks_msec() < end:
+	while not u.work(0.01) and steps < 9999:
 		steps += 1
-		OS.delay_usec(200)
+		OS.delay_usec(50)                                        # (whom it meets is counted on a second thread)
 	ok(str(u.chosen) == str(t.chosen) and steps > 2, "worked out in %d small steps: the same ways" % steps)
 	# 4. narrow water: no side, so one waits
 	var none := func(_p: Vector2) -> bool: return false
@@ -121,6 +120,43 @@ func _init() -> void:
 	var more := SeaTraffic.new([a, b, _boat("e", line, 0.5, 0.55)])
 	more.take(t.answer())
 	ok(more.work(10000.0) and more.chosen.e.out[0] == 4.0, "a boat that was not there then keeps to its usual side until its turn comes")
+	# 8b. BOAT1: after a load: a little in each picture, never more than one way (there and back) or one leg, and the same answer as in one go
+	var fleet := []
+	for k in 12:
+		fleet.append(_boat("f%d" % k, line if k % 2 == 0 else other, 0.1 + 0.01 * k, 0.4 + 0.01 * k))
+	var whole := SeaTraffic.new(fleet.duplicate(true))
+	whole.work(100000.0)
+	var bits := SeaTraffic.new(fleet.duplicate(true))
+	var most := 0
+	var pictures := 0
+	var ended := false
+	while not ended and pictures < 100000:
+		var was := bits.looks
+		var legs := bits._legs.size()
+		ended = bits.work(0.0)
+		most = maxi(most, maxi(bits.looks - was, bits._legs.size() - legs))
+		pictures += 1
+		OS.delay_usec(50)
+	ok(ended and most <= 2 and pictures > 24, "looked for in slices: one way at most in a picture (%d; %d pictures)" % [most, pictures])
+	ok(bits.answer() == whole.answer() and bits.looks == whole.looks, "and the answer is the one of the work in one go")
+	var laid := SeaTraffic.new(fleet.duplicate(true))
+	laid.take(whole.answer())
+	var laid_whole := SeaTraffic.new(fleet.duplicate(true))
+	laid_whole.take(whole.answer())
+	laid_whole.work(100000.0)
+	most = 0
+	pictures = 0
+	ended = false
+	while not ended and pictures < 1000:
+		var legs := laid._legs.size()
+		ended = laid.work(0.0)
+		most = maxi(most, laid._legs.size() - legs)
+		pictures += 1
+	ok(ended and most <= 1 and range(12).all(func(k): return laid._tracks[k].at == laid_whole._tracks[k].at and laid._tracks[k].dir == laid_whole._tracks[k].dir), "kept ways: written down a leg in a picture, the same places")
+	var first := SeaTraffic.new([_boat("p", line, 0.1, 0.4), _boat("q", line, 0.1, 0.4), _boat("r", line, 0.1, 0.4), _boat("s", other, 0.1, 0.4), _boat("t", line, 0.5, 0.55), _boat("u", line, 0.1, 0.4, {"sides": [0.0, 4.0]})])
+	first.take({}, true)
+	ok([first.chosen.p.out[0], first.chosen.q.out[0], first.chosen.r.out[0]] == [4.0, 8.0, 0.0], "nothing known yet: three boats on one course start on three sides of it")
+	ok(first.chosen.t.out[0] == 4.0 and first.chosen.u.out[0] == 0.0, "one that sails at another time keeps to its usual side, and so does a fishing boat")
 	# 9. the numbers
 	for l in (SeaTraffic.cfg.late as Array) + (SeaTraffic.cfg.wait as Array):
 		ok(float(l) >= 0.0 and float(l) <= 0.1, "nobody waits longer than a tenth of a day")
