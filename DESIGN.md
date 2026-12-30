@@ -568,12 +568,14 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   can still feed. Numbers in `data/cisterns.json` and `data/coin.json`; rules in `scripts/cisterns.gd`.
   Not yet: cisterns running dry, seasons.
 - **Country cottages (v1.217).** Adam, 15 Dec: round a cistern stand country cottages, not plots fitted to the lane. They
-  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2. A
+  are fixed models that come up by themselves as families arrive, up to what the cistern feeds, and stop at level 2,
+  also when a well reaches them later (Adam, 30 Dec); new ones come up only where no well reaches. With plots in hand the ground
+  no well reaches is grey with lines; with a cistern in hand green = homes can come, yellow = too far from the market. A
   cottage is otherwise a house like any other. Numbers in `data/cottages.json`; rules in `scripts/cottages.gd`.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
-  get no plots there. Built and approved houses are never removed. The lanes show the line while a road or
-  the approve tool is picked. Cisterns (W2) are how homes come back to the hill.
+  get no plots there. Built and approved houses are never removed. The lanes show the line while a road
+  is picked, the ground itself while plots are drawn or approved. Cisterns (W2) are how homes come back to the hill.
 - **Two mule stables (v1.206).** The big stable (3 mules, 70 coin, wants nearly level ground) and a small one
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.

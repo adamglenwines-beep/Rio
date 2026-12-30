@@ -2085,6 +2085,17 @@ The box under the goal now says the next step in one short line with a picture. 
 - **The brush for approving** now says when there is nothing to approve yet.
 - New checks: `tests/goal_box_test.gd` (the prices), `tests/qa/goal_box.gd` (plays a new game with real clicks and does only what the box says), `tests/qa/no_wood.gd` (a town far from the woods), `tests/qa/first_food.gd` (the food number, hour by hour), `tests/qa/goal_time.gd` (how long the looking takes). Words and numbers: `data/goal_box.json`.
 
+## v1.574 · Where the wells reach, and where a cistern goes
+- **Cottages stop at level 2, for good** (COT2, Adam: "Cottages stop at level 2 yes"). Before, that held only while their water came from a cistern: a cottage that a later well reached went on to levels 3 and 4, the town paid, and nothing was seen, because the model has two levels. Now the house's card says "A country cottage goes no higher than level 2", it is never marked ready, and builders already at work on a third level are called off and paid back.
+- **New cottages keep out of every well's reach with their front door**, not only with their middle. At the edge of the reach a cottage could count as a house by the well.
+- **With the plots in hand (drawn or approved) the ground no well reaches is grey, with thin lines through it.** It is the plots' own rule, the walk along the lanes, asked of the ground every 4 metres. The legend says how far the walk to the well is from where the pointer rests ("Walk to the well: 37 of 140"). The coloured edges along the lanes are now only for the Roads tool, so there is one language at a time.
+- **With a cistern in hand:** green with a full disc = homes can come up round it; yellow with a half disc = its homes would be too far from the market. No colour = a well reaches it, no home has room there, or something is in the way. These are the colours and discs of the fertility view.
+- **"Too far from the market" is a warning, not a ban.** No rule ever stopped such a cistern. Its homes would stand further than a family walks to the food stalls (220 by the lanes, `households.json` needs.food.reach). The words beside the building in hand say so too, also when a well reaches the spot, no lane is near, or no home has room.
+- A small legend at the left shows each look with its words.
+- It is worked out in small pieces, only while one of these tools is in hand, and kept until a lane, a well, a stall or a house changes. Aimed at 5 thousandths of a second a picture; a few single pieces take 8 to 25 (GitHub's machine, no graphics card) when the tool is first taken: `late` half a second in all over 36 pictures, `town270` nearly a second over 73. Not timed on Adam's PC.
+- Numbers and words: `data/water_line.json` "ground"; `data/cisterns.json` "worth_...". Code: `scripts/well_ground.gd` (sums), `scripts/well_ground_view.gd` and `shaders/field.gdshader` (drawing).
+- Checks: `tests/cistern_test.gd`, `tests/cottages_test.gd`; `tests/qa/well_ground.gd` in a real town (the ground against the rules, spot by spot).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
