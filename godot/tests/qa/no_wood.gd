@@ -1,5 +1,6 @@
 extends "res://tests/qa/why_town.gd"
 ## GOAL1 (30 Dec 2026): can a new town be stuck for good without wood? The worst case: six families (the free homes), not one house near the woods, no coin. Then every way out that is left, with the game's own rules.
+## START1: with the first store twelve homes can come before that (--nostore: as before), and a second town takes wood from here: its site must wait and say so, until the trading ship has brought some.
 ##   godot --headless --path godot -- --play --qa=res://tests/qa/no_wood.gd
 
 func run(m) -> void:
@@ -21,7 +22,10 @@ func run(m) -> void:
 	_mark(far, false)
 	f.refresh(false)
 	var i := 0
-	while Play.families(0) < 6 and i < 400:
+	var most := 6 + Founding.store_homes()
+	while Play.families(0) < most and i < 600:
+		if i % 40 == 0:
+			_box("with %d families" % Play.families(0))
 		hours(0.25)
 		i += 1
 		if i == 40:
@@ -29,7 +33,7 @@ func run(m) -> void:
 	Towns.book(0).purse = 0
 	hours(24.0)
 	f.refresh(false)
-	_tell("six families, a day later")
+	_tell("%d families, a day later" % Play.families(0))
 	# every family is asked: who can cut wood?
 	for h in f.plots.houses:
 		if str(h.kind) != "annex" and int(Play.homes.get(Play.plot_id(h), 0)) > 0:
@@ -40,6 +44,7 @@ func run(m) -> void:
 	for day in 4:
 		hours(24.0 * 3.0)
 		_tell("%d days later" % [3 * day + 3])
+	Towns.book(0).stock["wood"] = 0                          # (START1: the last of the first store is spent on something else)
 	# way out 1: a new plot near the woods: does anybody come?
 	_mark(near.slice(0, 3), false)
 	f.refresh(false)
@@ -57,7 +62,7 @@ func run(m) -> void:
 	_tell("one house taken back")
 	# way out 3: a second town at the next spring, by land, near other woods: its first six homes are free again
 	i = 0
-	while int(Towns.book(0).purse) < 10 and i < 40:
+	while int(Towns.book(0).purse) < 30 and i < 80:
 		hours(12.0)
 		i += 1
 	await fs._do({"do": "lane", "pts": [[92, 12], [88, 30], [78, 48], [66, 60]]})
@@ -68,6 +73,14 @@ func run(m) -> void:
 	f.refresh(false)
 	for day in 12:
 		hours(24.0 * 2.0)
+		if Towns.books.size() > 1 and not f.town_sites().is_empty():
+			var st: Dictionary = f.town_sites().values()[0]
+			print("No wood: ---- %d days after the second well: it wants %s; '%s'" % [2 * day + 2, Founding.list_words(Founding.wants(st.site)), f.note])
+			if day == 4:                                              # what the trading ship would sell, by its own rules
+				var post := TradePost.of(Towns.book(0))
+				TradePost.change_import(post, "wood", 3)
+				Towns.book(0).purse += 45
+				print("No wood: (a trade post, 15 wood asked for, and the 45 coin for it) %s" % TradePost.words(TradePost.visit(Towns.book(0))))
 		if Towns.books.size() > 1 and Play.families(1) > 0:
 			var cut := there.filter(func(h): return Uses.can(h.merged({"near": PlotField.near_dists(h.m)}, true), "woodcutter") == "").size()
 			print("No wood: ---- a second town after %d more days: %d families there, %d of its %d plots near woods, first town %d families, purses %d and %d" % [2 * day + 2, Play.families(1), cut, there.size(), Play.families(0), int(Towns.book(0).purse), int(Towns.book(1).purse)])
@@ -87,7 +100,13 @@ func _mark(list: Array, back: bool) -> void:
 		Play.cfg.approve.radius = r
 
 
+func _box(what: String) -> void:
+	for r in GoalBox.rows(f, f.bar_facts(0).homes):
+		print("No wood:   the box, %s: '%s' [%s] %s" % [what, r.words, r.tip, r.go])
+
+
 func _tell(what: String) -> void:
+	_box(what)
 	var woods := 0
 	for h in f.plots.houses:
 		if str(h.kind) != "annex" and int(Play.homes.get(Play.plot_id(h), 0)) > 0 and Uses.can(h, "woodcutter") == "":

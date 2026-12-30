@@ -214,6 +214,7 @@ class Build:
 # (share of the radius, share of the height); groups are smooth inside and have an edge between them. rim: which groups are rim. soil: (height, radius)
 POTS = {
     "classic": dict(high=1.75, body=[(0.60, 0), (0.77, 0.40), (0.92, 0.80)], rim=[[(0.92, 0.80), (1.02, 0.81)], [(1.02, 0.81), (1.03, 0.97)], [(1.03, 0.97), (0.99, 1.0), (0.90, 1.0)], [(0.90, 1.0), (0.88, 0.90)]], soil=(0.92, 0.89)),
+    "thick": dict(high=1.75, body=[(0.62, 0), (0.725, 0.25), (0.835, 0.52), (0.94, 0.77)], rim=[[(0.94, 0.77), (1.03, 0.782)], [(1.03, 0.782), (1.065, 0.815), (1.065, 0.93)], [(1.065, 0.93), (1.045, 0.98), (0.98, 1.0), (0.895, 0.985)], [(0.895, 0.985), (0.86, 0.86)]], soil=(0.88, 0.875)),
     "bowl": dict(high=1.0, body=[(0.45, 0), (0.52, 0.05), (0.80, 0.38), (0.96, 0.78)], rim=[[(0.96, 0.78), (1.03, 0.84), (1.03, 0.97)], [(1.03, 0.97), (0.98, 1.0), (0.92, 1.0)], [(0.92, 1.0), (0.90, 0.86)]], soil=(0.88, 0.91)),
     "urn": dict(high=2.3, body=[(0.42, 0), (0.50, 0.05), (0.44, 0.09), (0.70, 0.28), (0.93, 0.48), (1.0, 0.62), (0.94, 0.75), (0.73, 0.89)], rim=[[(0.73, 0.89), (0.87, 0.95), (0.87, 0.99)], [(0.87, 0.99), (0.75, 1.0)], [(0.75, 1.0), (0.71, 0.93)]], soil=(0.94, 0.72)),
     "jar": dict(high=2.0, body=[(0.68, 0), (0.83, 0.25), (0.93, 0.45), (0.98, 0.84)], rim=[[(0.98, 0.84), (1.04, 0.86)], [(1.04, 0.86), (1.04, 0.97)], [(1.04, 0.97), (0.99, 1.0), (0.91, 1.0)], [(0.91, 1.0), (0.89, 0.90)]], soil=(0.92, 0.90)),
@@ -563,22 +564,26 @@ def prickly_pear(b, r, m, s=1.0):
     b.domes.append((m.o, 0.08 * s, 0.1 * s))
 
 
-def tree(b, r, m, trunk_h, rx, hz, n, cell, long, fruit=0, one=None):
-    """A small tree on a stem with a round head."""
+def tree(b, r, m, trunk_h, rx, hz, n, cell, long, fruit=0, one=None, bent=False):
+    """A small tree on a stem with a round head. bent (DECO2): a stem that grew, in a soft bend, and leaves large enough to be seen one by one."""
     top = V(r.uniform(-0.03, 0.03), r.uniform(-0.03, 0.03), trunk_h); mid = top * 0.5 + V(0.02, -0.015, 0); cz = trunk_h + hz * 0.72; W = lambda q: m.p(q)
-    b.tube("bark", [W(V(0, 0, -0.02)), W(mid), W(top)], [0.027, 0.022, 0.018], [7, 5, 4][b.lod], tint=0.95)
+    if bent and b.lod == 0:
+        L = [V(0.010 * math.sin(TAU * q * 0.9 + 0.4) * (1 - q) * 2.2 + top[0] * q + 0.016 * math.sin(math.pi * q), top[1] * q + 0.012 * math.sin(TAU * q * 0.7), -0.02 + (trunk_h + 0.02) * q) for q in (0, 0.14, 0.30, 0.46, 0.62, 0.80, 1.0)]
+        b.tube("bark", [W(q) for q in L], [0.034, 0.026, 0.0235, 0.0225, 0.0205, 0.020, 0.018], 8, tint=0.95)
+    else:
+        b.tube("bark", [W(V(0, 0, -0.02)), W(mid), W(top)], [0.027, 0.022, 0.018], [7, 5, 4][b.lod], tint=0.95)
     for k in range(5 if b.lod == 0 else 0):
         a = TAU * k / 5 + r.uniform(-0.4, 0.4); tip = V(math.cos(a) * rx * 0.66, math.sin(a) * rx * 0.66, cz + r.uniform(-0.15, 0.35) * hz)
         b.tube("bark", [W(top - UP * 0.04), W((top + tip) * 0.5 + UP * 0.03), W(tip)], [0.013, 0.010, 0.006], 3, tint=0.8)
     mc = m.up(cz); b.domes.append((mc.o, rx, hz))
-    b.ball("mass", mc.o, (rx * 0.70, rx * 0.70, hz * 0.70), [9, 7, 6][b.lod], [5, 4, 3][b.lod], tint=0.62)
+    b.ball("mass", mc.o, (rx * 0.70, rx * 0.70, hz * 0.70), [9, 7, 6][b.lod], [5, 4, 3][b.lod], tint=0.95 if bent else 0.62)
     leaves(b, r, mc, rx * 0.98, hz, n, cell, long, low=-0.92, many=cell, droop=0.25, face_up=0.15, bend=0.25, dark=0.45, shell=(0.55, 0.98))
     if one and b.lod == 0:
-        leaves(b, r, mc, rx, hz, n // 3, one, long * 0.62, low=-0.95, droop=0.8, bend=0.3, dark=0.6, shell=(0.8, 1.06))
+        leaves(b, r, mc, rx, hz, n // (2 if bent else 3), one, long * (0.50 if bent else 0.62), low=-0.95, droop=0.8, bend=0.3, dark=0.6, shell=(0.74, 0.97) if bent else (0.8, 1.06))
     for i, d in enumerate(spread(fruit, -0.75, 0.5, r)):
         if b.lod == 2 and i % 2:
             continue
-        p = mc.o + V(d[0] * rx, d[1] * rx, d[2] * hz) * 0.90 - UP * 0.03
+        p = mc.o + V(d[0] * rx, d[1] * rx, d[2] * hz) * (0.97 if bent else 0.90) - UP * 0.03
         q = 1.0 if b.lod < 2 else 1.3
         b.ball("lemon_skin", p, (0.031 * q, 0.031 * q, 0.042 * q), [7, 5, 4][b.lod], [4, 3, 2][b.lod], tint=1.0, tile=0.5)
 
@@ -627,9 +632,15 @@ def potted(b, rng, m, what, r=0.15, mat=None, kind=None, **kw):
     elif what == "ivy":
         ivy(b, q, sm, sr, length=h * 1.1, floor=-h + 0.02)
     elif what == "lemon":
-        tree(b, q, sm, 0.62, 0.39, 0.42, 105, "lemon_sprig", 0.20, fruit=13, one="lemon")
+        if kind == "thick":
+            tree(b, q, sm, 0.62, 0.385, 0.41, 82, "lemon_sprig", 0.245, fruit=16, one="lemon", bent=True)
+        else:
+            tree(b, q, sm, 0.62, 0.39, 0.42, 105, "lemon_sprig", 0.20, fruit=13, one="lemon")
     elif what == "bay":
-        tree(b, q, sm, 0.55, 0.27, 0.27, 125, "bay_sprig", 0.15, one="bay")
+        if kind == "thick":
+            tree(b, q, sm, 0.55, 0.265, 0.27, 92, "bay_sprig", 0.185, one="bay", bent=True)
+        else:
+            tree(b, q, sm, 0.55, 0.27, 0.27, 125, "bay_sprig", 0.15, one="bay")
     else:
         raise ValueError(what)
 
@@ -677,7 +688,7 @@ def pot_succulents():
 
 
 def pot_tree():
-    return {"Lemon": one("lemon", 0.27, 71, mat="Terracotta", band="Terracotta", segs=18), "Bay": one("bay", 0.21, 72, mat="TerracottaAged", segs=16)}
+    return {"Lemon": one("lemon", 0.27, 71, mat="Terracotta", rim="TerracottaAged", kind="thick", segs=22), "Bay": one("bay", 0.21, 72, mat="TerracottaAged", kind="thick", segs=20)}    # (DECO2: a thick rim, a bent stem, larger leaves)
 
 
 def pot_ivy():
