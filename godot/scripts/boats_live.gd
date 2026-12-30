@@ -379,7 +379,7 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 		for g in TradePost.cfg.goods:
 			if post.export.has(g):
 				_ways_of(f, T, P, key, q, str(g), from_all, stalls, way, "ship_out", {})
-				P.ship.goods.append({"good": str(g), "keep": TradePost.keeps(str(g))})
+				P.ship.goods.append({"good": str(g), "keep": int(TradePost.cfg.keep.get(g, 0))})
 				if str(StockLive.cfg().get("sold", {}).get(g, "")) == "share" and stalls.any(func(s): return s[1] == str(g)):   # salted fish: so much of it is for the town's own stalls (trades.json stall_share)
 					P.ship.goods[-1]["stalls"] = float((Trades.cfg.goods[g] as Dictionary).get("stall_share", 1.0))
 	for v in Voyages.list:

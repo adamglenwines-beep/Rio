@@ -956,7 +956,6 @@ func _look_blocks() -> Array:                                    # (called with 
 		if s.has("site") or s.has("pools") or Towns.is_stall(str(s.kind)) or Towns.has_piazza(str(s.kind)) or (cfg.houses.free as Array).has(str(s.kind)):
 			continue
 		list.append(PackedVector2Array(PlotField.service_shape(s)))
-	list.append_array(f.gaps().fences())                       # YARD1: the low wall round a building's plot: in at the gate
 	for h in f.plots.houses:
 		if _stands(h):
 			list.append(PackedVector2Array(h.poly))
@@ -1669,7 +1668,7 @@ func gaps(but := []) -> Array:
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
-	return out + f.stairs().gaps() + f.gaps().gates()           # N5: nor where the player's own steps leave a road; YARD1: nor before the gate of a building's plot
+	return out + f.stairs().gaps()                              # N5: nor where the player's own steps leave a road
 
 
 ## O1: the ways from piers' feet up to a lane or a paving.

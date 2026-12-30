@@ -106,7 +106,7 @@ func _look_sea() -> void:
 	var c := Island.coast(p.x, p.y)
 	var h := maxf(0.0, ear.y)
 	var n := _night(C)
-	var s := near(Vector2(c, h).length(), C) if c > -900.0 and not UnknownSea.hides(p) else 0.0      # (FOG1: no surf where nobody knows of a shore)
+	var s := near(Vector2(c, h).length(), C) if c > -900.0 else 0.0
 	_shore = p + Island.seaward(p.x, p.y) * c
 	var o: float = _open.get(Vector2i((_shore / float(C.cell)).floor()), level.get("_o", 0.5))
 	level["_o"] = o
@@ -338,13 +338,7 @@ func _along(a: Vector2, b: Vector2, u: float) -> Vector2:
 	return BoatRoutes.along(p, u).at if p.size() >= 2 else a.lerp(b, u)
 
 
-## How long gulls cry before and after a landing (GULL1: gulls_view.gd asks it for who lands fish from the shore).
-static func gulls() -> Dictionary:
-	ready()
-	return cfg.gulls
-
-
-## Fishing boats that land their fish just now. (GULL1: only fish, not the bread and the lemons that are landings in the rules too.)
+## Fishing boats that land their fish just now.
 func _look_boats() -> void:
 	var C: Dictionary = cfg.gulls
 	var out := []
@@ -353,7 +347,7 @@ func _look_boats() -> void:
 		for tid in LiveFish.towns:
 			for L in LiveFish.towns[tid].get("plan", {}).get("landings", []):
 				var t := float(L.get("ashore", L.get("hour", 99.0)))
-				if Gulls.fishy(L) and hour >= t - float(C.before) and hour <= t + float(C.after):
+				if int(L.get("n", 0)) > 0 and hour >= t - float(C.before) and hour <= t + float(C.after):
 					_spot(out, "boat:%s" % str(L.house), "gulls", L.at, C, 6.0)
 	_put("boats", out)
 

@@ -418,11 +418,6 @@ def b_clay():
     imp("props/goods/clay_heap.glb", keep="Fill2")
 
 
-def b_vegetables():                                     # VEG1 (30 Dec 2026): what the gardens give: a crate of vegetables, a pot of basil before it
-    imp("props/goods/vegetable_crate.glb")
-    imp("props/plants/pot_herbs.glb", keep="Basil", loc=(0.36, -0.24, 0), scale=0.8)
-
-
 def b_pottery():
     IM.pottery()
 
@@ -624,8 +619,6 @@ ICONS = {
     "grapes": ("A", b_grapes, 0, 62, "A bunch of dark grapes with two vine leaves", "new model: icon_models.grape_bunch()", {"roll": -12}),
     "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
              "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
-    "vegetables": ("A", b_vegetables, 24, 30, "A crate of cabbages, tomatoes and onions, a pot of basil in front",
-                   "godot/kit/props/goods/vegetable_crate.glb, plants/pot_herbs.glb (Basil)", {}),
     "pottery": ("A", b_pottery, 18, 24, "A jug with a handle, half glazed in cream, and a small bowl", "new model: icon_models.pottery()", {}),
     "furniture": ("A", b_furniture, 12, 24, "A rush-seated ladder-back chair and a small table with a drawer", "godot/kit/props/furniture/furniture.glb", {}),
     "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",

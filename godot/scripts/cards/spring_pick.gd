@@ -130,8 +130,7 @@ func _isle_tab(r: Node, i: String, n: String) -> void:
 	var h := CardKit.row(b, 8)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 14
-	var word := DockFacts.isle_words(i) if i != "" else str(Towns.book(tid).name)
-	CardKit.label(h, word.left(1).to_upper() + word.substr(1), 20, "700", "gold" if lit else "ink")
+	CardKit.label(h, DockFacts.isle_words(i) if i != "" else str(Towns.book(tid).name), 20, "700", "gold" if lit else "ink")
 	var plate := CardKit.box_style("well")
 	plate.set_corner_radius_all(13)
 	plate.content_margin_left = 9
@@ -180,7 +179,7 @@ func _sign(i: int) -> Button:
 	CardKit.label(t, CardKit.say("found.sites") if int(s.site) >= 0 else (DockFacts.isle_words(str(s.isle)) if str(s.isle) != "" else ""), 17, "500", "wait" if int(s.site) >= 0 else "ink")
 	var n := CardKit.row(v, 8)
 	CardKit.label(n, CardKit.say("found.needs"), 18, "500", "quiet")
-	for g in Founding.GOODS:
+	for g in ["stone", "coin"]:
 		if int(s.need[g]) > 0:
 			CardKit.picture(n, g, 40)
 			CardKit.label(n, str(int(s.need[g])), 22, "800").name = "Needs_" + g

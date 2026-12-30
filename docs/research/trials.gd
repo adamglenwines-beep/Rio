@@ -1,5 +1,5 @@
 extends RefCounted
-## Two trials of 30 December 2026, for docs/research/README.md, part 2. Since then jobs BRUSH1 and MIRROR1. Nothing in the game uses this file.
+## Two trials of 30 December 2026, for docs/research/README.md, part 2. NOT A GO: Adam has pictures and decides. Nothing in the game uses this file.
 ## 1 (--c): the harbour's water mirrors what stands beside it, not only the sky. 2 (--w): painted walls with brush marks. Both change the text of a shader while
 ## the game runs, take "today" and "try" of each view, and put it back. Made for v1.568, for still pictures in the cloud; the mirror is far too dear as it is.
 ## Run: copy it to godot/tests/qa/, then -- --play --qasave=<slot> --qa=res://tests/qa/trials.gd --out=<folder> --c=name,hour,x,z,yaw,pitch,dist,height

@@ -105,11 +105,10 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts},
-		"unknown_sea": UnknownSea.to_save(),                    # FOG1: what of the sea has been seen
-		"news": preload("res://scripts/news.gd").to_save(),     # AHOY1: good news nobody has clicked yet
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
+		"hints": Hints.to_save(),                               # HELP1
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
@@ -410,13 +409,12 @@ static func load_into_statics(slot: String) -> bool:
 	Chart._next = int(d.chart.next)
 	Chart.beasts = int(d.chart.get("beasts", 1))
 	Chart.version += 1
-	UnknownSea.from_save(d.get("unknown_sea"))                 # FOG1
-	preload("res://scripts/news.gd").from_save(d.get("news"))  # AHOY1
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
 	Records._last = d.records.last
 	Records._open = d.records.open
 	LiveFish.from_save(d.get("live_fish", null))              # L2: an old save starts with full larders and no loads out
+	Hints.from_save(d.get("hints"))                            # HELP1 (a town saved before has none, and gets none)
 	BuildingWorks.from_save(d.get("building_works", null))    # U1: houses being made bigger (an old save has none)
 	Suggest.from_save(d.get("suggest", null), (Towns.books as Dictionary).keys())   # P1: an old save keeps its suggestions until cleared
 	if (d.records as Dictionary).has("foods_seen"):           # live goods L1b; an older save works it out from its days and stock

@@ -744,7 +744,7 @@ func after() -> void:
 		for k in f.house_nodes:
 			there[k] = Rect2(f.house_nodes[k].global_position.x, f.house_nodes[k].global_position.z, 0, 0).grow(3.0)
 		for s in f.services:
-			there[_mark(s)] = Rect2(s.at, Vector2.ZERO).grow(16.0) if not s.has("own_plot") else Quay.box_of(s.own_plot.poly).grow(2.0)      # (YARD1: all its plot)
+			there[_mark(s)] = Rect2(s.at, Vector2.ZERO).grow(16.0)
 		for L in f.plots.paths:
 			there[L.pts] = Quay.box_of(PackedVector2Array(L.pts)) if (L.pts as Array).size() > 0 else Rect2()
 		there["ramps, walls"] = [Terraces.version, Ramps.version]

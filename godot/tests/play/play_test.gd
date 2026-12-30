@@ -223,11 +223,10 @@ func _found_ceppo() -> int:
 	if site.has("site"):
 		for i in 40:
 			if not Founding.done(site.site):
-				Founding.deliver(site.site, 999, 999, 9999, true)
-		var done_site: Dictionary = site.site
+				Founding.deliver(site.site, 999, 9999, true)
 		site.erase("site")
 		var nb := Towns.book(int(site.town))
-		Founding.found(nb, 0, done_site)
+		Founding.found(nb, 0)
 		Boatyard.found(game.field.boat_book(int(site.town)), "")
 		game.field._save_services()
 		game.field.services_changed()
