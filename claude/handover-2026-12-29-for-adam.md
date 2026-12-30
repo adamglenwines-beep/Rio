@@ -506,7 +506,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **SMOOTH1, step 2:** two mends of eleven causes are done. At 10x in a large town the stop after a building is still there about half the time. The rest, longest first, is at the end of `docs/reports/smooth.md`; the stop right after the load is the first.
 - **LIGHT2, the first switch-on (v1.597):** not timed on your PC. One stop, just when the light is given out, is left; its cause was not found. The variant on `claude/parked-light2-threads` is untouched.
 - **CT2:** Riomaggiore's first valley is full with 15 houses and 27 families in the scripted town, and had no room for the osteria; nobody has played a long game on either land; not timed on his card.
-- **START1:** on Calm and Hard the scripted game is played to the end, but coin lies about for longer than on Normal; the days stand in the handoff. The three feel alike until FAIR1. Behind the first screen the island is dark, because the game begins at 6 in the morning.
+- **START1:** the scripted game now passes on all three cards, and on Calm and Hard the coin rule would have been kept as well: over 300 coin on 6 days (Calm) and 5 (Hard), 12 allowed for Normal; before the newer jobs it was 13 and 38. The three feel alike until FAIR1. Behind the first screen the island is dark, because the game begins at 6 in the morning.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
