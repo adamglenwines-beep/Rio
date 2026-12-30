@@ -13,6 +13,8 @@ uniform sampler2D stone_tex : source_color, repeat_enable, filter_linear_mipmap_
 uniform vec3 stone_tint = vec3(1.0);
 uniform vec3 under_col = vec3(0.6, 0.5, 0.38);
 uniform vec3 grime = vec3(0.5, 0.46, 0.38);
+uniform float bump_k = 1.0;        // BRUSH1: the model's own strength of bumps and roughness, for a building that gets nothing but the brush marks
+uniform float rough_k = 1.0;
 uniform float eave = 3.6;          // height of the side walls' top
 uniform float rise = 0.0;          // how much higher the gable's top gets for each metre in from its corner
 uniform float half_w = 3.0;
@@ -32,8 +34,9 @@ void vertex() {
 
 void fragment() {
 	vec3 col = texture(col_tex, UV).rgb * albedo.rgb;
-	ROUGHNESS = texture(rgh_tex, UV).g;
+	ROUGHNESS = texture(rgh_tex, UV).g * rough_k;
 	NORMAL_MAP = texture(nrm_tex, UV).rgb;
+	NORMAL_MAP_DEPTH = bump_k;
 	vec3 an = abs(ln);
 	vec2 uv = vec2(an.x > an.z ? lp.z : lp.x, lp.y) + vec2(place + (an.x > an.z ? 5.3 : 0.0) + (ln.x + ln.z > 0.0 ? 2.1 : 0.0), 0.0);
 	vec2 dx = dFdx(uv);

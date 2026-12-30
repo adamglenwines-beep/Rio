@@ -45,6 +45,7 @@ func run(m) -> void:
 			for i in int(c[8]):
 				QA.look(m, Vector3(float(c[1]), float(c[6]), float(c[2])), float(c[3]), float(c[4]), lerpf(float(c[5]), float(c[7]), float(i) / (int(c[8]) - 1)))
 				await QA.snap(m, "%s/%s-%s-%02d.png" % [QA.arg("out"), c[0], way, i], 8 if i == 0 else 2)
+				print("BRUSH %s %s %d" % [c[0], way, i])
 	print("PICS ALLDONE")
 	m.get_tree().quit()
 

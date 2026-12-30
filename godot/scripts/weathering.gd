@@ -4,6 +4,7 @@ extends RefCounted
 ## plaster. The switch works through a shader setting shared by every wall (wall_broken), so nothing is built again for it.
 
 static var _mats := {}
+static var _both: Shader                                       # the same, seen from both sides (the dockhouse)
 
 
 ## The weathered copy of a building's plaster, or the plain material where this building or surface has none.
@@ -27,6 +28,14 @@ static func material(id: String, slot: String, m: StandardMaterial3D) -> Materia
 	for k in ["stone_tint", "under_col", "grime"]:
 		w.set_shader_parameter(k, Vector3(P[k][0], P[k][1], P[k][2]))
 	var B: Dictionary = P.buildings[id]
+	if bool(B.get("only_brush", false)):                       # BRUSH1: no stains, no fallen plaster: the model's own paint as it was, and brush marks
+		w.set_shader_parameter("bump_k", m.normal_scale)
+		w.set_shader_parameter("rough_k", m.roughness)
+		if m.cull_mode == BaseMaterial3D.CULL_DISABLED:
+			if _both == null:
+				_both = Shader.new()
+				_both.code = w.shader.code.replace("shader_type spatial;", "shader_type spatial;\nrender_mode cull_disabled;")
+			w.shader = _both
 	for k in ["eave", "rise", "half_w", "stain", "foot_k", "faint", "gone"]:
 		w.set_shader_parameter(k, float(B.get(k, P.usual[k])))
 	Brush.paint(w, hash(id), float(Brush.settings().placed.wear))      # BRUSH1
