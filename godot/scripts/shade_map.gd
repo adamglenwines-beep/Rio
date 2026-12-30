@@ -16,6 +16,7 @@ extends Node
 ## has, so each of those gets a twin with the few things ours use, and the renderer is told to draw with the twin; the nodes and meshes still hold the first one.
 ## The fill and bounce lights shine on the sea only while the map is on (their light_cull_mask); on everything else the copies say what the two would give (outside the box, at dusk, while the map fades).
 
+const TOP := 1 << 15                       # the roofs' far pictures: a thin part (SunReach.THIN), but the small view has to see them
 const HID := 1 << 16                       # seen by every camera but the small one from above
 const LIT := 1 << 17                       # still lit by fill and bounce (the sea), and the layer the lights themselves are on, so that the small view has none
 
@@ -255,7 +256,7 @@ func _end() -> void:
 	for l in _laid:
 		var n = (l[0] as WeakRef).get_ref()
 		if n != null and n.layers == l[2]:
-			n.layers = l[1]
+			_set_layers(n, l[1])
 	_laid = []
 	_todo = []
 	_fresh = []
@@ -349,6 +350,8 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 				continue
 			if (w in cfg.not_seen or m is BaseMaterial3D and m.backlight_enabled) and n.layers == 1:     # (sun comes through: the crown of a tree; as a solid block it made the ground under it black)
 				_lay(n, HID)
+			if n.layers == SunReach.THIN and w == "roof_tiles":
+				_lay(n, SunReach.THIN | TOP)
 			made = _give(m) or made
 			if m.next_pass != null:
 				made = _give(m.next_pass) or made
@@ -374,7 +377,25 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 func _lay(n: VisualInstance3D, to: int) -> void:
 	if n.layers != to:
 		_laid.append([weakref(n), n.layers, to])
-		n.layers = to
+		_set_layers(n, to)
+
+
+## With other layers Godot forgets whether a thing with a near and a far picture was seen; and just between the two it then shows neither (IslandTrees, K7: a tree without its crown).
+## So there is no "between" until four pictures have been painted. (On the card only: the node's own numbers stay, others read them.)
+static func _set_layers(n: VisualInstance3D, to: int) -> void:
+	n.layers = to
+	var g := n as GeometryInstance3D
+	if g == null or g.visibility_range_begin_margin + g.visibility_range_end_margin <= 0.0 or g.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED or not g.is_inside_tree():
+		return
+	RenderingServer.instance_geometry_set_visibility_range(g.get_instance(), g.visibility_range_begin, g.visibility_range_end, 0.0, 0.0, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+	var t := g.get_tree()
+	var left := 4
+	while left > 0:
+		await t.process_frame
+		if not is_instance_valid(g) or not g.is_inside_tree():
+			return
+		left -= 0 if g.get_viewport().disable_3d else 1
+	RenderingServer.instance_geometry_set_visibility_range(g.get_instance(), g.visibility_range_begin, g.visibility_range_end, g.visibility_range_begin_margin, g.visibility_range_end_margin, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 
 
 ## Its shader gets its copy, or it gets its twin. true = something was made.

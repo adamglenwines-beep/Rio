@@ -69,6 +69,17 @@ func run(m_) -> void:
 	for i in 4: await tree.process_frame
 	ok(ShadeMap.corners_left() == 0.0 and not m.env.ssao_enabled, "no dark corners then")
 	ok(m.fill.light_cull_mask == ShadeMap.LIT and m.valley_sea.layers & ShadeMap.LIT, "fill and bounce shine on the sea only")
+	# every house is in it, with its roof (town270: they lay in a layer, and at a distance, that the small view did not see)
+	var H: PackedFloat32Array = RenderingServer.get_rendering_device().texture_get_data(map._t.high, 0).to_float32_array()
+	var no := []
+	var all := 0
+	for h in m.field.plots.houses:
+		var p: Vector2 = h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5
+		var c := Vector2i(((p - map._hm_at) / float(map.cfg.look.dot)).floor())
+		if not Rect2i(Vector2i.ZERO, map._hm).has_point(c): continue
+		all += 1
+		if H[c.y * map._hm.x + c.x] < PlotField.height(p.x, p.y) + 2.5: no.append(p.snapped(Vector2.ONE))
+	ok(all > 5 and no.size() <= all * 0.1, "%d of %d houses are in the map; not (building works?): %s" % [all - no.size(), all, no])
 	# built
 	var spot := w + Vector2(12, 0)
 	var was := _high(spot)

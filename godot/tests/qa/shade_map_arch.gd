@@ -12,6 +12,8 @@ func shot(tag: String, what: String) -> void:
 		var way := rad_to_deg(atan2(A.way.x, A.way.y))
 		var looks := [["side", Vector3(A.c.x, float(A.ys), A.c.y), way + 55.0, -20.0, 14.0], ["eye", Vector3(A.c.x, float(A.ys) + 0.1, A.c.y), way + 14.0, -4.0, 5.6], ["in", Vector3(A.c.x, float(A.ys) - 0.4, A.c.y), way + 30.0, 8.0, 3.0]]
 		var map = m.get_node("ShadeMap")
+		f.stairs().pick(false)                                      # (no ribbon, no names)
+		for l3 in m.find_children("*", "Label3D", true, false): l3.visible = false
 		m.get_viewport().msaa_3d = Viewport.MSAA_4X
 		ProjectSettings.set_setting("rendering/anti_aliasing/quality/msaa_3d", Viewport.MSAA_4X)
 		for w in ["old", "new"]:
