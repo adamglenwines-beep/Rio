@@ -2121,6 +2121,29 @@ After a load the picture stood still about four seconds into play: two seconds o
 
 - **On Adam's PC (test 080, late town, High, 1x):** the longest stop after the load fell from 2.47 to 0.48 seconds; the boats' share of it from 2.0 to 0.04. After the first minute neither version stood still for over 140 ms in seven minutes; the usual picture was 40.1 ms before and 41.0 after, one run each.
 
+## v1.577 · Gulls behind the boats
+- **Gulls follow the fishing boats.** Three to seven fly behind a boat that has fish aboard, more the fuller it is. They come one after the other, go with it to the quay, and when the fish is ashore they break off one by one and fly out over the sea.
+- They fly as gulls do: long glides and a few beats, leaning into the turn. Now and then one hangs in the wind beside the mast, and now and then one drops to the water and is up again.
+- Only the three boats nearest to what you look at have them. A boat that comes home with nothing has none. A man who lands fish on the beach has two.
+- **A few sit about the harbour:** on the rail posts of docks and piers, on the outer edge of breakwalls, and on two or three ridges near the fish stall. They look round, take a turn in the air now and then, and fly up when somebody comes too close or a boat passes. If their house is changed, they are up and look for another place.
+- None at night: the first are there soon after six in the morning, the last leave around six in the evening.
+- They fly round sails, masts, houses and hills. In a pause they stand still with the water.
+- **One old fault went with it:** gulls cried when bread, lemons or wine came ashore too. Now they cry only for fish, so where you hear them over a landing, there are gulls to see.
+- All gulls are one drawing and their wings are moved on the graphics card. From high above there are none and nothing is worked out.
+- Numbers: `data/gulls.json` (how many, how large, how fast, where they sit; "on": false takes them all away). `--nogulls` starts the game without them.
+- Checks: `tests/gulls_test.gd`; in a saved town `tests/qa/gulls.gd` with `--check`, `--cost` or `--gullpics=<folder>`; the bird alone `tests/qa/gulls_bench.gd`.
+
+## v1.578 · The map of light, to try
+- **A map of light, to try: Test tools, Look, "Map of light".** It is off when the game opens; the light you know stays as it was.
+- With it on, shade knows where it is. For every metre round the town the game works out how much sky can be seen from there, and how much sunlight comes back from the ground and the walls.
+- Look for it in a lane at noon: the shaded wall across from a sunlit one gets warm light from it. Lanes the sun does not reach are a little darker than before, open shade a little lighter.
+- The grey seams round windows, corner stones and arches are gone, because the "dark corners" are not drawn meanwhile. The price: close by, there is less shade under a balcony or a cornice.
+- It comes with a slow fade, after a short wait. When something is built, only the part round it is worked out again; when the sun has moved, the sunlight part.
+- By day only: evening, night, lamps and the sea are as before.
+- It should be faster at High too, but that is still to be timed on your PC.
+- It is not kept: the next time the game opens it is off again.
+- For us: `scripts/shade_map.gd`, numbers in `data/shade_map.json`, rules in `tests/shade_map_test.gd`; `tests/qa/shade_map.gd` takes the pictures, `shade_map_ways.gd` goes through building, another town, a load and a new game, `shade_map_time.gd` measures.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
