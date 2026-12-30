@@ -1,0 +1,473 @@
+class_name GoatHerd
+extends RefCounted
+## GOAT1 (30 Dec 2026): what the goats of one pen do. Rules only, no drawing: where each one stands, which way it looks, how it moves. They graze, walk about, climb on a rock, lie down at
+## noon and spend the night in the shed. Never saved: a herd is worked out from its pen and the hour whenever somebody looks at it (settle). Numbers: data/goats.json `day`, `go`.
+##
+## The pen: `poly` (its plot), `floor` (the small level floor with the shed on it: {"poly", "y"}), `shed` (the shed's outline), `solid` (what else stands there), `rocks` ([{"at", "r", "top"}]),
+## `gate` ([its middle, the way out]). Everywhere else the ground is as the hill has it. Between the hill and the floor a goat hops, at the place where the two are nearest to each other.
+
+var poly: PackedVector2Array
+var floor_: Dictionary
+var shed: PackedVector2Array
+var solid: Array = []
+var rocks: Array = []
+var gate: Array = []
+var land: Callable                          # the ground's height at a spot
+var goats: Array = []                       # {"at": Vector2, "y", "yaw", "slope": Vector2 (how much it rises a metre, to x and z), "does", "left": seconds, "way": [Vector3], "w": metres gone on it, "hops": ..., "phase", "walk", "head", "lie", "coat", "size", "cell", "speed"}
+var hop := []                               # [the spot on the hill, the spot on the floor]
+var beds: Array = []                        # the places in the shed, the ones at the back first
+var _rng := RandomNumberGenerator.new()
+var _t: Vector2                             # along the shed, and out of its door
+var _o: Vector2
+var _box: Rect2
+
+
+static func cfg() -> Dictionary:
+	Goats.ready()
+	return Goats.cfg
+
+
+func _init(pen: Dictionary, n: int, of_seed: int, height: Callable) -> void:
+	poly = pen.poly
+	floor_ = pen.floor
+	shed = pen.shed
+	solid = pen.get("solid", [])
+	rocks = pen.get("rocks", [])
+	gate = pen.gate
+	land = height
+	_rng.seed = of_seed
+	_box = Quay.box_of(poly)
+	# (the shed's outline begins at its front left corner, seen from the one who looks at its door from inside: own_plot.gd _rect)
+	_t = (shed[1] - shed[0]).normalized()
+	_o = (shed[0] - shed[3]).normalized()
+	_find_hop()
+	_find_beds()
+	var L: Array = cfg().look.often
+	for i in n:
+		var coat := 0
+		var u := _rng.randf()
+		for k in L.size():
+			u -= float(L[k])
+			if u <= 0.0:
+				coat = k
+				break
+		var S: Array = cfg().look.size
+		goats.append({"at": _box.get_center(), "y": 0.0, "yaw": 0.0, "slope": Vector2.ZERO, "does": "stand", "left": 0.0, "way": [], "w": 0.0, "phase": _rng.randf(), "walk": 0.0, "head": 0.0, "lie": 0.0,
+			"coat": coat, "size": _rng.randf_range(float(S[0]), float(S[1])), "cell": i, "early": _rng.randf(), "speed": _rng.randf_range(0.85, 1.15)})
+
+
+# ------------------------------------------------------------------ the ground
+
+func on_floor(p: Vector2) -> bool:
+	return Geometry2D.is_point_in_polygon(p, floor_.poly)
+
+
+func height(p: Vector2) -> float:
+	return float(floor_.y) if on_floor(p) else float(land.call(p))
+
+
+## May a goat stand here? (with its whole body: `by` metres from the wall and all that stands there)
+func open_at(p: Vector2, by := -1.0) -> bool:
+	var G: Dictionary = cfg().go
+	var r := float(G.room) if by < 0.0 else by
+	if not Geometry2D.is_point_in_polygon(p, poly) or PiazzaShape.edge_dist(poly, p) > -r:
+		return false
+	if PiazzaShape.edge_dist(shed, p) < r * 0.9 or solid.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < r * 0.75):
+		return false
+	if rocks.any(func(R): return (R.at as Vector2).distance_to(p) < float(R.r) + r * 0.6):
+		return false
+	if absf(PiazzaShape.edge_dist(floor_.poly, p)) < r * 0.8:          # (not half on the floor)
+		return false
+	return true
+
+
+## Is the straight way between two spots clear, on one and the same ground?
+func clear(a: Vector2, b: Vector2) -> bool:
+	if on_floor(a) != on_floor(b):
+		return false
+	var n := maxi(1, ceili(a.distance_to(b) / 0.4))
+	var was := height(a)
+	for i in range(1, n + 1):
+		var p := a.lerp(b, float(i) / n)
+		if not open_at(p, float(cfg().go.pass)):
+			return false
+		var y := height(p)
+		if absf(y - was) > a.distance_to(b) / n * float(cfg().go.steepest):
+			return false
+		was = y
+	return true
+
+
+## Where one gets from the hill on to the floor before the shed: the two spots, a hop apart, that are nearest in height.
+func _find_hop() -> void:
+	hop = []
+	var best := INF
+	var F: PackedVector2Array = floor_.poly
+	for i in F.size():
+		var a := F[i]
+		var b := F[(i + 1) % F.size()]
+		var o := (b - a).orthogonal().normalized()
+		if Geometry2D.is_point_in_polygon((a + b) * 0.5 + o * 0.05, F):
+			o = -o
+		var n := maxi(2, ceili(a.distance_to(b) / 0.3))
+		for j in range(1, n):
+			var p := a.lerp(b, float(j) / n)
+			var out := p + o * 0.75
+			var inn := p - o * 0.55
+			if not open_at(out, 0.42) or not open_at(inn, 0.40) or not on_floor(inn):
+				continue
+			var d := absf(float(land.call(out)) - float(floor_.y))
+			if d < best:
+				best = d
+				hop = [out, inn]
+
+
+## Three side by side and four deep, looking along the shed: the ones at the back first.
+func _find_beds() -> void:
+	beds = []
+	var B: Dictionary = cfg().beds
+	var mid := (shed[0] + shed[2]) * 0.5
+	for r in int(B.rows):
+		for c in int(B.across):
+			beds.append(mid + _t * (c - (int(B.across) - 1) * 0.5) * float(B.long) - _o * (float(B.back) - (r + 0.5) * float(B.deep)))
+
+
+# ------------------------------------------------------------------ the day
+
+## What the herd does at this hour: "graze", "noon" or "night". early (0 to 1): each goat has its own moment.
+static func time_of(hour: float, early: float) -> String:
+	var D: Dictionary = cfg().day
+	var h := hour + (0.5 - early) * float(D.spread)
+	if h < float(D.up) or h >= float(D.shed):
+		return "night"
+	return "noon" if h >= float(D.lie[0]) and h < float(D.lie[1]) else "graze"
+
+
+## All of them where they are at this hour, at once: when somebody comes to look, and when the time has jumped.
+func settle(hour: float) -> void:
+	for i in goats.size():
+		var g: Dictionary = goats[i]
+		g.way = []
+		g.w = 0.0
+		g.walk = 0.0
+		g.head = 0.0
+		g.lie = 0.0
+		g.erase("next")
+		g.does = "stand"
+		if time_of(hour, float(g.early)) == "night" and i < beds.size():
+			_bed(g, i)
+		else:
+			var p = _spot(g, _rng.randf() < 0.3)
+			_put(g, p if p != null else gate_in())
+			g.yaw = _along(g.at)
+			if time_of(hour, float(g.early)) == "noon" and _rng.randf() < float(cfg().day.lying):
+				g.does = "lie"
+				g.lie = 1.0
+			elif _rng.randf() < 0.6:
+				g.does = "graze"
+				g.head = 1.0
+		g.left = _rng.randf_range(0.5, 6.0)
+
+
+func _bed(g: Dictionary, i: int) -> void:
+	g.at = beds[i]
+	g.y = float(floor_.y)
+	g.slope = Vector2.ZERO
+	g.yaw = atan2(_t.x, _t.y) + (PI if (i * 7 + 3) % 5 < 2 else 0.0)
+	g.does = "night"
+	g["in"] = true
+	g.lie = 1.0 if i % 3 != 1 else 0.0
+
+
+func gate_in() -> Vector2:
+	return (gate[0] as Vector2) - (gate[1] as Vector2) * 1.2
+
+
+func _put(g: Dictionary, p: Vector2) -> void:
+	g.at = p
+	g.y = height(p)
+	g.slope = _slope(p)
+	g.erase("in")
+	g.erase("on")
+
+
+## How the ground rises at a spot (to x and to z), no more than a goat's legs make up for.
+func _slope(p: Vector2) -> Vector2:
+	if on_floor(p):
+		return Vector2.ZERO
+	var s := Vector2(float(land.call(p + Vector2(0.3, 0))) - float(land.call(p - Vector2(0.3, 0))), float(land.call(p + Vector2(0, 0.3))) - float(land.call(p - Vector2(0, 0.3)))) / 0.6
+	return s.limit_length(float(cfg().go.lean))
+
+
+## Looking along the hill rather than up or down it: so a goat stands on steep ground.
+func _along(p: Vector2) -> float:
+	var s := _slope(p)
+	if s.length() < 0.12:
+		return _rng.randf() * TAU
+	var d := s.orthogonal().normalized() * (1.0 if _rng.randf() < 0.5 else -1.0)
+	return atan2(d.x, d.y) + _rng.randf_range(-0.45, 0.45)
+
+
+## A free spot to go to: near by, or anywhere in the pen; null = none was found.
+func _spot(g: Dictionary, near: bool):
+	for k in 24:
+		var p := _box.position + Vector2(_rng.randf(), _rng.randf()) * _box.size
+		if near and k < 12:
+			p = (g.at as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.8, 3.0)
+		if on_floor(p) and _rng.randf() < 0.8 or not open_at(p):
+			continue
+		if goats.any(func(o): return not is_same(o, g) and (o.get("to", o.at) as Vector2).distance_to(p) < float(cfg().go.apart)):
+			continue
+		return p
+	return null
+
+
+# ------------------------------------------------------------------ on the way
+
+## Walk to a spot: a list of straight pieces, round what is in the way, with a hop on to the floor or off it. false = there is no way.
+func _go(g: Dictionary, to: Vector2, then: String) -> bool:
+	var W := _way(g.at, to) if not g.has("on") else _off(g, to)
+	if W.is_empty():
+		return false
+	g.way = W
+	g.w = 0.0
+	g["to"] = to
+	g["next"] = then
+	g.does = "go"
+	return true
+
+
+## [[from, to, "" or "hop", the heights along it], ...]
+func _way(a: Vector2, b: Vector2) -> Array:
+	if on_floor(a) != on_floor(b):
+		if hop.is_empty():
+			return []
+		var h := hop if on_floor(b) else [hop[1], hop[0]]
+		var one := _way(a, h[0]) if a.distance_to(h[0]) > 0.05 else [[]]
+		var two := _way(h[1], b) if b.distance_to(h[1]) > 0.05 else [[]]
+		if one.is_empty() or two.is_empty():
+			return []
+		return (one + [_piece(h[0], h[1], "hop")] + two).filter(func(e): return not e.is_empty())
+	if clear(a, b):
+		return [_piece(a, b, "")]
+	var best := INF
+	var via := Vector2.INF
+	var mid := (a + b) * 0.5
+	var far := maxf(a.distance_to(b) * 0.8, 3.0)
+	for k in 26:                                                  # round one corner
+		var p := mid + Vector2.from_angle(k * 2.4) * far * sqrt((k + 1) / 26.0) * 1.3
+		var l := a.distance_to(p) + p.distance_to(b)
+		if l < best and open_at(p, float(cfg().go.pass)) and clear(a, p) and clear(p, b):
+			best = l
+			via = p
+	return [] if via == Vector2.INF else [_piece(a, via, ""), _piece(via, b, "")]
+
+
+func _piece(a: Vector2, b: Vector2, how: String) -> Array:
+	var hs := PackedFloat32Array()
+	var n := 1 if how == "hop" else maxi(1, ceili(a.distance_to(b) / 0.5))
+	for i in n + 1:
+		hs.append(height(a.lerp(b, float(i) / n)))
+	return [a, b, how, hs]
+
+
+## Up on a rock, and down from it again.
+func _climb(g: Dictionary) -> bool:
+	if rocks.is_empty():
+		return false
+	var R: Dictionary = rocks[_rng.randi() % rocks.size()]
+	if goats.any(func(o): return not is_same(o, g) and (o.get("on", {}) == R or o.get("to", Vector2.INF) == R.at)):
+		return false
+	for k in 10:
+		var foot := (R.at as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * (float(R.r) + float(cfg().go.room) * 0.75)
+		if not open_at(foot, float(cfg().go.pass)) or absf(height(foot) - float(R.top)) > float(cfg().go.jump):
+			continue
+		var W := _way(g.at, foot)
+		if W.is_empty():
+			continue
+		var up := _piece(foot, R.at, "hop")
+		up[3][1] = float(R.top)
+		g.way = W + [up]
+		g.w = 0.0
+		g["to"] = R.at
+		g["next"] = "rock"
+		g["_rock"] = R
+		g.does = "go"
+		return true
+	return false
+
+
+func _off(g: Dictionary, to: Vector2) -> Array:
+	var R: Dictionary = g.on
+	for k in 12:
+		var foot := (R.at as Vector2) + ((to - (R.at as Vector2)).normalized()).rotated((k + 1) / 2 * 0.5 * (1 if k % 2 == 0 else -1)) * (float(R.r) + float(cfg().go.room) * 0.75)
+		if not open_at(foot, float(cfg().go.pass)) or absf(height(foot) - float(R.top)) > float(cfg().go.jump):
+			continue
+		var W := _way(foot, to) if foot.distance_to(to) > 0.1 else [[]]
+		if W.is_empty():
+			continue
+		var down := _piece(R.at, foot, "hop")
+		down[3][0] = float(R.top)
+		return ([down] + W).filter(func(e): return not e.is_empty())
+	return []
+
+
+## Into the shed: before its place, then straight in; and out again the same way.
+func _home(g: Dictionary, i: int) -> bool:
+	var F := _front(i)
+	var W := _way(g.at, F) if not g.has("on") else _off(g, F)
+	if W.is_empty():
+		return false
+	g.way = W + [_piece(F, beds[i], "")]
+	g.w = 0.0
+	g["to"] = beds[i]
+	g["next"] = "night"
+	g.does = "go"
+	return true
+
+
+func _front(i: int) -> Vector2:
+	var mid := (shed[0] + shed[1]) * 0.5
+	return mid + _t * ((beds[i] as Vector2) - mid).dot(_t) + _o * float(cfg().beds.front)
+
+
+# ------------------------------------------------------------------ each picture
+
+## dt: seconds, none in a pause. fast: the game's speed; the goats keep up with the day as far as legs can.
+func step(dt: float, hour: float, fast := 1.0) -> void:
+	if dt <= 0.0:
+		return
+	var G: Dictionary = cfg().go
+	var quick := clampf(fast, 1.0, float(G.fastest))
+	for i in goats.size():
+		var g: Dictionary = goats[i]
+		var now := time_of(hour, float(g.early))
+		var ease_ := 1.0 - exp(-dt * quick * 3.0)
+		if g.does == "go":
+			_walk(g, dt * quick * float(G.speed) * float(g.speed) * (1.6 if str(g.next) == "night" else 1.0), dt)
+			g.head = lerpf(g.head, 0.0, ease_)
+			g.lie = lerpf(g.lie, 0.0, ease_)
+			continue
+		g.walk = lerpf(g.walk, 0.0, ease_ * 1.5)
+		g.head = lerpf(g.head, 1.0 if g.does == "graze" else 0.0, ease_ * 0.6)
+		g.lie = lerpf(g.lie, 1.0 if g.does == "lie" or g.does == "night" and i % 3 != 1 else 0.0, ease_ * 0.5)
+		g.left = float(g.left) - dt * quick
+		if g.does == "night":
+			if now != "night":                                       # up, and out
+				var F := _front(i)
+				g.way = [_piece(beds[i], F, "")]
+				g.w = 0.0
+				g["to"] = F
+				g["next"] = "out"
+				g.does = "go"
+			continue
+		if float(g.left) > 0.0 and now != "night":
+			continue
+		_choose(g, i, now)
+
+
+func _choose(g: Dictionary, i: int, now: String) -> void:
+	var D: Dictionary = cfg().day
+	if now == "night" and i < beds.size():
+		if not _home(g, i):
+			_bed(g, i)                                            # (no way was found: it is there, and nobody saw how)
+		return
+	var u := _rng.randf()
+	if now == "noon" and g.does != "lie" and not g.has("on") and u < float(D.lying) and not on_floor(g.at):
+		g.does = "lie"
+		g.left = _rng.randf_range(12.0, 30.0)
+		return
+	if now == "noon" and g.does == "lie" and u < 0.8:
+		g.left = _rng.randf_range(8.0, 20.0)
+		return
+	if g.does != "graze" and not g.has("on") and not on_floor(g.at) and u < 0.62:
+		g.does = "graze"
+		g.left = _rng.randf_range(4.0, 14.0)
+		return
+	if not g.has("on") and u > 1.0 - float(D.climb) and _climb(g):
+		return
+	var p = _spot(g, u < 0.7)
+	if p != null and _go(g, p, "graze" if _rng.randf() < 0.75 else "stand"):
+		return
+	if g.has("on") and u < 0.5:
+		g.left = 2.0
+		return
+	g.does = "stand"
+	g.left = _rng.randf_range(1.0, 5.0)
+
+
+func _walk(g: Dictionary, far: float, dt: float) -> void:
+	var G: Dictionary = cfg().go
+	var P: Array = g.way[0]
+	var l := maxf(0.01, (P[0] as Vector2).distance_to(P[1]))
+	var hops: bool = P[2] == "hop"
+	g.w = float(g.w) + (far if not hops else maxf(far, dt * float(G.hop_speed)))
+	var u := clampf(float(g.w) / l, 0.0, 1.0)
+	var d: Vector2 = ((P[1] as Vector2) - (P[0] as Vector2)) / l
+	var want := atan2(d.x, d.y)
+	g.yaw = float(g.yaw) + angle_difference(float(g.yaw), want) * (1.0 - exp(-dt * 7.0))
+	g.at = (P[0] as Vector2).lerp(P[1], u)
+	var H: PackedFloat32Array = P[3]
+	var s := u * (H.size() - 1)
+	var k := mini(int(s), H.size() - 2)
+	g.y = lerpf(H[k], H[k + 1], s - k)
+	if hops:
+		var rise := H[1] - H[0]
+		g.y = lerpf(H[0], H[1], smoothstep(0.0, 0.8 if rise > 0.0 else 1.0, u)) + sin(u * PI) * (0.14 + maxf(0.0, -rise) * 0.12)
+		g.slope = (g.slope as Vector2).lerp(Vector2.ZERO, minf(1.0, dt * 8.0))
+	else:
+		var up := (H[k + 1] - H[k]) / (l / (H.size() - 1))
+		var flat := d * up
+		var there: Vector2 = Vector2.ZERO if on_floor(g.at) else (g.slope as Vector2) - d * (g.slope as Vector2).dot(d)     # (across its way: as it was, until it stands)
+		g.slope = (g.slope as Vector2).lerp((flat + there * 0.97).limit_length(float(G.lean)), 1.0 - exp(-dt * 6.0))
+	g.walk = move_toward(float(g.walk), 1.0 if not hops else 0.55, dt * 5.0)
+	g.phase = fposmod(float(g.phase) + far / float(G.stride) / float(g.size), 1.0)
+	if u < 1.0:
+		return
+	(g.way as Array).pop_front()
+	g.w = 0.0
+	g.erase("on")
+	g.erase("in")
+	if not (g.way as Array).is_empty():
+		return
+	g.erase("to")
+	match str(g.next):
+		"night":
+			g.does = "night"
+			g["in"] = true
+		"rock":
+			g["on"] = g._rock
+			g.slope = Vector2.ZERO
+			g.does = "stand"
+			g.left = _rng.randf_range(5.0, 16.0)
+		"out":
+			g.does = "stand"
+			g.left = _rng.randf_range(0.0, 1.5)
+		_:
+			g.does = str(g.next)
+			g.slope = _slope(g.at)
+			g.left = _rng.randf_range(4.0, 14.0)
+	g.erase("next")
+
+
+## For the checks: what is wrong with where they are (in a wall, in the shed's wall, outside the pen).
+func faults() -> Array:
+	var out := []
+	for i in goats.size():
+		var g: Dictionary = goats[i]
+		var p: Vector2 = g.at
+		var hw := 0.16
+		if PiazzaShape.edge_dist(poly, p) > -hw or not Geometry2D.is_point_in_polygon(p, poly):
+			out.append([i, "outside", p])
+		if g.does == "night" or g.has("in") or str(g.get("next", "")) in ["night", "out"]:      # in the shed, or on its way in or out by the door
+			if Geometry2D.is_point_in_polygon(p, shed):
+				var mid := (shed[0] + shed[2]) * 0.5
+				var q := Vector2((p - mid).dot(_t), (p - mid).dot(_o))
+				var half := Vector2(shed[0].distance_to(shed[1]), shed[0].distance_to(shed[3])) * 0.5
+				if absf(q.x) > half.x - 0.35 - hw or q.y < -half.y + 0.35 + hw:
+					out.append([i, "shed", p])
+		elif PiazzaShape.edge_dist(shed, p) < hw:
+			out.append([i, "shed", p])
+		if solid.any(func(s): return PiazzaShape.edge_dist(PackedVector2Array(s), p) < 0.05):
+			out.append([i, "thing", p])
+	return out

@@ -169,6 +169,8 @@ static func supplies(trade: String, near := {}) -> int:
 	var T: Dictionary = cfg.trades[trade]
 	if not T.has("feeds"):
 		return 0
+	if T.has("herd") and near.has("herd"):
+		return int(near.herd)                                # GOAT1: as much as its goats give
 	if T.has("feeds_no_dock") and near.has("landing") and not bool(near.landing):
 		return int(T.feeds_no_dock)                          # beached boat, catch carried by hand (B1)
 	if not T.has("full_within"):
@@ -398,6 +400,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	for h in houses:
 		for g2 in fleet_of(str(h.get("function", "home")), int(h.get("level", h.get("home_floors", 1))), int(h.get("home_floors", 1))).get("extra", {}):
 			second_goods[str(g2)] = true
+		second_goods[str(cfg.trades.get(str(h.get("function", "home")), {}).get("good", ""))] = true      # GOAT1: and what a family here makes, where a stall sells it besides its own good (cheese at the bread stall)
 	# the stalls, and the effort from every door to each of them
 	var stalls := []
 	var efforts := []
@@ -486,6 +489,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var press_room := {}                                     # S2: "kind/town" -> families its presses can still serve today
 	var press_have := {}
 	var pan_work: Dictionary = {} if not town.has("pans") else SaltPans.share(houses, town.pans)[0]      # O14: house -> its families with work at the salt pans
+	var herds: Dictionary = {} if not town.has("herds") else Goats.share(houses, town.herds)      # GOAT1: house -> its families that work a goat pen, and the cheese of those pens
 	var rest := _resting(town, houses)                          # O8, O9: house -> families of it that rest today
 	var direct_want := {}                                    # O8, O9: at the makers' doors nobody rests, but no more than is wanted goes to the stalls
 	for g in town.get("rest", {}):
@@ -549,6 +553,17 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				out.why.append({"good": str(T.good), "reason": "no_terrace", "n": fishers, "at": h.at, "id": h.id,
 					"words": "%d %s famil%s idle: %s" % [fishers, job, "y" if fishers == 1 else "ies", str(T.idle) if lack(fn, h.near).is_empty() else lack_words(fn, h.near)]})
 			continue
+		var herd := {}
+		if T.has("herd") and town.has("herds"):                 # GOAT1: one family to a pen
+			herd = herds.get(h.id, {"n": 0, "made": 0})
+			if int(herd.n) < fishers:
+				out.goods[T.good].makers += fishers - int(herd.n)
+				out.idle[fn] = int(out.idle.get(fn, 0)) + fishers - int(herd.n)
+				out.why.append({"good": str(T.good), "reason": "no_pen", "n": fishers - int(herd.n), "at": h.at, "id": h.id,
+					"words": Goats.words("full") % [fishers - int(herd.n), "y" if fishers - int(herd.n) == 1 else "ies", int(T.near_within)]})
+				fishers = int(herd.n)
+				if fishers == 0:
+					continue
 		var rods := 0                                            # N1: families of this house that fish from the shore today
 		if T.has("boats_per_family") and town.has("hulls"):      # S3: each fishing family needs a gozzo of the town's (town.hulls = {kind: boats left for fishing}); no key = boats are free
 			var hk := str(T.get("boat", "gozzo"))
@@ -651,12 +666,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			near_of = near_of.duplicate()
 			near_of["landing"] = true
 		var each := supplies(fn, near_of) if not hp.has("T") else 0
+		if not herd.is_empty():
+			each = ceili(float(herd.made) / float(maxi(1, int(herd.n))))
 		if each > 0:
 			each += int(town.get("yields", {}).get(fn, 0))      # G8: the town's perks
 		var G: Dictionary = out.goods[T.good]
 		var need_of := str(cfg.goods[T.good].need)
 		var perk_more := int(town.get("yields", {}).get(fn, 0))
-		if each < int(T.feeds) + perk_more and not hp.has("T") and fishers > 0:   # P1: working, but making less than it could
+		if each < int(T.feeds) + perk_more and not hp.has("T") and not T.has("herd") and fishers > 0:   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
 			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
 			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
@@ -679,6 +696,8 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		# share is caught and eaten besides. Without it (or with the flag --noquietown) the family's share
 		# comes out of `each`, as before.
 		var left_over := int(hp.total) if hp.has("total") else fishers * each   # F2: a second catch comes as a whole (5 tuna a leudo), not so much a family
+		if not herd.is_empty():
+			left_over = int(herd.made) + fishers * perk_more
 		if rest_n + rest_pots > 0:                            # O8, O9: who rests makes one, for its own table
 			rest_pots = mini(rest_pots, fishers)
 			left_over = (fishers - rest_pots) * each + rest_n + rest_pots
