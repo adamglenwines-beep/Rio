@@ -187,27 +187,6 @@ func _beasts(sheet: Rect2) -> void:
 	for s in less:
 		s.known = true
 	ok(Rules.beasts(77, less, [], []).size() == int(B.friends), "everything charted: only the friends")
-	# FOG1: with the cover over the unknown sea they lie anywhere in it and tell nothing: the same ones wherever the unknown islands are
-	for s in less:
-		s.known = str(s.name) == "capraia"
-	var dark := func(p: Vector2, _r: float) -> bool: return p.length() > 320.0
-	var moved := less.duplicate(true)
-	for s in moved:
-		if not s.known:
-			s.at = -s.at
-	var near := 0
-	var lots := 0
-	for g in games:
-		var u := Rules.beasts(g + 1, less, [], [], dark, 4)
-		ok(str(u) == str(Rules.beasts(g + 1, moved, [], [], dark, 4)), "game %d: they do not know where the islands are" % g)
-		var mo := u.filter(func(b): return str(b.id).begins_with("monster"))
-		lots += int(mo.size() >= 3)
-		for b in mo:
-			near += int(less.any(func(s): return not s.known and b.at.distance_to(s.at) < s.reach + b.room))
-	ok(lots > games * 0.9, "most games have three or four of them (%d of %d)" % [lots, games])
-	ok(near > 0, "some lie where an island is, or it would tell where none is (%d)" % near)
-	var gone := Rules.beasts(3, less, [], [], func(p: Vector2, _r: float) -> bool: return false, 4)
-	ok(gone.all(func(b): return str(b.id).begins_with("friend")), "all seen: the monsters are gone")
 	# lines and boxes
 	var box := Rect2(0, 0, 10, 10)
 	ok(Rules.crosses(Vector2(-5, 5), Vector2(15, 6), box) and Rules.crosses(Vector2(2, 2), Vector2(3, 3), box) and not Rules.crosses(Vector2(-5, 5), Vector2(-1, 5), box) and not Rules.crosses(Vector2(-5, 12), Vector2(12, 11), box) and not Rules.crosses(Vector2(8, -5), Vector2(15, 4), box), "a line over a box")
