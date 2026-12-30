@@ -1745,88 +1745,97 @@ godot/scripts/decor_bar.gd:64 static func _space(ui: GameUI) -> void
 ```
 
 ## godot/scripts/decor_tool.gd
-31.0 KB, 887 lines. DECO1 (30 Dec 2026): the Decorations tab of the Build menu: where a decoration may go, putting it there, turning it, taking it away, Ctrl+Z, and what becomes of it when the house, the lane
+34.1 KB, 973 lines. DECO1 (30 Dec 2026): the Decorations tab of the Build menu: where a decoration may go, putting it there, turning it, taking it away, Ctrl+Z, and what becomes of it when the house, the lane
 ```
 godot/scripts/decor_tool.gd:25 func _init(field: PlotField) -> void
 godot/scripts/decor_tool.gd:32 func on() -> bool
 godot/scripts/decor_tool.gd:37 func picked(t: String) -> void
-godot/scripts/decor_tool.gd:49 func pick(k: String) -> void
-godot/scripts/decor_tool.gd:57 func bin_now() -> void
-godot/scripts/decor_tool.gd:63 func _again() -> void
-godot/scripts/decor_tool.gd:69 func ui_key() -> String
-godot/scripts/decor_tool.gd:73 func hint() -> String
-godot/scripts/decor_tool.gd:82 func around(p: Vector2) -> Dictionary
-godot/scripts/decor_tool.gd:161 func stand_why(p: Vector2, K: Dictionary, but := {}, hard := false) -> String
-godot/scripts/decor_tool.gd:203 static func feet_of(m: Dictionary) -> Array
-godot/scripts/decor_tool.gd:212 func free_near(p: Vector2, K: Dictionary, far: float, but := {}, hard := false) -> Vector2
-godot/scripts/decor_tool.gd:227 func _facing(p: Vector2) -> float
-godot/scripts/decor_tool.gd:245 static func _shapes(node: Node3D) -> Array
-godot/scripts/decor_tool.gd:260 func hit(from: Vector3, dir: Vector3, far := 700.0, only: Array = [], narrowed := false) -> Dictionary
-godot/scripts/decor_tool.gd:290 func _bits(nodes: Array, at := Vector3.INF, r := 0.0) -> Array
-godot/scripts/decor_tool.gd:302 func _candidates(from: Vector3, dir: Vector3, far: float) -> Array
-godot/scripts/decor_tool.gd:318 func flat(p: Vector3, o: Vector2, half: Array, bits := []) -> bool
-godot/scripts/decor_tool.gd:334 func inside(at: Vector3) -> bool
-godot/scripts/decor_tool.gd:345 func _wall_meant(near: float) -> Dictionary
-godot/scripts/decor_tool.gd:360 func _front(p: Vector2, near: float, of: Node3D = null) -> Dictionary
-godot/scripts/decor_tool.gd:384 func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Array, apart := 0.0, but := {}) -> Dictionary
-godot/scripts/decor_tool.gd:432 func make() -> Dictionary
-godot/scripts/decor_tool.gd:470 func end_here() -> Dictionary
-godot/scripts/decor_tool.gd:504 static func _pole() -> Dictionary
-godot/scripts/decor_tool.gd:508 func _to_post(m: Dictionary) -> Dictionary
-godot/scripts/decor_tool.gd:513 func line_fit(m: Dictionary) -> String
-godot/scripts/decor_tool.gd:543 func _hangs(m: Dictionary) -> String
-godot/scripts/decor_tool.gd:569 func preview() -> void
-godot/scripts/decor_tool.gd:591 func click() -> void
-godot/scripts/decor_tool.gd:617 func put(m: Dictionary) -> Dictionary
-godot/scripts/decor_tool.gd:626 func remove(m: Dictionary) -> void
-godot/scripts/decor_tool.gd:636 func take_back() -> bool
-godot/scripts/decor_tool.gd:654 func turned(by: int) -> bool
-godot/scripts/decor_tool.gd:667 func closes() -> bool
-godot/scripts/decor_tool.gd:677 func delete_click() -> bool
-godot/scripts/decor_tool.gd:685 static func _where(m: Dictionary) -> Vector2
-godot/scripts/decor_tool.gd:690 func under() -> Dictionary
-godot/scripts/decor_tool.gd:721 func _say(t: String) -> void
-godot/scripts/decor_tool.gd:735 func after() -> void
-godot/scripts/decor_tool.gd:772 static func _mark(s: Dictionary) -> Array
-godot/scripts/decor_tool.gd:776 static func _box(m: Dictionary) -> Rect2
-godot/scripts/decor_tool.gd:781 func look_again(ms := 0.0) -> void
-godot/scripts/decor_tool.gd:806 func stays(m: Dictionary) -> bool
-godot/scripts/decor_tool.gd:831 func _stand_again(m: Dictionary, what: String, K: Dictionary) -> bool
-godot/scripts/decor_tool.gd:842 func _hang_again(e: Dictionary, half: Array, high: float, least: float, seek: Array, but := {}) -> bool
-godot/scripts/decor_tool.gd:863 func _waits(e: Dictionary) -> bool
-godot/scripts/decor_tool.gd:872 func forget() -> void
+godot/scripts/decor_tool.gd:52 func pick(k: String) -> void
+godot/scripts/decor_tool.gd:60 func bin_now() -> void
+godot/scripts/decor_tool.gd:66 func _again() -> void
+godot/scripts/decor_tool.gd:72 func ui_key() -> String
+godot/scripts/decor_tool.gd:76 func hint() -> String
+godot/scripts/decor_tool.gd:85 func around(p: Vector2) -> Dictionary
+godot/scripts/decor_tool.gd:126 func _all_there() -> void
+godot/scripts/decor_tool.gd:193 func stand_why(p: Vector2, K: Dictionary, but := {}, hard := false) -> String
+godot/scripts/decor_tool.gd:235 func _sure_not(p: Vector2, K: Dictionary, but: Dictionary, hard: bool) -> bool
+godot/scripts/decor_tool.gd:279 static func feet_of(m: Dictionary) -> Array
+godot/scripts/decor_tool.gd:288 func free_near(p: Vector2, K: Dictionary, far: float, but := {}, hard := false) -> Vector2
+godot/scripts/decor_tool.gd:310 func _facing(p: Vector2) -> float
+godot/scripts/decor_tool.gd:328 static func _shapes(node: Node3D) -> Array
+godot/scripts/decor_tool.gd:343 func hit(from: Vector3, dir: Vector3, far := 700.0, only: Array = [], narrowed := false) -> Dictionary
+godot/scripts/decor_tool.gd:373 func _bits(nodes: Array, at := Vector3.INF, r := 0.0) -> Array
+godot/scripts/decor_tool.gd:385 func _candidates(from: Vector3, dir: Vector3, far: float) -> Array
+godot/scripts/decor_tool.gd:401 func flat(p: Vector3, o: Vector2, half: Array, bits := []) -> bool
+godot/scripts/decor_tool.gd:417 func inside(at: Vector3) -> bool
+godot/scripts/decor_tool.gd:428 func _wall_meant(near: float) -> Dictionary
+godot/scripts/decor_tool.gd:443 func _front(p: Vector2, near: float, of: Node3D = null) -> Dictionary
+godot/scripts/decor_tool.gd:467 func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Array, apart := 0.0, but := {}) -> Dictionary
+godot/scripts/decor_tool.gd:515 func make() -> Dictionary
+godot/scripts/decor_tool.gd:553 func end_here() -> Dictionary
+godot/scripts/decor_tool.gd:587 static func _pole() -> Dictionary
+godot/scripts/decor_tool.gd:591 func _to_post(m: Dictionary) -> Dictionary
+godot/scripts/decor_tool.gd:596 func line_fit(m: Dictionary) -> String
+godot/scripts/decor_tool.gd:626 func _hangs(m: Dictionary) -> String
+godot/scripts/decor_tool.gd:652 func preview() -> void
+godot/scripts/decor_tool.gd:674 func click() -> void
+godot/scripts/decor_tool.gd:700 func put(m: Dictionary) -> Dictionary
+godot/scripts/decor_tool.gd:709 func remove(m: Dictionary) -> void
+godot/scripts/decor_tool.gd:719 func take_back() -> bool
+godot/scripts/decor_tool.gd:737 func turned(by: int) -> bool
+godot/scripts/decor_tool.gd:750 func closes() -> bool
+godot/scripts/decor_tool.gd:760 func delete_click() -> bool
+godot/scripts/decor_tool.gd:768 static func _where(m: Dictionary) -> Vector2
+godot/scripts/decor_tool.gd:773 func under() -> Dictionary
+godot/scripts/decor_tool.gd:804 func _say(t: String) -> void
+godot/scripts/decor_tool.gd:818 func after() -> void
+godot/scripts/decor_tool.gd:856 static func _mark(s: Dictionary) -> Array
+godot/scripts/decor_tool.gd:860 static func _box(m: Dictionary) -> Rect2
+godot/scripts/decor_tool.gd:865 func look_again(ms := 0.0) -> void
+godot/scripts/decor_tool.gd:890 func stays(m: Dictionary) -> bool
+godot/scripts/decor_tool.gd:915 func _stand_again(m: Dictionary, what: String, K: Dictionary) -> bool
+godot/scripts/decor_tool.gd:926 func _hang_again(e: Dictionary, half: Array, high: float, least: float, seek: Array, but := {}) -> bool
+godot/scripts/decor_tool.gd:947 func _waits(e: Dictionary) -> bool
+godot/scripts/decor_tool.gd:956 func forget() -> void
 ```
 
 ## godot/scripts/decor_view.gd
-27.3 KB, 732 lines. DECO1 (30 Dec 2026): the decorations as they are seen (scripts/decor.gd says which there are, scripts/decor_tool.gd where they may go). Drawing only.
+26.9 KB, 729 lines. DECO1 (30 Dec 2026): the decorations as they are seen (scripts/decor.gd says which there are, scripts/decor_tool.gd where they may go). Drawing only.
 ```
-godot/scripts/decor_view.gd:24 func _init(field: PlotField) -> void
-godot/scripts/decor_view.gd:38 static func mat(which: String) -> Material
-godot/scripts/decor_view.gd:76 static func parts(k: String, mats := {}) -> Array
-godot/scripts/decor_view.gd:126 static func glass() -> StandardMaterial3D
-godot/scripts/decor_view.gd:139 static func _arm(mi: MeshInstance3D) -> ArrayMesh
-godot/scripts/decor_view.gd:183 static func _block(st: SurfaceTool, at: Vector3, size: Vector3, c: Color) -> void
-godot/scripts/decor_view.gd:200 static func _turned(st: SurfaceTool, rows: Array, n: int, cols: Array, lean := 0.0) -> void
-godot/scripts/decor_view.gd:217 static func small(which: String) -> Mesh
-godot/scripts/decor_view.gd:299 func place(m: Dictionary) -> Transform3D
-godot/scripts/decor_view.gd:311 func slope(p: Vector2) -> float
-godot/scripts/decor_view.gd:316 func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: Array) -> void
-godot/scripts/decor_view.gd:371 func tie(e: Dictionary, other: Dictionary) -> Vector3
-godot/scripts/decor_view.gd:379 static func _chance(of: Variant) -> float
-godot/scripts/decor_view.gd:387 func _one(m: Dictionary) -> Array
-godot/scripts/decor_view.gd:394 func again(m: Dictionary) -> void
-godot/scripts/decor_view.gd:400 func draw(afresh := false) -> void
-godot/scripts/decor_view.gd:444 func _many(key: String, list: Array, under: Node3D = self) -> Array
-godot/scripts/decor_view.gd:507 static func rope_mesh(ropes: Array) -> ArrayMesh
-godot/scripts/decor_view.gd:545 static func _pool_key(q: Array) -> String
-godot/scripts/decor_view.gd:550 func _pool(q: Array) -> PackedVector3Array
-godot/scripts/decor_view.gd:564 func _draw_pools() -> void
-godot/scripts/decor_view.gd:609 func _now() -> float
-godot/scripts/decor_view.gd:613 func _process(delta: float) -> void
-godot/scripts/decor_view.gd:636 func _real_lights(lit: float) -> void
-godot/scripts/decor_view.gd:690 func show_ghost(m: Dictionary, ok: bool) -> void
-godot/scripts/decor_view.gd:713 static func red() -> Material
-godot/scripts/decor_view.gd:723 func forget() -> void
+godot/scripts/decor_view.gd:22 func _init(field: PlotField) -> void
+godot/scripts/decor_view.gd:31 static func mat(which: String) -> Material
+godot/scripts/decor_view.gd:82 static func burn(how: float) -> void
+godot/scripts/decor_view.gd:89 static func dyes() -> PackedVector3Array
+godot/scripts/decor_view.gd:103 static func dye_of(kind: String) -> int
+godot/scripts/decor_view.gd:114 static func own(which: String) -> Mesh
+godot/scripts/decor_view.gd:126 static func parts(k: String) -> Array
+godot/scripts/decor_view.gd:155 static func _block(st: SurfaceTool, at: Vector3, size: Vector3, c: Color) -> void
+godot/scripts/decor_view.gd:172 static func small(which: String) -> Mesh
+godot/scripts/decor_view.gd:208 func get_ready() -> void
+godot/scripts/decor_view.gd:214 func _fetch_one() -> void
+godot/scripts/decor_view.gd:232 func place(m: Dictionary) -> Transform3D
+godot/scripts/decor_view.gd:244 func slope(p: Vector2) -> float
+godot/scripts/decor_view.gd:249 func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: Array) -> void
+godot/scripts/decor_view.gd:313 static func rope_colour(K: Dictionary) -> Color
+godot/scripts/decor_view.gd:321 func tie(e: Dictionary, other: Dictionary) -> Vector3
+godot/scripts/decor_view.gd:329 static func _chance(of: Variant) -> float
+godot/scripts/decor_view.gd:338 func _one(m: Dictionary) -> Array
+godot/scripts/decor_view.gd:356 func again(m: Dictionary) -> void
+godot/scripts/decor_view.gd:362 func draw(afresh := false) -> void
+godot/scripts/decor_view.gd:407 static func _into(G: Dictionary, what: String, mid: Vector3, q: Variant) -> void
+godot/scripts/decor_view.gd:415 func _one_mesh(what: String, list: Array) -> Array
+godot/scripts/decor_view.gd:428 func _many(key: String, list: Array, under: Node3D = self) -> Array
+godot/scripts/decor_view.gd:493 static func rope_mesh(ropes: Array) -> ArrayMesh
+godot/scripts/decor_view.gd:515 static func _tube(A: Array, pts: PackedVector3Array, w: float, n: int, c: Color) -> void
+godot/scripts/decor_view.gd:542 static func _pool_key(q: Array) -> String
+godot/scripts/decor_view.gd:547 func _pool(q: Array) -> PackedVector3Array
+godot/scripts/decor_view.gd:561 func _pool_mesh(list: Array) -> ArrayMesh
+godot/scripts/decor_view.gd:601 func _now() -> float
+godot/scripts/decor_view.gd:605 func _process(delta: float) -> void
+godot/scripts/decor_view.gd:628 func _real_lights(lit: float) -> void
+godot/scripts/decor_view.gd:682 func show_ghost(m: Dictionary, ok: bool) -> void
+godot/scripts/decor_view.gd:705 static func red() -> Material
+godot/scripts/decor_view.gd:715 func forget() -> void
 ```
 
 ## godot/scripts/deliver_view.gd
