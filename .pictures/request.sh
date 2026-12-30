@@ -1,5 +1,6 @@
 AT='/home/user/wt/twotowns'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-twotowns'
-LIMIT=1500
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play7/riomaggiore.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play7/riomaggiore.log' '--land=riomaggiore' '--freshsay' '--pdsave=riomaggiore')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/twotowns4-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/twotowns4-redraw-out.log'
