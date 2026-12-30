@@ -6,9 +6,11 @@
   "goats": [3, 12],
   "goats_a_crate": 4.0,
   "families": 1,
-  "stand_in": 1.5
+  "stand_in": 1.5,
+  "grazed": 0.2,
+  "eaten": 0.2
  },
- "about_pen": "m2_a_goat = one goat for so many m2 of the plot, at least and at most `goats`. goats_a_crate = so many goats give a crate of cheese a sunrise (rounded; a small pen gives one). families = so many cheesemaker families work one pen. stand_in = the cheesemaker stands so far inside the gate.",
+ "about_pen": "m2_a_goat = one goat for so many m2 of the plot, at least and at most `goats`. goats_a_crate = so many goats give a crate of cheese a sunrise (rounded; a small pen gives one). families = so many cheesemaker families work one pen. stand_in = the cheesemaker stands so far inside the gate. For the looks: grazed = how trodden its ground is (0 to 1: the grass is short); eaten = no wild plant in it has a larger radius than this (metres).",
  "day": {"up": 6.6, "lie": [11.8, 14.6], "shed": 17.4, "spread": 0.8, "lying": 0.8, "climb": 0.16, "feet": 0.6},
  "about_day": "Hours. up = they come out of the shed; lie = between these most of them lie down (lying = how many do); shed = they go in for the night (the sun is down at 18.2, and the night passes quickly). spread = the first and the last goat are so many hours apart. climb = how often one goes to a rock when it chooses what to do next; feet = and how often it only puts its front feet on it.",
  "go": {"speed": 0.62, "stride": 0.62, "fastest": 4.0, "hop_speed": 1.5, "room": 0.75, "pass": 0.34, "apart": 1.1, "jump": 1.5, "steepest": 1.7, "lean": 0.95, "net": 2.4},

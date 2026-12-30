@@ -147,10 +147,10 @@
     "front": "+Z in Godot",
     "size_m": {
      "w": 5.58,
-     "d": 3.66,
+     "d": 3.67,
      "h": 2.54,
      "min_y": -0.01,
-     "max_y": 2.53,
+     "max_y": 2.52,
      "aabb_godot": {
       "min": [
        -2.77,
@@ -159,18 +159,18 @@
       ],
       "max": [
        2.81,
-       2.53,
+       2.52,
        1.83
       ]
      }
     },
-    "tris": 37624,
-    "file_kb": 2968,
+    "tris": 17000,
+    "file_kb": 1410,
     "materials": [
      "BldRubble",
      "BldFieldstone",
-     "BldFieldstoneGrey",
      "BldStone",
+     "BldFieldstoneGrey",
      "BldDark",
      "BldTimberDark",
      "BldSlate",

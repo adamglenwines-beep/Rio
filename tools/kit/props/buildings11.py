@@ -27,8 +27,9 @@ MANIFEST = os.path.join(C.GODOT, "data", "kit_buildings11.json")
 
 
 def honey_wall(p, rng, m, L, h0, h1, T, back=True):
-    """A wall of rough honey-coloured stones along x from 0 to L, its face at y = 0 looking to -y, T thick, h0 high at x = 0 and h1 at x = L: a core, and stones laid in rows on both faces."""
-    p.add("BldRubble", [(0, .06, 0), (L, .06, 0), (L, T - .06, 0), (0, T - .06, 0), (0, .06, h0), (L, .06, h1), (L, T - .06, h1), (0, T - .06, h0)],
+    """A wall of rough honey-coloured stones along x from 0 to L, its face at y = 0 looking to -y, T thick, h0 high at x = 0 and h1 at x = L: a core, and stones laid in rows on its face (back: on the other one too; without it the core, a wall of rubble, is seen from there)."""
+    inner = T - .06 if back else T
+    p.add("BldRubble", [(0, .06, 0), (L, .06, 0), (L, inner, 0), (0, inner, 0), (0, .06, h0), (L, .06, h1), (L, inner, h1), (0, inner, h0)],
           [(0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7), (4, 5, 6, 7)], m=m)
     top_at = lambda x: h0 + (h1 - h0) * x / L
     z = 0.0
@@ -44,8 +45,13 @@ def honey_wall(p, rng, m, L, h0, h1, T, back=True):
                 continue
             for y, turn in ((.06, 0), (T - .06, 180)) if back else ((.06, 0),):
                 slot = rng.choices(("BldFieldstone", "BldStone", "BldFieldstoneGrey"), (62, 26, 12))[0]
+                had = len(p.bm.faces)
                 B.rock(p, slot, (x1 - x0 - .014, .17 * rng.uniform(.8, 1.1), hh - .014), rng, m=m @ M(((x0 + x1) / 2, y, z), (rng.uniform(-2, 2), rng.uniform(-3, 3), turn + rng.uniform(-3, 3))), jitter=.018,
                        bevel=.045, tone=.16)
+                p.bm.faces.ensure_lookup_table()                 # (what looks into the wall is never seen)
+                into = (m.to_3x3() @ Vector((0, 1 if turn == 0 else -1, 0))).normalized()
+                hid = [q for q in p.bm.faces[had:] if (q.normal_update() or q.normal).dot(into) > .35]
+                bmesh.ops.delete(p.bm, geom=hid, context="FACES")
         z += h
 
 
@@ -56,11 +62,11 @@ def goat_shed(parent, rng):
     x0, x1, y0, y1 = -W / 2, W / 2, -D / 2, D / 2
     k = (HR - HB) / (D / 2)
     under = .10                                                  # (so far under the slates the walls end)
-    honey_wall(p, rng, M((x1, y1, 0), (0, 0, 180)), W, HB - under, HB - under, T)
+    honey_wall(p, rng, M((x1, y1, 0), (0, 0, 180)), W, HB - under, HB - under, T, back=False)
     for x, turn in ((x0, -90), (x1, 90)):                        # the two gables, each in two halves
         a, b = (y1, y0) if turn < 0 else (y0, y1)
-        honey_wall(p, rng, M((x, a, 0), (0, 0, turn)), D / 2, HB - under, HR - under, T)
-        honey_wall(p, rng, M((x, 0, 0), (0, 0, turn)), D / 2, HR - under, HB - under, T)
+        honey_wall(p, rng, M((x, a, 0), (0, 0, turn)), D / 2, HB - under, HR - under, T, back=False)
+        honey_wall(p, rng, M((x, 0, 0), (0, 0, turn)), D / 2, HR - under, HB - under, T, back=False)
         s = -1 if turn < 0 else 1                                # a small opening for air, high in it
         p.box("BldDark", (x + s * .03 - .06, -.13, 1.28), (x + s * .03 + .06, .13, 1.62))
         for lo, hi in (((-.24, 1.62), (.24, 1.74)), ((-.22, 1.20), (.22, 1.28))):
@@ -110,6 +116,10 @@ def goat_shed(parent, rng):
             f = [(3, 2, 1, 0), (4, 5, 6, 7), (2, 3, 7, 6), (1, 2, 6, 5), (3, 0, 4, 7)]
             p.add("BldSlate", v, f if d > 0 else [t[::-1] for t in f])
     p.tone = None
+    slate = p._mi("BldSlate")                                    # darker than the church's: slate of the hill, weathered
+    for q in p.bm.faces:
+        if q.material_index == slate:
+            q[p._tone] = (1 + q[p._tone]) * .62 - 1               # (kept as what is over 1)
     # inside: a bed of hay, a rack at the back
     p.tone = .75
     p.box("BldHay", (x0 + T, y0 + .40, 0), (x1 - T, y1 - T, .03))

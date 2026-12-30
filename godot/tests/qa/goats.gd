@@ -72,7 +72,7 @@ func run(m_) -> void:
 		await stands(s, "built")
 		if not QA.has("looks"):
 			await hours(s)
-	if out != "" and QA.arg("save") != "":
+	if (out != "" or QA.has("land")) and QA.arg("save") != "":
 		SaveGame.save(f, QA.arg("save"))
 	if not built.is_empty() and out == "" and not QA.has("land"):
 		await cheese(built)

@@ -152,6 +152,7 @@ func give_way() -> bool:
 			outlines.append(s.own_stand.poly)
 		if s.has("pools"):                                     # O14
 			outlines.append_array(SaltPans.shapes_of(s))
+	outlines.append_array(Goats.list.map(func(s): return s.own_plot.poly))      # GOAT1
 	for m in field.gaps().Fills.all():                        # N14, N15, FS1
 		outlines.append_array(m.floors.map(func(F): return F.poly))
 	for r in field.ramps().on_ground():                       # R2: a ramp from a piazza down to the ground
@@ -289,6 +290,8 @@ func _paint_wear() -> void:
 			_stamp_poly(q, 0.9, 1.0, 1.0)
 		if not (s.get("land", []) as Array).is_empty():         # G5: under the slope up to a breakwall
 			_stamp_poly(s.land, 0.8, 1.0, 1.0)
+	for s in Goats.list:                                      # GOAT1: goats keep the grass of their pen short
+		_stamp_poly(Array(s.own_plot.poly), 0.4, float(Goats.cfg.pen.grazed), float(Goats.cfg.pen.grazed))
 	for m in field.gaps().Fills.all():                       # N14, N15: filled gaps; FS1: the ground round placed buildings
 		for F in m.floors:
 			_stamp_poly(Array(F.poly), float(field.gaps().Fills.cfg.ground.worn), 1.0, 1.0)
@@ -834,6 +837,7 @@ func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array:
 	var walls := Terraces.some
 	var placed := PackedVector2Array(field.services.map(func(sv): return sv.at))
 	var clear := float(HillGrass.cfg.stones.clear_m)
+	var pens := Goats.list.map(func(s): return [_box(s.own_plot.poly), PackedVector2Array(s.own_plot.poly)])      # GOAT1: goats leave no bush, and none stands in one
 	for list in [_cands[isle][3 if real else 1]]:
 		for cnd in list:
 			if pace.over() and await pace.gone("plants", me):
@@ -842,6 +846,8 @@ func _plant_isle(isle: int, me: int, only := Rect2(), own_pace = null) -> Array:
 			if some and (not about.has_point(p) or not _piece_of(cnd[12] if cnd.size() > 10 else [floori(p.x / CHUNK), floori(p.y / CHUNK), cnd[2]]).intersects(only)):
 				continue
 			if cnd[2] == "stone" and not hill_new:
+				continue
+			if not pens.is_empty() and (cnd[11] if cnd.size() > 10 else cnd[3] * 0.5) > float(Goats.cfg.pen.eaten) and pens.any(func(P): return (P[0] as Rect2).has_point(p) and Geometry2D.is_point_in_polygon(p, P[1])):
 				continue
 			if cnd.size() > 10:                                   # X3
 				_real_one(cnd, groups)
