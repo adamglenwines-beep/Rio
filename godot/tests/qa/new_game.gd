@@ -11,6 +11,7 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
+		"unknown_sea cfg", "unknown_sea w", "unknown_sea h", "unknown_sea _reach", "unknown_sea _rings", "unknown_sea version", "unknown_sea before", "sea_chart _veil", "sea_chart _veil_for", "SeaFog: _version", "SeaFog: _look", "SeaFog: _then",    # (FOG1: the numbers, how far the coasts lie, which never change; a number that goes up when something of the map is opened, and the pictures and timers that follow it)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
