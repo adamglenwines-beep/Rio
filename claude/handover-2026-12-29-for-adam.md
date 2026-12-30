@@ -433,7 +433,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **COT2:** the old played test `--cisterntest` fails in v1.573 and v1.574 alike: it looks for old words on the house card. The cistern itself works.
 - **AHOY1:** nobody has listened to the bell (it was chosen by measuring); the list of warnings can cover the button while it is open.
 - **BOAT1:** in a save without kept courses, trading boats on one course can overlap near their berth for the first seconds.
-- **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each: test 081 shows whether that is noise.
+- **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each. **Big town (081):** longest stop after the load 1.71 -> 0.53 s, the next ones 0.36 -> 0.21 s, but 19 short stops of 0.14 to 0.2 s in the first minute (16 before); usual picture 45.8 -> 46.1 ms, so no sign of a real loss. The short ones are SMOOTH1.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
