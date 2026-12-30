@@ -189,7 +189,11 @@ func _beasts(sheet: Rect2) -> void:
 	ok(Rules.beasts(77, less, [], []).size() == int(B.friends), "everything charted: only the friends")
 	# FOG1: with the cover over the unknown sea they lie anywhere in it and tell nothing: the same ones wherever the unknown islands are
 	for s in less:
+<<<<<<< HEAD
 		s.known = str(s.name) == str(Island.isles[0].name)
+=======
+		s.known = str(s.name) == "capraia"
+>>>>>>> origin/godot-v1
 	var dark := func(p: Vector2, _r: float) -> bool: return p.length() > 320.0
 	var moved := less.duplicate(true)
 	for s in moved:
