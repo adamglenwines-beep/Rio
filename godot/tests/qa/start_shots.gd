@@ -57,7 +57,7 @@ func _SITE() -> void:
 	m.get_viewport().disable_3d = true
 	var why := "no spring"
 	for sp in f.springs():
-		if Towns.wells(f.services).all(func(w): return (w.at as Vector2).distance_to(sp) > 150.0):
+		if Towns.wells(f.services).all(func(w): return (f.services[int(w)].at as Vector2).distance_to(sp) > 150.0):
 			why = f.place_service("fountain", sp)
 			if why == "" and not f.town_sites().is_empty():
 				break
