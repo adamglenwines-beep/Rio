@@ -141,6 +141,7 @@ Do not change or commit anything while it says Detached HEAD: it would be lost. 
 - **The game hangs.** Wait a minute. Then press **F8** in Godot, or **Ctrl+Shift+Esc**, click the game, **End task**. Start again and load the Autosave: you lose one day of the town at most.
 - **It broke after an update.** Go back one version (part 3).
 - **It is slow.** **Menu**, **Graphics**, **Medium** or **Low**.
+- **It is not smooth.** **Menu**, **Graphics**, **Counter**, **On**. In the corner stands, for example, `24 a second · slowest 5%: 18`. The second number is the one you feel. It is good when it is at least four fifths of the first. When you close the game, the newest file in `freeze_logs` (part 6) ends with a line `SUM`: how smooth that evening was, and what made it stop. Give that file to whoever helps you.
 
 ## 5. Starting a new Claude, or another helper
 
