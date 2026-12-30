@@ -48,7 +48,7 @@ Vernazza is the only one of the three where boats can lie and a piazza fits by t
 `godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game on", "Vernazza" (or start flag `--land=vernazza`). The game closes and opens again, because very much is
 worked out from the ground once. Capraia lies elsewhere then and is not in the sea; Giannutri, Palmaria and Gorgona are where they always are. A saved town knows its land: loading it from the other one opens the game again there.
 
-Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 46 days, 26 houses, 52 families, dock, trading ship, a boat to Palmaria.
+Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 38 days, 29 houses, 55 families, dock, trading ship, a boat to Palmaria.
 From land to land and back through the Menu and the saves: `godot/tests/qa/lands_menu.gd`. Pictures: `godot/tests/qa/vernazza_look.gd`.
 The bare ground costs more to draw than Capraia's (there is 2.2 times as much of it): about 10% a frame from the usual height, 20% with the whole land in view (`godot/tests/qa/land_cost.gd`, software renderer).
 
@@ -69,6 +69,6 @@ other one might have space for 2 or 3". Small towns, where the ground is the lim
 | changed | the edge of the rock at the cove: a small shore 11 m wide and a way up to the street (`harbour.slips`) | the same, 8 m wide |
 | gozzi on the shore | 3 (2 beside a dock) | 2 (1 beside a dock) |
 | room to build | 21,300 m², 745 families by `island_size.py` (Capraia 19,500 and 705, Vernazza 26,600 and 927) | 25,800 m², 688 families; two thirds of it steep |
-| played (`fresh_start.sh <log> --land=<name>`) | 43 days: 27 houses, 51 families, dock, trading ship, a boat to Palmaria | 46 days: 15 houses, 27 families, the same; its first valley is full then |
+| played (`fresh_start.sh <log> --land=<name>`) | 37 days: 29 houses, 55 families, dock, trading ship, a boat to Palmaria | 37 days: 15 houses, 27 families, the same; its first valley is full then |
 
 Which got which: Manarola's real cove is the wider one. Riomaggiore's is a cleft, and shrunk to 70% as well.
