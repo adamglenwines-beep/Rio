@@ -25,7 +25,7 @@
 "life": {
  "about": "FEAST2 (30 Dec 2026): what they do while they stand there (scripts/feast_life.gd; the postures: tools/kit/people/new/evening.py). Setting a light: they go at most ahead_m to the water at step_ms metres a second, not nearer than keep_m, bend down in bend_s, stay down hold_s. child_first = a child sets the family's light even when a grown-up stands so many metres nearer. points = how often such a child points at it afterwards. Sitting: at most sit_most in one town, sit_child / sit_adult = how often one who could sits down, sit_quay = one who stands right at a quay's edge; sit_edge = metres from the quay's edge at which a grown figure stands before it sits; sit_s = seconds for it. clasp = the part of the grown-ups who stand with their hands together before them. Talking: whoever stands within near_m of somebody turns to them for `talk` seconds, about every talk_every.",
  "keep_m": 0.32, "ahead_m": 2.2, "step_ms": 0.8, "bend_s": 1.7, "hold_s": 0.9, "child_first": 1.6, "points": 0.6,
- "sit_most": 9, "sit_child": 0.6, "sit_adult": 0.22, "sit_quay": 0.8, "sit_edge": 0.44, "sit_s": 2.6, "clasp": 0.45,
+ "sit_most": 9, "sit_child": 0.6, "sit_adult": 0.22, "sit_quay": 0.8, "sit_edge": 0.44, "sit_s": 3.4, "clasp": 0.45,
  "near_m": 1.7, "talk": [3.0, 6.5], "talk_every": 17.0
 },
 "pass": {
