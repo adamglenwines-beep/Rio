@@ -265,7 +265,10 @@ A **Manor Lords-style hybrid**:
   cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
   where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
 - **Bare ground between houses is filled by the player** (N14, N15, Adam, 28 Dec 2026): a small pocket with pots and a bench, fishing gear or a lemon tree; a larger gap with a cobbled court, a lemon garden or a
-  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks: nothing grows or is sold there. What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
+  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks, except the vegetable plots (next point). What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
+- **Vegetable gardens feed people** (VEG1, 30 Dec 2026): every vegetable plot in a gap and the garden of the cottage with its cistern. The cottage's family tends its own; a plot in a gap is tended by the nearest home,
+  beside its own trade, one garden to a home; with nobody near there is no harvest. A crate a sunrise for every 60 m², two at most, half in winter. The family eats first, the rest is sold at the lemon stall.
+  Fish stays the backbone: with every gap filled vegetables were 4 to 7% of the food eaten (measured in two large towns); they should never be more than about a third. Numbers: `gardens.json`.
 - **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
   stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
@@ -550,12 +553,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
-- **The tuna run (30 Dec 2026, TUNA1).** In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings 7, 10, 10 and
-  7 tuna a day, because off Liguria nearly all tuna come from April to June (a published count at the net of Camogli:
-  `docs/research/README.md`, 4). It is a gift, never a loss: in every other week it is 5 as before, and nothing else depends on the
-  season because of it. A small tuna stands beside the season in the top bar, and the town's book tells it once a year.
-  `fleet.run` in `data/trades.json`, rules in `scripts/tuna_run.gd`.
-  First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
   for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.

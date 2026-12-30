@@ -83,8 +83,7 @@ static func can(trade: String, shore: float, near := {}) -> String:
 ## "leudo_sail": leudos crewed, "gozzo_crews": gozzos it wants from the town, "extra": {good: units a day
 ## beyond the trade's own good, from the crewed leudos}, "extra_crew": the families who eat of the extra
 ## themselves (the whole house: none of them buys it back)}. {} for a trade with no table, or the table off.
-## TUNA1: run = {good: what one tartana brings of it while it runs (TunaRun)}: never less than the everyday number.
-static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Dictionary:
+static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
 	ready()
 	if fleet_off or not cfg.trades.has(trade) or not (cfg.trades[trade] is Dictionary):
 		return {}
@@ -100,7 +99,7 @@ static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Di
 	var extra := {}
 	for g in F.catch.get("tartana", {}):
 		if g != str(cfg.trades[trade].good) and sail_l > 0:
-			extra[g] = sail_l * maxi(int(F.catch.tartana[g]), int(run.get(g, 0)))
+			extra[g] = sail_l * int(F.catch.tartana[g])
 	return {"boats": boats, "leudo_sail": sail_l, "gozzo_crews": gz, "extra": extra, "extra_crew": fam if not extra.is_empty() else 0}
 
 
@@ -399,6 +398,9 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	for h in houses:
 		for g2 in fleet_of(str(h.get("function", "home")), int(h.get("level", h.get("home_floors", 1))), int(h.get("home_floors", 1))).get("extra", {}):
 			second_goods[str(g2)] = true
+	var gardens: Dictionary = town.get("gardens", {})          # VEG1: house id -> crates of vegetables its garden gives this sunrise (Gardens.for_town)
+	if town.has("gardens") or [town.get("brought", {}), town.get("kept_in", {})].any(func(D): return int(D.get(Gardens.good(), 0)) > 0) or town.get("brought_store", {}).values().any(func(D): return D.has(Gardens.good())):
+		second_goods[Gardens.good()] = true
 	# the stalls, and the effort from every door to each of them
 	var stalls := []
 	var efforts := []
@@ -496,25 +498,25 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
 		passes.append({"h": h0})
-		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)), town.get("run", {}))
-		if not (fl.get("extra", {}) as Dictionary).is_empty():   # TUNA1
-			(out.get_or_add("tartanas_out", {}) as Dictionary)[h0.id] = int(fl.leudo_sail)
-			for g2 in town.get("run", {}):
-				out["run"] = town.run
-				out.why.append({"good": str(g2), "reason": "tuna_run", "n": int(fl.extra_crew), "at": h0.at, "id": h0.id, "soft": true, "words": str(town.run_words)})
+		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)))
 		for g2 in fl.get("extra", {}):
 			var T0: Dictionary = cfg.trades[str(h0.function)]
 			passes.append({"h": h0, "n": int(fl.extra_crew), "f0": int(h0.get("home_floors", 1)) - int(fl.extra_crew), "total": int(fl.extra[g2]),
 				"T": {"job": T0.job, "good": str(g2), "feeds": int(fl.extra[g2]), "own": T0.own, "own_quiet": bool(T0.get("own_quiet", false)), "carry_reach": T0.carry_reach}})
+		if int(gardens.get(h0.id, 0)) > 0:                       # VEG1: its first family's garden, beside its trade
+			passes.append({"h": h0, "n": 1, "f0": 0, "total": int(gardens[h0.id]), "garden": true,
+				"T": {"job": Gardens.words("job"), "good": Gardens.good(), "feeds": int(gardens[h0.id]), "own": Gardens.words("own"), "carry_reach": float(cfg.trades.lemon_grower.carry_reach)}})
 	for hp in passes:
 		var h: Dictionary = hp.h
-		var fn := str(h.get("function", "home"))
-		if not cfg.trades.has(fn):
+		var garden: bool = hp.has("garden")                      # VEG1
+		var fn := "" if garden else str(h.get("function", "home"))
+		if not cfg.trades.has(fn) and not garden:
 			continue
-		var T: Dictionary = hp.get("T", cfg.trades[fn])
+		var T: Dictionary = hp.T if hp.has("T") else cfg.trades[fn]
 		var fishers := int(hp.get("n", h.get("home_floors", 1)))
 		var fleet := {} if hp.has("T") else fleet_of(fn, int(h.get("level", fishers)), fishers)
-		out.jobs[h.id] = str(T.job)
+		if not garden:
+			out.jobs[h.id] = str(T.job)
 		var job := str(T.job).to_lower().trim_suffix(" (placeholder)")
 		var made_good := str(T.get("good", T.get("makes", "")))
 		if fishers <= 0:
@@ -577,7 +579,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			fishers = can_sail
 			if fishers == 0 and rods == 0:
 				continue
-		var rest_n := 0 if direct and Furniture.lasts(str(T.good)) == 0 else mini(int(rest.get(h.id, 0)), fishers)   # O8, O9: they rest: no press, nothing used up, made only for their own table
+		var rest_n := 0 if garden or direct and Furniture.lasts(str(T.good)) == 0 else mini(int(rest.get(h.id, 0)), fishers)   # O8, O9: they rest: no press, nothing used up, made only for their own table
 		if rest_n > 0 and (T.has("press") and bool(cfg.get("press_on", true)) and PressYard.count(houses, str(T.press.kind), int(h.get("town", -1))) == 0
 				or T.has("uses") and Limits.usable(town.get("reserves", {}), str(T.uses.good), int(stock_left.get(T.uses.good, 0))) + int(at_door.get(h.id, {}).get(T.uses.good, 0)) < int(T.uses.each) and not at_door.get(h.id, {}).has("done")):
 			rest_n = 0                                           # (no press, or nothing to work with: that is why they stand idle, not that there is enough)
@@ -706,7 +708,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f + f0]):
 				out.supplied[need_of]["%s/%d" % [h.id, f + f0]] = str(T.own)
 		var spare := left_over - fishers * (1 - quiet)
-		if direct and spare > 0:                             # A2: the neighbours in reach of this door take theirs first
+		if direct and spare > 0 and not garden:              # A2 (VEG1: a garden sells at the stall only): the neighbours in reach of this door take theirs first
 			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
 			var dreach := float(Households.cfg.needs[need_of].reach)
 			var deff := {}
@@ -740,7 +742,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
 					"from": str(cfg.direct.get("from", "a %s's door")) % job})
 				spare -= put
-		if direct and direct_want.has(T.good) and spare > 0:     # O8, O9
+		if direct and direct_want.has(T.good) and spare > 0 and not garden:     # O8, O9
 			var asked := mini(spare, int(direct_want[T.good]))
 			direct_want[T.good] = int(direct_want[T.good]) - asked
 			if asked < spare:
@@ -761,11 +763,18 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				sd = store_eff[k][h.id]
 				store = k
 		var live := bool(town.get("live", {}).has(str(T.good)))   # L2: a live good is carried by its own loads, not out of the day's sum
-		if store >= 0:
+		if garden and store < 0 and to < 0:                        # VEG1: nobody could fetch it: only what the family eats is picked
+			G.caught -= spare
+			out.makers[-1].made -= spare
+			if spare > 0:
+				out.why.append({"good": str(T.good), "reason": "out_of_reach", "n": 1, "at": h.at, "id": h.id, "soft": true, "words": Gardens.words("no_out")})
+			if live:
+				out.trips.append({"id": h.id, "good": str(T.good), "n": 0, "home": true})
+		elif store >= 0:
 			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
 			stores[store].carriers += 1
 			G.carried += spare
-			if spare > 0 or (live and rest_n > 0):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
+			if spare > 0 or (live and (rest_n > 0 or garden)):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
 		elif to < 0 and live and GoodsLive.has(GoodsLive.key_of(str(T.good))):   # O11: nobody can fetch it by land: it lies at the maker's door (until there is enough) for a boat or the trading ship
 			G.no_stall += spare
@@ -789,7 +798,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
 			G.carried += spare
-			if spare > 0 or (live and rest_n > 0):
+			if spare > 0 or (live and (rest_n > 0 or garden)):
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "stall": int(stalls[to].service)})
 	# 2b. each store passes what it holds to the stalls it supplies, shared evenly (A2)
 	for st in stores:
@@ -1002,6 +1011,10 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if which[good] == [""]:
 				words = ("The market does not sell %s: %d held for the boats" % [gname, over]) if int(caps[good]) == 0 else "The market sells at most %d %s a day: %d held for the boats" % [int(caps[good]), gname, over]
 			out.why.append({"good": str(good), "reason": "capped", "n": over, "soft": true, "id": "market", "at": where_by[good], "words": words})
+	var gardens_sold := {}                                     # VEG1: a stall with vegetables on it has something to sell; and no vegetables today is no trouble (a small garden gives a crate every second sunrise)
+	for st in stalls:
+		if str(st.good) == Gardens.good() and int(st.stock) > 0:
+			gardens_sold[int(st.service)] = true
 	for st in stalls:
 		var back := mini(int(st.get("from_stock", 0)), st.stock - st.sold)   # S4: a kept good goes back into the stock unsold
 		if int(st.get("from_stock", 0)) > 0:
@@ -1016,7 +1029,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if not st.staffed:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has no seller: no plain home within reach of it%s" % [sname, (" (%s for %d families unsold)" % [str(cfg.goods[st.good].get("name", st.good)), int(st.stock)]) if int(st.stock) > 0 else ""]})
-		elif int(st.stock) == 0 and not (direct and int(out.goods[st.good].get("door", 0)) > 0):   # A2: not an alarm while the makers' doors are selling it
+		elif int(st.stock) == 0 and not (str(st.good) == Gardens.good() or gardens_sold.has(int(st.service))) and not (direct and int(out.goods[st.good].get("door", 0)) > 0):   # A2: not an alarm while the makers' doors are selling it
 			out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has nothing to sell: nobody carries %s to it" % [sname, str(cfg.goods[st.good].get("name", st.good))]})
 	# K3: what each store has left of each good: what it holds with no stall to pass it to, and

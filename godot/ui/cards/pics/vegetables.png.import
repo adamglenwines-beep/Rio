@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://blnhh1i5kokgf"
-path="res://.godot/imported/shrine_1.png-2c54d1798a856c035d6af311f3dab6df.ctex"
+uid="uid://ckxrcempffrll"
+path="res://.godot/imported/vegetables.png-bf1dc3981c924f00300ce90aa5d7edd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/looks/shrine_1.png"
-dest_files=["res://.godot/imported/shrine_1.png-2c54d1798a856c035d6af311f3dab6df.ctex"]
+source_file="res://ui/cards/pics/vegetables.png"
+dest_files=["res://.godot/imported/vegetables.png-bf1dc3981c924f00300ce90aa5d7edd1.ctex"]
 
 [params]
 
