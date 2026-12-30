@@ -144,7 +144,7 @@ A new finished job: move it word for word into the file of its subject, and add 
 | PAIR1 | v1.555 | `looks-and-light.md` | Two people in one place, and the small jumps of the camera |
 | BAKE1 | v1.556 | `looks-and-light.md` | The steepness of the bare hills comes with the game |
 | LIGHT1 | v1.559 | `looks-and-light.md` | The light, set from Adam's target picture |
-| LIGHT2 | v1.578 | `looks-and-light.md` | A map of light: shade that knows where it is |
+| LIGHT2 | v1.578, v1.597 | `looks-and-light.md` | A map of light: shade that knows where it is |
 | FEAST1 | v1.561 | `looks-and-light.md` | The feast of the patron saint (Claude's passion project) |
 | FEAST2 | v1.572, v1.588 | `looks-and-light.md` | The feast, further (Claude's passion project) |
 | LIGHT3 | v1.567 | `looks-and-light.md` | Refinements of the light |

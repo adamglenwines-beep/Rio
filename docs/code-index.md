@@ -8262,58 +8262,69 @@ godot/scripts/sea_wash.gd:192 static func _blur(a: PackedFloat32Array, w: int, h
 ```
 
 ## godot/scripts/shade_map.gd
-41.8 KB, 1019 lines. LIGHT2 (30 Dec 2026): a map of light, so that shade knows where it is. Until now ambient, fill and bounce are the same at every spot: a narrow lane gets as much light as the open quay. The map is a box of points round
+49.5 KB, 1207 lines. LIGHT2 (30 Dec 2026): a map of light, so that shade knows where it is. Until now ambient, fill and bounce are the same at every spot: a narrow lane gets as much light as the open quay. The map is a box of points round
 ```
-godot/scripts/shade_map.gd:131 func _init() -> void
-godot/scripts/shade_map.gd:136 func _render_callback(_type: int, data: RenderData) -> void
-godot/scripts/shade_map.gd:146 static func ready() -> void
-godot/scripts/shade_map.gd:151 static func on() -> bool
-godot/scripts/shade_map.gd:156 static func can() -> bool
-godot/scripts/shade_map.gd:161 static func corners_left() -> float
-godot/scripts/shade_map.gd:165 static func start(m: Node3D) -> void
-godot/scripts/shade_map.gd:177 func put_button(page: Node, at: int) -> void
-godot/scripts/shade_map.gd:189 func _say() -> void
-godot/scripts/shade_map.gd:194 func switch(yes: bool) -> void
-godot/scripts/shade_map.gd:215 func aside(yes: bool) -> void
-godot/scripts/shade_map.gd:230 func _exit_tree() -> void
-godot/scripts/shade_map.gd:236 func _end() -> void
-godot/scripts/shade_map.gd:269 func _make_globals() -> bool
-godot/scripts/shade_map.gd:284 func _came(n: Node) -> void
-godot/scripts/shade_map.gd:289 static func word(m: Material) -> String
-godot/scripts/shade_map.gd:294 func _paint(ms: float) -> void
-godot/scripts/shade_map.gd:325 func _node(n: GeometryInstance3D, new: bool) -> bool
-godot/scripts/shade_map.gd:377 func _lay(n: VisualInstance3D, to: int) -> void
-godot/scripts/shade_map.gd:385 static func _set_layers(n: VisualInstance3D, to: int) -> void
-godot/scripts/shade_map.gd:402 func _give(m: Material) -> bool
-godot/scripts/shade_map.gd:426 func _swap(back: bool) -> void
-godot/scripts/shade_map.gd:451 static func _twin(m: BaseMaterial3D) -> ShaderMaterial
-godot/scripts/shade_map.gd:503 static func _copy(words_: String) -> Shader
-godot/scripts/shade_map.gd:537 static func _plain(code: String) -> String
-godot/scripts/shade_map.gd:546 static func _put_in(code: String) -> String
-godot/scripts/shade_map.gd:561 func _tell_lights(yes: bool) -> void
-godot/scripts/shade_map.gd:575 static func _lin(c: Color, k: float) -> Vector3
-godot/scripts/shade_map.gd:581 func _tell() -> void
-godot/scripts/shade_map.gd:605 func _say_one(what: StringName, v: Vector4) -> void
-godot/scripts/shade_map.gd:612 func _inside() -> float
-godot/scripts/shade_map.gd:623 func _process(dt: float) -> void
-godot/scripts/shade_map.gd:667 func _where() -> void
-godot/scripts/shade_map.gd:708 func _box_for(id: int) -> AABB
-godot/scripts/shade_map.gd:736 func _make_box() -> void
-godot/scripts/shade_map.gd:765 func _drop_box() -> void
-godot/scripts/shade_map.gd:789 func _land_rows() -> void
-godot/scripts/shade_map.gd:809 func _make_eye() -> void
-godot/scripts/shade_map.gd:840 func _look() -> bool
-godot/scripts/shade_map.gd:872 func _changed(b: AABB) -> void
-godot/scripts/shade_map.gd:886 func _sun_way() -> Vector3
-godot/scripts/shade_map.gd:891 func _plan_all(deep: int) -> void
-godot/scripts/shade_map.gd:905 func _do_work() -> void
-godot/scripts/shade_map.gd:922 static func _sampler(rd: RenderingDevice, soft: bool) -> RID
-godot/scripts/shade_map.gd:930 func _make_on_card() -> void
-godot/scripts/shade_map.gd:966 static func _uniform(type: int, at: int, ids: Array) -> RDUniform
-godot/scripts/shade_map.gd:975 static func _free_on_card(t: Dictionary) -> void
-godot/scripts/shade_map.gd:982 func _land_to_card(d: PackedByteArray) -> void
-godot/scripts/shade_map.gd:987 func _copy_view(colour: RID, depth: RID, to: Vector4i, how: Vector4) -> void
-godot/scripts/shade_map.gd:1002 func _work_on_card(jobs: Array, sun: Vector3) -> void
+godot/scripts/shade_map.gd:144 func _init() -> void
+godot/scripts/shade_map.gd:149 func _render_callback(_type: int, data: RenderData) -> void
+godot/scripts/shade_map.gd:159 static func ready() -> void
+godot/scripts/shade_map.gd:164 static func on() -> bool
+godot/scripts/shade_map.gd:169 static func can() -> bool
+godot/scripts/shade_map.gd:174 static func corners_left() -> float
+godot/scripts/shade_map.gd:178 static func start(m: Node3D) -> void
+godot/scripts/shade_map.gd:190 func put_button(page: Node, at: int) -> void
+godot/scripts/shade_map.gd:202 func _say() -> void
+godot/scripts/shade_map.gd:209 func switch(yes: bool) -> void
+godot/scripts/shade_map.gd:234 func aside(yes: bool) -> void
+godot/scripts/shade_map.gd:249 func _exit_tree() -> void
+godot/scripts/shade_map.gd:255 func _end() -> void
+godot/scripts/shade_map.gd:292 func _make_globals() -> bool
+godot/scripts/shade_map.gd:307 func _came(n: Node) -> void
+godot/scripts/shade_map.gd:312 static func word(m: Material) -> String
+godot/scripts/shade_map.gd:318 func _paint(ms: float) -> void
+godot/scripts/shade_map.gd:355 func _node(n: GeometryInstance3D, new: bool) -> void
+godot/scripts/shade_map.gd:412 func _lay(n: VisualInstance3D, to: int) -> void
+godot/scripts/shade_map.gd:420 static func _set_layers(n: VisualInstance3D, to: int) -> void
+godot/scripts/shade_map.gd:437 func _give(m: Material) -> void
+godot/scripts/shade_map.gd:457 func _known(m: Material, mesh: Mesh) -> bool
+godot/scripts/shade_map.gd:487 func _cook() -> void
+godot/scripts/shade_map.gd:545 static func _out_of_sight(P: Dictionary) -> void
+godot/scripts/shade_map.gd:552 static func _machine() -> String
+godot/scripts/shade_map.gd:556 static func _keep_made() -> void
+godot/scripts/shade_map.gd:563 static func _read_made() -> void
+godot/scripts/shade_map.gd:571 func _swap(back: bool) -> void
+godot/scripts/shade_map.gd:596 static func _can_twin(m: BaseMaterial3D) -> bool
+godot/scripts/shade_map.gd:602 static func _parts(m: BaseMaterial3D) -> Dictionary
+godot/scripts/shade_map.gd:607 static func _twin_shader(m: BaseMaterial3D) -> Shader
+godot/scripts/shade_map.gd:643 static func _twin(m: BaseMaterial3D) -> ShaderMaterial
+godot/scripts/shade_map.gd:661 static func _copy(words_: String) -> Shader
+godot/scripts/shade_map.gd:695 static func _plain(code: String) -> String
+godot/scripts/shade_map.gd:704 static func _put_in(code: String) -> String
+godot/scripts/shade_map.gd:719 func _tell_lights(yes: bool) -> void
+godot/scripts/shade_map.gd:733 static func _lin(c: Color, k: float) -> Vector3
+godot/scripts/shade_map.gd:739 func _tell() -> void
+godot/scripts/shade_map.gd:763 func _say_one(what: StringName, v: Vector4) -> void
+godot/scripts/shade_map.gd:770 func _inside() -> float
+godot/scripts/shade_map.gd:781 func _process(dt: float) -> void
+godot/scripts/shade_map.gd:834 func _where() -> void
+godot/scripts/shade_map.gd:874 func _box_for(id: int) -> AABB
+godot/scripts/shade_map.gd:903 func _make_box() -> void
+godot/scripts/shade_map.gd:927 func _lay_out() -> void
+godot/scripts/shade_map.gd:944 func _drop_box() -> void
+godot/scripts/shade_map.gd:968 func _land_rows() -> void
+godot/scripts/shade_map.gd:988 func _make_eye() -> void
+godot/scripts/shade_map.gd:1019 func _look() -> bool
+godot/scripts/shade_map.gd:1051 func _changed(b: AABB) -> void
+godot/scripts/shade_map.gd:1065 func _sun_way() -> Vector3
+godot/scripts/shade_map.gd:1070 func _plan_all(deep: int) -> void
+godot/scripts/shade_map.gd:1084 func _do_work() -> void
+godot/scripts/shade_map.gd:1101 static func _sampler(rd: RenderingDevice, soft: bool) -> RID
+godot/scripts/shade_map.gd:1109 func _make_programs() -> void
+godot/scripts/shade_map.gd:1123 func _make_on_card() -> void
+godot/scripts/shade_map.gd:1154 static func _uniform(type: int, at: int, ids: Array) -> RDUniform
+godot/scripts/shade_map.gd:1163 static func _free_on_card(t: Dictionary) -> void
+godot/scripts/shade_map.gd:1170 func _land_to_card(d: PackedByteArray) -> void
+godot/scripts/shade_map.gd:1175 func _copy_view(colour: RID, depth: RID, to: Vector4i, how: Vector4) -> void
+godot/scripts/shade_map.gd:1190 func _work_on_card(jobs: Array, sun: Vector3) -> void
 ```
 
 ## godot/scripts/shaped_stone.gd
