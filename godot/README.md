@@ -2320,6 +2320,16 @@ Adam, 30 Dec 2026: "remove restriction of having storehouse too close to the sea
 - The round icons from far off are as before, without the fish. Map layers still switches them.
 - No rule changed. To change it: `data/map_layers.json`, `marked`: `never`, `tools`, `goals`.
 
+## v1.594 · A neighbour town across the water
+**What your town can become** (NEIGH1, the look; made in Claude Duet, joined here)
+
+- A small town of tall houses on its own rock off Porto Vecchio, about 100 m across the water. A new game on Capraia opens with it in sight, and the unknown sea is open round it from the first day.
+- **On by default** (Adam, 30 Dec 2026: "neighbour comes switched on by default, can switch off if wanted"). **To switch it off: Menu, Graphics, Neighbour town, Off.** It goes at once, the foam round its rock too, and the choice is remembered.
+- It is a picture of a town: nobody lives there, nothing of it is saved, no trade yet. Boats steer round its rock, also while it is switched off.
+- Lamps and windows are lit at night, and its moored boats ride the waves.
+- **Not timed on Adam's PC.** From close by it draws 6 to 12 times as many triangles as the same view without it. If it is slow: switch it off, or make it lighter in `data/neighbour.json`, `draw`.
+- Start words: `--noneighbour`, `--neighbour`. Making the town again: `tools/neighbour/`, `tests/qa/neighbour_make.gd`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -146,6 +146,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Up to the sea (v1.591):** place a store house at the edge of a beach; then "Fill a gap" (U) on bare ground between a lane or a house and the water.
 - **What is coming, beside the clock (v1.592):** look right of the clock: small pictures of what is coming. Click one.
 - **Rings only when they are wanted (v1.593):** pick Functions, then a trade: only its own spot is ringed. Put the tool away: the rings go.
+- **A neighbour town across the water (v1.594):** start a new game on Capraia: the town stands across the water. Go close, by day and at night. Menu, Graphics, Neighbour town switches it off.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -311,6 +312,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Up to the sea:** you said "fill in", which I took as the tool "Fill a gap". It replaces "nothing is filled in within 6 m of the water". On the shore only seaside fillings are offered. A store house can no longer stand over the water; the osteria and the trade post still can.
 - **COMING1:** four pictures at the most; a boat, a feast and the ship go by the number of days left.
 - **RINGS1:** Functions does not show the springs, since no work needs one. Roads and Plots show the woods only while the goal box says that no home is near them.
+- **NEIGH1:** the switch leaves the ready-made levels alone, so Low does not take the town away. Boats go round the rock even when it is off, so their ways do not change with a click.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -488,6 +490,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Up to the sea:** a wide open beach with nothing near is still "Not shut in here". Waves may wash over the lowest ground. Not tried on your PC.
 - **COMING1:** not timed on your PC (0.1 to 0.6 ms, twice a second, on the cloud machine). First vines and rough seas are not in it yet.
 - **RINGS1:** the woods coming up from a real line of the goal box was only checked by a rule test.
+- **NEIGH1:** the look only: no trade and no growth yet, no people or chimney smoke, and the water round the rock is deep blue without a light shallow edge. Not timed on your PC: from close by it is heavy.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -649,6 +652,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.591 | up to the sea | Opus 5.6 | not recorded | not recorded | 1 | not recorded |
 | v1.592 | COMING1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 | v1.593 | RINGS1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
+| v1.594 | NEIGH1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

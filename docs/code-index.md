@@ -3182,7 +3182,7 @@ godot/scripts/field/field_plots.gd:2014 func _generate_near() -> void
 ```
 
 ## godot/scripts/field/field_routes.gd
-70.8 KB, 1417 lines. The field: boats to other places (S2, out of field_harbour.gd). Outposts, founding and exploring, the routes between towns, the trading ship, and the ways by sea they all take.
+70.9 KB, 1417 lines. The field: boats to other places (S2, out of field_harbour.gd). Outposts, founding and exploring, the routes between towns, the trading ship, and the ways by sea they all take.
 ```
 godot/scripts/field/field_routes.gd:12 func outpost_resource(at: Vector2) -> Dictionary
 godot/scripts/field/field_routes.gd:25 func outpost_ends(s: Dictionary) -> Array
@@ -5472,42 +5472,42 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-74.4 KB, 1503 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+74.7 KB, 1506 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
-godot/scripts/main.gd:241 func play(file: String) -> Object
-godot/scripts/main.gd:250 func _tex(name: String) -> Texture2D
-godot/scripts/main.gd:256 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
-godot/scripts/main.gd:285 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
-godot/scripts/main.gd:297 func _set_parallax(mode: int) -> void
-godot/scripts/main.gd:303 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
-godot/scripts/main.gd:319 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
-godot/scripts/main.gd:335 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
-godot/scripts/main.gd:410 func _plot_field(wall_shader: Shader) -> void
-godot/scripts/main.gd:677 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:696 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:705 func _materials() -> void
-godot/scripts/main.gd:765 func _environment() -> void
-godot/scripts/main.gd:835 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:850 func _shadow_reach() -> void
-godot/scripts/main.gd:869 func _apply_time() -> void
-godot/scripts/main.gd:977 func _sky_paint() -> void
-godot/scripts/main.gd:990 func _sky_seen() -> bool
-godot/scripts/main.gd:999 func _corner_shade() -> void
-godot/scripts/main.gd:1013 func _rebuild() -> void
-godot/scripts/main.gd:1021 func _set_time(h: float) -> void
-godot/scripts/main.gd:1026 func _process(delta: float) -> void
-godot/scripts/main.gd:1071 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1084 func _apply_lighting() -> void
-godot/scripts/main.gd:1112 func _say_switches() -> void
-godot/scripts/main.gd:1119 func _ui() -> void
-godot/scripts/main.gd:1385 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1426 func _palette_env() -> void
-godot/scripts/main.gd:1447 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1455 func _palette_sky() -> void
-godot/scripts/main.gd:1473 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1488 func _notification(what: int) -> void
-godot/scripts/main.gd:1493 func _exit_tree() -> void
+godot/scripts/main.gd:242 func play(file: String) -> Object
+godot/scripts/main.gd:251 func _tex(name: String) -> Texture2D
+godot/scripts/main.gd:257 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
+godot/scripts/main.gd:286 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
+godot/scripts/main.gd:298 func _set_parallax(mode: int) -> void
+godot/scripts/main.gd:304 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
+godot/scripts/main.gd:320 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
+godot/scripts/main.gd:336 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
+godot/scripts/main.gd:411 func _plot_field(wall_shader: Shader) -> void
+godot/scripts/main.gd:678 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:697 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:706 func _materials() -> void
+godot/scripts/main.gd:766 func _environment() -> void
+godot/scripts/main.gd:836 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:851 func _shadow_reach() -> void
+godot/scripts/main.gd:870 func _apply_time() -> void
+godot/scripts/main.gd:978 func _sky_paint() -> void
+godot/scripts/main.gd:991 func _sky_seen() -> bool
+godot/scripts/main.gd:1000 func _corner_shade() -> void
+godot/scripts/main.gd:1014 func _rebuild() -> void
+godot/scripts/main.gd:1022 func _set_time(h: float) -> void
+godot/scripts/main.gd:1027 func _process(delta: float) -> void
+godot/scripts/main.gd:1072 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1087 func _apply_lighting() -> void
+godot/scripts/main.gd:1115 func _say_switches() -> void
+godot/scripts/main.gd:1122 func _ui() -> void
+godot/scripts/main.gd:1388 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1429 func _palette_env() -> void
+godot/scripts/main.gd:1450 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1458 func _palette_sky() -> void
+godot/scripts/main.gd:1476 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1491 func _notification(what: int) -> void
+godot/scripts/main.gd:1496 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
@@ -5833,6 +5833,27 @@ godot/scripts/music.gd:96 func _start() -> void
 godot/scripts/music.gd:107 func over() -> void
 godot/scripts/music.gd:114 func gain(pos: float, length: float) -> float
 godot/scripts/music.gd:119 func _loudness() -> void
+```
+
+## godot/scripts/neighbour_town.gd
+10.7 KB, 298 lines. NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it, nobody lives there, it
+```
+godot/scripts/neighbour_town.gd:28 static func ready() -> void
+godot/scripts/neighbour_town.gd:34 static func can_be() -> bool
+godot/scripts/neighbour_town.gd:41 static func on() -> bool
+godot/scripts/neighbour_town.gd:46 static func switched(main: Node3D) -> void
+godot/scripts/neighbour_town.gd:54 static func at() -> Vector2
+godot/scripts/neighbour_town.gd:60 static func floor_at(x: float, z: float) -> float
+godot/scripts/neighbour_town.gd:66 static func start(main: Node3D) -> void
+godot/scripts/neighbour_town.gd:78 func _piece(T: Dictionary, what: String, parent: Node3D, shadow := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) -> MeshInstance3D
+godot/scripts/neighbour_town.gd:93 func _paint(key: String, T: Dictionary) -> Material
+godot/scripts/neighbour_town.gd:134 func _range(n: GeometryInstance3D, from: float, to: float) -> void
+godot/scripts/neighbour_town.gd:139 func _build() -> void
+godot/scripts/neighbour_town.gd:177 func _trees() -> void
+godot/scripts/neighbour_town.gd:195 func _lamps(bulbs: PackedVector3Array) -> void
+godot/scripts/neighbour_town.gd:228 func _light(p: Vector3, reach: float, how: float) -> void
+godot/scripts/neighbour_town.gd:247 func _moor(live: bool) -> void
+godot/scripts/neighbour_town.gd:266 func _process(_d: float) -> void
 ```
 
 ## godot/scripts/net_show.gd
@@ -9951,7 +9972,7 @@ godot/scripts/tuna_run.gd:64 static func next_mode() -> void
 ```
 
 ## godot/scripts/unknown_sea.gd
-12.3 KB, 327 lines. FOG1 (30 Dec 2026): the sea that nobody has seen yet, as in other games of building and discovery. Rules only, nothing here draws: a small map of what
+12.4 KB, 329 lines. FOG1 (30 Dec 2026): the sea that nobody has seen yet, as in other games of building and discovery. Rules only, nothing here draws: a small map of what
 ```
 godot/scripts/unknown_sea.gd:19 static func ready() -> void
 godot/scripts/unknown_sea.gd:29 static func on() -> bool
@@ -9967,17 +9988,17 @@ godot/scripts/unknown_sea.gd:105 static func dark_round(p: Vector2, r: float) ->
 godot/scripts/unknown_sea.gd:115 static func look_from(p: Vector2) -> bool
 godot/scripts/unknown_sea.gd:153 static func along(way: PackedVector2Array) -> void
 godot/scripts/unknown_sea.gd:161 static func open_charted() -> Array
-godot/scripts/unknown_sea.gd:197 static func ring(i: int) -> Array
-godot/scripts/unknown_sea.gd:226 static func reach(i: int, way: Vector2) -> float
-godot/scripts/unknown_sea.gd:253 static func sailed(p: Vector2) -> bool
-godot/scripts/unknown_sea.gd:261 static func picture() -> Image
-godot/scripts/unknown_sea.gd:267 static func hides(p: Vector2) -> bool
-godot/scripts/unknown_sea.gd:275 static func ground(x: float, z: float) -> float
-godot/scripts/unknown_sea.gd:282 static func quarter(isle: String) -> int
-godot/scripts/unknown_sea.gd:288 static func no() -> String
-godot/scripts/unknown_sea.gd:294 static func called(isle: String) -> String
-godot/scripts/unknown_sea.gd:302 static func told_way(t: Dictionary, way: PackedVector2Array) -> PackedVector2Array
-godot/scripts/unknown_sea.gd:319 static func sign_at(isle: String, shows_: Rect2, in_: float) -> Vector2
+godot/scripts/unknown_sea.gd:199 static func ring(i: int) -> Array
+godot/scripts/unknown_sea.gd:228 static func reach(i: int, way: Vector2) -> float
+godot/scripts/unknown_sea.gd:255 static func sailed(p: Vector2) -> bool
+godot/scripts/unknown_sea.gd:263 static func picture() -> Image
+godot/scripts/unknown_sea.gd:269 static func hides(p: Vector2) -> bool
+godot/scripts/unknown_sea.gd:277 static func ground(x: float, z: float) -> float
+godot/scripts/unknown_sea.gd:284 static func quarter(isle: String) -> int
+godot/scripts/unknown_sea.gd:290 static func no() -> String
+godot/scripts/unknown_sea.gd:296 static func called(isle: String) -> String
+godot/scripts/unknown_sea.gd:304 static func told_way(t: Dictionary, way: PackedVector2Array) -> PackedVector2Array
+godot/scripts/unknown_sea.gd:321 static func sign_at(isle: String, shows_: Rect2, in_: float) -> Vector2
 ```
 
 ## godot/scripts/upgrades.gd

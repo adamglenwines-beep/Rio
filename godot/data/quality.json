@@ -2,9 +2,9 @@
  "about": "GS1 (28 Dec 2026): Menu, Graphics: how finely the PC version draws the picture. scripts/quality.gd sets everything, scripts/graphics_page.gd is the page in the Menu. The player's choice is kept in user://graphics.json, apart from the saved games; a broken or half file counts as 'now' for whatever is missing. 'now' is the picture as it was before GS1, and what everybody starts with: change it only when the look of the game itself is to change. (Before: three settings, full, smooth and smoothest, v1.273.)",
  "start": "now",
  "order_about": "The rows of the page, from top to bottom.",
- "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "plants", "small", "chart", "limit", "wait", "counter"],
+ "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
- "aside": ["chart", "limit", "wait", "counter"],
+ "aside": ["neighbour", "chart", "limit", "wait", "counter"],
  "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
  "levels": {
   "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "plants": "less", "small": "less"}},
@@ -114,6 +114,14 @@
     "thirty": {"word": "30", "cost": "", "do": {"most": 30}},
     "sixty": {"word": "60", "cost": "", "do": {"most": 60}},
     "now": {"word": "No limit", "cost": "", "do": {"most": 0}}
+   }
+  },
+  "neighbour": {
+   "about": "NEIGH1 (Adam, 30 Dec 2026: on by default, can be switched off): the neighbour town on its rock off Capraia (data/neighbour.json). Not timed yet, so no ms and no word for its cost.",
+   "word": "Neighbour town", "tip": "The town on the rock across the water from Porto Vecchio. Off if the game runs slowly when you look at it.",
+   "choices": {
+    "off": {"word": "Off", "cost": "", "do": {"on": false}},
+    "now": {"word": "On", "cost": "", "do": {"on": true}}
    }
   },
   "wait": {
