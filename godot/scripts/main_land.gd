@@ -453,18 +453,18 @@ func _other_island(i: int, mat: Material, wall_mat: Material) -> void:
 func _island_views() -> void:
 	if not (PlotField.hill and PlotField.land == "island") or Island.isles.size() <= 1:
 		return
-	var as_view := func(nm: String, v: Array, isle := -1) -> Dictionary:
-		return {"name": nm, "isle": isle, "target": Vector3(v[0], v[1], v[2]), "yaw": float(v[3]), "pitch": float(v[4]), "dist": float(v[5]), "fov": float(v[6])}
+	var as_view := func(nm: String, v: Array) -> Dictionary:
+		return {"name": nm, "target": Vector3(v[0], v[1], v[2]), "yaw": float(v[3]), "pitch": float(v[4]), "dist": float(v[5]), "fov": float(v[6])}
 	var isle_views := []
 	for i in Island.isles.size():
-		isle_views.append(as_view.call("isle-" + str(Island.isles[i].name), Island.start_view(i), i))
+		isle_views.append(as_view.call("isle-" + str(Island.isles[i].name), Island.start_view(i)))
 	var sea_view: Dictionary = as_view.call("sea", Island.sea.overview)
 	views = views.duplicate()
 	views.append(sea_view)
 	views.append_array(isle_views)
 	cam.presets = views
 	cam.isle_views = isle_views
-	cam.isle_open = func(i: int) -> bool: return Chart.known(str(Island.isles[i].name)) or (i == start_isle and i > 0)      # N33
+	cam.isle_open = func(i: int) -> bool: return Chart.known(str(Island.isles[i].name))      # N33
 	cam.sea_view = sea_view
 	var J: Dictionary = Island.sea.get("jump", {})
 	cam.sea_key = OS.find_keycode_from_string(str(J.get("overview_key", "M")))
@@ -538,11 +538,7 @@ func _chart_look() -> void:
 	for o in other_islands:
 		var nm := str(o.get("name", ""))
 		var known := Chart.known(nm)
-		if UnknownSea.on():                                       # FOG1: under the fog it is not there at all; once a boat has sighted it, it is drawn as it is
-			known = UnknownSea.shows(nm)
-			o.near.visible = known and o.is_near
-			o.far.visible = known and not o.is_near
-		var ov: Material = null if known or UnknownSea.on() else chart_mat
+		var ov: Material = null if known else chart_mat
 		for c in (o.near as Node3D).get_children():
 			if c is MeshInstance3D:
 				(c as MeshInstance3D).material_override = ov
@@ -550,7 +546,7 @@ func _chart_look() -> void:
 		for n in chart_hide.get(nm, []):
 			if is_instance_valid(n):
 				(n as Node3D).visible = known
-		if not known and not UnknownSea.on() and not chart_labels.has(nm):
+		if not known and not chart_labels.has(nm):
 			var S: Dictionary = Island.isles[Island.index_of(nm)]
 			var lb := Label3D.new()
 			lb.text = "%s\nnot yet charted" % str(S.cfg.get("name", nm)).get_slice(" (", 0)
@@ -566,10 +562,9 @@ func _chart_look() -> void:
 			add_child(lb)
 			chart_labels[nm] = lb
 		if chart_labels.has(nm):
-			chart_labels[nm].visible = not known and not UnknownSea.on()
+			chart_labels[nm].visible = not known
 		if map_buttons.has(nm):
 			var mb2: Button = map_buttons[nm]
-			mb2.visible = Chart.known(nm) or not UnknownSea.on()      # FOG1: the small map does not tell where it lies
 			var S3: Dictionary = Island.isles[Island.index_of(nm)]
 			mb2.text = str(S3.cfg.get("name", nm)).left(3) if known else "?"
 			mb2.tooltip_text = ("Go to %s" if known else "%s: not yet charted (send a boat from a dock to explore it). Click to look at the old chart.") % str(S3.cfg.get("name", nm))
@@ -599,11 +594,10 @@ func _far_islands() -> void:
 			want = true
 		elif d > float(F.near_within) + float(F.margin):
 			want = false
-		var there := UnknownSea.shows(str(o.name))              # FOG1: not drawn at all while nobody has seen it
-		if want != o.is_near or o.near.visible != (want and there) or o.far.visible != (there and not want):
+		if want != o.is_near or o.near.visible != want:
 			o.is_near = want
-			o.near.visible = want and there
-			o.far.visible = there and not want
+			o.near.visible = want
+			o.far.visible = not want
 
 
 ## Fallen rocks in the water at the foot of the island's cliffs (as the valley's, v1.31).
@@ -839,7 +833,7 @@ func _island_marks() -> void:
 		var signs := MapLayers.signs_at(float(cam.cur_dist)) > 0.01   # v1.404: gone when the round icons are well in (_map_fade)
 		for cn in chart_labels:                                 # v1.282: the "not yet charted" signs follow the clean view
 			if is_instance_valid(chart_labels[cn]):
-				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources") and not UnknownSea.on()
+				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources")
 		for c in root.get_children():
 			if c is MeshInstance3D and c.has_meta("layer"):
 				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
@@ -1316,8 +1310,6 @@ func _stone_switched(what: String) -> void:
 		field._draw_yards()                                     # and the ground of the yards
 	if what == "weave":
 		_shore_switch()
-	if what == "fog":                                          # FOG1: the chart, the signs and the cards ask again too
-		Chart.version += 1
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
 	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay
@@ -1781,7 +1773,6 @@ func _valley_boulders() -> void:
 	add_child(mi)
 
 
-var sea_fog: SeaFog = null                               # FOG1: null where there is only one island
 var cloud_shadows: CloudShadows                          # V5 (26 Dec 2026): null without the PC renderer
 ## The rock of the islands other than the home one has a little light of its own, so that a cliff in shade is not a dark hole (V3; data/ground.json,
 ## rock.fill_other_islands): by day only. At night it glowed (seen in the pictures of U3, 25 Dec 2026).

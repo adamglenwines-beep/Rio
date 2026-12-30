@@ -142,7 +142,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
-		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
+		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
@@ -826,7 +826,6 @@ func _environment() -> void:
 	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
-		sea_fog = SeaFog.start(self, valley_water)           # FOG1: the cover over the unknown sea, another such sheet
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting()
 
@@ -919,8 +918,6 @@ func _apply_time() -> void:
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
-	if sea_fog != null:
-		sea_fog.hour(low, night, sky_due)                     # FOG1
 	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
@@ -1054,9 +1051,8 @@ func _process(delta: float) -> void:
 			sea_map_shift = shift
 	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
 		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
-	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
-	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
-		_chart_v = seen_now
+	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
+		_chart_v = Chart.version
 		_chart_look()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
@@ -1141,7 +1137,7 @@ func _ui() -> void:
 		b.text = " %d " % (i + 1)
 		b.tooltip_text = views[i].name
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func(): cam.to_preset(i))
+		b.pressed.connect(func(): cam.set_view(views[i]))
 		row.add_child(b)
 	for z in [["  +  ", 0.8], ["  −  ", 1.25]]:
 		var b2 := Button.new()

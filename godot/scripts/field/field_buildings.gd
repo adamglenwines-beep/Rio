@@ -722,13 +722,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
 		var tt := float(s.y) - 0.08
 		var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
-		var tz := Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2)))
-		if s.has("dir") and bool(S.get("own_base", false)):   # CT2: under a trade post, which looks at its dock: turned with it (it lay square to the map, a bare grey slab), of rough stone and paved
-			var tb := Basis(Vector3.UP, atan2((s.dir as Vector2).x, (s.dir as Vector2).y)) if is_nan(yaw) else rb
-			mb.box("rubble", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), tz, tb, Color.WHITE)
-			mb.box("cobble", Vector3(root.position.x, tt, root.position.z), Vector3(tz.x - 0.1, 0.1, tz.z - 0.1), tb, Color.WHITE)
-		else:
-			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), tz, rb, Color.WHITE if s.has("base_low") else stone)
+		mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2))), rb, Color.WHITE if s.has("base_low") else stone)
 	if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 		var hw: Array = S.get("half", [pad, pad])
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):

@@ -65,8 +65,7 @@ def check(name):
         fall = float(h[ring].max() - h[ring].min())
         wet = bool((~land[ring]).any())
         dm = float(np.hypot(x - main[0], z - main[1]))
-        steep = cfg.get("steep_well", [45, 2.0])          # CT2: a land that is all slopes: [metres from the water, fall across the circle] its first well may have
-        well = 20 <= at(sd, x, z) <= steep[0] and at(h, x, z) >= 1.5 and fall <= steep[1] and not wet
+        well = 20 <= at(sd, x, z) <= 45 and at(h, x, z) >= 1.5 and fall <= 2.0 and not wet
         print("  [%4d,%4d]  height %5.1f m, %5.1f m from the water, fall %4.1f m, slope %3.0f%%, %3.0f m from the main cove  %s" % (
             x, z, at(h, x, z), at(sd, x, z), fall, 100 * at(slope, x, z), dm,
             "fit for a well and piazza" if well else ("ring reaches the sea" if wet else ("on land" if at(sd, x, z) > 0 else "IN THE SEA"))))
