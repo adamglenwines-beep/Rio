@@ -22,6 +22,17 @@ static func row_steps(plots) -> void:
 			rows[k]["on"] = k in arg("steps").split(",")
 
 
+## GROW1: every terrace full grown, as if its years had gone by: for a check that looks at the harvest on the day the wall is built.
+static func grown(f) -> void:
+	for w in Terraces.walls:
+		w.erase("since")
+		w.erase("older")
+	Terraces.version += 1
+	Terraces.turn += 1
+	f.refresh()
+	f.finish_steps()
+
+
 ## Clear the screen of panels and set the hour (the sun then stays there).
 static func prep(m, hour := 13.0) -> void:
 	for n in ["UI"]:
