@@ -131,4 +131,4 @@ func _tight(b: Button) -> void:
 
 
 func _count() -> void:
-	counter.text = str(Quality.cfg.words.counter) % [int(Engine.get_frames_per_second()), FreezeLog.slowest_now()]
+	counter.text = str(Quality.cfg.words.counter) % int(Engine.get_frames_per_second())

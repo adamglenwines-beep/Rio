@@ -192,7 +192,8 @@ func promised_places(tid: int) -> Array:
 		out.append({"at": sv.at, "cost": HarbourSite.lacks(sv.site)})   # (O11 step 6: what is set aside for it is not owed any more)
 	for sv in services:
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
-			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(Founding.wants(sv.site).stone) - int(sv.site.get("coming", 0)))}})
+			var sw := Founding.wants(sv.site)
+			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(sw.stone) - int(sv.site.get("coming", {}).get("stone", 0))), "wood": maxi(0, int(sw.wood) - int(sv.site.get("coming", {}).get("wood", 0)))}})
 	return out
 
 
@@ -1038,7 +1039,7 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
-	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every picture longer than a tenth of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
+	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
 	fz_btn.pressed.connect(func():                            # (connected here: a nameless function keeps the button as it was when the function was made)
 		FreezeLog.on = not FreezeLog.on
 		if FreezeLog.on:
