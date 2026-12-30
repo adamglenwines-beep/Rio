@@ -848,4 +848,7 @@ func _pick_box(v: VBoxContainer) -> void:
 			b.set_meta(&"why", why)
 		b.mouse_entered.connect(func() -> void:
 			tell.text = say("wrong") % [short, why] if why != "" else HomeFacts.plain(str(Uses.cfg.uses[use].pick))
+			var grow: Dictionary = Trades.growing(use, h.get("near", {})) if why == "" and Trades.planted(use) else {}      # GROW1
+			if not grow.is_empty():
+				tell.text = short + ". " + TerraceTool.grow_words(str(Trades.cfg.trades[use].near), {"bears": 0.0, "left": grow.left})
 			tell.add_theme_color_override("font_color", CardKit.col("bad" if why != "" else "quiet")))
