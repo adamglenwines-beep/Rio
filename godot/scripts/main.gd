@@ -82,7 +82,7 @@ var _roof_now := false              # R1: build every near roof at once (picture
 func _ready() -> void:
 	if OS.has_feature("template"):
 		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
-	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report="))   # (FR1: a report opens as he plays)
+	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report=") and not Lands.mine(a))   # (FR1: a report opens as he plays)
 	if OS.get_cmdline_user_args().has("--nolivefish"):
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
@@ -142,7 +142,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
-		cam.ground = func(x: float, z: float) -> float: return PlotField.height(x, z)
+		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
 			cam.water = func(x: float, z: float) -> Vector2: return Vector2(valley_sea.rest_y, valley_sea.highest_at(Vector2(x, z)))
@@ -191,12 +191,14 @@ func _ready() -> void:
 	Look.ready()                                         # A1, G1, B1, S1 (data/look.json)
 	NewTime.ready()                                      # T section (data/time.json)
 	RealCarry.apply()                                    # Real carrying run: one speed, a 12 minute day (data/real_carry.json)
-	sea1_look = Island.sea_shelf()                       # SEA1: the look follows the floor at start
+	sea1_look = Island.sea_shelf() and not Lands.other()                       # SEA1: the look follows the floor at start
 	if not Engine.has_meta("sea2_set"):
 		Engine.set_meta("sea2_set", true)
 		var w2 = JSON.parse_string(FileAccess.get_file_as_string("res://data/water.json"))
 		sea2_floor = bool(w2.get("sea2", {}).get("on", false)) if w2 is Dictionary else false
 		if "--nosea2" in OS.get_cmdline_user_args():
+			sea2_floor = false
+		if Lands.other():                                    # CT1: that floor is painted for Cala
 			sea2_floor = false
 	_shore_switch()                                      # v1.307: SEA1 and SEA2 are known only now; before, they came on only once a pier had cleared a rock
 	RoofTiles.ready()                                    # R1: the tiled roofs (data/roofs.json)
@@ -218,6 +220,9 @@ func _ready() -> void:
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
+		return
+	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
+		field.load_game(Lands.to_open())
 		return
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
@@ -613,7 +618,7 @@ func _plot_field(wall_shader: Shader) -> void:
 	field.palette_changed = _palette_env
 	PlotField.spread = bool(Play.cfg.get("spread", {}).get("on", true))   # v1.274: drawing spread over frames, in play only: a scripted test wants it done at once
 	for a in OS.get_cmdline_user_args():
-		if not (a == "--play" or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
+		if not (a == "--play" or Lands.mine(a) or a.begins_with("--quality") or a.begins_with("--graphics") or a.begins_with("--playtimes") or a.begins_with("--report=") or a.begins_with("--redrawcheck") or a == "--nomovers" or a.begins_with("--floor=") or a.begins_with("--wallstyle=")):   # (PL6: the piazza look's switches change the drawing only, so a timing run may carry them)
 			PlotField.spread = false
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--playtimes")):   # (28 Dec 2026: that check plays as the player does, whatever other switches it is given: with --plotdraw it timed a way of working that nobody plays with)
 		PlotField.spread = true
@@ -720,7 +725,7 @@ func _materials() -> void:
 	Origins.ready()                                      # M2: the slate roof of a town that has slate
 	Origins.force_slate = "--allslate" in OS.get_cmdline_user_args()
 	# M6: the scripted checks other than the fresh-start game were written for automatic upgrades
-	var ua := OS.get_cmdline_user_args()
+	var ua := PackedStringArray(Array(OS.get_cmdline_user_args()).filter(func(a): return not Lands.mine(a)))
 	if not ua.is_empty() and not ("--freshstart" in ua) and not ("--byhand" in ua) and FaultReport.asked() == "":
 		Upgrades.auto = true
 	if ("--playtest" in ua and not ("--chart" in ua)) or "--nochart" in ua:   # X3: the scripted test game sails anywhere without exploring
@@ -818,6 +823,7 @@ func _environment() -> void:
 	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
+		sea_fog = SeaFog.start(self, valley_water)           # FOG1: the cover over the unknown sea, another such sheet
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting()
 
@@ -910,6 +916,8 @@ func _apply_time() -> void:
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
 		"cloud_offset": wind * (time_h * -0.0126)}
+	if sea_fog != null:
+		sea_fog.hour(low, night, sky_due)                     # FOG1
 	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
@@ -1042,8 +1050,9 @@ func _process(delta: float) -> void:
 			sea_map_shift = shift
 	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
 		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
-	if Chart.version != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
-		_chart_v = Chart.version
+	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
+	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
+		_chart_v = seen_now
 		_chart_look()
 	if time_playing:
 		_set_time(time_h + delta * 24.0 / DAY_SECONDS)
@@ -1128,7 +1137,7 @@ func _ui() -> void:
 		b.text = " %d " % (i + 1)
 		b.tooltip_text = views[i].name
 		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(func(): cam.set_view(views[i]))
+		b.pressed.connect(func(): cam.to_preset(i))
 		row.add_child(b)
 	for z in [["  +  ", 0.8], ["  −  ", 1.25]]:
 		var b2 := Button.new()
