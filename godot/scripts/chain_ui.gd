@@ -136,12 +136,13 @@ func _box(r: Rect2, kind: String) -> void:
 	canvas.draw_style_box(sb, r)
 
 
+## (NUM1: what is drawn says week for day too, as every label does.)
 func _text(at: Vector2, words: String, size: int, colour: Color, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	canvas.draw_string(canvas.get_theme_default_font(), at, words, align, width, size, colour)
+	canvas.draw_string(canvas.get_theme_default_font(), at, NewTime.weekly(words), align, width, size, colour)
 
 
 func _width(words: String, size: int) -> float:
-	return canvas.get_theme_default_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return canvas.get_theme_default_font().get_string_size(NewTime.weekly(words), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 
 ## A line of straight pieces with an arrowhead at its end. Amber and thicker when `ok` is false (NUM1: goods were left behind; red is for families that go without).

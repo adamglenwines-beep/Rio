@@ -135,7 +135,7 @@ func _initialize() -> void:
 	var ch := ChainUI.new()
 	root.add_child(ch)
 	ch.build()
-	ok(ch.span == 0 and str(Records.cfg.spans[0].name) == "Day", "NUM1: the chain screen opens on the last day, as the list beside it")
+	ok(ch.span == 0 and str(Records.cfg.spans[0].name) == "1 day", "NUM1: the chain screen opens on the last day, as the list beside it")
 	ui.chain = ch
 	ui._sig = ""
 	ui.refresh()

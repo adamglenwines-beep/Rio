@@ -5,17 +5,17 @@
  "why_days": 8,
  "spans": [
   {
-   "name": "Day",
+   "name": "1 day",
    "days": 1,
    "tip": "The last day only, as two bars."
   },
   {
-   "name": "Week",
+   "name": "7 days",
    "days": 7,
    "tip": "The last 7 days."
   },
   {
-   "name": "Month",
+   "name": "30 days",
    "days": 30,
    "tip": "The last 30 days."
   },
