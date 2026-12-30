@@ -164,7 +164,7 @@
   "order": ["paused", "slow", "fast", "fastest"],
   "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
   "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
-  "plate": 38, "width": 38,
+  "plate": 38, "tuna": 26, "width": 38,
   "gap": 2,
   "key": "Space",
   "paused": "Paused (Space goes on)"
@@ -293,7 +293,7 @@
  },
  "need_help": {
   "water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
-  "food": "Food is fish, shellfish, lemons or vegetables: give a house the function (fishing near the shore, shellfish by the beds, lemon grower near a terrace planted with lemons) and place the stall for what it brings. A plain home near each stall gives its seller. Level-2 families want two kinds of food the same day, level-3 families three.",
+  "food": "Food is fish, shellfish or lemons: give a house the function (fishing near the shore, shellfish by the beds, lemon grower near a terrace planted with lemons) and place the stall for what it brings. A plain home near each stall gives its seller. Level-2 families want two kinds of food the same day, level-3 families three.",
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
@@ -387,7 +387,7 @@
    "key": "U",
    "icon": "res://ui/tools/gap.svg",
    "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people."
+   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden."
   },
   {
    "id": "logistics",
@@ -845,8 +845,8 @@
     "level_of": "Level %d of %d",
     "larder_word": "Larder",
     "change_head": "Change function",
-    "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_idle": "%s, standing idle", "works_rests": "%s, resting today", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
-    "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "boats": "Boats", "lie": ", at %s", "rods": "Rods", "rods_n": "%d, from the shore", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting", "rests_all": "%d %s in town: enough", "rests_some": "%d of %d families: %d %s in town"},
+    "people_tab": {"family": "Floor %d family, level %d", "worker": "Works", "shopper": "Shops", "no_job": "No job: a plain home", "works_home": "%s, at the house", "works_idle": "%s, standing idle", "works_waits": "%s, carries until the first harvest", "works_rests": "%s, resting today", "works_at": "%s, at %s", "brought": "Brought in %d %s today", "shops_at": "At the %s", "shop_no_way": "No way to the %s", "came_home": "Shopped today. %d in the larder now", "not_yet": "Has not shopped yet today", "own_catch": "Fed from the house's own catch", "no_stall": "No food stall to shop at", "has": "Has: %s", "lacks": "Lacks: %s"},
+    "function_tab": {"now": "Now", "workplace": "Workplace", "at_home": "At the house", "grows": "Growing", "boats": "Boats", "lie": ", at %s", "rods": "Rods", "rods_n": "%d, from the shore", "made": "Today", "made_n": "%d %s landed", "goes": "It goes to", "no_way": "%s (no way there)", "warms": "Its wood warms %d families", "stone": "It cuts %d stone every rent day", "idle": "Idle", "rests": "Resting", "rests_all": "%d %s in town: enough", "rests_some": "%d of %d families: %d %s in town"},
     "auto_level": "Upgrade every Lvl %d house when ready",
     "auto": "Upgrade every house when ready",
     "need_names": {"water": "Water", "food": "Food", "food2": "A second food", "food3": "A third food", "fuel": "Fuel", "faith": "Faith", "chapel": "A chapel", "church": "A church", "cloth": "Plain cloth", "clothing": "Clothing", "osteria": "Wine at an osteria", "oil": "Olive oil", "pottery": "Pottery", "furniture": "Furniture", "delicacy": "A delicacy", "piazza": "A piazza with a fountain", "luxury": "An imported luxury"},
@@ -862,7 +862,7 @@
      "well": "To well"
     },
     "walk_none": "no way",
-    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m", "lack_ground": {"small": "the terrace near here is too small", "built": "the terrace near here is built over", "no_tree": "too few trees left on the terrace"},
+    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m", "lack_ground": {"growing": "what is planted still grows", "small": "the terrace near here is too small", "built": "the terrace near here is built over", "no_tree": "too few trees left on the terrace"},
     "pace": {
      "quick": "quick",
      "slow": "fair",
