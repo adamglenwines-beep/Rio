@@ -53,7 +53,7 @@ func turn() -> void:
 
 
 ## All that is said of this town: the top bar with its hovers, the goal box, the town's panel, and the card of every house.
-func said(tid: int) -> Dictionary:
+func said(tid: int, tag: String) -> Dictionary:
 	var out := {}
 	var bar := []
 	for id in ui.bar_items:
@@ -70,7 +70,7 @@ func said(tid: int) -> Dictionary:
 			f._fill_service_popup(s)
 			await frames(3)
 			out["the town's panel"] = speaks(words(f.picker_box))
-	await snap("town-panel")
+	await snap(tag + "-panel")
 	f.close_picker()
 	var cards := []
 	var n := {}
@@ -84,7 +84,7 @@ func said(tid: int) -> Dictionary:
 		cards.append(f.house_lines(h))
 		var l := int(h.get("level", 1))
 		if not n.has(l):
-			await snap("house-level-%d" % l)
+			await snap("%s-house-%d" % [tag, l])
 		n[l] = int(n.get(l, 0)) + 1
 	f.close_picker()
 	out["the house cards"] = speaks(cards)
@@ -98,6 +98,8 @@ func run(main) -> void:
 	ui = f.game_ui
 	Play.cfg["autosave"] = false
 	Growth.speed = "paused"
+	m.sun_follows = false
+	m._set_time(11.0)
 	await frames(6)
 	f.finish_steps()
 	await frames(20)
@@ -111,7 +113,7 @@ func run(main) -> void:
 	print("Heathens: %s, level %d, %d families, approval %s" % [b.name, int(b.level), Play.families(tid), str(f.shown_approval())])
 	ok(not (ui.bar_items["faith"] as Control).visible and (ui.bar_items["fuel"] as Control).visible, "Faith is gone from the top bar, the rest is there")
 	await snap("town")
-	var S := await said(tid)
+	var S := await said(tid, "heathens")
 	for k in S:
 		ok((S[k] as Array).is_empty(), "%s say nothing of Faith %s" % [k, str(S[k])])
 	b.goal = Coin.goals_of().size()
@@ -138,7 +140,7 @@ func run(main) -> void:
 	b.stock = had.stock.duplicate(true)
 	await turn()
 	ok(int(b.level) == 1 and (ui.bar_items["faith"] as Control).visible, "with Faith the same town stays a %s and has its number again" % Towns.level_name(int(b.level)))
-	var with_ := await said(tid)
+	var with_ := await said(tid, "faith")
 	ok(not (with_["the house cards"] as Array).is_empty() and not (with_["the town's panel"] as Array).is_empty() and not (with_["the top bar"] as Array).is_empty(), "(and this check does find the words where they are)")
 	var ap_with := int(f.approval_by[tid].score)
 	GameStart.now.faith = "none"

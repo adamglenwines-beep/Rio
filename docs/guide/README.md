@@ -15,7 +15,7 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
+**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices, **HEATHENS!** among them: a game in which nobody asks for a shrine, chapel or church. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
 
 **Another land.** **Vernazza**, **Manarola** and **Riomaggiore** have the real ground of those towns. The game closes and opens again by itself. Each saved town opens on its own land.
 

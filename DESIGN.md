@@ -737,7 +737,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   pace follows how well the families already there have their needs met. A family stays in
   the house it settled in.
 - **Needs are met by reach along the lanes**: water (fountain, only on a spring), faith
-  (shrine), fuel (wood store), food.
+  (shrine; not in a game begun as HEATHENS!), fuel (wood store), food.
 - **Fishing is the first trade.** A house close to the sea can be made a fishing family: it is
   painted red and has a boat. Its catch feeds five families: itself, and the rest through a
   fish stall, which needs a seller from a plain home in reach and feeds only families in
@@ -922,6 +922,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   the same) and wells (on springs only, or anywhere: his wish of 27 Nov). **Wells anywhere:** a well also stands on other ground that is dry, falls no more than 6 m across
   its piazza, lies 30 m from another well and is free; near a free spring it still goes to the spring. All else about a town stays as it is, the question "a second well or a
   new town?" too. The choice belongs to one game: saved with it, shown in the Menu, never carried over. Numbers: `godot/data/game_start.json`.
+- **HEATHENS!: a game without Faith** (HEATHEN1, 31 Dec 2026, Adam: "Add option to game HEATHENS! It removes the need for Faith"). A row under "Change" of that screen, off unless chosen. With it on, no
+  family at any level asks for a shrine, a chapel or a church; the town levels Hamlet, Village and Parish do without their landmark and ask for all the rest; approval neither rises nor falls by it; and Faith is gone
+  from the top bar, cards, goals and hints. All four buildings can still be built, for looks, at the same price. Nothing takes Faith's place (Paganism is only an idea of his). `GameStart.heathens`, `Households.asks`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
