@@ -61,7 +61,8 @@ exactly like manor lords, with size affecting what gets into the plot (no 2nd ho
 ## Mended on the way (not only for these plots)
 - `live_view.gd`, `_way()`: a load on its way from the loose heap to a store house that is taken away meanwhile (Ctrl+Z, Delete) goes from the
   town's well to the town's well. A way of one point gave a script error in every picture until that load was done, and the carriers after it in
-  the list were not drawn. Found with `--clicks`; it can happen with any store house.
+  the list were not drawn. Found with `--clicks`. Any store house does it: the same script with a plain one, on v1.576 without this mend, gave
+  400 errors in 400 pictures; with it none.
 
 ## Not done, or weak
 - **Not tried on Adam's PC**: neither the look nor the speed. Pictures were taken with the PC renderer in the cloud.

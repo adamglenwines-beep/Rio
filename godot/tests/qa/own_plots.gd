@@ -490,6 +490,9 @@ func clicks_cost(kinds: Array, tries: int) -> void:
 			f._update_ghost()
 			a = await _one_click()
 			print("Plots4:   without a plot, on the same spot: %s; the click %.0f ms; the longest pictures then %s ms" % ["built" if a[2] else "it cannot stand there", a[0], str(a[1])])
+			if a[2]:                                                  # (taken away while things are on their way to it: nobody may stumble over that)
+				say(f.remove_service(f.services[-1].at, f.services[-1]), "%s without a plot: taken away again" % kind)
+				await _longest(400)
 			break
 		PlotField.spread = false
 		f.finish_steps()
