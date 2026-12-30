@@ -26,7 +26,7 @@ func run(m) -> void:
 		prep(m, 13.0)
 		look(m, Vector3(V[0], V[1], V[2]), V[3], V[4], V[5], V[6])
 		await snap(m, "%s/neigh_%s.png" % [arg("out", "user://neigh"), step[0]])
-	look(m, Vector3(140, 4, -138), 60, -32, 70, 44)
+	look(m, Vector3(NeighbourTown.cfg.at[0], 6, NeighbourTown.cfg.at[1]), 30, -28, 75, 44)
 	await snap(m, "%s/neigh_close.png" % arg("out", "user://neigh"))
 	print("NEIGH switch: %d wrong" % bad)
 	m.get_tree().quit(1 if bad else 0)

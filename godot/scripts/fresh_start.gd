@@ -425,34 +425,27 @@ func _do(s: Dictionary) -> String:
 			_say("%s is charted" % str(s.island))
 			_mark("charted")
 			return ""
-		"place_by_the_sea":                                 # Adam, 30 Dec 2026: a store house right by the water, on dry ground
+		"place_over_water":                                 # X4: a building partly over the water, on a footing
 			field.show_town(tid)
 			var poor_w := Coin.cannot_afford(str(s.kind), tid)
 			if poor_w != "":
 				return poor_w
 			var why_w := "no spot by the water was found"
-			var noes := {}                                    # why not, and how often: for the last line, should it never be found
 			var at0 := _v(s.at, str(s.get("island", "")))
 			for ring in range(0, int(s.get("rings", 14)) + 1):
-				for k in (1 if ring == 0 else 32):
-					var q: Vector2 = at0 + Vector2.from_angle(TAU * k / 32.0) * float(s.get("step", 2.0)) * ring
+				for k in (1 if ring == 0 else 16):
+					var q: Vector2 = at0 + Vector2.from_angle(TAU * k / 16.0) * float(s.get("step", 2.0)) * ring
 					var w: String = field.place_service(str(s.kind), q)
 					if w == "":
 						var sv: Dictionary = field.services[-1]
-						var low := INF
-						for c in PlotField.service_shape(sv):
-							low = minf(low, PlotField.height_raw(c.x, c.y))
-						if low > 0.0 and Island.coast(sv.at.x, sv.at.y) < 9.0 and not sv.has("over_water") and int(sv.get("town", tid)) == tid:
-							_say("%s builds a %s by the water at %s, %.2f m above it; purse now %d" % [str(b.name), str(s.kind), sv.at, low, int(b.purse)])
-							_mark("by_the_sea")
+						if sv.has("over_water") and int(sv.get("town", tid)) == tid:
+							_say("%s builds a %s out over %.1f m of water at %s (footing %d stone); purse now %d" % [str(b.name), str(s.kind), float(sv.over_water.depth), sv.at, int(sv.over_water.stone), int(b.purse)])
+							_mark("over_water")
 							return ""
 						field.remove_service(sv.at)
-						noes["not by the water"] = int(noes.get("not by the water", 0)) + 1
 					elif w.contains("stone more"):
 						why_w = w
-					else:
-						noes[w.left(60)] = int(noes.get(w.left(60), 0)) + 1
-			return "waiting: %s %s" % [why_w, noes]
+			return "waiting: %s" % why_w
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
 			var dh = null

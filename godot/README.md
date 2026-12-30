@@ -451,7 +451,7 @@ Adam, 30 Dec 2026: "remove restriction of having storehouse too close to the sea
 - Inland gaps end where they did, so no garden comes down to the beach.
 - To change it: `data/gaps.json`, `water` (how near) and `sea` (where the shore begins); `where` in each filling.
 - The paving round a placed building still keeps 6 m from the water, so a store house on the beach stands on bare ground.
-- The scripted game now builds its store house by the cove on dry ground instead of over the water.
+- The scripted game now builds an osteria out over the water, where it built a store house before.
 
 ## v1.592 · What is coming, beside the clock
 **Something to look forward to** (COMING1, made in Claude Duet, joined here; Adam, 30 Dec 2026: "Build it")

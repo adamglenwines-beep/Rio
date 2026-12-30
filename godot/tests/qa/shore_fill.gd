@@ -105,6 +105,10 @@ func run(main) -> void:
 			G.Fills.from_save(S)
 			say(G.Fills.made.size() == kept and bool(G.Fills.at(spot(own)).get("shore", false)), "%s %d: saved and loaded, still by the sea" % [what, k])
 			await shot("%s-%d" % [what, k], own.at, float(own.floors[0].y))
+			for t in own.things:                                  # from close by, for the button: ui/gaps/<fill>.jpg
+				if str(t.p) == str({"nets": "gozzo", "seats": "bench_stone", "gear": "net_rack", "perch": "bench_stone"}[what]):
+					await shot("close-%s-%d" % [what, k], t.at, float(own.floors[0].y) + 0.3, 6.5 if what != "nets" else 11.0)
+					break
 			G.remove(G.Fills.at(spot(own)))
 			f.finish_steps()
 			await frames(2)

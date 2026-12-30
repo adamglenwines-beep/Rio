@@ -44,9 +44,10 @@ static func on() -> bool:
 
 ## The switch on the graphics page was clicked (main.gd): it comes or goes at once, and the foam round its rock with it.
 static func switched(main: Node3D) -> void:
-	if is_instance_valid(now):
-		main.remove_child(now)
-		now.queue_free()
+	var was := now                                           # (leaving the scene, it forgets itself: _exit_tree)
+	if is_instance_valid(was):
+		main.remove_child(was)
+		was.queue_free()
 	start(main)
 	main._shore_bake()
 
