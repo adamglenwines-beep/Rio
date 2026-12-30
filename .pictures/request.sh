@@ -1,5 +1,5 @@
-AT='/home/user/wt/ahoy1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1500
+AT='/home/user/wt/boat1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-boat1'
+LIMIT=2700
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/ahoy-574-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2700' '/tmp/claude-0/s/694582732614/scratchpad/boat1/turns3-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/boat1/far/turns.sh' '2' 'After load' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--secs=40' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/boat1/far/after_load.gd')
