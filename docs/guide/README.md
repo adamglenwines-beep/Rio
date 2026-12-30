@@ -101,11 +101,13 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
 
+**A picture of your town.** The small camera beside the date, or **F3**: all panels go, a slider moves the light, **Enter** saves a large picture, **Esc** brings everything back. The folder button shows where the pictures lie. If saving stops the game too long: `photo.json`, `"wide": 3840,`, down to 2880.
+
 **Two traps.** The length of the day is also written in `coin.json`, and walking speed in `time.json`. Those two do nothing now: `real_carry.json` wins.
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 232 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 233 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.
@@ -181,4 +183,4 @@ The rules that matter most (all are in `CLAUDE.md`):
 | `claude` | plans and handovers |
 | `docs/art-guide` | how things should look, in pictures |
 | `src`, `index.html` | the old browser game; leave it |
-| `%APPDATA%\Godot\app_userdata\Borgo Godot Test` | **on your PC only:** `saves`, `books` (the town's book, to print), `fault_reports`, `freeze_logs` |
+| `%APPDATA%\Godot\app_userdata\Borgo Godot Test` | **on your PC only:** `saves`, `books` (the town's book, to print), `photos` (the pictures you save with the camera button), `fault_reports`, `freeze_logs` |

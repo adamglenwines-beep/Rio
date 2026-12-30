@@ -718,7 +718,7 @@ static func _write(B: Dictionary, t: int, news: Array, F := {}) -> Array:
 		news = news.filter(func(N): return bool(N.get("thread", false)) or str(N.kind) == "first_family" or str(N.v.get("family", "")) != B.first_name)
 	news.sort_custom(func(a, b): return _rank(a.kind) < _rank(b.kind))
 	var out := []
-	var had := (B.entries as Array).filter(func(e): return int(e.week) == t).size()
+	var had := (B.entries as Array).filter(func(e): return int(e.week) == t and not e.has("photo")).size()   # (PHOTO1: a picture he put there takes no line's room)
 	var room := int(cfg.per_week) - had
 	var year := news.filter(func(N): return N.kind == "year")  # (it has its place, and is written last: what finds no room this week is told in it)
 	if not year.is_empty():
