@@ -161,9 +161,13 @@ static func facts(s: Dictionary) -> Dictionary:
 	var m := OwnPlot.of(s)
 	if m.is_empty() or (m.floors as Array).is_empty():
 		return {}
+	return laid_out(m, PackedVector2Array(s.own_plot.poly), s.at, PlotField.svc_yaw(s), s.own_plot.gate)
+
+
+## The same from its parts (m: its floors and things), so that a plan can be asked too before it is built.
+static func laid_out(m: Dictionary, poly: PackedVector2Array, at: Vector2, yaw: float, gate: Array) -> Dictionary:
 	var F: Dictionary = m.floors[0]
 	var h := PlotField.svc_half(Goats.KIND)
-	var yaw := PlotField.svc_yaw(s)
 	var face := Vector2(sin(yaw), cos(yaw))
 	var t := face.orthogonal()
 	var x := t * float(h[0])
@@ -176,8 +180,8 @@ static func facts(s: Dictionary) -> Dictionary:
 			rocks.append({"at": e.at, "r": float(T[0]) * float(e.s), "top": float(e.y) + float(T[1]) * float(e.s)})
 		else:
 			solid.append(OwnPlot.round_of(e, 0.0))
-	return {"poly": PackedVector2Array(s.own_plot.poly), "floor": {"poly": F.poly, "y": float(F.y)}, "shed": PackedVector2Array([s.at + z - x, s.at + z + x, s.at - z + x, s.at - z - x]), "solid": solid, "rocks": rocks, "rock": Terraces.on_rock,
-		"gate": s.own_plot.gate}
+	return {"poly": poly, "floor": {"poly": F.poly, "y": float(F.y)}, "shed": PackedVector2Array([at + z - x, at + z + x, at - z + x, at - z - x]), "solid": solid, "rocks": rocks, "rock": Terraces.on_rock,
+		"gate": gate}
 
 
 ## [how far a rock reaches from its middle, how high one stands on it], from its model.

@@ -130,7 +130,7 @@ func _find_hop() -> void:
 		hop = [all[0][1], all[0][2]]
 	var tried := []
 	for e in all:                                                 # the first one there is a way to from the gate
-		if tried.any(func(p): return (p as Vector2).distance_to(e[1]) < 0.8) or tried.size() > 7:
+		if tried.any(func(p): return (p as Vector2).distance_to(e[1]) < 0.8) or tried.size() > 13:
 			continue
 		tried.append(e[1])
 		if not _way(gate_in(), e[1]).is_empty():
@@ -283,8 +283,8 @@ func _way(a: Vector2, b: Vector2) -> Array:
 func _round(a: Vector2, b: Vector2) -> Array:
 	if on_floor(a):
 		return []
+	var by := minf(float(cfg().go.net), maxf(1.1, _box.size.length() / 12.0))      # (closer in a small pen)
 	if _net.is_empty():
-		var by := float(cfg().go.net)
 		var z := _box.position.y + by * 0.4
 		var row := 0
 		while z < _box.end.y:
@@ -295,7 +295,7 @@ func _round(a: Vector2, b: Vector2) -> Array:
 				x += by
 			z += by
 			row += 1
-	var reach := float(cfg().go.net) * 1.7
+	var reach := by * 1.7
 	var from := {}                                                # spot -> the one before it
 	var cost := {}
 	var open := {}
