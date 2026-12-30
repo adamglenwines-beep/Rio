@@ -343,17 +343,12 @@ static func _on_routes(f, tid: int) -> Array:
 				if st == "fishing":
 					e.where = "away"
 					e.town = int(r.to)
-			"lies":                                             # LH1: off the harbour until first light
-				sub = _say("boat.lies_off")
-				e.text = clock(N.home)
 			_:
 				e.where = "home"
 				sub = why if why != "" else _say("paused") if Routes.paused(r) else about("boat.sails", leaves) if bool(r.get("sails", false)) and leaves > 0.0 else _say("boat.home")
 		var key := "%s|%s" % [Routes.key_of(r), st]
-		var wait := st == "lies"
 		var g: Dictionary = by.get_or_add(key, _row(key, "route", str(r.boat), str(names.get(int(r.to), "?")), {"good": str(r.good), "routes": [], "load": 0}))
 		g.sub = sub
-		g["mark"] = "moon" if wait else ""
 		g.load += int(r.get("aboard", 0))
 		if st == "moored" and (why != "" or Routes.paused(r)):
 			g.ink = "bad" if why != "" else "off"
@@ -411,18 +406,17 @@ static func _trips(f, tid: int) -> Array:
 		var gone: float = float(t.gone) + f._since_step()
 		var home: bool = t.has("home")
 		var isle := "" if home else isle_words(str(t.isle))
-		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": t.get("path", PackedVector2Array([t.a, t.b]))})
-		var out_: bool = not home and gone < float(t.secs)
+		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, t.get("path", PackedVector2Array([t.a, t.b])))})
+		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
-		_lies_off(r, t, gone)
 		r.boats.append({"id": r.key, "at": _at_sea(f, r.key, t, true), "where": "sea", "town": tid, "text": clock(secs)})
 		out.append(r)
 	return out
 
 
 static func isle_words(isle: String) -> String:
-	return str(Island.isles[Island.index_of(isle)].cfg.get("name", isle)).trim_suffix(" (stand-in)")
+	return UnknownSea.called(isle)                            # (FOG1: "the north-east" until somebody has been there)
 
 
 static func _at_sea(f, id: String, v: Dictionary, trip: bool) -> Vector2:
@@ -448,18 +442,9 @@ static func _founding(f, tid: int) -> Array:
 		var lies := Voyages.waits(v)
 		var secs: float = float(v.secs) - float(v.gone) - f._since_step()
 		r.sub = _say("boat.loading") if lies else about("boat.there", secs)
-		_lies_off(r, v, float(v.gone) + f._since_step())
 		r.boats.append({"id": r.key, "at": _at_sea(f, str(int(v.id)), v, false), "where": "load" if lies else "sea", "town": tid, "text": _say("boat.loading") if lies else clock(secs)})
 		out.append(r)
 	return out
-
-
-## LH1: does this boat lie off a harbour until first light? Then its row says so, with a moon at its picture.
-static func _lies_off(r: Dictionary, v: Dictionary, gone: float) -> void:
-	var L: Dictionary = v.get("lies", {})
-	if not L.is_empty() and gone >= float(L.reach) and gone < float(L.go):
-		r.sub = _say("boat.lies_off")
-		r["mark"] = "moon"
 
 
 ## The biggest part of a load, for the row; the rest is in its box.

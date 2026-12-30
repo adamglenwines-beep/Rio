@@ -11,6 +11,7 @@ var main: Node3D
 var panel: PanelContainer
 var test_btn: Button
 var before_btn: Button                     # LIGHT1: the light of before 30 December
+var first_btn: Button                      # LIGHT3: the light of v1.559
 var rows := {}                             # slider -> {"bar": HSlider, "n": Button}
 var _look: Button
 var hours := {}                            # set -> its button
@@ -65,20 +66,32 @@ func _into_test_tools() -> void:
 	before_btn.pressed.connect(func() -> void: _to_before(not LightSet.before))
 	page.add_child(before_btn)
 	page.move_child(before_btn, 1)
-	_to_before(LightSet.before)
+	first_btn = Button.new()                                   # LIGHT3
+	first_btn.name = "LightFirstButton"
+	first_btn.tooltip_text = str(W.first_tip)
+	first_btn.focus_mode = Control.FOCUS_NONE
+	first_btn.pressed.connect(func() -> void: _to_before(false, not LightSet.first))
+	page.add_child(first_btn)
+	page.move_child(first_btn, 2)
+	_to_before(LightSet.before, LightSet.first)
+	var map: ShadeMap = main.get_node_or_null("ShadeMap")      # LIGHT2
+	if map != null:
+		map.put_button(page, 3)
 	u.test_window.visibility_changed.connect(_one_of_two)
 	if main.field.feast != null:                               # FEAST1
-		main.field.feast.put_button(page, 2)
+		main.field.feast.put_button(page, 3)
 
 
-## LIGHT1: the light of before 30 December, or today's. Whatever he does with the sliders takes him back to today's.
-func _to_before(on: bool) -> void:
+## LIGHT1: the light of before 30 December, or today's; LIGHT3: or that of v1.559 (first). Whatever he does with the sliders takes him back to today's.
+func _to_before(on: bool, first := false) -> void:
 	if _busy:
 		return
-	_new = _new or LightSet.before != on
+	_new = _new or LightSet.before != on or LightSet.first != first
 	LightSet.before = on
+	LightSet.first = first
 	if before_btn != null:
 		before_btn.text = " %s: %s " % [LightSet.cfg.words.before, "on" if on else "off"]
+		first_btn.text = " %s: %s " % [LightSet.cfg.words.first, "on" if first else "off"]
 
 
 # ---------------------------------------------------------------- the panel
@@ -359,7 +372,7 @@ func _done(copied := false) -> void:
 
 ## Old or new.
 func swap() -> void:
-	if LightSet.before:
+	if LightSet.before or LightSet.first:
 		_to_before(false)
 		return
 	if _busy or not LightSet.moved():
@@ -424,10 +437,10 @@ func _show() -> void:
 		var off: bool = LightSet.at[shown][k] != float(LightSet.cfg.own[shown][k])
 		(rows[k].n as Button).text = "%+d" % roundi(LightSet.at[shown][k]) if LightSet.at[shown][k] != 0.0 else "0"
 		(rows[k].n as Button).disabled = not off
-		((rows[k].bar as HSlider).get_parent() as Control).modulate.a = 0.5 if LightSet.old or LightSet.before else 1.0
-	var seen_old := LightSet.old or LightSet.before or not LightSet.moved()
+		((rows[k].bar as HSlider).get_parent() as Control).modulate.a = 0.5 if LightSet.old or LightSet.before or LightSet.first else 1.0
+	var seen_old := LightSet.old or LightSet.before or LightSet.first or not LightSet.moved()
 	_look.text = str(W.old if seen_old else W.new) % str(LightSet.cfg.key)
-	_look.disabled = not (LightSet.moved() or LightSet.before)
+	_look.disabled = not (LightSet.moved() or LightSet.before or LightSet.first)
 	_keep.disabled = not LightSet.moved()
 	GameUI.style_button(_look, not seen_old)
 	for k in hours:                                            # a frame: held at that hour. Bright: the set the sliders show

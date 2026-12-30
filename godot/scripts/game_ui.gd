@@ -5,9 +5,9 @@ extends CanvasLayer
 ## rule lives here.
 
 static var cfg := {}
+const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
-var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -37,7 +37,7 @@ var cards_open := false                 # F3: its cards are showing (they close 
 var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
-var goal_next: Label
+var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -288,9 +288,25 @@ func _top_bar() -> void:
 	add_child(menu)
 	var mb := VBoxContainer.new()
 	menu.add_child(mb)
-	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
-		menu.visible = false
-		ask_new_game()).name = "NewGame"
+	var lands := Lands.all()
+	var nl := style_label(Label.new(), "quiet")              # CT2: a new game: one button for each land, in a row; the frame is on the land the game stands on now
+	nl.text = str(Lands.cfg.words)
+	nl.name = "NewGameWords"
+	mb.add_child(nl)
+	var ng := GridContainer.new()
+	ng.name = "NewGames"
+	ng.columns = 4
+	mb.add_child(ng)
+	for L in lands:
+		var nb := _button(ng, str(L[1]), str(L[2]), func():
+			menu.visible = false
+			if bool(L[3]):
+				ask_new_game()
+			else:                                                # CT1: the same on another land
+				_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0]))))
+		nb.name = "NewGame" if bool(L[3]) else "NewGame_" + str(L[0])
+		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		style_button(nb, bool(L[3]))
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -544,10 +560,9 @@ func _goal_card() -> void:
 	box.add_child(goal_head)
 	goal_body = style_label(Label.new(), "text")
 	box.add_child(goal_body)
-	goal_next = style_label(Label.new(), "quiet")
-	goal_next.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal_next.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
-	box.add_child(goal_next)
+	goal_rows = GoalRows.new()
+	goal_rows.ui = self
+	box.add_child(goal_rows)
 	for l in [goal_head, goal_body]:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(float(cfg.sizes.card_width) - 20, 0)
@@ -578,6 +593,8 @@ func tool_press(id: String) -> void:
 			production.open()
 	elif id == "boxes":
 		field.set_view("houses" if field.view == "boxes" else "boxes")
+	elif id == "place" and field.tool == "decor":           # DECO1: a tab of the Build menu
+		field.set_tool("select")
 	elif id == "draw" or id == "cart":                      # carts plan D1: two road tools; the chosen one again = back to looking
 		var cart: bool = id == "cart"
 		var again: bool = field.tool == "draw" and field.cart_mode == cart
@@ -851,6 +868,7 @@ func toast(text: String) -> void:
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
+	goal_rows.asked = {}
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -1086,7 +1104,7 @@ func _words_tools() -> void:
 
 
 func _tool_style(id: String) -> void:
-	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
+	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "place" and field.tool == "decor") or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
 	var as_ := [chosen, col("accent"), col("raised"), col("text")]
 	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
 		tool_buttons[id].set_meta(&"styled", as_)
@@ -1113,13 +1131,13 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
-	goal_next.text = field.how_to_play()
+	goal_rows.tell()
 
 
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1300,11 +1318,13 @@ func _fill_strip() -> void:
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
 			pass                                               # O17: function_menu below, made once and kept
-		elif t == "place":                                     # F3: one slim row of groups; a group's cards open above it
+		elif t == "place" or t == "decor":                     # F3: one slim row of groups; a group's cards open above it
 			Households.ready()
 			for g in build_groups():
 				var gb := _button(strip_box, str(g.name), "%s: %s" % [str(g.name), ", ".join(PackedStringArray((g.kinds as Array).map(func(k): return str(Households.cfg.services[k].name))))], func():
-					cards_open = not (cards_open and build_group == str(g.id))
+					cards_open = not (cards_open and build_group == str(g.id)) or field.tool == "decor"
+					if field.tool == "decor":                       # DECO1
+						field.set_tool("place")
 					build_group = str(g.id)
 					update())
 				gb.name = "Group_" + str(g.id)
@@ -1313,8 +1333,8 @@ func _fill_strip() -> void:
 				gb.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 				gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
 				gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
-				square_style(gb, build_group == str(g.id), false)
-				if cards_open and build_group == str(g.id):
+				square_style(gb, build_group == str(g.id) and t == "place", false)
+				if cards_open and build_group == str(g.id) and t == "place":
 					for k in g.kinds:
 						var s: Dictionary = Households.cfg.services[k]
 						var take := func():
@@ -1329,7 +1349,10 @@ func _fill_strip() -> void:
 						_tall_card(k, s, take).name = "Card_" + k
 			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
 				_quay_row()
-			if not cards_open:                                       # PL1
+			DecorBar.tab(self)                                       # DECO1
+			if t == "decor":
+				DecorBar.cards(self)
+			elif not cards_open:                                     # PL1
 				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it
@@ -1338,6 +1361,8 @@ func _fill_strip() -> void:
 	if function_menu.visible:
 		strip_hint.text = function_menu.hint()
 	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
+	strip_hint.visible = t != "decor" or strip_hint.text != ""      # DECO1
+	strip_cards.add_theme_constant_override("separation", 4 if t == "decor" else 8)
 
 
 ## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.
@@ -1467,7 +1492,7 @@ func _place_popup() -> void:
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
 		return
-	if field.picker_box.has_node("StoreCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
+	if field.picker_box.has_node("StoreCard") or field.picker_box.has_node("TradeCard"):               # UI4: at the right, under the clock; the view slides across once when the store stands behind it
 		p.reset_size()
 		p.position = Vector2(view.x - p.size.x - 12.0, minf(under_clock() + 6.0, view.y - p.size.y - 4.0)).round()
 		var to_left: float = field.cam.unproject_position(field.popup_at).x - (p.position.x - 60.0)
@@ -2023,16 +2048,24 @@ func _bar_needs() -> void:
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
 		var share := _need_share(need)
+		var soon := false
+		var sure := share                                          # (what the note about a fall goes by: a promise that ends is no fall)
+		if str(need) == "food" and share >= 0.0:                   # GOAL1: what lies in the larders counts too; "~" = a part of it is only promised, before the first catch
+			var home: Array = field.food_at_home(Towns.active)
+			share += float(home[0]) / float(_need_count("food")[1])
+			soon = int(home[1]) > 0
+			sure = share - float(home[1]) / float(_need_count("food")[1])
 		var pct := int(round(share * 100.0))
-		var have := int(_need_count(str(need))[0])   # (families that have it: a newcomer without it is no fall)
-		if share >= 0.0 and int(_shares.get(need, 0)) - pct >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
+		var firm := int(round(sure * 100.0))
+		var have := int(round(sure * float(_need_count(str(need))[1])))   # (families that have it: a newcomer without it is no fall)
+		if share >= 0.0 and int(_shares.get(need, 0)) - firm >= int(WhyGo.cfg.fell_by) and have < int(_shares.get(str(need) + " n", 0)):   # WHY2: food fell from 80% to 0% without a word
 			var L := WhyGo.need(field, Towns.active, str(need))
 			if not L.is_empty() and not told:                      # (one line at a time: the first of the needs that fell)
 				told = true
-				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), pct, str(L.words)])
-		_shares[need] = pct
+				toast(str(WhyGo.cfg.words.fell) % [str(HomeFacts.need_name(str(need))), int(_shares[need]), firm, str(L.words)])
+		_shares[need] = firm
 		_shares[str(need) + " n"] = have
-		_bar_set(str(need), "–" if share < 0.0 else "%d%%" % int(round(share * 100.0)), "", "short" if share >= 0.0 and share < float(cfg.low_need) else "text")
+		_bar_set(str(need), "–" if share < 0.0 else "%s%d%%" % ["~" if soon else "", pct], "", "short" if share >= 0.0 and share < float(cfg.low_need) else ("quiet" if soon else "text"))
 
 
 func _bar_goods() -> void:
@@ -2054,12 +2087,6 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
-	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
-		light_sign = LightSign.new()
-		light_sign.ui = self
-		add_child(light_sign)
-		move_child(light_sign, 0)
-	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
@@ -2436,6 +2463,11 @@ func zone_buttons_place() -> void:
 	else:
 		for nm in _zone_group:
 			(_zone_group[nm][0] as Button).visible = false
+	if goal_rows != null and goal_rows.by_hammer != null:      # GOAL1: what the homes take, over the hammer (under it lie the strip and the messages)
+		var pill := goal_rows.by_hammer
+		pill.visible = spot.has("at") and str(spot.what) == "zone"
+		if pill.visible:
+			pill.position = ((spot.at as Vector2) + Vector2(-pill.size.x * 0.5 - 30.0, -float(GoalBox.cfg.pill_up) - pill.size.y * 0.5)).round()
 	for e in _zone_each:
 		var w: Dictionary = field.zd_house_spot(str(e.pid))
 		var show: bool = not w.is_empty()

@@ -108,10 +108,6 @@ func _list() -> void:
 		var p := CardKit.picture(h, r.pic, 60, 0.45 if r.dim else 1.0)
 		if r.boats.size() > 1:
 			DockRoutes._times(p, r.boats.size())
-		if str(r.get("mark", "")) != "":                         # LH1: it waits outside for daylight
-			var mk := CardKit.picture(p, CardKit.mark(str(r.mark), "gold", 26), 26)
-			mk.name = "Mark"
-			mk.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 0)
 		var v := CardKit.column(h, 0)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -287,9 +283,10 @@ func _exploring() -> Dictionary:
 func _foot_isle() -> void:
 	var O := _exploring()
 	var v := _who(O.boat, CardKit.say("boat.explore_isle") % DockFacts.isle_words(f.dock_isle), DockFacts.about("boat.home", O.home) if O.has("home") else "")
-	var g := FertilityView.grows_row(Island.index_of(f.dock_isle), 24.0)   # O13: what would grow there
-	g.custom_minimum_size.y = 26
-	v.add_child(g)
+	if not UnknownSea.on():                                   # (FOG1: nobody knows)
+		var g := FertilityView.grows_row(Island.index_of(f.dock_isle), 24.0)   # O13: what would grow there
+		g.custom_minimum_size.y = 26
+		v.add_child(g)
 	var n := CardKit.column(card.foot, 0)
 	n.alignment = BoxContainer.ALIGNMENT_CENTER
 	n.custom_minimum_size.x = 240
@@ -349,7 +346,7 @@ func _map() -> void:
 			continue
 		said[key] = {"id": key, "way": way, "lit": _lit(r)}
 		c.lines.append(said[key])
-	if f.dock_isle != "" and _ways.has(f.dock_isle):
+	if f.dock_isle != "" and _ways.has(f.dock_isle) and not UnknownSea.on():
 		c.lines.append({"id": "isle", "way": _ways[f.dock_isle].way, "lit": true})
 	if not c.boat_picked.is_connected(_boat):
 		c.boat_picked.connect(_boat)

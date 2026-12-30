@@ -15,6 +15,8 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
+**Another land.** **Menu**, then under **New game on** one of **Capraia**, **Vernazza**, **Manarola**, **Riomaggiore**: the last three have the real ground of those towns. The one with a frame is where you are now. The game closes and opens again by itself. Each saved town opens on its own land.
+
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
@@ -86,6 +88,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
+| **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |
@@ -94,7 +97,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
 
-**The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the old one. The loudness of music and sounds is in the **Menu** too.
+**The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
 
 **Two traps.** The length of the day is also written in `coin.json`, and walking speed in `time.json`. Those two do nothing now: `real_carry.json` wins.
 

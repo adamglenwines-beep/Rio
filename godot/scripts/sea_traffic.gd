@@ -20,8 +20,6 @@ extends RefCounted
 ##   turn             the part of the day it takes to swing round at the other end before it comes home (0 or missing: it is not looked at)
 ##   waits            the part of the day it lies ready at home before it sails out (a boat that is not there before that)
 ##   gather           how much of each leg it gathers way, and again slows down (FishTrips.gone); 0 = as the others
-##   way_back         its course home, when that is another one (LH1: it ends at a place off the harbour); after: {"at", "yaw", "to"}: from its last leg on it lies there, until that part of the day (or the night long)
-##   same             the name of the boat it is itself: two entries for one boat never meet (LH1: the one that comes in from there at first light)
 ##   lates_out, _back, sides_out, _back   instead of `lates` and `sides`, for one leg
 ##   sides, lates     what it may try, in this order; seen: false = it is only there while it sails or lies at far (the trading ship)
 ## A boat that never moves has no way. One that is on its way home since yesterday has only `back`, and one that will be home tomorrow only `out`.
@@ -52,6 +50,7 @@ var _all: Array = []
 var _counting := false
 var _finished := false
 var _lay := []                         # LD1: boats whose day is still to be written down (take)
+var _laid := 0                          # BOAT1: how many legs of the last of them are
 var _least := INF                      # the fewest meetings of any round, and what was chosen in it
 var _kept := {}
 
@@ -84,19 +83,46 @@ func _init(list: Array, may := Callable(), day_seconds := 210.0) -> void:
 
 
 ## LD1: these boats have had their ways before, on a day just like this (the save, or an earlier day): was[key][leg] = [side, late, met]. Nobody looks again; only where each boat
-## is through the day is written down, for one that is sent off later (place).
-func take(was: Dictionary) -> void:
+## is through the day is written down, for one that is sent off later (place). apart (BOAT1): a boat nobody knows anything of takes a side that no boat before it takes on the same water at the same
+## time (_first_side); otherwise the first it may try.
+func take(was: Dictionary, apart := false) -> void:
 	for e in _all:
 		var b: Dictionary = boats[e[0]]
 		var c: Array = (was.get(b.key, {}) as Dictionary).get(e[1], [])
 		if c.is_empty():
-			c = [_sides(b, e[1])[0], (b.get("lates_" + str(e[1]), b.get("lates", [0.0])) as Array)[0], 0.0]
+			c = [_first_side(e[0], e[1]) if apart else _sides(b, e[1])[0], (b.get("lates_" + str(e[1]), b.get("lates", [0.0])) as Array)[0], 0.0]
 		(chosen.get_or_add(b.key, {}) as Dictionary)[e[1]] = [float(c[0]), float(c[1]), float(c[2]), {}]
 		if not _lay.has(e[0]):
 			_lay.append(e[0])
 	_finished = true
 	_jobs = []
 	_job = 0
+
+
+## BOAT1: a side for boat i on this leg without any sums: three trading boats on one course would else sail in one another until their real ways are known. Only for those that keep to the right anyway
+## (routes, outposts, ships), and only against those before it in the list.
+func _first_side(i: int, leg: String) -> float:
+	var b: Dictionary = boats[i]
+	var sides := _sides(b, leg)
+	if float(sides[0]) == 0.0:
+		return 0.0
+	var cum := lengths(b.way)
+	var taken := []
+	for k in i:
+		var o: Dictionary = boats[k]
+		var c: Array = (chosen.get(o.key, {}) as Dictionary).get(leg, [])
+		if c.is_empty() or float(b[leg][0]) >= float(o[leg][1]) or float(o[leg][0]) >= float(b[leg][1]):
+			continue
+		for at in [0.25, 0.5, 0.75]:
+			var p := spot(b.way, cum, cum[-1] * at)
+			var w: PackedVector2Array = o.way
+			if range(w.size() - 1).any(func(q: int) -> bool: return Geometry2D.get_closest_point_to_segment(p, w[q], w[q + 1]).distance_squared_to(p) < 16.0):
+				taken.append(float(c[0]))
+				break
+	for s in sides:
+		if not taken.has(float(s)):
+			return float(s)
+	return float(sides[0])
 
 
 ## The same, to keep: without whom each met.
@@ -113,8 +139,18 @@ func answer() -> Dictionary:
 func work(ms: float) -> bool:
 	var t0 := Time.get_ticks_usec()
 	while not _lay.is_empty():
-		var i: int = _lay.pop_back()
-		_tracks[i] = _track(boats[i], chosen[boats[i].key])
+		var i: int = _lay[-1]
+		var b: Dictionary = boats[i]
+		var c: Dictionary = chosen[b.key]
+		if _laid < 2:                                             # BOAT1: a leg at a time (_track finds them there)
+			var leg: String = ["out", "back"][_laid]
+			_laid += 1
+			if c.has(leg):
+				_leg(b, leg, way_of(b, float(c[leg][0]) * (1.0 if leg == "out" else -1.0)), float(c[leg][1]))
+		else:
+			_tracks[i] = _track(b, c)
+			_lay.pop_back()
+			_laid = 0
 		if Time.get_ticks_usec() - t0 > ms * 1000.0:
 			return _lay.is_empty() and _finished
 	while true:
@@ -288,8 +324,8 @@ func _begin_one(aside: bool) -> void:
 	var late: float = _tries[_try][1]
 	_try += 1
 	looks += 1
-	var way := way_of(b, side, leg)
-	var middle := _tries.size() > 1 and way == base(b, leg)          # (no water to that side is the same as the middle: looked at once for each hour)
+	var way := way_of(b, side)
+	var middle := _tries.size() > 1 and way == (b.way as PackedVector2Array)          # (no water to that side is the same as the middle: looked at once for each hour)
 	if middle and _middles.has(late):
 		_ask = {"i": i, "leg": leg, "side": side, "late": late, "asked": false, "task": -1, "out": [INF, {}]}
 		return
@@ -311,22 +347,13 @@ func _send(i: int, leg: String, mine: Dictionary, most: float, side: float, late
 
 
 ## The course `side` metres to the right of a boat's own, as it goes out (coming home its right is the other side: ask with a minus).
-func way_of(b: Dictionary, side: float, leg := "out") -> PackedVector2Array:
+func way_of(b: Dictionary, side: float) -> PackedVector2Array:
 	if absf(side) < 0.1:
-		return base(b, leg)
-	var k := way_key(b.key, side, leg == "back" and b.has("way_back"))
+		return b.way
+	var k := "%s|%.1f" % [b.key, side]
 	if not ways.has(k):
-		ways[k] = beside(base(b, leg), side, 0.0 if leg == "back" and b.has("way_back") else float(b.get("lead", 0.0)), float(b.get("lead_far", 0.0)), free)
+		ways[k] = beside(b.way, side, float(b.get("lead", 0.0)), float(b.get("lead_far", 0.0)), free)
 	return ways[k]
-
-
-## The course of this leg before anybody kept to a side of it.
-static func base(b: Dictionary, leg: String) -> PackedVector2Array:
-	return b.way_back if leg == "back" and b.has("way_back") else b.way
-
-
-static func way_key(key: String, side: float, another: bool) -> String:
-	return "%s%s|%.1f" % [key, "|back" if another else "", side]
 
 
 ## A course `side` metres to the right of this one. It leaves the middle and comes back to it gently, keeps to the middle for its
@@ -455,15 +482,14 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var ats := PackedVector2Array()
 	var dirs := PackedVector2Array()
 	var half := maxf(0.5, float(b.ln) * 0.5 - float(b.bm) * 0.5)
-	var off: Dictionary = b.get("after", {}) if leg == "back" or not b.has("back") else {}   # LH1: this leg ends where it lies off
-	var lead := float(b.get("lead", 0.0)) if off.is_empty() or leg == "out" else 0.0
+	var lead := float(b.get("lead", 0.0))
 	var lead_far := float(b.get("lead_far", 0.0))
 	var gather := float(b.get("gather", 0.0))
 	var whole := (to - from) * _day_s / maxf(0.001, float(span[1]) - float(span[0]))
 	var boat := str(b.get("boat", "gozzo"))
 	var plain := str(b.get("plain", ""))                       # (N35: the leg on which it comes in otherwise: up a beach or a ramp, or out to its fishing)
 	var turn := float(b.get("turns", 4.0))     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
-	var ends: Dictionary = b.bend.call(way, leg) if b.has("bend") and off.is_empty() else {}   # N35: the wide bend into its place
+	var ends: Dictionary = b.bend.call(way, leg) if b.has("bend") else {}   # N35: the wide bend into its place
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
 		var t2 := lerpf(float(span[0]), float(span[1]), t)
@@ -476,9 +502,7 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 		var yaw := atan2(d.x, d.y) + (PI if leg == "back" else 0.0)
 		var s0 := s if turn < 2.0 else at.distance_to(way[0])     # (measured as the drawing does: BoatRoutes.at, Mooring.heading)
 		var s1 := total - s if turn < 2.0 else at.distance_to(way[-1])
-		if not off.is_empty():                                   # (as LieOff.turned)
-			yaw = lerp_angle(float(off.yaw), yaw, smoothstep(0.0, 11.0, at.distance_to(off.at)))
-		if b.has("home_yaw") and s0 < lead + 9.0 and (off.is_empty() or leg == "out"):                # as it lies until it is clear of its berth, then it turns
+		if b.has("home_yaw") and s0 < lead + 9.0:                # as it lies until it is clear of its berth, then it turns
 			yaw = lerp_angle(float(b.home_yaw), yaw, smoothstep(lead, lead + 9.0, s0))
 		if b.has("far_yaw") and s1 < lead_far + 9.0:
 			yaw = lerp_angle(float(b.far_yaw), yaw, smoothstep(lead_far, lead_far + 9.0, s1))
@@ -513,16 +537,14 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 		var legs := []
 		var goes := (b.get("out", []) as Array).size() == 2
 		if goes:
-			legs.append(_leg(b, "out", way_of(b, float(o[0]), "out"), float(o[1])))
+			legs.append(_leg(b, "out", way_of(b, float(o[0])), float(o[1])))
 		if (b.get("back", []) as Array).size() == 2 and not goes:   # N34: it left yesterday: until it turns for home it is at the other end
-			legs.append(_leg(b, "back", way_of(b, -float(k[0]), "back"), float(k[1])))
+			legs.append(_leg(b, "back", way_of(b, -float(k[0])), float(k[1])))
 			for i in mini(int(legs[0][0]), _n):
-				ats[i] = base(b, "back")[-1]
+				ats[i] = way[-1]
 				there[i] = 1
-				if b.has("far_yaw"):                                 # (LH1: as it lies off the harbour)
-					dirs[i] = Vector2(sin(float(b.far_yaw)), cos(float(b.far_yaw))) * half
 		elif goes and (b.get("back", []) as Array).size() == 2:
-			legs.append(_leg(b, "back", way_of(b, -float(k[0]), "back"), float(k[1])))
+			legs.append(_leg(b, "back", way_of(b, -float(k[0])), float(k[1])))
 			var fy := float(b.get("lie_yaw", b.get("far_yaw", atan2((way[-1] - way[-2]).x, (way[-1] - way[-2]).y))))
 			var far := Vector2(sin(fy), cos(fy)) * half
 			for i in range(int(legs[0][0]) + (legs[0][1] as PackedVector2Array).size(), int(legs[1][0])):   # it lies at the other end
@@ -556,14 +578,8 @@ func _track(b: Dictionary, c: Dictionary) -> Dictionary:
 				ats[j] = l[1][i]
 				dirs[j] = l[2][i]
 				there[j] = 1
-		if b.has("after") and not legs.is_empty():                # LH1: it lies off the harbour
-			var la := Vector2(sin(float(b.after.yaw)), cos(float(b.after.yaw))) * half
-			for i in range(int(legs[-1][0]) + (legs[-1][1] as PackedVector2Array).size(), mini(_n, int(ceil(float(b.after.get("to", 1.0)) * _n)))):
-				ats[i] = b.after.at
-				dirs[i] = la
-				there[i] = 1
 	var box := Rect2(b.home, Vector2.ZERO)
-	for q in way + (b.get("way_back", PackedVector2Array()) as PackedVector2Array):
+	for q in way:
 		box = box.expand(q)
 	box = box.grow(20.0)                                       # (it may keep that far to the side)
 	var parts: Array[Rect2] = []                               # the water it needs in each eight looks
@@ -606,7 +622,7 @@ static func _meets_all(boats_: Array, tracks: Array, me: int, r: Vector2i, mine:
 	var sum := 0.0
 	var met_ := {}
 	for o in boats_.size():
-		if o == me or tracks[o] == null or boats_[o].get("same") == b.key or b.get("same") == boats_[o].key:
+		if o == me or tracks[o] == null:
 			continue
 		var T: Dictionary = tracks[o]
 		var far := (float(b.ln) + float(boats_[o].ln)) * 0.5 + room
