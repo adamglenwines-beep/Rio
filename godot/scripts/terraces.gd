@@ -18,6 +18,10 @@ extends RefCounted
 ## stays in the list, works and keeps its number; the new one stands beside it on the same line, being built, with `instead` = the old one's number. Where the masons
 ## have been the ground is the new one's (`_fill`), and when the last stone lies it takes the old one's place (finish).
 
+## GROW1 (30 Dec 2026): what he plants takes years to bear (terraces.json crops.kinds.*.bears). A wall remembers since which sunrise its trees stand (`since`; a wall without
+## one is full grown, as on every terrace of an older save); where it was made longer the older pieces keep theirs (`older`: [[line, since], ...]); and until the next sunrise
+## a crop that was changed can be had back as it was (`before`). Ages are worked out from Records.today when asked, so nothing has to be counted.
+
 static var cfg := {}
 static var H := 2.4
 static var LEAN := 0.16
@@ -33,6 +37,7 @@ static var _by := {}                     # island -> {square -> [ids of the wall
 static var _box := Rect2()               # round all of them
 static var _next := 1
 static var at_work := false              # N17: is any of them still being built?
+const GROWN := -100000                   # GROW1: `since` of what is full grown
 static var _news := {}                   # TH1: number of a wall that is being made higher or lower -> the new one that takes its place
 
 
@@ -954,7 +959,7 @@ static func new_metres(plan: Dictionary) -> float:
 static func add(plan: Dictionary, more := {}) -> Dictionary:
 	ready()
 	var u := _joined(plan)
-	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "high": high_of(plan), "line": u.line, "built": 1.0, "crop": "", "paid": 0, "site": {}, "town": 0, "root": plan.line[plan.line.size() / 2]}
+	var w := {"id": _next, "isle": plan.isle, "K": plan.K, "high": high_of(plan), "line": u.line, "built": 1.0, "crop": "", "paid": 0, "site": {}, "town": 0, "root": plan.line[plan.line.size() / 2], "since": GROWN}
 	w.merge(more, true)
 	if not u.with.is_empty():
 		var old: Dictionary = u.with[0]
@@ -965,6 +970,8 @@ static func add(plan: Dictionary, more := {}) -> Dictionary:
 		for o in u.with:
 			if not (o.get("keep", []) as Array).is_empty() and str(o.crop) == str(w.crop):
 				w["keep"] = (w.get("keep", []) as Array) + o.keep
+			if is_crop(str(w.crop)) and str(o.crop) == str(w.crop):      # GROW1: the old piece keeps its age, the new one begins at nothing
+				w["older"] = (w.get("older", []) as Array) + o.get("older", []) + [[o.line, int(o.get("since", GROWN))]]
 			w.paid = int(w.paid) + int(o.paid)
 			_take(o)
 	else:
@@ -1050,13 +1057,15 @@ static func finish(w: Dictionary) -> Dictionary:
 		_take(old)
 		var n_crop := str(w.next_crop)
 		var n := {"id": old.id, "isle": old.isle, "K": old.K, "high": high_of(w), "line": old.line, "built": 1.0, "crop": n_crop, "paid": maxi(0, int(old.paid) + int(w.paid) - int(w.get("less", 0))),
-			"site": {}, "town": old.town, "root": old.get("root", old.line[0]), "keep": keep_of(old) if n_crop == str(old.crop) else []}
+			"site": {}, "town": old.town, "root": old.get("root", old.line[0]), "keep": keep_of(old) if n_crop == str(old.crop) else [], "since": int(old.get("since", GROWN)) if n_crop == str(old.crop) else Records.today}
+		if n_crop == str(old.crop):                              # GROW1: higher or lower, its trees are the same trees
+			n["older"] = old.get("older", [])
 		_put(n)
 		return {"wall": n, "were": [old]}
 	var plan := {"isle": w.isle, "K": w.K, "high": high_of(w), "line": w.line}
 	_take(w)
 	var were := joins(plan)
-	return {"wall": add(plan, {"id": w.id, "town": w.town, "paid": w.paid, "crop": w.next_crop, "root": w.root}), "were": were}
+	return {"wall": add(plan, {"id": w.id, "town": w.town, "paid": w.paid, "crop": w.next_crop, "root": w.root, "since": Records.today}), "were": were}
 
 
 ## So much of its ground is raised now (0 to 1): only the corners that changed are worked out again, and only the box round them is told to the drawing.
@@ -1245,7 +1254,16 @@ static func _again(id: int, what: String, to: Variant) -> void:
 	var i := walls.find(w)
 	_take(w)
 	if what == "crop":
-		w.erase("keep")
+		var was: Dictionary = w.get("before", {})
+		if int(was.get("day", -1)) != Records.today:           # GROW1: as it stood this morning: a slip of the hand does not cost him years
+			was = {"day": Records.today, "crop": w.crop, "since": w.get("since", GROWN), "older": w.get("older", []), "keep": w.get("keep", [])}
+			w["before"] = was
+		var again: bool = str(was.crop) == str(to)
+		for k in ["older", "keep"]:
+			w.erase(k)
+			if again and not (was[k] as Array).is_empty():
+				w[k] = was[k]
+		w["since"] = int(was.since) if again else Records.today
 	w[what] = to
 	_put(w, i)
 
@@ -1641,7 +1659,7 @@ static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary:
 static func idle_walls() -> Array:
 	var out := []
 	for w in walls:
-		if not fields(w).is_empty():
+		if not _fields(w).is_empty():                          # (GROW1: what is only young is no fault of the wall: growing_near)
 			continue
 		var why := lack(w)
 		if why != "":
@@ -1718,10 +1736,16 @@ static func measure(w: Dictionary, stop: Callable) -> bool:
 	return other
 
 
-## A planted terrace as round fields along its wall; none if nobody can work it.
+## A planted terrace as round fields along its wall; none if nobody can work it, and (GROW1) none where nothing is to be picked yet.
 static func fields(w: Dictionary) -> Array:
-	if w.has("fields"):
+	return _fields(w) if not young(w) else _fields(w).filter(func(r): return float(r.bears) > 0.0)
+
+
+## All of them, with what they bear today: {.., soil (of a full harvest: the ground's share times that), ground, bears, left (sunrises until it bears, or bears more)}.
+static func _fields(w: Dictionary) -> Array:
+	if w.has("fields") and int(w.get("fields_day", GROWN)) in [GROWN, Records.today]:
 		return w["fields"]
+	w["fields_day"] = Records.today if young(w) else GROWN
 	var out := []
 	w["fields"] = out
 	if not workable(w):
@@ -1740,7 +1764,10 @@ static func fields(w: Dictionary) -> Array:
 			continue
 		var at: Vector2 = free[free.size() / 2] if not free.is_empty() else here[0].at
 		var spots := here.filter(func(t): return t.beside != null).map(func(t): return t.beside)
-		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": maxf(A.size() - 1, 4) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots, "soil": soil})
+		out.append({"kind": str(w.crop), "name": str(crop_of(w.crop).patch), "at": at, "radius": maxf(A.size() - 1, 4) * ACROSS * 0.5, "isle": w.isle, "wall": w.id, "spots": spots, "soil": soil, "ground": soil, "bears": 1.0, "left": 0})
+		if young(w):
+			var g := growth(str(w.crop), since_at(w, at_length(w.line, acc, TAPER + long * (i + 0.5) / n)))
+			out[-1].merge({"soil": soil * float(g.bears), "bears": g.bears, "left": g.left}, true)
 	return out
 
 
@@ -1924,6 +1951,122 @@ static func _tree(w: Dictionary, C: Dictionary, out: Array, line: PackedVector2A
 	out.append({"at": at, "size": size, "turn": turn, "shade": shade, "s": s, "beside": _beside(w, at, up, full_)})
 
 
+# ---------------------------------------------------------------- GROW1: how old it is
+
+## Sunrises in a year, as the town's book counts them.
+static func year() -> int:
+	return TownBook.per_year()
+
+
+## What a crop bears after each whole year since it was planted, as a share of all ([0, 1]: nothing in the first year, then all).
+static func bears_of(crop: String) -> Array:
+	return crop_of(crop).get("bears", [1.0])
+
+
+## Sunrises from planting until it bears all it can.
+static func grows_for(crop: String) -> int:
+	return (bears_of(crop).size() - 1) * year()
+
+
+## Since which sunrise what grows here stands: at this spot, or (NAN) in the youngest piece of the wall.
+static func since_at(w: Dictionary, p := Vector2(NAN, NAN)) -> int:
+	if not is_nan(p.x):
+		for o in w.get("older", []):
+			var line: PackedVector2Array = o[0]
+			if near_on(line, lengths(line), near_on_wall(w, p)).y < 0.05:
+				return int(o[1])
+	return int(w.get("since", GROWN))
+
+
+## The place on a wall's own line nearest to a spot on its flat.
+static func near_on_wall(w: Dictionary, p: Vector2) -> Vector2:
+	var acc := lengths(w.line)
+	return at_length(w.line, acc, near_on(w.line, acc, p).x)
+
+
+## Of something planted on that day: {"bears" (share of a full harvest now), "left" (sunrises until it bears for the first time, or until it bears more; 0 = full grown),
+## "full" (sunrises until it bears all), "age", "size" (how big it is drawn, 0 to 1, in steps)}.
+static func growth(crop: String, since: int) -> Dictionary:
+	var B := bears_of(crop)
+	var age := Records.today - since
+	var all := grows_for(crop)
+	if age >= all or since == GROWN:
+		return {"bears": 1.0, "left": 0, "full": 0, "age": all, "size": 1.0}
+	age = maxi(age, 0)
+	var y := age / year()
+	var now := float(B[y])
+	var next := y + 1
+	while float(B[next]) <= now:                               # (olives: the second year gives as little as the first)
+		next += 1
+	var step := maxi(1, int(cfg.crops.grow.step))
+	var small := float(cfg.crops.grow.small)
+	return {"bears": now, "left": next * year() - age, "full": all - age, "age": age, "size": lerpf(small, 1.0, float(age / step * step) / all)}
+
+
+## The age of something of which only "left" and "bears" are known (what a house knows of its trees).
+static func age_at(crop: String, g: Dictionary) -> int:
+	var B := bears_of(crop)
+	for y in range(1, B.size()):
+		if float(B[y]) > float(g.get("bears", 0.0)) + 0.001:
+			return y * year() - int(g.left)
+	return grows_for(crop)
+
+
+## How big what grows at this spot is drawn.
+static func size_at(w: Dictionary, p: Vector2) -> float:
+	return growth(str(w.crop), since_at(w, p)).size if young(w) else 1.0
+
+
+## Does anything on this wall still grow?
+static func young(w: Dictionary) -> bool:
+	if not is_crop(str(w.crop)):
+		return false
+	var all := grows_for(str(w.crop))
+	return Records.today - int(w.get("since", GROWN)) < all or (w.get("older", []) as Array).any(func(o): return Records.today - int(o[1]) < all)
+
+
+## What a wall's look depends on beside its place: another number, and its plants are another size.
+static func look_of(w: Dictionary) -> int:
+	return hash([growth(str(w.crop), int(w.get("since", GROWN))).size] + (w.get("older", []) as Array).map(func(o): return growth(str(w.crop), int(o[1])).size)) if young(w) else 0
+
+
+## The youngest piece of a wall that has not borne yet, else the youngest that does not bear all: growth() of it with "part" (it is only a piece of the wall); {} = full grown.
+static func growing(w: Dictionary) -> Dictionary:
+	if not young(w):
+		return {}
+	var G := growth(str(w.crop), int(w.get("since", GROWN)))
+	for o in w.get("older", []):
+		var g := growth(str(w.crop), int(o[1]))
+		if int(g.full) > int(G.full):
+			G = g
+	G["part"] = (w.get("older", []) as Array).any(func(o): return int(growth(str(w.crop), int(o[1])).full) < int(G.full)) or int(growth(str(w.crop), int(w.get("since", GROWN))).full) < int(G.full)
+	return G
+
+
+## The planted ground near a spot that has not borne anything yet: crop -> {"d" (metres), "left" (sunrises until the first harvest), "what"}: the one that will bear first within
+## `reach` metres of it, else the nearest.
+static func growing_near(at: Vector2, all := growing_all()) -> Dictionary:
+	Trades.ready()
+	var out := {}
+	for r in all:
+		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
+		var far := d > float(Trades.cfg.trades[crop_of(r.kind).trade].near_within)
+		var o := [int(far), float(r.left) if not far else 0.0, d]
+		if not out.has(r.kind) or o < out[r.kind].o:
+			out[r.kind] = {"d": d, "left": int(r.left), "what": str(crop_of(r.kind).what), "o": o}
+	for k in out:
+		out[k].erase("o")
+	return out
+
+
+static func growing_all() -> Array:
+	var out := []
+	for w in walls:
+		if young(w):
+			out.append_array(_fields(w).filter(func(r): return float(r.bears) <= 0.0))
+	return out
+
+
 # ---------------------------------------------------------------- saving
 
 ## A number for all the walls as they stand. 0: there is none.
@@ -1939,6 +2082,9 @@ static func to_save() -> Dictionary:
 				o[k] = w[k]
 		if not (w.get("keep", []) as Array).is_empty():        # TH1
 			o["keep"] = w.keep
+		for k in ["since", "older", "before"]:                 # GROW1
+			if w.has(k) and not (k == "before" and int(w.before.day) != Records.today):
+				o[k] = w[k]
 		return o)}
 
 

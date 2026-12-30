@@ -875,7 +875,7 @@ He ticked all seven on a card in the project chat, and "Next, before looks jobs"
   - **Nobody may get stuck:** whatever a small town needs to reach 12 families has to come by the gozzo. A ship that called once does not stop calling because a few families left (pick: only below three quarters of the number).
   - It is about buying. What a town sells goes on as today, with every ship.
   - *Done when* a town of 5, one of 15 and one of 45 families each get their own ship and list; the fresh start reaches 12 families.
-- [ ] **GROW1 · go, TRADE1 is out · Trees that take years.** "Lemon trees take 1 year to grow, vineyards takes 3". Olives 2 (pick, ticked by him). A year is 16 sunrises.
+- [x] v1.589 **GROW1 · go, TRADE1 is out · Trees that take years.** "Lemon trees take 1 year to grow, vineyards takes 3". Olives 2 (pick, ticked by him). A year is 16 sunrises.
   - Vines give a third in the second year, two thirds in the third, all after that (pick). Lemons and olives nothing until they are grown.
   - Trees that stand there from the start are full grown. So are all terraces in a save from before.
   - **It shows its age:** small plants that grow, and on the card a picture with the sunrises still to go. Until then the family carries, as one without a trade does (pick).
@@ -1029,7 +1029,7 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
 ## From the six players (Adam, 30 Dec 2026, 3:17 pm): all a go, for the NEW chat, not for the one that is finishing up
 On 30 December six agents played, each sure that Borgo is one kind of game: a city builder, logistics, supply chains, trading, only there to look pretty, only there for the sea. Claude told him what it would do about each complaint. He: "Agree with everything else you've said", "Add approved items to list".
 **His own words are in quotes; the rest is Claude's proposal that he agreed to, and "pick" marks what was chosen for him.** What they wrote, their pictures (called "logistics 017" and so on) and what was checked: private repo `Rio-reference`, `briefs/players-2026-12-30/README.md`. New cards and rows: pictures first, hardly a word. **Prices, and what money is for, stay parked: he balances them later.**
-**TAKEN, please do not start these three: COMING1, NEIGH1 and RINGS1 (PHOTO1 is joined: v1.589). At Adam's word they are being done in Claude Duet since 30 Dec 2026, about 4:15 pm (Sydney).** Each is worked on in its own copy, not on `godot-v1`, and hands over files to be joined later. COMING1 is the mock-up only. NEIGH1 is the look only: standing still, no trade or growth yet. The boxes stay open until the work is joined.
+**TAKEN, please do not start these three: COMING1, NEIGH1 and RINGS1 (PHOTO1 is joined: v1.590). At Adam's word they are being done in Claude Duet since 30 Dec 2026, about 4:15 pm (Sydney).** Each is worked on in its own copy, not on `godot-v1`, and hands over files to be joined later. COMING1 is the mock-up only. NEIGH1 is the look only: standing still, no trade or growth yet. The boxes stay open until the work is joined.
 
 - [ ] **FIT1 · go, small, the first of these · Panels fit and scroll, and the best screens have a door.** Four of six met it.
   - The wheel over an open panel scrolls that panel and never zooms the world (Menu, trading post, production list). Seen in v1.565 and still in v1.574.
@@ -1064,7 +1064,7 @@ On 30 December six agents played, each sure that Borgo is one kind of game: a ci
   - After a change a small sign says when it will show. Measured: made stayed at 40 for two weeks, then came to 50, then to 60 as the new houses filled. The player gave up a week too early.
   - **A wrong reason to mend:** where a crop does not grow in the soil at all (`sown_area` 0), the card says "A lane stands on most of it" and the warning "Make its wall longer". In his Porto Vecchio a lane stands on 42 of 501 m2 there. Say that this crop does not grow there, and which one would (`Terraces.lack`, `terrace_tool.gd` `card_over`). In a new town it hardly happens, since planting there is refused: words only, no more work than that.
   - Nothing that is made, eaten or carried changes.
-- [x] v1.589 **PHOTO1 · go, small · A camera button.** The player who came for beauty tried nine keys and the Menu; there is none.
+- [x] v1.590 **PHOTO1 · go, small · A camera button.** The player who came for beauty tried nine keys and the Menu; there is none.
   - Made in Claude Duet, joined on 30 Dec 2026.
   - One click or key: all panels, badges, rings and the "Paused" banner go. A slider for the hour changes the light only: no time passes. One click saves the picture, large, into a folder he can open from there, and, if he wants, into the town's book (BOOK3's and WINDOW1's way of keeping pictures).
   - Esc brings everything back as it was, the hour too.
