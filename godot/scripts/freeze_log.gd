@@ -16,6 +16,8 @@ static var viewport := RID()        # the game's viewport, to measure the time s
 static var _pre := 0                # usec: drawing the picture began (RenderingServer.frame_pre_draw)
 static var _post := 0               # usec: drawing the picture ended (frame_post_draw)
 static var _hooked := false
+static var _begun := 0              # usec: this picture's turn began (SceneTree.process_frame). SMOOTH1: whoever waits for the next picture goes on then, before anybody's _process: that was hidden in 'the rest'
+static var _parts_then := 0         # ... and what the parts came to until then
 static var _parts := {}            # part -> microseconds this frame
 static var _redraws := 0
 static var _replans := 0
@@ -70,11 +72,19 @@ static func _on_post_draw() -> void:
 	_post = Time.get_ticks_usec()
 
 
+static func _on_begin() -> void:
+	_begun = Time.get_ticks_usec()
+	_parts_then = 0
+	for p in _parts:
+		_parts_then += int(_parts[p])
+
+
 ## The log's file for this session, started once; older sessions' files beyond `keep` are deleted.
 static func start(version: String) -> void:
 	ready()
 	if not _hooked:
 		_hooked = true
+		(Engine.get_main_loop() as SceneTree).process_frame.connect(_on_begin)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)      # A4: named functions, never "func(): ..." here. The drawing engine is taken down
 		RenderingServer.frame_post_draw.connect(_on_post_draw)    # after the scripts, and a nameless function it still holds then crashes the game while it closes
 	if not on or _file != "":
@@ -270,9 +280,12 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 	if ms > float(cfg.limit_ms):
 		var plist := PackedStringArray()
 		var summed := 0.0
-		var in_parts := 0.0
+		var all := 0
 		for p in _parts:
-			in_parts += float(_parts[p]) / 1000.0
+			all += int(_parts[p])
+		var early := _begun > _post and _begun <= t0           # (the parts of what had waited for this picture are told by their own names)
+		var in_parts := (_parts_then if early else all) / 1000.0
+		var waited := maxf(0.0, (t0 - _begun - (all - _parts_then)) / 1000.0) if early else 0.0
 		for p in cfg.parts:
 			if int(_parts.get(p, 0)) >= 500:                          # (O4: under half a millisecond says nothing)
 				plist.append("%s %.0f" % [p, float(_parts[p]) / 1000.0])
@@ -289,6 +302,9 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 		if draw_ms >= 0.5:
 			plist.append("drawing the picture %.0f" % draw_ms)
 			summed += draw_ms
+		if waited >= 0.5:
+			plist.append("work that waited for the next picture %.0f" % waited)
+			summed += waited
 		plist.append("the rest (input, the engine, waiting) %.0f" % maxf(0.0, ms - summed))
 		plist.append("(the graphics card's own time, alongside: %.0f)" % card_ms)
 		last_line = "%s | %s | day %d, speed %s | FREEZE %.0f ms | set off by: %s | redraws %d (%d planned the plots again) | %s | %s" % [
