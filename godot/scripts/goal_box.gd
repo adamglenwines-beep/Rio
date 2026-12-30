@@ -294,13 +294,6 @@ static func _why(f, tid: int, need: String, n: Array, asked: Dictionary) -> Dict
 
 ## Nothing is missing: the hill, with the words the terraces have for it.
 static func _after(f) -> Dictionary:
-	var G: Dictionary = f.terraces_growing()                   # GROW1: all that is planted has yet to bear: the next step is only time
-	if not G.is_empty():
-		var g := _step("growing", {"do": "at", "at": G.at}, false)
-		g.words = str(g.words).format({"what": HouseFacts.cap(str(G.what)), "n": G.n})
-		g.pic = str(G.icon)
-		g.tip = str(Terraces.cfg.say.next_growing).format(G)
-		return g
 	var t: String = f.terraces_next()
 	if t == "":
 		var w := _step("well_off", {}, false)

@@ -1,5 +1,7 @@
-AT='/home/user/wt/mirror1'
+AT='/home/user/wt/veg1'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/mirror-590-newgame.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/veg1b-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-veg1b'
+export J='4'

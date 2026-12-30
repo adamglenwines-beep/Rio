@@ -26,8 +26,6 @@ static func forget() -> void:
 	TownWindow.reset()                                        # WINDOW1
 	Routes.reset()
 	Voyages.reset()
-	LieOff.reset()                                            # LH1
-	Lighthouse.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	UnknownSea.reset()                                        # FOG1: nothing of the sea has been seen yet
 	preload("res://scripts/news.gd").reset()                   # AHOY1: the good news at the edge of the screen
@@ -40,7 +38,6 @@ static func forget() -> void:
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
-	WorksYard.reset()                                         # HARB1
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	Trodden.reset()                                           # GROUND5: the pictures of where people walk on each piazza
@@ -50,6 +47,7 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
+	Gardens.reset()                                            # VEG1: who tends which garden
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached

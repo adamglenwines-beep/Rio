@@ -1,5 +1,4 @@
 shader_type spatial;
-stencil_mode write, 64;             // MIRROR1: a mark where the sea is seen, for the mirror that is laid over it (sea_mirror.gdshader)
 // The sea: rolling waves, turquoise by the land and deeper blue further out, ripples that catch the sun.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;

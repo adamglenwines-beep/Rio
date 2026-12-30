@@ -212,7 +212,6 @@ static func look(tid: int, F: Dictionary) -> Array:
 	_chest(B, F, t, news)
 	_away(B, F, news)
 	_feast(B, F, t, news)
-	_tuna(B, F, t, news)
 	if not news.is_empty():
 		B.stirred = t
 	_seasons_end(B, F, t, news)
@@ -583,14 +582,6 @@ static func _feast(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	news.append(_n("feast", {}, null, ["rest"] if bool(E.rest) else [], "", "feast" if int(B.feast) < 0 else "feast_again"))
 
 
-## TUNA1: the first week of the year in which the tuna ran and a tartana of the town brought some.
-static func _tuna(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
-	var n := int(F.get("tuna_run", 0))
-	if n <= 0 or int(B.get("tuna", 0)) == int(date(t).year):
-		return
-	news.append(_n("tuna", {"Number": big(num(n))}, null, [], "", "tuna" if int(B.get("tuna", 0)) == 0 else "tuna_again"))
-
-
 static func _seasons_end(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	if t < 1 or t % per_season() != 0:
 		return
@@ -754,8 +745,6 @@ static func _write(B: Dictionary, t: int, news: Array, F := {}) -> Array:
 			B.first_rise = []
 		if str(N.kind) == "feast":                             # (only once it stands in the book)
 			B.feast = t
-		if str(N.kind) == "tuna":                              # (and this one)
-			B["tuna"] = int(date(t).year)
 		if str(N.kind) == "short":
 			B.short[str(N.what).trim_prefix("needs:")].told = true
 		elif str(N.kind) == "coin":

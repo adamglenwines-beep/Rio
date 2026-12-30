@@ -27,7 +27,6 @@
   "no_worker": {"words": "The {maker}'s house stands empty", "go": "at"},
   "no_press": {"words": "Too few olive presses", "go": "place", "place": "olive_press"},
   "no_terrace": {"words": "The {maker} has no terrace near", "go": "at"},
-  "growing": {"words": "The {what} bear in {n} sunrises", "one": "The {what} bear at the next sunrise", "more": "Young {what}: more in {n} sunrises", "go": "at"},
   "no_pans": {"words": "The {maker} has no salt pans near", "go": "at"},
   "no_boat": {"words": "The {maker} has no boat", "go": "dock"},
   "maker_no_way": {"words": "No lane from the {maker}'s house", "go": "lane"},

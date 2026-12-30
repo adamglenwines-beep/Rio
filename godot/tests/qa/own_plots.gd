@@ -3,6 +3,7 @@ extends RefCounted
 ## on the ground. Lines begin with "Plots4"; the last one counts what was wrong.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/own_plots.gd        (without a window; it begins a new town of its own)
 ##   --kinds=chapel,cistern and --sizes=S,M,L,steep: only these. --tries=N: places looked at for each (400). --lanes=N: lanes drawn across each plot (5)
+##   --here: with --qasave=<slot>: in that town instead of a new one
 ##   --save=<slot>, and then --qasave=<slot> --loaded: is all of it there again after a load?
 ##   --out=<dir>: pictures too (PC renderer); --tool: also of the tool in hand; --near: also close by; --hour=11, --round=25: the hour, and from which side
 ##   Each of these alone: --clicks: what a click costs in real play, beside the same building without a plot (with --qasave=<slot> in that town). --find: only say where such plots fit. --tune=<kind> --wide= --deep= --most=: plans only
@@ -236,7 +237,7 @@ func run(m_) -> void:
 		print("Plots4 done, %d wrong" % bad)
 		m.get_tree().quit(1 if bad > 0 else 0)
 		return
-	if QA.has("clicks") and QA.arg("qasave") != "":
+	if (QA.has("clicks") or QA.has("here")) and QA.arg("qasave") != "":
 		rich()
 	else:
 		country()
