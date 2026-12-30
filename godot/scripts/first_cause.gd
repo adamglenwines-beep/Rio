@@ -280,8 +280,6 @@ static func _nobody(q: Dictionary, g: String) -> bool:
 
 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool:
 	var use := str((C.houses.get(str(fam.house), {}) as Dictionary).get("use", "home"))
-	if g == Gardens.good() and int(fam.get("floor", 0)) == 0 and not Gardens.of_home(str(fam.house)).is_empty():      # VEG1: its own garden
-		return true
 	return Trades.cfg.trades.has(use) and GoodsLive.key_of(str(Trades.cfg.trades[use].get("good", ""))) == g
 
 

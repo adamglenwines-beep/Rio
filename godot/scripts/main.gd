@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.580 · Chapel, store house and cottage on a plot of four corners"
+const VERSION := "v1.583 · The decorations as on your sheet: lamps, bunting, lights, pots"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -87,6 +87,9 @@ func _ready() -> void:
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
 	var draw_test := p1_args.any(func(a): return str(a).get_slice("=", 0) == "--drawtest")   # C1: that starts the stories (tests/qa/stories.gd), which play that way too
+	Hints.by_itself = (p1_args.is_empty() or p1_args.has("--hints")) and not p1_args.has("--nohints")   # HELP1: a note on the screen would take a click that a scripted game means for the ground
+	if not _opened:
+		Hints.reset()
 	if not p1_args.is_empty() and not his_way and not draw_test and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
@@ -1463,7 +1466,7 @@ func _freeze_counts() -> Dictionary:
 	if field.boats_node != null:
 		boats = field.boats_node.get_child_count()
 	return {"towns": Towns.ids().size() if Towns.on else 1, "families": Play.families(), "houses": Play.homes.size(), "building sites": field.sites.size(),
-		"lanes": field.plots.paths.size(), "fishing boats": boats, "routes": Routes.list.size(), "voyages": Voyages.list.size(),
+		"picture": Quality.level(), "lanes": field.plots.paths.size(), "fishing boats": boats, "routes": Routes.list.size(), "voyages": Voyages.list.size(),
 		"scene nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draw calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"memory MB": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), "movers": "on" if field.movers != null and field.movers.visible else "off"}
 
@@ -1471,7 +1474,13 @@ func _freeze_counts() -> Dictionary:
 static var _qa_now = null              # A4: the running check script (--qa). Not kept on Engine, which goes after the scripts: the game then crashed while it closed
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		FreezeLog.away = what == NOTIFICATION_APPLICATION_FOCUS_OUT      # SMOOTH1: with another window in front the pictures say nothing about how the game feels
+
+
 func _exit_tree() -> void:
+	FreezeLog.sum(VERSION)                                    # SMOOTH1
 	FreezeLog.flush()
 	# Nothing may still stand in line for another processor when the game closes, or Godot 4.8 waits for ever (29 Dec 2026: v1.552 hung when it was closed soon after a town had opened; the reason: claude/engine-facts.md).
 	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.

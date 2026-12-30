@@ -47,10 +47,10 @@ static func forget() -> void:
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
-	Gardens.reset()                                            # VEG1: who tends which garden
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached
+	Hints.reset()                                             # HELP1: every hint may come once more
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
