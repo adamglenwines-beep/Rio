@@ -21,6 +21,7 @@
   "waiting": {"words": "%d waiting for a home: draw plots", "pic": "families"},
   "full": {"words": "Every home is taken: draw more plots", "pic": "res://ui/tools/plots.svg"},
   "terrace": {"words": "All well. Next, a terrace on the hill", "pic": "res://ui/tools/terraces.svg"},
+  "growing": {"words": "All well. {what}: first harvest in {n}", "pic": "lemons"},
   "well_off": {"words": "Nothing is missing", "pic": "approval"}
  },
  "tips": {

@@ -141,7 +141,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Harbour works (v1.586):** draw a pier or a breakwall: the tool says how many sunrises. Then watch it grow, and look for the roped yard beside it.
 - **The lighthouse (v1.587):** at night, a town without one: look for the lamps of the boats that wait off the harbour. Then build one and watch them come in.
 - **The evening of lights again (v1.588):** Menu, Test tools, Look, "Lights on the water: this evening", before 18:24. Watch a carrier or a mule come by the people at the water.
-- **The camera button (v1.589):** click the small camera beside the date, or press F3. Move the slider, save a picture, open the folder, put one in the book, then Esc.
+- **Trees that take years (v1.589):** lay a terrace with lemons, vines or olives and click it: the green bar. In your own towns the terraces that stand are full grown.
+- **The camera button (v1.590):** click the small camera beside the date, or press F3. Move the slider, save a picture, open the folder, put one in the book, then Esc.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -302,6 +303,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **HARB1:** three nameless masons at each work, until the trade exists (MASON1). After a wait for stone they work twice as fast until they have caught up. At most two sunrises of material are carried ahead. Boats within 90 m unload straight into the yard. Boats keep off the whole planned wall from the first day. Boat ramp and dock are as quick as before. All in `data/harbour_site.json`; stone for the wall: `data/breakwall.json`, `stone_per`.
 - **LH1:** fishing boats and the boats of outposts do not wait; the trading ship always comes by day. The keeper is the nearest free grown-up without a trade, at night only. 60 coin and 8 stone, 1 coin each rent day, the second height free (`data/coin.json`). One faint beam, 18 seconds a turn (`data/lighthouse.json`). A town still being built has no light, so founding boats wait there too. To switch the waiting off: `data/lie_off.json`, `on`.
 - **FEAST2 (my own project):** who comes first finds a place, and the last to come goes home first, so families with a child no longer leave first. Nobody stands within 0.9 m of a lane while there is room. A step aside is 1.4 m at most. Sitting down takes 3.4 seconds. A faint warm light on the faces by a lantern (`look.face`, 0 is off). All in `data/feast.json`.
+- **GROW1:** lemons after 16 sunrises, olives after 32, vines nothing, a third, two thirds, all. A wall made longer: the new piece starts from nothing. Another height keeps the trees; another crop starts again, unless put back before the next sunrise; Ctrl+Z brings old trees back. Numbers: `data/terraces.json`, `crops`. **One rule of the scripted game was loosened for it:** days with more than 300 coin are no longer counted once the scripted player has waited more than 8 days for olives alone (25 such days, 4 counted, 12 allowed), and it now plants olives as soon as the second town stands.
 - **PHOTO1:** F3 opens it. Pictures are 3840 dots wide. A picture goes in the book of the nearest town, and not in the printed copy. The strip fades after 3 seconds. All in `data/photo.json`.
 
 ## 3. Not finished
@@ -475,6 +477,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **HARB1:** boats tie up, and people walk on it, only when all of it is done. The click that begins a breakwall of 100 m stops the game for about 0.3 s (cloud time). The yard may stand on a free plot. A wall of 100 m was not built in the game (the test bay is too deep): 16 comes from the rule. Not timed on your PC.
 - **LH1:** every route boat waits every night in a town without a lighthouse, because all of them come home after dark. Boats touch for a moment a little more often on ten crowded routes: 11 times in 3 days, 7 before. Nothing timed on your PC.
 - **FEAST2:** two people can still brush in a narrow lane. In the town of 270 families 184 people find a place, 195 before. Not timed on your PC. A mule seems to walk under or through a market stall in that town, before this work too: not looked into.
+- **GROW1:** in the scripted game about 10% of the families in the big town are short of food around days 60 to 72, olive oil is first sold on day 107, and salted fish reaches the ship only on the last day. The text on the terrace card is long now that the bar says it too. Not timed on your PC.
 - **PHOTO1:** saving a picture draws the town once at four times the usual size. Not timed on your PC. If it stops the game too long, set `wide` in `data/photo.json` to 2880.
 
 ## 4. Try this first
@@ -632,7 +635,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.586 | HARB1 | Opus 5.6, high | 19 / 59 | 2.6 | 1 | **366,000** |
 | v1.587 | LH1 | Opus 5.6, high | 29 / 242 | 4.8 | 2 | **367,000** |
 | v1.588 | FEAST2 | Opus 5.6, high | 23 / 173 | 4.3 | 2 | **366,000** |
-| v1.589 | PHOTO1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
+| v1.589 | GROW1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
+| v1.590 | PHOTO1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

@@ -17,7 +17,7 @@ Nothing half done is on `godot-v1` or `main`. For each job the helper's notes, t
 
 | Job | Branch | What works | What is left | What did not work, or falls short |
 |---|---|---|---|---|
-| GROW1, trees that take years | `claude/parked-grow1` | everything; joined with tuna, harbour works, lighthouse and feast, the whole check is green (232 of 232, 14 of 14, 0 faults) | publish it: nothing else | in the scripted game about 10% of families are short of food around days 60 to 72; one rule of that game was loosened (`grow1-hand.2`) |
+| GROW1, trees that take years: **OUT as v1.589** | `claude/parked-grow1` | everything; joined with tuna, harbour works, lighthouse and feast, the whole check is green (232 of 232, 14 of 14, 0 faults) | publish it: nothing else | in the scripted game about 10% of families are short of food around days 60 to 72; one rule of that game was loosened (`grow1-hand.2`) |
 | MIRROR1, the harbour mirrors | `claude/parked-mirror1` (on GROW1) | everything; joined check green except the rule tests, which were still running | rule tests on the joined copy, then publish | on the PC 0 ms from the usual height, 2.3 to 3.0 low over the harbour (088, 089; the aim was 2). Now 14 steps instead of 20: request 096 was to time it. By day softer than the picture Adam fell for |
 | SMOOTH1, step 2, first part | `claude/parked-smooth1` (on MIRROR1) | the stop after a building is mostly gone at 1x; whole check green on v1.583 | whole check on the joined copy (was running), then publish; requests 097, 098 time it | at 10x in a large town it helps about half the time. Eleven causes left, in order: end of `docs/reports/smooth.md` |
 | CT2, Riomaggiore and Manarola | `claude/parked-twotowns` | both lands, fog of war on them; helper's whole check passed on v1.581 with STORE1 | was in a last check after merging v1.583: run it once more, then publish. PC test `lands_test.gd` (days -30) is written | Riomaggiore's first valley is full with 15 houses; the "No new homes" sign swallowed clicks: see whether that is mended |
@@ -34,7 +34,7 @@ Nothing half done is on `godot-v1` or `main`. For each job the helper's notes, t
 Done and in the handover: 086 to 092. Laid and not to be started without a new word from him ("no more timings on my PC", 30 Dec): 094 and 095 (decorations), 096 (mirror), 097 and 098 (smoothness). The request files still lie there.
 
 ## Not begun: for the new chat
-SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. COMING1, NEIGH1 and RINGS1 are marked TAKEN: leave them alone (PHOTO1 is out as v1.589). Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
+SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. COMING1, NEIGH1 and RINGS1 are marked TAKEN: leave them alone (PHOTO1 is out as v1.590). Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
 
 ## What he said in this chat that counts from now on
 - The shortest suitable trip for everybody; stairs only when that makes the trip shorter. Carts do not go over steps, mules climb.
