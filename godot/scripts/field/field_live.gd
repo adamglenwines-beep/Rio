@@ -1994,7 +1994,7 @@ func _live_kept(tid: int, given: Dictionary, idx: Array) -> Array:
 		if int(locks[l]) <= 0:
 			continue
 		for i in idx:
-			if Carrying.key_service(services[i].at) == str(l):
+			if Carrying.key_service(services[i].at) == str(l) and not given.has("store:%d" % i):      # (what a store house or a dockhouse keeps is in `given` already)
 				out.append(["mule", ("store:%d" if Trades.cfg.get("stores", {}).has(str(services[i].kind)) else "stall:%d") % i, int(locks[l])])
 		for h in plots.houses:
 			if h.has("pid") and Carrying.key_house(house_id(h)) == str(l):

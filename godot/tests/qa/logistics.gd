@@ -28,10 +28,23 @@ func run(main) -> void:
 	f.finish_steps()
 	await frames(30)
 	print("Logistics: the clock says %.2f" % f.live_hour())
+	if QA.arg("keep") != "":
+		_keep(int(QA.arg("keep")))
 	for p in QA.arg("part", "DAY").split(","):
 		await call("_" + p)
 	print("Logistics: %s" % ("PASS" if faults.is_empty() else "FAIL: %s" % str(faults.keys())))
 	m.get_tree().quit(0 if faults.is_empty() else 1)
+
+
+## --keep=N: so many mules of the town are kept for its dockhouse (or its first store house), as by a click on the lock of its card.
+func _keep(n: int) -> void:
+	var tid := int(Towns.active)
+	var best := {}
+	for s in f.services:
+		if int(s.get("town", 0)) == tid and str(s.kind) in ["dockhouse", "store_house"] and not s.has("site") and (best.is_empty() or str(s.kind) == "dockhouse"):
+			best = s
+	var got := Carrying.lock(Towns.book(tid), "mule", Carrying.key_service(best.at), n, f.town_mules(tid))
+	print("Logistics: %d of %d mules are kept for the %s" % [got, f.town_mules(tid), best.kind])
 
 
 ## The game goes on until this hour of a day.
@@ -149,6 +162,10 @@ func _VIEW() -> void:
 	print("Logistics: %d rows, %d signs on the screen" % [L.rows().size(), L.signs.shown])
 	ok(L._box.get_child_count() == L.rows().size(), "a row on the screen for each")
 	ok(L.get_global_rect().end.y <= ui.foot(L) + 1.0, "the list ends above the tool bar (%.0f of %.0f)" % [L.get_global_rect().end.y, ui.foot(L)])
+	if QA.arg("keep") != "":
+		var kept := L.all.filter(func(c): return str(c.of) != "")
+		ok(kept.size() == int(QA.arg("keep")), "%d mules are shown as kept for a building: %s" % [kept.size(), kept.map(func(c): return [c.id, c.out, c.get("why", "")])])
+		ok(kept.all(func(c): return c.out or str(c.why) in ["kept", "load", "own", "full", "rest", "no_way", "night"]), "and those who stand say so")
 	for k in ["mule", "boat"]:
 		await click(L._heads[k][0])
 		await frames(20)
