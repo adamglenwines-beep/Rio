@@ -1377,7 +1377,12 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 	if not day_ends:
 		works_go_on()                                             # HARB1: and the masons at the harbour
 	_fn = FreezeLog.fine("rules: builders", _fn)
+	var began := (GameClock.day() if day_ends else Coin.clock) - seconds
+	Lighthouse.look(self, began)                              # LH1: who keeps the light,
+	LieOff.look(self, began)                                  # and which boats wait for daylight
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
+	if day_ends:
+		LieOff.dawn(self)
 	_fn = FreezeLog.fine("rules: boats at sea", _fn)
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on
