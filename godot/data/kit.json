@@ -1210,6 +1210,36 @@
    }
   },
   {
+   "id": "shrine_stone",
+   "file": "res://kit/props/shrines/ShrineStone.glb",
+   "about": "SHR1 (30 Dec 2026): one of the shrines the player places (tools/kit/props/shrines_placed.py): one mesh, one material. Which: data/place_help.json, looks.",
+   "width": 1.44,
+   "height": 3.11,
+   "level": "any",
+   "nodes": ["ShrineStone"],
+   "slots": []
+  },
+  {
+   "id": "shrine_tiles",
+   "file": "res://kit/props/shrines/ShrineTiles.glb",
+   "about": "SHR1 (30 Dec 2026): one of the shrines the player places (tools/kit/props/shrines_placed.py): one mesh, one material. Which: data/place_help.json, looks.",
+   "width": 1.27,
+   "height": 2.62,
+   "level": "any",
+   "nodes": ["ShrineTiles"],
+   "slots": []
+  },
+  {
+   "id": "shrine_gate",
+   "file": "res://kit/props/shrines/ShrineGate.glb",
+   "about": "SHR1 (30 Dec 2026): one of the shrines the player places (tools/kit/props/shrines_placed.py): one mesh, one material. Which: data/place_help.json, looks.",
+   "width": 1.92,
+   "height": 2.73,
+   "level": "any",
+   "nodes": ["ShrineGate"],
+   "slots": []
+  },
+  {
    "id": "shrine",
    "file": "res://kit/props/buildings/shrines.glb",
    "about": "v1.272: the shrines pack (tools/kit/props/shrines.py), with image textures and baked contact shading. Four kinds of wall shrine (wall_kinds); Facade picks one per house by its seed. ShrineRoadside is the freestanding shrine the player places in a basic town (households.json). ShrinePillar (a stone pillar for a wall shrine to hang on) is made but not used. The old flat-colour piece (fixings.py, res://kit/shrine.glb) is kept for the build-menu icon.",
