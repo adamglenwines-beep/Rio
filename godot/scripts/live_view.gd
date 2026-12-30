@@ -31,6 +31,9 @@ func forget() -> void:
 	_ways = {}
 	_paths_were = {}
 	_ways_were = {}
+	_wanted = {}
+	_vain = {}
+	_finding.drop()
 	_rides = {}
 	_stands = {}
 	_out = []
@@ -105,8 +108,12 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 	var late := false                                          # (O4)
 	if RealCarry.on and not _paths_were.is_empty() and not (_paths.has(key) and _ways.has(way)):
 		late = _late > int(float(cfg.ways_ms) * 1000.0) and _paths_were.has(key) and _ways_were.has(way)
-	if can_wait and not late and _late > int(float(cfg.ways_new_ms if _all_in else cfg.get("ways_load_ms", 20.0)) * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
+	if can_wait and not late and _late > int(_ways_most() * 1000.0) and not (_paths.has(key) and (not RealCarry.on or _ways.has(way))):
 		return {}
+	if can_wait and not late and not _paths.has(key) and _to_find(key, a, b, cart):
+		if not (_paths_were.has(key) and _ways_were.has(way)):
+			return {}
+		late = true
 	var _t := Time.get_ticks_usec()
 	if not late and not _paths.has(key):
 		_paths[key] = field.seen_way(a, b) if not cart else field.cart_way(a, b)
@@ -125,6 +132,65 @@ func _ride(ld: Dictionary, T: Dictionary, can_wait: bool) -> Dictionary:
 		if str(ld.who) in ["person", "child"]:
 			R.deck = R.from if str(ld.from).begins_with("land:") else R.to
 	return R
+
+
+## BOAT1 (30 Dec 2026): a way nobody has walked yet is looked for a little in each picture. One long way round a big town's terraces takes 0.1 s here and up to 0.27 s on Adam's PC, and a single one can be more than ways_load_ms:
+## ten pictures stood still after the load of a town of 270 families. True: it is not there yet; until then he goes on along his old way, or comes into the picture when it is. (In a run that draws everything at once: never.)
+const Pace := preload("res://scripts/pace.gd")
+var _wanted := {}                      # the ways the carriers wait for: its name in _paths -> [from, to, a cart's]
+var _vain := {}                        # and how often one of them was given up, because a lane or the ground changed meanwhile: after six times it is found in one go
+var _finding := Pace.new()
+var _find_on := false
+
+
+func _to_find(key: String, a: Vector2, b: Vector2, cart: bool) -> bool:
+	if not PlotField.spread or Pace.old:
+		return false
+	if _wanted.has(key):
+		return true
+	if int(_vain.get(key, 0)) >= 6:
+		return false
+	var w: Array = field.way_wanted(a, b, cart)
+	if w.is_empty():
+		return false
+	_wanted[key] = [w[0], w[1], cart]
+	return true
+
+
+## How many milliseconds of a picture new ways may take: just after a load more of them, so that the town is soon full, but not in a picture that has had enough work already (the plan of the day is being made at the same time).
+func _ways_most() -> float:
+	return field.purse(float(cfg.ways_new_ms if _all_in or field.crowded() else cfg.get("ways_load_ms", 20.0)))
+
+
+## A little of that, with what the ways of this picture have left of its time.
+func _find_some() -> void:
+	if _wanted.is_empty() or not field.soon():
+		return
+	field.hungry("the carriers")
+	var t := Time.get_ticks_usec()
+	var most := int(_ways_most() * 1000.0)
+	_finding.share(t + maxi(2000, most - _late), Callable() if _find_on else _find)
+	_late += Time.get_ticks_usec() - t
+
+
+func _find() -> void:
+	_find_on = true
+	var me := _finding.begin("ways")
+	var breathe := func() -> bool: return _finding.over() and await _finding.gone("ways", me)
+	while not _wanted.is_empty():
+		var key: String = _wanted.keys()[0]
+		var q: Array = _wanted[key]
+		if q[2]:
+			await field.cart_ahead(q[0], q[1], breathe)
+		else:
+			await field.way_ahead(q[0], q[1], breathe)
+		if is_same(_wanted.get(key), q):
+			_wanted.erase(key)
+			if not field.way_wanted(q[0], q[1], q[2]).is_empty():
+				_vain[key] = int(_vain.get(key, 0)) + 1
+		if await breathe.call():
+			break
+	_find_on = false
 
 
 var _group := []                       # [the picture, the town, Abreast.doors, {door: Abreast.places}]: who sets out together, looked up when somebody's ride is made
@@ -542,6 +608,8 @@ func _follow(_delta: float) -> void:
 		_rides = {}
 		if RealCarry.on:
 			_paths = {}
+		_wanted = {}
+		_vain = {}
 	var numbers := Track.on() and Track.shown().any(func(g): return CarryNow.is_live(str(g)))
 	if not want:
 		if not _nodes.is_empty():
@@ -649,6 +717,8 @@ func _follow(_delta: float) -> void:
 				if int(rides[k].seen) < _turn - 2 - _look_every:
 					rides.erase(k)
 	_fn = FreezeLog.fine("carriers: back", _fn)
+	_find_some()
+	_fn = FreezeLog.fine("carriers: ways ahead", _fn)
 	var joined := []                                          # loads close together going the same way: one badge, the sum
 	var by_goal := {}                                         # (where to -> those going there)
 	for it in (items if listed else []):

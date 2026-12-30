@@ -301,7 +301,8 @@ func _ways_go(list: Array, patient := false) -> bool:
 		_ways_at = Engine.get_process_frames()
 	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
 		return true
-	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
+	hungry("the plan")
+	var until := Time.get_ticks_usec() + int(purse(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0))) * 1000.0)
 	if _ways_busy and is_same(_ways_on, list):
 		_ways_pace.share(until)
 	else:
@@ -405,6 +406,18 @@ func seen_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	if not pb.is_empty():
 		all.append(b0)
 	return all
+
+
+## BOAT1: which way does seen_way (or for a cart cart_way) ask for between these two that nobody has found yet? [from, to], or [] when it is there.
+func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array:
+	walk_facts()
+	if cart:
+		return [] if _way_known("c" + _way_key(a, b), a, b) else [a, b]
+	var pa := feet().past_bow(feet().seen_to_land(a))
+	var pb := feet().past_bow(feet().seen_to_land(b))
+	var a1: Vector2 = pa[-1] if not pa.is_empty() else a
+	var b1: Vector2 = pb[-1] if not pb.is_empty() else b
+	return [] if _way_known(_way_key(a1, b1), a1, b1) else [a1, b1]
 
 
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
