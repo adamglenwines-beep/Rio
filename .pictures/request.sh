@@ -1,5 +1,6 @@
-AT='/home/user/wt/twotowns'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-twotowns'
+AT='/home/user/wt/fog1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/p_manarola/c_.out' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/pics.sh' 'manarola' 'manarola' 'c_' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/p_manarola' 'harbour,sea')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/fog1b-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/fog1b-redraw-out.log'
