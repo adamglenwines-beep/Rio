@@ -1006,6 +1006,7 @@ func _named_places() -> Array:
 func _save_services() -> void:
 	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
 		terrace_view.main.terrace_icons()
+	Goats.know(services)                                       # GOAT1
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}

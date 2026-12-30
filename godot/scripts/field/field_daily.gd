@@ -878,7 +878,7 @@ func _trade_picks(tid: int) -> Dictionary:
 
 func _trade_input_of(tid: int, town: Dictionary, svs: Array) -> Dictionary:
 	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "rest": Keeping.resting(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today))).merged(TunaRun.for_day(Records.today)).merged({"asked_only": TradePost.asked_only(Towns.book(tid))} if Towns.on and not TradePost.asked_only(Towns.book(tid)).is_empty() else {})
+		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today))).merged(Goats.for_town(tid)).merged({"asked_only": TradePost.asked_only(Towns.book(tid))} if Towns.on and not TradePost.asked_only(Towns.book(tid)).is_empty() else {})
 
 
 ## All that a town's trades are worked out from, as one number (the walking map by the number it is known by).
@@ -909,9 +909,6 @@ func night_pump() -> void:
 			if int(town.services[si].get("town", 0)) == tid:
 				svs.append(town.services[si])
 		var w_in := _trade_input(tid, town, svs)
-		w_in.erase("run")                                      # TUNA1: it is worked out for the week that begins at sunrise
-		w_in.erase("run_words")
-		w_in.merge(TunaRun.for_day(Records.today + 1))
 		var parts := {}
 		if OS.get_cmdline_user_args().has("--spreadwhy"):
 			for k in w_in:

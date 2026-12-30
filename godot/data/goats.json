@@ -1,0 +1,31 @@
+{
+ "about": "GOAT1 (30 Dec 2026, Adam: 'CHEESE!!!'): goat pens. The pen is a building on a plot of four corners: how it is laid out, what it costs and how steep it may be is data/own_plots.json, kinds.goat_pen. Here: the goats. Rules: scripts/goats.gd. What they do: scripts/goat_herd.gd. Drawing: scripts/goats_view.gd. on = false: no goats are drawn (the cheese goes on). Metres, seconds at 1x, hours of the day.",
+ "on": true,
+ "pen": {
+  "m2_a_goat": 40.0,
+  "goats": [3, 12],
+  "goats_a_crate": 4.0,
+  "families": 1,
+  "stand_in": 1.5
+ },
+ "about_pen": "m2_a_goat = one goat for so many m2 of the plot, at least and at most `goats`. goats_a_crate = so many goats give a crate of cheese a sunrise (rounded; a small pen gives one). families = so many cheesemaker families work one pen. stand_in = the cheesemaker stands so far inside the gate.",
+ "day": {"up": 6.6, "lie": [11.8, 14.6], "shed": 19.3, "spread": 1.0, "lying": 0.8, "climb": 0.14},
+ "about_day": "Hours. up = they come out of the shed; lie = between these most of them lie down (lying = how many do); shed = they go in for the night. spread = the first and the last goat are so many hours apart. climb = how often one goes up on a rock when it chooses what to do next.",
+ "go": {"speed": 0.62, "stride": 0.62, "fastest": 4.0, "hop_speed": 1.5, "room": 0.75, "pass": 0.40, "apart": 1.1, "jump": 1.5, "steepest": 1.7, "lean": 0.95},
+ "about_go": "speed = metres a second at 1x; a faster game makes them quicker, at most `fastest` times. stride = metres for one round of its four legs. hop_speed = how fast it flies on to a rock. room = a standing goat keeps so far from walls, pass = a walking one. apart = two goats do not stand nearer. jump = the highest hop. steepest = ground it goes up (metres up for one along). lean = how far its body follows a slope.",
+ "beds": {"rows": 4, "across": 3, "long": 1.32, "deep": 0.5, "back": 1.10, "front": 0.75},
+ "about_beds": "Their places in the shed: rows from the back to the front, so many across; long = from one to the next along the shed, deep = from row to row, back = the first row begins so far behind the shed's middle, front = they line up so far before its door.",
+ "look": {
+  "size": [0.86, 1.06],
+  "often": [0.30, 0.20, 0.16, 0.14, 0.12, 0.08],
+  "first": [[0.46, 0.27, 0.15], [0.86, 0.82, 0.74], [0.16, 0.13, 0.12], [0.60, 0.44, 0.28], [0.42, 0.38, 0.35], [0.80, 0.70, 0.55]],
+  "second": [[0.12, 0.09, 0.08], [0.82, 0.76, 0.66], [0.14, 0.11, 0.10], [0.86, 0.80, 0.70], [0.88, 0.84, 0.76], [0.40, 0.25, 0.15]],
+  "far": 190.0,
+  "shadow": 90.0,
+  "at_once": 4
+ },
+ "about_look": "size = the smallest and the largest (1 = 0.75 m at the shoulder). The coats: often = the share of each, first = its main colour, second = legs, belly, face and the line down the back. far = no goats further from the camera than this, and nothing is worked out for them; shadow = nor a shadow from here on; at_once = pens looked after at the same time, the nearest first.",
+ "words": {
+  "full": "%d cheesemaker famil%s idle: one family works a goat pen, and every pen within %d m has its family. Build another goat pen"
+ }
+}

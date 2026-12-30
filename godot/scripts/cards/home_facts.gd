@@ -95,8 +95,6 @@ static func doing(f, h: Dictionary, fam: Dictionary, i: int) -> Dictionary:
 	if not by_day:
 		return {"say": say(W + "night")}
 	if str(f.trade.get("jobs", {}).get(id, "")) != "":
-		if not Trades.growing(use, h.get("near", {})).is_empty():   # GROW1
-			return {"say": say(W + "waits")}
 		if Trades.no_ground(use, h.get("near", {})):
 			return {"say": say(W + "idle"), "bad": true}
 		var wp: Dictionary = f.work_place(h)

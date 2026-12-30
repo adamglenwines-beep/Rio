@@ -6,12 +6,6 @@
   "built": "the town stands on the terrace with {what} near the house: {area} m² are still free, a {who} needs {least} m². Make its wall longer with the Terraces tool, or build another",
   "no_tree": "too few {what} are left on the terrace near the house for a {who}, because the town stands on it. Build another with the Terraces tool"
  },
- "grow": {
-  "about": "GROW1 (30 Dec 2026): what is said of a grower whose trees bear nothing yet (words) and of one whose vines bear only a part (young), for one sunrise and for more. {n} = sunrises until the first harvest, or until they bear more. How long each crop grows: terraces.json, crops.",
-  "words": ["The {what} are still growing: {n} sunrise until the first harvest. Until then the family carries for the town", "The {what} are still growing: {n} sunrises until the first harvest. Until then the family carries for the town"],
-  "young": ["the {what} are young: more in {n} sunrise", "the {what} are young: more in {n} sunrises"],
-  "stall": ["The {stall} has nothing to sell yet: what is planted for it still grows. First {good} in {n} sunrise", "The {stall} has nothing to sell yet: what is planted for it still grows. First {good} in {n} sunrises"]
- },
  "trades": {
   "about": "A house function that is a trade. planted (K7, 26 Dec 2026) = it works a crop that grows on terraces, the player's own or the island's: when none is left within near_within of the house the family stays and stands idle; none, far, idle = what is said then (no such crop anywhere; too far, %d = metres; why it is idle). feeds = families one fishing family's catch feeds, itself included (unless the trade has own_quiet: then its own family is fed besides, see fishing). boats_per_family = boats shown at the shore for each fishing family. shore_within = the house must stand within this many metres of the sea. carry_reach = the most walking effort (as in households.json) between the house and the stall it carries its spare catch to. own = what the household panel says fed the family. job = shown when the house is clicked. A1: near = the kind of island resource the house must stand near (woods, stone), near_within = at most this many metres from the edge of that area, near_name = how the message names it. full_within / least: a trade with these supplies `feeds` families when it stands within full_within metres of the area, falling evenly to `least` at near_within. makes / yield: the trade makes this many of a stored good (stone) for each family every rent day. B1: feeds_no_dock = what a fishing family's catch feeds when no dock or slipway is within harbour.json landing_within metres of its house (the boat is beached and the catch carried by hand); only counted where the game passes the town's landings. G1: a shellfish family gathers mussels and scallops by hand in a cove: it needs both the shore (shore_within) and a shellfish spot (near), has no boat, and feeds `feeds` families, itself included. G3: a winemaker family works the vine terraces and makes wine in its cellar (the ground floor): wine for `feeds` families, itself included, fewer far from the vines. G4 (placeholders): a fibre gatherer makes `yield` fibre a day for the town's stock, like a quarry; a clothing workshop anywhere in town turns uses.each fibre from the stock into clothing for `feeds` families a day, itself included, and stands idle with no fibre. Fibre can also be imported (J6). G7: a woodcutter family also cuts `yield` wood a day for the town's stock: timber for building homes (its fuel for the wood store is as before).",
   "fishing": {
@@ -40,16 +34,7 @@
      "line": "Its boats: %s.", "needs_head": "A fishing house's boats", "banner": "Ready for level %d, but its boats are not", "free": "Needs a free gozzo (the town has %d free)", "free_ok": "A free gozzo: the town has %d", "boatyard": "Needs a boatyard in the town", "boatyard_ok": "A boatyard in the town", "berth": "Needs a berth with %s m of water for a tartana (the deepest has %s m)", "berth_ok": "A berth deep enough for a tartana (%s m)", "build": "The boatyard builds the tartana: %d wood and %d coin", "short": "A fishing house is ready for level %d, but: %s.", "tuna": "Each tartana also brings %d tuna a day."},
     "by_families": {"1": {"gozzo": 1}, "2": {"gozzo": 2}, "3": {"gozzo": 1, "tartana": 1}, "4": {"tartana": 2}},
     "crew": {"gozzo": 1, "tartana": 2},
-    "catch": {"gozzo": {"fish": 5}, "tartana": {"fish": 10, "tuna": 5}},
-    "run": {
-     "about": "TUNA1 (30 Dec 2026): the tuna run. weeks: what ONE tartana brings of `good` a day in these weeks of the year, instead of the number in catch above; a week that is not named, or a number below the everyday one, changes nothing: a gift, never a loss. Where from: at the fixed net of Camogli in Liguria April to June brought 80 to 98% of a year's tuna in ten of the eleven years listed, about 87% on average (Cattaneo-Vietti and others 2014, Marine Ecology; docs/research/README.md, 4). WHEN they come is measured; HOW MANY a tartana brings, and which of the game's weeks, is picked. on: false, or the flag --notunarun, = 5 all year. words: tip = at the small tuna beside the season, why = the line in Production, button = in Test tools.",
-     "on": true,
-     "good": "tuna",
-     "weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}},
-     "words": {"tip": "The tuna are here: a tartana brings {n} a day, not {usual}.", "why": "The tuna are here: {n} a tartana, not {usual}",
-      "button": {"year": "Tuna run: in spring", "always": "Tuna run: every week", "off": "Tuna run: off"},
-      "button_tip": "In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings more tuna. Every week: the best week all year, to look at it. Off: 5 a day all year. Boats that have landed today bring no more; the rest follow at once."}
-    }
+    "catch": {"gozzo": {"fish": 5}, "tartana": {"fish": 10, "tuna": 5}}
    },
    "rod": {
     "about": "N1 (28 Dec 2026): a fishing family without a boat stands at the shore with a rod. feeds = how many OTHER families one such family feeds (its own meal comes on top, as with own_quiet). on: false, or the flag --norod, = it is idle, as before. words = what the town's lists say of one and of several. Where, when and how they stand there: data/rod.json.",
@@ -131,6 +116,23 @@
    "none": "Lemon trees grow nowhere on this land yet: build a terrace with the Terraces tool and plant lemons on it, within 70 m of the house",
    "far": "the nearest lemon trees are %d m away; they must be within 70 m of the house. Build a terrace nearer by with the Terraces tool and plant lemons on it",
    "idle": "no terrace with lemons within 70 m of the house (build one with the Terraces tool, or plant one again)"
+  },
+  "cheesemaker": {
+   "about": "GOAT1 (30 Dec 2026): makes cheese from the goats of a pen (data/goats.json: how many goats, how much cheese). herd = what it makes comes from its pen, not from feeds (feeds = the most one pen gives). planted = the house keeps the trade when the pen is gone, and says so.",
+   "name": "cheesemaker family",
+   "job": "Cheesemaker",
+   "good": "cheese",
+   "feeds": 3,
+   "herd": true,
+   "near": "goats",
+   "near_name": "a goat pen",
+   "near_within": 70.0,
+   "carry_reach": 220.0,
+   "own": "its own cheese",
+   "planted": true,
+   "none": "there is no goat pen yet: build one within 70 m of the house (Build menu, on a slope nothing else wants)",
+   "far": "the nearest goat pen is %d m away; it must be within 70 m of the house",
+   "idle": "no goat pen within 70 m of the house"
   },
   "winemaker": {
    "name": "winemaker family",
@@ -305,6 +307,8 @@
   },
   "bread_stall": {
    "good": "bread",
+   "also": ["cheese"],
+   "also_about": "GOAT1: the bread stall sells cheese too, with the same seller; its counts are kept apart (cheese is its own kind of food).",
    "job": "Market seller",
    "staff_reach": 220.0
   },
@@ -429,6 +433,16 @@
    "place": "bread stall",
    "verb": "eaten by the bakers",
    "keeps_days": -1
+  },
+  "cheese": {
+   "need": "food",
+   "from": "the bread stall",
+   "name": "cheese",
+   "maker": "cheesemaker famil",
+   "place": "bread stall",
+   "verb": "eaten by the cheesemakers",
+   "keeps_days": -1,
+   "about": "GOAT1: goat cheese: its own kind of food, it does not spoil, and it does as the delicacy of level 4 (households.json needs.delicacy)."
   },
   "oil": {
    "need": "oil",
@@ -683,6 +697,7 @@
     ]
    ]
   },
+  "cheesemaker": {"about": "GOAT1: a warm grey brown, as of a goat's coat: between the clay digger's brown and the pale homes (Claude's pick).", "shades": [[0.68, 0.62, 0.55], [0.64, 0.58, 0.5], [0.72, 0.66, 0.58], [0.62, 0.57, 0.52], [0.7, 0.62, 0.52]]},
   "winemaker": {
    "shades": [
     [
@@ -934,6 +949,7 @@
  },
  "props": {
   "about": "A1: what stands by the door of a trade's house so the trade shows: prop id (kit_props.json), metres along the front from its corner, metres out from the wall. G3: face=true turns the piece to look straight out from the wall (the winemaker's cellar door, a Blender model with casks and demijohns beside it; it needs about 4.6 m of wall).",
+  "cheesemaker": {"prop": "cheese_crate", "along": 1.1, "out": 0.55},
   "quarry": {
    "prop": "stone_stack",
    "along": 1.1,
@@ -1019,7 +1035,7 @@
   "rest": {
    "about": "O8, O9 (28 Dec 2026): what keeps must not pile up without end, so its makers rest while the town holds enough. goods = the goods this is for. Enough = the town's own limit (Production screen, limits.json) or, with none set, `days` days of what the town uses: the most that was bought and sent away in one of its last `use_days` days, and never less than `least`. Each day just so many families work as make one day's use, and `catch_up` of what is missing from (or over) enough; the rest of them make only what they use at home. On the lowest town level, where families buy at the maker's door, nobody rests, but no more than that goes to the stalls. most_units = the most of one of these goods a town carries over in the day's sum. on = false: nobody rests. Claude's picks, but for the town's own limit.",
    "on": true,
-   "goods": ["lemons", "bread", "oil", "wine", "pottery", "clothing", "wood", "furniture"],
+   "goods": ["lemons", "bread", "cheese", "oil", "wine", "pottery", "clothing", "wood", "furniture"],
    "wood_about": "O11 (28 Dec 2026): wood here is the firewood; the woodcutters fell timber as before while they rest. Its crates are carried live now, so more than is burnt must not be made without end.",
    "names": {"wood": "firewood"},
    "days": 3,

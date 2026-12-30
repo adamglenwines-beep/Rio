@@ -857,6 +857,74 @@ def bread():
     sphere("crust", 0.07, m=TR((0.17, -0.09, 0.04), scale=(1.1, 1.0, 0.65)))
 
 
+def cheese():
+    """GOAT1: a round goat cheese with a wedge cut out of it (the wedge lies in front), on a green leaf."""
+    rind = flat("i_rind", (0.93, 0.86, 0.66), rough=0.65)
+    inside = flat("i_cheese", (0.99, 0.97, 0.90), rough=0.5)
+
+    def part(a0, a1, r, h, m, key):
+        bm = bmesh.new()
+        n = 28
+        prof = [(r * 0.95, 0.0), (r, h * 0.14), (r, h * 0.86), (r * 0.95, h)]
+        ring = []
+        for i in range(n + 1):
+            a = math.radians(a0 + (a1 - a0) * i / n)
+            ring.append([bm.verts.new(m @ Vector((q * math.cos(a), q * math.sin(a), z))) for q, z in prof])
+        c0, c1 = bm.verts.new(m @ Vector((0, 0, 0))), bm.verts.new(m @ Vector((0, 0, h)))
+        rf, inf = [], []
+        for i in range(n):
+            for k in range(3):
+                rf.append(bm.faces.new((ring[i][k], ring[i + 1][k], ring[i + 1][k + 1], ring[i][k + 1])))
+            rf.append(bm.faces.new((ring[i][3], ring[i + 1][3], c1)))
+            rf.append(bm.faces.new((ring[i + 1][0], ring[i][0], c0)))
+        inf.append(bm.faces.new([c0] + ring[0] + [c1]))
+        inf.append(bm.faces.new(([c0] + ring[n] + [c1])[::-1]))
+        for x in inf:
+            x.material_index = 1
+        me = bpy.data.meshes.new(key)
+        bm.to_mesh(me)
+        bm.free()
+        me.materials.append(rind)
+        me.materials.append(inside)
+        bpy.context.scene.collection.objects.link(bpy.data.objects.new(key, me))
+    part(-52, 252, 0.20, 0.13, TR((0, 0.02, 0.012)), "round")
+    part(252, 308, 0.20, 0.13, TR((0.05, -0.17, 0.012), (0, 0, 14)), "wedge")
+    vine = flat("i_vine", (0.40, 0.55, 0.20), rough=0.6)
+    for (x, y, turn) in ((-0.16, -0.05, 60), (0.17, 0.10, -70), (-0.10, 0.17, 20)):
+        sphere(vine, 0.13, m=TR((x, y, 0.004), (0, 0, turn), scale=(0.75, 1.2, 0.05)), segs=20)
+
+
+def goat():
+    """GOAT1: the game's goat (goat.bin, which tools/kit/goat/goat.py writes; GOAT_BIN says where), before a low dry-stone wall."""
+    import numpy as np
+    d = open(os.environ["GOAT_BIN"], "rb").read()
+    nv, nf = np.frombuffer(d, "<u4", 2)
+    at = 8
+    v = np.frombuffer(d, "<f4", nv * 3, at).reshape(-1, 3)
+    at += int(nv) * 24
+    c = np.frombuffer(d, "<f4", nv * 4, at).reshape(-1, 4)
+    at += int(nv) * 32
+    f = np.frombuffer(d, "<u4", nf * 3, at).reshape(-1, 3)
+    me = bpy.data.meshes.new("goat")
+    me.from_pydata([(float(x), float(-z), float(y)) for x, y, z in v], [], [tuple(int(i) for i in t[::-1]) for t in f])
+    mats = [flat("i_goat", (0.80, 0.56, 0.36), rough=0.8), flat("i_goat2", (0.97, 0.94, 0.86), rough=0.8), flat("i_goath", (0.38, 0.32, 0.27), rough=0.5), flat("i_goate", (0.05, 0.05, 0.05), rough=0.2)]
+    for m in mats:
+        me.materials.append(m)
+    for p in me.polygons:
+        q = c[list(p.vertices)].mean(0)
+        p.material_index = 3 if q[3] > .5 else (2 if q[1] > .5 else (0 if q[0] > .5 else 1))
+        p.use_smooth = True
+    me.update()
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("goat", me))
+    rng = random.Random(5)
+    for k in range(2):
+        y = -0.85
+        while y < 0.75:
+            w = rng.uniform(0.22, 0.34)
+            box(flat("i_drystone%d" % rng.randrange(3), rng.choice(((0.74, 0.68, 0.57), (0.66, 0.60, 0.50), (0.80, 0.74, 0.63))), rough=0.9), (-0.40, y, 0.15 * k), (-0.22, y + w - 0.012, 0.15 * k + 0.14), bevel=0.02)
+            y += w
+
+
 def pottery():
     """Pottery (O17): a jug with a handle, its shoulder dipped in cream glaze with a blue line, and a bowl beside it."""
     j = TR((-0.07, 0.03, 0))
