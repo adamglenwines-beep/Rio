@@ -5,3 +5,4 @@
 - To look at it without waiting for spring: Menu, Test tools, "Tuna run: in spring". One press: every week. The next: off.
 - For us: numbers in `data/trades.json` (`fleet.run`), rules in `scripts/tuna_run.gd` and `tests/tuna_run_test.gd`. `tests/qa/tuna_year.gd` counts a year with it and one without (`--notunarun`), `tests/qa/tuna_shots.gd` takes the pictures.
 - When they come is from a published count at the net of Camogli (`docs/research/README.md`, 4). How many a tartana brings is picked.
+- **Not passed yet:** the scripted game from a new town ends with "coin piles up" (over 300 coin on 36 days, 12 allowed; without the tuna 10). It has three tartana fisher houses in those weeks; better fed homes move up sooner and take the wood its founding boat needs. With the tuna switched off it is the same game as before, to the last coin.
