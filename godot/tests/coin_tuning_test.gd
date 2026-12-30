@@ -74,6 +74,7 @@ func _init() -> void:
 	# things that need stone
 	C.reset()
 	T.reset()
+	T.stock = {}                                              # (START1: a new game now has 8 stone; here there is none)
 	C.purse = 1000
 	ok(C.cost_stone("chapel") > 0 and C.cannot_afford("chapel") != "", "a chapel cannot be bought without stone")
 	T.stock["stone"] = C.cost_stone("chapel")
