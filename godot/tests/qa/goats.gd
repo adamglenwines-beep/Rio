@@ -31,12 +31,17 @@ func run(m_) -> void:
 		print("Goats done, %d wrong" % bad)
 		m.get_tree().quit(1 if bad > 0 else 0)
 		return
+	if QA.has("land"):                                          # (empty country with lanes along the hill: steeper than any town)
+		await country()
 	rich()
 	var tries := int(QA.arg("tries", "700"))
 	var built := []
 	var stall: Array = f.services.filter(func(q): return str(q.kind) == "bread_stall")
 	for S: Array in [[21.0, 23.0, 0.8, "large"], [16.0, 19.0, 0.72, "steep"], [11.0, 13.0, 0.5, "small"]]:
 		var L := find("goat_pen", S[0], S[1], tries, 5 + built.size()).filter(func(G): return (G.lane < 1.0 or S[3] == "steep") and (S[3] != "large" or stall.any(func(q): return (q.at as Vector2).distance_to(G.at) < 130.0)) and f.plots.houses.any(func(h): return (h.m as Vector2).distance_to(G.at) < (60.0 if S[3] != "steep" else 150.0)) and not built.any(func(b): return Suits.meet(b.own_plot.poly, G.poly)))
+		if L.is_empty() or QA.has("land"):
+			L = find("goat_pen", S[0], S[1], tries, 5 + built.size()).filter(func(G): return not built.any(func(b): return Suits.meet(b.own_plot.poly, G.poly)))
+			print("Goats: %s: anywhere, then" % S[3])
 		L.sort_custom(func(a, b): return a.fall < b.fall)
 		if S[3] == "steep":                                          # where the other three find it too steep
 			var only := L.filter(func(G): return ["store_house", "chapel", "cistern"].all(func(k): return str(R.plan(k, G.C).why) == "steep"))
@@ -55,7 +60,7 @@ func run(m_) -> void:
 	for s in built:
 		await stands(s, "built")
 		await hours(s)
-	if not built.is_empty() and out == "":
+	if not built.is_empty() and out == "" and not QA.has("land"):
 		await cheese(built)
 		if QA.arg("save") != "":
 			SaveGame.save(f, QA.arg("save"))

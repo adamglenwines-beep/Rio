@@ -16,6 +16,8 @@ var land: Callable                          # the ground's height at a spot
 var goats: Array = []                       # {"at": Vector2, "y", "yaw", "slope": Vector2 (how much it rises a metre, to x and z), "does", "left": seconds, "way": [Vector3], "w": metres gone on it, "hops": ..., "phase", "walk", "head", "lie", "coat", "size", "cell", "speed"}
 var hop := []                               # [the spot on the hill, the spot on the floor]
 var beds: Array = []                        # the places in the shed, the ones at the back first
+var _net := PackedVector2Array()            # open spots all over the hill of the pen (_round)
+var _links := {}                            # which two of them see each other
 var _rng := RandomNumberGenerator.new()
 var _t: Vector2                             # along the shed, and out of its door
 var _o: Vector2
@@ -260,7 +262,63 @@ func _way(a: Vector2, b: Vector2) -> Array:
 		if l < best and open_at(p, float(cfg().go.pass)) and clear(a, p) and clear(p, b):
 			best = l
 			via = p
-	return [] if via == Vector2.INF else [_piece(a, via, ""), _piece(via, b, "")]
+	return _round(a, b) if via == Vector2.INF else [_piece(a, via, ""), _piece(via, b, "")]
+
+
+## Round more than one corner: from stone to stone of a net of open spots. What lies between two of them is looked at only when a goat asks, and then kept.
+func _round(a: Vector2, b: Vector2) -> Array:
+	if on_floor(a):
+		return []
+	if _net.is_empty():
+		var by := float(cfg().go.net)
+		var z := _box.position.y + by * 0.4
+		var row := 0
+		while z < _box.end.y:
+			var x := _box.position.x + by * (0.3 if row % 2 == 0 else 0.8)
+			while x < _box.end.x:
+				if open_at(Vector2(x, z), float(cfg().go.pass)) and not on_floor(Vector2(x, z)):
+					_net.append(Vector2(x, z))
+				x += by
+			z += by
+			row += 1
+	var reach := float(cfg().go.net) * 1.7
+	var from := {}                                                # spot -> the one before it
+	var cost := {}
+	var open := {}
+	for i in _net.size():
+		var d := a.distance_to(_net[i])
+		if d < reach and clear(a, _net[i]):
+			cost[i] = d
+			open[i] = d + b.distance_to(_net[i])
+			from[i] = -1
+	while not open.is_empty():
+		var i: int = open.keys()[0]
+		for k in open:
+			if open[k] < open[i]:
+				i = k
+		open.erase(i)
+		if b.distance_to(_net[i]) < reach and clear(_net[i], b):
+			var pts := [b]
+			while i >= 0:
+				pts.push_front(_net[i])
+				i = from[i]
+			pts.push_front(a)
+			var out := []
+			for k in pts.size() - 1:
+				out.append(_piece(pts[k], pts[k + 1], ""))
+			return out
+		for j in _net.size():
+			var d: float = _net[i].distance_to(_net[j])
+			if j == i or d > reach or cost.get(j, INF) <= cost[i] + d:
+				continue
+			var key := Vector2i(mini(i, j), maxi(i, j))
+			if not _links.has(key):
+				_links[key] = clear(_net[i], _net[j])
+			if _links[key]:
+				cost[j] = cost[i] + d
+				open[j] = cost[j] + b.distance_to(_net[j])
+				from[j] = i
+	return []
 
 
 func _piece(a: Vector2, b: Vector2, how: String) -> Array:
@@ -323,6 +381,7 @@ func _home(g: Dictionary, i: int) -> bool:
 	g["to"] = beds[i]
 	g["next"] = "night"
 	g.does = "go"
+	g.erase("_no")
 	return true
 
 
@@ -361,7 +420,7 @@ func step(dt: float, hour: float, fast := 1.0) -> void:
 				g["next"] = "out"
 				g.does = "go"
 			continue
-		if float(g.left) > 0.0 and now != "night":
+		if float(g.left) > 0.0 and (now != "night" or g.has("_no")):
 			continue
 		_choose(g, i, now)
 
@@ -369,8 +428,13 @@ func step(dt: float, hour: float, fast := 1.0) -> void:
 func _choose(g: Dictionary, i: int, now: String) -> void:
 	var D: Dictionary = cfg().day
 	if now == "night" and i < beds.size():
-		if not _home(g, i):
-			_bed(g, i)                                            # (no way was found: it is there, and nobody saw how)
+		if g.has("_no") and _rng.randf() < 0.7 or not _home(g, i):      # (no way in from here: it lies down where it is, and tries again now and then)
+			g["_no"] = true
+			g.does = "stand" if g.has("on") else "lie"
+			g.left = _rng.randf_range(4.0, 12.0)
+			var q = null if _rng.randf() < 0.6 else _spot(g, true)
+			if q != null and _go(g, q, "lie"):
+				g.erase("_no")
 		return
 	var u := _rng.randf()
 	if now == "noon" and g.does != "lie" and not g.has("on") and u < float(D.lying) and not on_floor(g.at):
