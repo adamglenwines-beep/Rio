@@ -103,5 +103,5 @@ func _found() -> void:
 		return
 	for i in 40:
 		if not Founding.done(site.site):
-			Founding.deliver(site.site, 999, 999, 9999, true)
+			Founding.deliver(site.site, 999, 9999, true)
 	f._town_founded(site, Towns.ids()[0])
