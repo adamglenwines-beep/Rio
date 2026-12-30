@@ -915,7 +915,7 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 4. At night the chair is empty: the cat goes into a house, or fades out.
 5. A click: it meows, has a name, and the camera follows it.
 
-### Claude's picks, shown to him, not yet confirmed
+### Claude's picks, agreed by Adam (30 Dec, 6:21 pm)
 - Only for looks: no food, no money, never in anyone's way. Delete the chair and its cat goes too.
 - It stays within about 40 m of its chair. Far from the camera it is neither drawn nor worked out.
 - Several coats (ginger, black, tabby, white with patches). Each cat keeps its own coat and an Italian name, such as Micio or Nerina.
@@ -939,7 +939,7 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - About 40 would suit. Harbour: lobster pot, eel trap, leaning oars, net heap, net rack, rope coil, grapnel, bollards. Plants: geranium, herbs, ivy, succulents, painted pots, urn, pot clusters, window boxes, wall pots. Street and osteria: benches, cafe set, handcart, trough, umbrella, bougainvillea, barrels, jars, baskets, crates.
 - `decor_tool.gd` can stand a `model` on the ground already (the pots do). Each needs its room and how it stands or hangs, in `decorations.json`. A guess: 1 to 2 rounds.
 - **Leave out:** buildings, boats, churches and wells, because players expect those to work.
-- **Goods:** a placed fish crate must not look like real stock. To settle with him.
+- **Goods (agreed by Adam, 30 Dec, 6:21 pm):** only empty crates and barrels may be placed, so that food he sees is always real. No fish, sacks, full baskets or full crates.
 - **Washing** between two points like bunting, with the new cloth of WASH1, so after it.
 - **First:** the speed test with 200 decorations on his PC (from DECO1), still to run.
 
@@ -950,7 +950,7 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - Claude's pick: each stretch is kept as its own piece, so if a house goes, only its stretches go with it.
 
 ### 3. The 12 new ones Adam made with Gemini
-Same sheet as CATS: flower boat, old bicycle, cat on a chair, drying table, ship's bell, figurehead, hand pump, dovecote, beehives, bird cage, sundial, climbing jasmine. Which to make, and in what order, is still to talk over. The thin ones (bicycle spokes, cage wires) and the jasmine are the hardest.
+Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flower boat, ship's bell, hand pump and beehives; then drying table, figurehead, dovecote and sundial (the middle is Claude's pick); last bicycle, bird cage and climbing jasmine, because thin spokes, wires and leaves are the hardest. The chair comes with CATS.
 
 ---
 
@@ -978,7 +978,12 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - **The running list `claude/plots-checks-and-cliffs-plan.md` is 250,181.** About half of it (124,933) is finished jobs. The standing rule has it read again in full after every chunk.
 
 **Claude's pick, in this order:**
-1. **The lists first: the clearer saving.** Finished jobs move, word for word, to an archive file beside the list, with one line left for each (name, version). Nothing is deleted. Rules inside a finished job that still hold stay in the list. Best: the next run starts with a fresh, short list. Then change the names of files in `CLAUDE.md` where they point to the old one.
+1. **The lists first: the clearer saving. GO (Adam, 30 Dec, 6:21 pm: "YES! move finished jobs to archive").** The first thing the next run does, once the run going now has closed; not before, as it still ticks jobs in that file.
+   - **Several archive files, one a subject** (his idea), in `claude/archive/`: about eight, for example sea and harbour, boats, houses and plots, carrying and stores, screens, looks and light, speed, town rules and trade. Not one a job: 162 small files are harder to search.
+   - **One short index,** `claude/archive/README.md`: one line for each job: name, version, subject file, what it did in a few words. Code reads the index only when it needs an old job, then only that job. The archive is never part of what is read after every chunk.
+   - Jobs move word for word. Nothing is deleted. Count them before and after: every finished job is in exactly one archive file and in the index.
+   - Rules inside a finished job that still hold stay in the list, together under one heading. Unfinished jobs, and those with a round still open, stay too.
+   - Then put right what points to the old places, `CLAUDE.md` among them.
 2. **The three code files over the line,** only if the next run has jobs in them (harbour, screens, carrying). By S2's rules: moving only, one file at a time, each its own version, one clear subject a file, and all checks and the speed exactly the same before and after. S2 found that this saves little usage; the gain is fewer clashes between helpers and finding one's place sooner.
 3. **When:** at the start of the run, before other jobs, with no helper at work in those files and no side branch waiting to be merged.
 
@@ -1095,3 +1100,4 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
 - 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
 - 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
+- 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
