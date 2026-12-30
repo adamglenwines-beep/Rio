@@ -648,7 +648,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
+func town_on_map(at: Vector2, with_sites := false) -> int:
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -661,7 +661,7 @@ func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (h
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -1212,9 +1212,6 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
-	if Founding.is_site(s):                                  # START1: a new town's site gives back all that was brought, and nothing else
-		for g in Founding.GOODS:
-			back[g] = int(s.site.get(g, 0))
 	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
 		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
 		for g in rest:
@@ -1637,9 +1634,6 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
-	if well_view == null and well_shown() != "" and game_ui:   # COT2
-		well_view = WellGroundView.new()
-		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "

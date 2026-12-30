@@ -9,7 +9,7 @@ extends RefCounted
 ##    (N34, sea_speed.gd), "gone": how long it has been under way; both in seconds of the game's clock,
 ##    "fleet": the id of the first boat of those that sail together (UI6): each has its own load, none casts off before
 ##    all are loaded, all take as long as the slowest; "gone" below 0 = it leaves so much later than the first}
-## When it lands, its stone, wood and coin count toward the construction site (Founding); the rest
+## When it lands, its stone and coin count toward the construction site (Founding); the rest
 ## goes into the new town's own book. Nothing else moves between towns.
 
 static var cfg := {}
@@ -120,7 +120,7 @@ static func in_order(boats: Dictionary) -> Array:
 	return out
 
 
-## Shares a load out over the boats: stone, coin and wood first, then as many families as have a seat, then food (boats.json fleet.first).
+## Shares a load out over the boats: stone and coin first, then as many families as have a seat, then food, then wood (boats.json fleet.first).
 ## {"parts": [{"boat", "cargo", "settlers"}], "left": what found no room, {good: n, "settlers": n}, "aboard": the same for what did}.
 static func share_out(boats: Dictionary, take: Dictionary, settlers: int) -> Dictionary:
 	var parts := in_order(boats).map(func(k): return {"boat": k, "cargo": {}, "settlers": 0})
@@ -207,14 +207,13 @@ static func landed() -> Array:
 	return out
 
 
-## The boat lands: its stone, wood (START1) and coin go to the construction site, up to what the site still
-## wants; the rest of them and the food go into the new town's book. `site` is the
-## Founding site ({"stone", "wood", "coin", ...}); `wants` = Founding.wants(site). Returns what went
-## to the site: {"stone", "wood", "coin"}.
+## The boat lands: its stone and coin go to the construction site, up to what the site still
+## wants; the rest of them, the wood and the food go into the new town's book. `site` is the
+## Founding site ({"stone", "coin", ...}); `wants` = Founding.wants(site). Returns what went
+## to the site: {"stone", "coin"}.
 static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dictionary) -> Dictionary:
 	var c: Dictionary = v.cargo
 	var s := mini(int(c.get("stone", 0)), int(wants.get("stone", 0)))
-	var t := mini(int(c.get("wood", 0)), int(wants.get("wood", 0)))
 	var k := mini(int(c.get("coin", 0)), int(wants.get("coin", 0)))
 	if Origins.on:                                           # M1: to the site first, the rest into the new town's stock
 		var aboard: Dictionary = (v.get("stone_from", {}) as Dictionary).duplicate()
@@ -222,17 +221,16 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 		Origins.move(aboard, Origins.heap(site), s)
 		Origins.gain_parts(book, aboard)
 	site.stone = int(site.get("stone", 0)) + s
-	site.wood = int(site.get("wood", 0)) + t
 	site.coin = int(site.get("coin", 0)) + k
 	Stock.put(book, "stone", int(c.get("stone", 0)) - s, "founding_in")
-	Stock.put(book, "wood", int(c.get("wood", 0)) - t, "founding_in")
+	Stock.put(book, "wood", int(c.get("wood", 0)), "founding_in")
 	book.purse = int(book.purse) + int(c.get("coin", 0)) - k
 	Records.note(int(book.get("id", 0)), "stone", "founding_in", int(c.get("stone", 0)) - s)
-	Records.note(int(book.get("id", 0)), "wood", "founding_in", int(c.get("wood", 0)) - t)
+	Records.note(int(book.get("id", 0)), "wood", "founding_in", int(c.get("wood", 0)))
 	Records.note(int(book.get("id", 0)), "coin", "founding_in", int(c.get("coin", 0)) - k)
 	book["boat_food"] = int(book.get("boat_food", 0)) + int(c.get("food", 0))
 	book["boat_settlers"] = int(book.get("boat_settlers", 0)) + int(v.settlers)
-	return {"stone": s, "wood": t, "coin": k}
+	return {"stone": s, "coin": k}
 
 
 ## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too); it casts off `waits` seconds after it was sent. Returns

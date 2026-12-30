@@ -32,15 +32,9 @@ func cistern_houses(s: Dictionary) -> Array:
 	return households.cistern_fed.get(str(s.at), [])
 
 
-## W2: is this house on rainwater alone, and at the level where that holds it? (COT2: or a cottage, which never goes past it)
+## W2: is this house on rainwater alone, and at the level where that holds it?
 func house_capped(id: String, level: int) -> bool:
-	return households.water_capped(id, level)
-
-
-## The words for it, as a sentence.
-func capped_words(id: String) -> String:
-	var t := Cottages.say("capped", {"n": Cisterns.level_most()}) if Cottages.is_id(id) else Cisterns.say("capped", {"n": Cisterns.level_most()})
-	return t.left(1).to_upper() + t.substr(1) + "."
+	return Cisterns.capped(str(households.water_from.get(id, {}).get("by", "")), level)
 
 
 ## O1 (v1.215): where a house touches a piazza or piazzetta: {"at": the point of the piazza's edge in front of
@@ -314,7 +308,7 @@ func _live_told(tid: int, entry: Dictionary) -> void:
 		Records.live_day(entry, LiveFish.close_day(LiveFish.towns[tid]), trade_by.get(tid, {}))
 
 
-## One day at every construction site (T2): carriers bring stone, wood (START1) and coin from the town that
+## One day at every construction site (T2): carriers bring stone and coin from the town that
 ## founds it (out of that town's own stock and purse, F1); a finished site becomes a town.
 ## Returns what happened, in words ("" = nothing).
 func sites_day() -> String:
@@ -329,28 +323,24 @@ func sites_day() -> String:
 				if Routes.list.any(func(r): return int(r.to) == int(s.town)):   # N37: a route brings it
 					continue
 				var bw := Founding.wants(s.site)
-				said = "The new town's site waits for a boat: it still wants %s. Send boats from a dock of %s." % [Founding.list_words(bw), str(fb.name)]
+				said = "The new town's site waits for a boat: it still wants %d stone and %d coin. Send boats from a dock of %s." % [int(bw.stone), int(bw.coin), str(fb.name)]
 			continue
 		var conn := site_connected(s)
-		var can := {"stone": int(fb.stock.get("stone", 0)), "wood": int(fb.stock.get("wood", 0))} if not BuildLive.on() else {"stone": 0, "wood": 0}
-		var none := Founding.lacking(s.site, fb.stock, int(fb.purse)) if conn else []   # START1: what the old town has none of
-		var got := Founding.deliver(s.site, int(can.stone), int(can.wood), int(fb.purse), conn)
-		var asked := found_ask(s) if BuildLive.on() and conn else {}
+		var can_stone := int(fb.stock.get("stone", 0))
+		var got := Founding.deliver(s.site, can_stone if not BuildLive.on() else 0, int(fb.purse), conn)
+		var asked := found_ask(s) if BuildLive.on() and conn else 0
 		Origins.pour(Stock.take(fb, "stone", int(got.stone), "founding_out", true), Origins.heap(s.site))   # M1: the site's stone keeps its origin
-		Stock.take(fb, "wood", int(got.wood), "founding_out")
 		fb.purse = int(fb.purse) - int(got.coin)
 		Records.note(int(fb.id), "stone", "founding_out", int(got.stone))
-		Records.note(int(fb.id), "wood", "founding_out", int(got.wood))
 		Records.note(int(fb.id), "coin", "founding_out", int(got.coin))
 		if not conn:
 			said = "The new town's site is waiting: no lane joins it to %s. Draw one with Roads." % (str(fb.name) if str(fb.name) != "" else "the town")
 		elif Founding.done(s.site):
 			var free := jobless_homes(from).size()
 			BuildLive.used(str(s.site.get("key", "")))
-			var done_site: Dictionary = s.site
 			s.erase("site")
 			var nb := Towns.book(int(s.town))
-			Founding.found(nb, free, done_site)
+			Founding.found(nb, free)
 			Boatyard.found(boat_book(int(s.town)), "")
 			said = "%s is founded! %d famil%s with no job will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies"]
 			_save_services()
@@ -358,46 +348,32 @@ func sites_day() -> String:
 			refresh(false)
 		else:
 			var w := Founding.wants(s.site)
-			var went := {"coin": int(got.coin)}
-			for g in ["stone", "wood"]:
-				went[g] = int(got[g]) + int(asked.get(g, 0))
-			var sent := Founding.list_words(went)
-			said = "" if sent == "" else (("Carriers took %s to the new town's site; it still wants %s." if not BuildLive.on() else "%s leave for the new town's site; it still wants %s.") % [sent, Founding.list_words(w)])
-			if not none.is_empty():                                # START1: the old town has none of it: the site waits, and says for what
-				said += ("" if said == "" else " ") + str(Founding.cfg().words.waits) % [str(fb.name) if str(fb.name) != "" else "The town", " and no ".join(PackedStringArray(none))]
-			elif said == "":                                       # (all it still wants is on its way there)
-				said = "The last goods are on their way to the new town's site."
+			said = ("Carriers took %d stone and %d coin to the new town's site; it still wants %d stone and %d coin." if not BuildLive.on() else "%d stone and %d coin leave for the new town's site; it still wants %d stone and %d coin.") % [int(got.stone) + asked, int(got.coin), int(w.stone), int(w.coin)]
 	return said
 
 
-## O11 step 6: the day's stone and wood (START1) for a new town is set aside in the store of the one that founds it, and carried there by its people. Returns how much: {good: n}.
-func found_ask(s: Dictionary) -> Dictionary:
+## O11 step 6: the day's stone for a new town is set aside in the store of the one that founds it, and carried there by its people. Returns how much.
+func found_ask(s: Dictionary) -> int:
 	var fb := Towns.book(int(s.site.get("from", 0)))
-	var out := {}
-	for g in ["stone", "wood"]:
-		var on_way := int(s.site.get("coming", {}).get(g, 0))
-		var n := mini(int(Founding.cfg()[g + "_per_day"]) - on_way, mini(int(fb.stock.get(g, 0)), int(Founding.wants(s.site)[g]) - on_way))
-		if n <= 0:
-			continue
-		if not BuildLive.orders.has(str(s.site.get("key", ""))):
-			s.site["key"] = BuildLive.order(int(fb.id), "found", "", s.at, {})
-		BuildLive.ask(str(s.site.key), {g: n}, Stock.take(fb, g, n, "founding_out", true))
-		Records.note(int(fb.id), g, "founding_out", n)
-		(s.site.get_or_add("coming", {}) as Dictionary)[g] = on_way + n
-		out[g] = n
-	return out
+	var on_way := int(s.site.get("coming", 0))
+	var n := mini(int(Founding.cfg().stone_per_day) - on_way, mini(int(fb.stock.get("stone", 0)), int(Founding.wants(s.site).stone) - on_way))
+	if n <= 0:
+		return 0
+	if not BuildLive.orders.has(str(s.site.get("key", ""))):
+		s.site["key"] = BuildLive.order(int(fb.id), "found", "", s.at, {})
+	BuildLive.ask(str(s.site.key), {"stone": n}, Stock.take(fb, "stone", n, "founding_out", true))
+	Records.note(int(fb.id), "stone", "founding_out", n)
+	s.site["coming"] = on_way + n
+	return n
 
 
-## O11 step 6: stone or wood has come to a new town's site: it is laid down at its well.
+## O11 step 6: stone has come to a new town's site: it is laid down at its well.
 func found_got(key: String) -> void:
 	for s in services:
 		if Founding.is_site(s) and str(s.site.get("key", "")) == key:
-			var came := BuildLive.pour(key)
-			for g in ["stone", "wood"]:
-				var n := int(came.get(g, 0))
-				if n > 0:
-					s.site[g] = int(s.site.get(g, 0)) + n
-					s.site.coming[g] = maxi(0, int(s.site.coming.get(g, 0)) - n)
+			var n := int(BuildLive.pour(key).get("stone", 0))
+			s.site.stone = int(s.site.stone) + n
+			s.site["coming"] = maxi(0, int(s.site.get("coming", 0)) - n)
 			Origins.pour(BuildLive.orders[key].poured, Origins.heap(s.site))
 
 
@@ -1073,7 +1049,7 @@ func _households_needs() -> void:
 	var _fn := FreezeLog.now()
 	if BuildingWorks.on() and SaveGame.pending.is_empty():
 		for wid in BuildingWorks.list.keys():
-			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)) or Cottages.capped(str(wid), int(BuildingWorks.list[wid].level) - 1):   # (COT2: begun before the rule)
+			if int(BuildingWorks.list[wid].level) <= households.house_level_of(str(wid)):
 				works_call_off(str(wid))                            # v1.275: loading used to pay again for a level the house already had: paid back
 			elif BuildingWorks.done(str(wid)):                    # paid for and built: the house moves up, even if a need has gone short since
 				households.house_levels[str(wid)] = maxi(households.house_level_of(str(wid)), mini(int(BuildingWorks.list[wid].level), Households.top_level()))
@@ -1327,7 +1303,6 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 func sea_step(seconds: float, day_ends: bool) -> void:
 	var landed := Voyages.go(seconds)
 	var charted := Chart.go(seconds)
-	preload("res://scripts/land_ahoy.gd").look()             # AHOY1: is one of them within sight of its island?
 	if day_ends:
 		return
 	var phase := day_phase()
