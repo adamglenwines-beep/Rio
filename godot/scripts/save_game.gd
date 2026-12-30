@@ -105,6 +105,8 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
 		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts},
+		"unknown_sea": UnknownSea.to_save(),                    # FOG1: what of the sea has been seen
+		"news": preload("res://scripts/news.gd").to_save(),     # AHOY1: good news nobody has clicked yet
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
@@ -409,6 +411,8 @@ static func load_into_statics(slot: String) -> bool:
 	Chart._next = int(d.chart.next)
 	Chart.beasts = int(d.chart.get("beasts", 1))
 	Chart.version += 1
+	UnknownSea.from_save(d.get("unknown_sea"))                 # FOG1
+	preload("res://scripts/news.gd").from_save(d.get("news"))  # AHOY1
 	Records.days = d.records.days
 	Records.today = int(d.records.today)
 	Records._last = d.records.last

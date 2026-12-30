@@ -270,7 +270,8 @@ func set_sea(points: Array) -> void:
 		chart.dark = []
 		for nm in f.uncharted():
 			var S: Dictionary = Island.isles[Island.index_of(str(nm))]
-			chart.dark.append({"isle": str(nm), "at": S.at, "half": S.half, "name": DockFacts.isle_words(str(nm)), "lit": false})
+			chart.dark.append({"isle": str(nm), "at": UnknownSea.sign_at(str(nm), chart.shows, 105.0) if UnknownSea.on() else S.at, "half": S.half, "name": DockFacts.isle_words(str(nm)), "lit": false})
+		chart.fog = UnknownSea.on() and not chart.dark.is_empty()
 		return
 	var r := Rect2(points[0].at, Vector2.ZERO)                  # (a test ground: as much as holds its towns)
 	for p in points:

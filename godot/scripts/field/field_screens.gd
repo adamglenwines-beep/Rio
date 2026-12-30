@@ -65,9 +65,18 @@ var suggest_btn: Button                     # P1: the Test tools setting
 var live_btn: Button                        # L2: the live fish switch
 
 
-## The marking is shown while the Roads or the Approve plots tool is picked.
+## The marking along the lanes is shown while the Roads tool is picked. (COT2: with the plots in hand the ground itself is shown, well_shown.)
 func water_shown() -> bool:
-	return WaterLine.on() and (tool == "draw" or tool == "approve")
+	return WaterLine.on() and tool == "draw"
+
+
+## COT2: what the ground shows (WellGroundView): "plots" = where no well reaches, "cistern" = where one goes; "" = nothing.
+func well_shown() -> String:
+	if not WaterLine.on() or not Towns.on or land != "island":
+		return ""
+	if tool == "zone" or tool == "approve":
+		return "plots"
+	return "cistern" if tool == "place" and place_kind == Cisterns.KIND and Cisterns.on() else ""
 
 
 ## The hover line: what the nearest marked lane stretch says ("" = the mouse is not near a lane).
@@ -1029,7 +1038,7 @@ func _ui() -> void:
 		WaterLine.cfg.on = not bool(WaterLine.cfg.on)
 		water_btn.text = " Water line: %s " % ("on" if WaterLine.on() else "off")
 		refresh())
-	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every frame longer than a quarter of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
+	var fz_btn := _button(more_box, " Freeze log: %s " % ("on" if FreezeLog.on else "off"), "Q1: with this on, every picture longer than a tenth of a second writes a line to a log file on this computer: when, what set it off, and what took the time. Nothing is sent anywhere. The button below opens the folder.", func(): pass)
 	fz_btn.pressed.connect(func():                            # (connected here: a nameless function keeps the button as it was when the function was made)
 		FreezeLog.on = not FreezeLog.on
 		if FreezeLog.on:
@@ -1380,6 +1389,8 @@ func tool_hint() -> String:
 				t += " " + str(harbour_cfg().berths.shade.hint)
 		elif place_kind == "quay":                              # Q1
 			t = quays().hint()
+		elif own_plots().on():                                  # YARD1
+			t = own_plots().hint()
 		elif PressYard.as_use(place_kind) != "":                # O2
 			PressYard.ready()
 			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)
