@@ -302,9 +302,9 @@
    "box_name": "bright blue"
   },
   "lighthouse": {
-   "about": "Z1 (18 Dec 2026), LH1 (30 Dec 2026): while it is lit, boats tie up in its town's harbour at any hour; without it they lie off until first light (data/lie_off.json, scripts/lie_off.gd). It is lit when a grown-up of a house without a trade keeps it (scripts/lighthouse.gd). Cost: coin.json costs, stone_costs and upkeep; its light: data/lighthouse.json. A Blender model (data/kit_buildings8.json, tools/kit/props/buildings8.py) with its own stone base; the ground is fitted under it as for the other buildings. Placed from the Build menu (Harbour), best on a cliff top.",
+   "about": "Z1 (18 Dec 2026): a placeholder lighthouse, looks only: no light, no function, no cost, no workers. A Blender model (data/kit_buildings8.json, tools/kit/props/buildings8.py) with its own stone base; the ground is fitted under it as for the other buildings. Placed from the Build menu (Harbour), best on a cliff top.",
    "name": "lighthouse",
-   "serves": "boats: with its light they come in at night too",
+   "serves": "nothing: a placeholder to look at (plan Z1)",
    "needs_spring": false,
    "props": [
     {
@@ -343,14 +343,12 @@
     1
    ],
    "name": "shrine",
-   "pad": 1.0,
-   "pad_material": "rubble",
    "serves": "faith, for level-1 families (the first step of three: shrine, chapel, church)",
    "needs_spring": false,
    "props": [
     {
-     "kit": "shrine_stone",
-     "node": "ShrineStone",
+     "kit": "shrine",
+     "node": "ShrineRoadside",
      "at": [
       0,
       0,

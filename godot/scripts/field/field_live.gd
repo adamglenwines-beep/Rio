@@ -301,7 +301,8 @@ func _ways_go(list: Array, patient := false) -> bool:
 		_ways_at = Engine.get_process_frames()
 	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
 		return true
-	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
+	hungry("the plan")
+	var until := Time.get_ticks_usec() + int(purse(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0))) * 1000.0)
 	if _ways_busy and is_same(_ways_on, list):
 		_ways_pace.share(until)
 	else:
@@ -1113,12 +1114,6 @@ func angling() -> Angling:
 	return _angling
 
 
-## TUNA1: so many more tuna the tartanas of a house land today than the day's sum `w` says. The plan of a day is made at dawn, when the day before has not been written down yet (_day_told_all): then it is for the
-## week that begins.
-func tuna_more(w: Dictionary, hid: String) -> int:
-	return TunaRun.more(w, hid, Records.today + (1 if _day_parts.any(func(p: Callable) -> bool: return p.get_method() == &"_day_told_all") else 0))
-
-
 ## The effort of the way between two spots, found once and kept while the lanes stay the same.
 func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
 	var k := _eff_key(a, b)
@@ -1218,7 +1213,6 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			if str(F.house) == hid and g == "tuna":
 				boat = F
 		if not boat.is_empty():
-			L.n = maxi(0, int(L.n) + tuna_more(w, hid))                # TUNA1
 			for k in ["at", "park", "row", "hour", "ashore"]:
 				L[k] = boat[k]
 			L.eff = way.call(L.at, at_key[to])

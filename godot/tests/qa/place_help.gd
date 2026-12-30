@@ -10,7 +10,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["PRICE", "ROOM", "RAISE", "BACK", "POOR", "OTHERS_LEVELS", "ESC", "VISIT", "ARROWS", "SAVE", "LOOKS"]
+	return ["PRICE", "ROOM", "RAISE", "BACK", "POOR", "OTHERS_LEVELS", "ESC", "VISIT", "ARROWS", "SAVE"]
 
 
 ## With --seen: the town behind it, seen from the side as one plays (at = the middle of the picture); else only the panels.
@@ -347,7 +347,7 @@ func _ground(kind: String) -> Vector2:
 	return Vector2.INF
 
 
-## The store house, the lighthouse and the boatyard have levels too; a shrine has looks, not levels (LOOKS).
+## The store house, the lighthouse and the boatyard have levels too; a shrine has none.
 func _OTHERS_LEVELS() -> void:
 	f.show_town(Towns.ids()[0])
 	_rich()
@@ -389,8 +389,8 @@ func _OTHERS_LEVELS() -> void:
 		check(f.services.size() == ny + 1 and str(f.services[-1].kind) == "boatyard" and int(f.services[-1].get("level", 1)) == 2, "and it is built at level 2 (%s)" % f.note)
 	else:
 		print("  no shore for a boatyard here")
-	await _hold("chapel")
-	check(ui_("Level_1") == null and not help().choosing(), "a chapel has no levels: no buttons, nothing beside it")
+	await _hold("shrine")
+	check(ui_("Level_1") == null and not help().choosing(), "a shrine has no levels: no buttons, nothing beside it")
 	await _frames(3)
 	check(not help().tag.visible, "and no plate with levels")
 	var yaw0: float = m.cam.yaw
@@ -560,61 +560,3 @@ func _SAVE() -> void:
 	await pt._in_key(KEY_2)
 	check(PlaceRules.picked("dockhouse") == 2, "the key works too")
 	await pt._in_key(KEY_ESCAPE)
-
-
-## SHR1: a shrine comes in three looks at one price. Each is picked by its picture, placed with a click, and is still itself after a load.
-func _LOOKS() -> void:
-	var L := PlaceRules.looks("shrine")
-	if after.is_empty():
-		f.show_town(Towns.ids()[0])
-		_rich()
-		var tid: int = Towns.active
-		var made := []
-		for k in [2, 3, 1]:
-			await _hold("shrine")
-			check(ui_("Level_1") != null and ui_("Level_3") != null and ui_("Level_4") == null, "three pictures to choose from")
-			await pt._in_press("Level_%d" % k)
-			check(PlaceRules.picked("shrine") == k, "a click on picture %d picks it" % k)
-			var q := _ground("shrine")
-			check(q != Vector2.INF, "room for a shrine")
-			if q == Vector2.INF:
-				return
-			await _point(q)
-			await _panel("look%d_in_hand" % k, q, 26.0)
-			var was := _have(tid)
-			var n: int = f.services.size()
-			await pt._in_click(_on(q))
-			await _frames(3)
-			check(f.services.size() == n + 1 and str(f.services[-1].kind) == "shrine", "one click places it (%s)" % f.note)
-			if f.services.size() == n:
-				continue
-			var s: Dictionary = f.services[-1]
-			check(int(s.get("look", 1)) == k and not s.has("level"), "it is look %d and has no level: %s" % [k, s])
-			check(f.note.contains(str(L[k - 1].name)), "and it says so: %s" % f.note)
-			var now := _have(tid)
-			check(was.coin - now.coin == Coin.cost("shrine") and was.stone - now.stone == Coin.cost_stone("shrine"), "for the price of one shrine (%d coin, %d stone)" % [was.coin - now.coin, was.stone - now.stone])
-			made.append([s.at, k])
-			await pt._in_key(KEY_ESCAPE)
-			await _frames(30)
-			await _panel("look%d_placed" % k, s.at, 13.0, 30.0 if not s.has("face") else rad_to_deg(PlotField.svc_yaw(s)) + 25.0)
-		_looks_there(made)
-		f.save_game(SLOT)
-		loading = {"slot": SLOT, "at": made, "tid": tid}
-		return
-	await _frames(40)
-	_looks_there(after.at)
-	check(PlaceRules.picked("shrine") == 1, "a loaded game begins with the first look")
-
-
-## Every shrine stands there in its own look: the mesh of that look, and nothing of the others.
-func _looks_there(made: Array) -> void:
-	for q in made:
-		var mine: Array = f.services.filter(func(s): return str(s.kind) == "shrine" and (s.at as Vector2).distance_to(q[0]) < 0.1)
-		check(mine.size() == 1 and int(mine[0].get("look", 1)) == int(q[1]), "the shrine at %s is look %d" % [q[0], q[1]])
-		var want := Kit.mesh(str(PlaceRules.looks("shrine")[int(q[1]) - 1].kit), str(PlaceRules.looks("shrine")[int(q[1]) - 1].node))
-		var seen := 0
-		for x in m.find_children("*", "MeshInstance3D", true, false):
-			var g: Vector3 = (x as MeshInstance3D).global_position
-			if (x as MeshInstance3D).mesh == want and Vector2(g.x, g.z).distance_to(q[0]) < 0.5:
-				seen += 1
-		check(want != null and seen >= 1, "and is drawn so (%d)" % seen)
