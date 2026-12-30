@@ -99,7 +99,7 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 **Where:** `godot/scripts/day_length.gd` (`light`, `clock`, `window`, `dark_from`), numbers `godot/data/day_length.json`. `main.gd` has `light_h` beside `time_h`: the hour whose light there is. `LieOff.dark`, `TownWindow.hour_on`.
 
 **Checked in Godot 4.8 on this PC**
-- New rule test `day_length_test`: 89 checks. 45 more rule tests pass too, all that this can reach among them. One line of `town_window_test` was changed: a window chosen in the evening is now due when the light is the same. The other rule tests were not run.
+- New rule test `day_length_test`: 89 checks. 46 more rule tests pass too: those chosen as most likely to be reached by this. One line of `town_window_test` was changed: a window chosen in the evening is now due when the light is the same. The other rule tests were not run.
 - `tests/qa/day_length.gd`, new, in the town of 128 families (save `faith`):
   - by real clicks in a real window: the button's four states, with the game paused; nothing of the town changes;
   - a winter's and a summer's evening played: the lamps come on at 16:18 and 19:11, the windows one by one after them, the light never jumps, and people still carry after five;
