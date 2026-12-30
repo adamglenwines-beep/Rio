@@ -1,7 +1,8 @@
 extends RefCounted
 ## LIGHT2 (30 Dec 2026): does switching the map of light on stop the game, the very first time, from the disk, and again? A measuring tool only; nothing is kept.
-## (days -31; called by pc_test.gd)   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/shade_map_first.gd [--bare] [--rounds=first,disk,again] [--most=1000]
+## (days -31; called by pc_test.gd)   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/shade_map_first.gd [--bare] [--asbefore] [--rounds=first,disk,again] [--most=1000]
 ## first: copies of the shaders that this machine has never seen (a number of no weight in them is another each time). disk: thrown away and made again; now they lie on the disk, as when the game is opened the next day.
+## --asbefore: every copy is used the moment it is made, as in v1.578.
 ## again: switched off and on. For each: how long every picture took, step by step, beside ten seconds without it. --bare: for a machine without a graphics card: only an empty corner of the sky is painted, so what stops shows.
 const QA := preload("res://tests/qa/qa.gd")
 const LIMIT := 100.0
@@ -56,6 +57,8 @@ func run(m_) -> void:
 	print("PC test: first: %s, %s, window %s, processors %d, helpers of Godot %s, smoothing %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), str(tree.root.size), OS.get_processor_count(), str(ProjectSettings.get_setting("threading/worker_pool/max_threads")), [0, 2, 4, 8][vp.msaa_3d]])
 	await _watch("before", "-", func(n: int, s: float) -> bool: return s > 6.0)
 	await _watch("before", "without", func(n: int, s: float) -> bool: return s > 10.0)
+	if QA.has("asbefore"):
+		map.cfg.ahead.merge({"apart": [0.0, 0.0], "words": [0.0, 0.0], "programs": [0.0, 0.0]}, true)
 	ShadeMap.salt = 1 + int(Time.get_unix_time_from_system()) % 4000
 	for r in QA.arg("rounds", "first,disk,again").split(","):
 		if r == "disk": ShadeMap._copies.clear()
