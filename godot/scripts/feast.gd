@@ -441,7 +441,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	P["boats"] = _boats(f, P.front.mid, float(cfg.front.reach_m) + 5.0)   # (they were out when the places were looked for in the morning)
 	var jobs := [_keep_ways_free.bind(f, P)]
 	for q in some:
-		for part in 5:                                          # (a few thousandths of a second each)
+		for part in int(cfg.folk.looks):                        # (a few thousandths of a second each)
 			jobs.append(_family.bind(f, P, q))
 	for k in int(cfg.folk.most) + 3:
 		jobs.append(_own_way.bind(f, P, k))
@@ -564,7 +564,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 		return
 	var best := {}
 	var at := -1
-	P["asked"] = 5
+	P["asked"] = 3
 	while int(q.next) < (q.could as Array).size() and int(P.asked) > 0:   # (the best to which they can walk straight)
 		var sp: Dictionary = q.could[q.next][1]
 		at = _leaves(f, P, W, from, sp.at)
