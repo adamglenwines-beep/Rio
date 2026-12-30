@@ -1,6 +1,5 @@
-AT='/home/user/wt/light2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light2'
-LIMIT=1500
+AT='/home/user/wt/goat1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-goat1'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/light2/c5.log' 'xvfb-run' '-a' '-s' '-screen 0 320x180x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '320x180' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/shade_map_first.gd' '--shot=/tmp/claude-0/s/694582732614/scratchpad/light2/c5/x.jpg' '--bare' '--most=1300' '--rounds=first')
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/goat1/pics.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/goats.gd' '--land' '--tries=1500' '--out=/tmp/claude-0/s/694582732614/scratchpad/goat1/pics')

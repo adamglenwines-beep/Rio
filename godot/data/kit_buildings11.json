@@ -1,0 +1,286 @@
+{
+ "about": "Buildings pack 11 (GOAT1, 30 Dec 2026): the goat pen's shed and rocks, and the crate of cheese (tools/kit/props/buildings11.py). Same conventions as the other packs: metres, +Y up, fronts face +Z, contact shading in the vertex colour, shared outside textures (no new texture files).",
+ "textured_slots": [
+  "BldCoppo",
+  "BldFieldstone",
+  "BldFieldstoneGrey",
+  "BldPlasterCream",
+  "BldRubble",
+  "BldTimber",
+  "BldTimberDark"
+ ],
+ "texture_sources": {
+  "BldRubble": "stone_wall",
+  "BldPlasterCream": "Plaster003",
+  "BldFieldstone": "rock_face_03",
+  "BldFieldstoneGrey": "rock_face_03",
+  "BldCoppo": "GlazedTerracotta001",
+  "BldTimber": "Planks012",
+  "BldTimberDark": "Planks012",
+  "BldHay": "flat colour (loose hay and straw)"
+ },
+ "texture_files": {
+  "BldRubble": {
+   "c": "kit/props/dockhouse/dockhouse_DockRubble_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockRubble_n.jpg"
+  },
+  "BldPlasterCream": {
+   "c": "textures/Plaster003_c.jpg",
+   "n": "textures/Plaster003_n.jpg",
+   "r": "textures/Plaster003_r.jpg"
+  },
+  "BldFieldstone": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldFieldstoneGrey": {
+   "c": "kit/props/harbour_tex/QuayStone_color.jpg",
+   "n": "kit/props/harbour_tex/QuayStone_normal.jpg",
+   "r": "kit/props/harbour_tex/QuayStone_roughness.jpg"
+  },
+  "BldCoppo": {
+   "c": "kit/props/buildings/tex/BldCoppo_c.jpg",
+   "n": "kit/props/buildings/tex/BldCoppo_n.jpg"
+  },
+  "BldTimber": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldTimberDark": {
+   "c": "kit/props/dockhouse/dockhouse_DockTimber_c.jpg",
+   "n": "kit/props/dockhouse/dockhouse_DockTimber_n.jpg"
+  },
+  "BldHay": {}
+ },
+ "material_factors": {
+  "BldPlasterCream": [
+   0.96,
+   0.8,
+   0.58
+  ],
+  "BldFieldstone": [
+   0.66,
+   0.57,
+   0.45
+  ],
+  "BldFieldstoneGrey": [
+   0.56,
+   0.54,
+   0.5
+  ],
+  "BldTimberDark": [
+   0.5,
+   0.4,
+   0.33
+  ],
+  "BldHay": [
+   0.62,
+   0.5,
+   0.26
+  ]
+ },
+ "tile_m": {
+  "BldRubble": 2.4,
+  "BldPlasterCream": 3.0,
+  "BldFieldstone": 0.9,
+  "BldFieldstoneGrey": 0.9,
+  "BldCoppo": 0.9,
+  "BldTimber": 1.8,
+  "BldTimberDark": 1.8
+ },
+ "paving_height_maps": {},
+ "new_textures": [],
+ "groups": {
+  "buildings11": {
+   "goat_shed": {
+    "file": "kit/props/buildings/goat_shed.glb",
+    "description": "A low dry-stone goat shed, 5.2 x 3 m, open in front, one slope of round tiles with stones on them.",
+    "pivot": "middle of the floor at ground level; the open side faces +Z",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 5.53,
+     "d": 3.63,
+     "h": 2.56,
+     "min_y": -0.0,
+     "max_y": 2.56,
+     "aabb_godot": {
+      "min": [
+       -2.77,
+       -0.0,
+       -1.79
+      ],
+      "max": [
+       2.76,
+       2.56,
+       1.84
+      ]
+     }
+    },
+    "tris": 28130,
+    "file_kb": 2197,
+    "materials": [
+     "BldRubble",
+     "BldFieldstoneGrey",
+     "BldFieldstone",
+     "BldTimber",
+     "BldTimberDark",
+     "BldCoppo",
+     "BldHay"
+    ],
+    "node": "goat_shed.001"
+   },
+   "cheese_crate": {
+    "file": "kit/props/buildings/cheese_crate.glb",
+    "description": "A flat wooden tray of small round goat cheeses on straw.",
+    "pivot": "middle of its foot",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 0.7,
+     "d": 0.6,
+     "h": 0.2,
+     "min_y": 0.0,
+     "max_y": 0.2,
+     "aabb_godot": {
+      "min": [
+       -0.33,
+       0.0,
+       -0.29
+      ],
+      "max": [
+       0.38,
+       0.2,
+       0.3
+      ]
+     }
+    },
+    "tris": 2096,
+    "file_kb": 149,
+    "materials": [
+     "BldTimber",
+     "BldTimberDark",
+     "BldHay",
+     "BldPlasterCream"
+    ],
+    "node": "cheese_crate.001"
+   },
+   "goat_rock": {
+    "file": "kit/props/buildings/goat_rock.glb",
+    "description": "A block of the hill for goats to climb on, nearly level on top; it goes 0.6 m into the ground.",
+    "pivot": "its middle at ground level",
+    "front": "+Z in Godot",
+    "size_m": {
+     "w": 2.37,
+     "d": 1.53,
+     "h": 1.57,
+     "min_y": -0.6,
+     "max_y": 0.97,
+     "aabb_godot": {
+      "min": [
+       -1.16,
+       -0.6,
+       -0.8
+      ],
+      "max": [
+       1.22,
+       0.97,
+       0.72
+      ]
+     }
+    },
+    "tris": 6268,
+    "file_kb": 326,
+    "materials": [
+     "BldFieldstone",
+     "BldFieldstoneGrey"
+    ],
+    "variants": {
+     "A": {
+      "node": "A",
+      "description": "long",
+      "size_m": {
+       "w": 1.96,
+       "d": 1.28,
+       "h": 1.37,
+       "min_y": -0.6,
+       "max_y": 0.77,
+       "aabb_godot": {
+        "min": [
+         -0.86,
+         -0.6,
+         -0.57
+        ],
+        "max": [
+         1.1,
+         0.77,
+         0.71
+        ]
+       }
+      },
+      "tris": 2091,
+      "materials": [
+       "BldFieldstone",
+       "BldFieldstoneGrey"
+      ]
+     },
+     "B": {
+      "node": "B",
+      "description": "high",
+      "size_m": {
+       "w": 1.75,
+       "d": 1.53,
+       "h": 1.56,
+       "min_y": -0.59,
+       "max_y": 0.97,
+       "aabb_godot": {
+        "min": [
+         -0.82,
+         -0.59,
+         -0.8
+        ],
+        "max": [
+         0.93,
+         0.97,
+         0.72
+        ]
+       }
+      },
+      "tris": 2087,
+      "materials": [
+       "BldFieldstone",
+       "BldFieldstoneGrey"
+      ]
+     },
+     "C": {
+      "node": "C",
+      "description": "low and long",
+      "size_m": {
+       "w": 2.37,
+       "d": 1.21,
+       "h": 1.22,
+       "min_y": -0.6,
+       "max_y": 0.62,
+       "aabb_godot": {
+        "min": [
+         -1.16,
+         -0.6,
+         -0.56
+        ],
+        "max": [
+         1.22,
+         0.62,
+         0.65
+        ]
+       }
+      },
+      "tris": 2090,
+      "materials": [
+       "BldFieldstone",
+       "BldFieldstoneGrey"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

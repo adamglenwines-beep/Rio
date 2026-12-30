@@ -36,7 +36,11 @@ func offers(kind: String) -> bool:
 
 
 func on() -> bool:
-	return f.tool == "place" and bool(with_plot.get(f.place_kind, false)) and offers(f.place_kind)
+	return f.tool == "place" and offers(f.place_kind) and (bool(with_plot.get(f.place_kind, false)) or always(f.place_kind))
+
+
+static func always(kind: String) -> bool:      # GOAT1: a goat pen is nothing without its plot
+	return bool(OwnPlot.cfg.kinds.get(kind, {}).get("always", false))
 
 
 func pick(kind: String, plot: bool) -> void:
@@ -215,6 +219,8 @@ func _ghost() -> void:
 		return
 	f._ghost = {"kind": f.place_kind, "at": now.at, "face": float(now.yaw), "turn": 0, "why": str(now.why) if now.why != "" else str(now.get("poor", "")), "hover": f._hover, "town": int(now.get("town", -1)), "footing": 0,
 		"more": {"coin": int(now.get("coin", 0)), "stone": int(now.get("stone", 0))}, "title": OwnPlot.words("tag") % [OwnPlot.size_name(float(now.area)), roundi(float(now.area))]}
+	if now.has("goats"):                                         # GOAT1
+		f._ghost["title"] = OwnPlot.words("tag_goats") % [OwnPlot.size_name(float(now.area)), roundi(float(now.area)), int(now.goats)]
 	if now.has("y"):
 		f._ghost["deck_y"] = float(now.get("cist_y", now.y))
 
@@ -309,12 +315,16 @@ func build(kind: String, C: Array, turned := 0, known := {}) -> bool:
 	var K: Dictionary = OwnPlot.cfg.kinds[kind]
 	var W: Dictionary = OwnPlot.cfg.wall
 	var m := {"fill": "own:" + kind, "of": P.at, "at": Quay.box_of(P.poly).get_center(), "area": float(P.area), "floors": P.floors, "steps": P.steps, "open": [], "things": P.things, "rows": P.rows,
-		"wall": P.wall, "high": float(W.high), "thick": float(W.thick), "coin": int(P.coin), "stone": int(P.stone), "parts": {}, "town": int(P.town), "seed": int(P.seed)}
+		"wall": P.wall, "high": float(K.get("wall_high", W.high)), "thick": float(W.thick), "coin": int(P.coin), "stone": int(P.stone), "parts": {}, "town": int(P.town), "seed": int(P.seed)}
+	if P.has("ring"):                                            # GOAT1: the wall that follows the hill
+		m["ring"] = P.ring
 	Fills.add(m)                                                 # (level ground first: then the building is placed on it like any other)
 	f.sync_pads()
 	giving = {"poly": P.poly, "gate": [P.gate.at, P.gate.out, float(P.gate.half)], "area": float(P.area), "turn": turned}
 	if P.has("house"):
 		giving["house"] = P.house
+	if P.has("goats"):
+		giving["goats"] = int(P.goats)
 	var was := [f.place_face, f._face_spot, f.place_turn]
 	f.place_face = float(P.yaw)
 	f._face_spot = P.at
@@ -509,13 +519,18 @@ func _ground(mb: MeshBuilder) -> void:
 				low = minf(low, y)
 			if low < float(F.y) - 0.15:
 				_quad(mb, f._v3(a, low), f._v3(b, low), f._v3(b, float(F.y) + 0.05), f._v3(a, float(F.y) + 0.05), _col("side"))
-	var high := float(OwnPlot.cfg.wall.high)
+	var high := float(OwnPlot.cfg.kinds[now.kind].get("wall_high", OwnPlot.cfg.wall.high))
 	for i in now.wall.size() - 1:
 		var a: Vector2 = now.wall[i]
 		var b: Vector2 = now.wall[i + 1]
 		if a.distance_to(b) > 1.0:
 			continue
 		var y := _floor_y((a + b) * 0.5)
+		if now.has("ring"):                                         # GOAT1: along the hill
+			var ya := PlotField.height(a.x, a.y)
+			var yb := PlotField.height(b.x, b.y)
+			_quad(mb, f._v3(a, ya), f._v3(b, yb), f._v3(b, yb + high), f._v3(a, ya + high), _col("wall"))
+			continue
 		_quad(mb, f._v3(a, y), f._v3(b, y), f._v3(b, y + high), f._v3(a, y + high), _col("wall"))
 	var T: Dictionary = Fills.cfg.ground.steps
 	for s in now.steps:
@@ -590,7 +605,7 @@ func buttons(row: HBoxContainer) -> void:
 	if f.tool != "place" or not offers(kind):
 		return
 	var ui = f.game_ui
-	for plot: bool in [false, true]:
+	for plot: bool in [false, true] if not always(kind) else []:
 		var tip := OwnPlot.words("alone") if not plot else "%s\n%s" % [OwnPlot.words("plot"), str(OwnPlot.cfg.kinds[kind].tip)]
 		var b: Button = ui._button(row, "", GameUI.wrap_tip(tip), pick.bind(kind, plot))
 		b.name = "OwnPlot_plot" if plot else "OwnPlot_alone"
