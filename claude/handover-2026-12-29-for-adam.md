@@ -144,6 +144,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Trees that take years (v1.589):** lay a terrace with lemons, vines or olives and click it: the green bar. In your own towns the terraces that stand are full grown.
 - **The camera button (v1.590):** click the small camera beside the date, or press F3. Move the slider, save a picture, open the folder, put one in the book, then Esc.
 - **Up to the sea (v1.591):** place a store house at the edge of a beach; then "Fill a gap" (U) on bare ground between a lane or a house and the water.
+- **What is coming, beside the clock (v1.592):** look right of the clock: small pictures of what is coming. Click one.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -307,6 +308,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **GROW1:** lemons after 16 sunrises, olives after 32, vines nothing, a third, two thirds, all. A wall made longer: the new piece starts from nothing. Another height keeps the trees; another crop starts again, unless put back before the next sunrise; Ctrl+Z brings old trees back. Numbers: `data/terraces.json`, `crops`. **One rule of the scripted game was loosened for it:** days with more than 300 coin are no longer counted once the scripted player has waited more than 8 days for olives alone (25 such days, 4 counted, 12 allowed), and it now plants olives as soon as the second town stands.
 - **PHOTO1:** F3 opens it. Pictures are 3840 dots wide. A picture goes in the book of the nearest town, and not in the printed copy. The strip fades after 3 seconds. All in `data/photo.json`.
 - **Up to the sea:** you said "fill in", which I took as the tool "Fill a gap". It replaces "nothing is filled in within 6 m of the water". On the shore only seaside fillings are offered. A store house can no longer stand over the water; the osteria and the trade post still can.
+- **COMING1:** four pictures at the most; a boat, a feast and the ship go by the number of days left.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -482,6 +484,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **GROW1:** in the scripted game about 10% of the families in the big town are short of food around days 60 to 72, olive oil is first sold on day 107, and salted fish reaches the ship only on the last day. The text on the terrace card is long now that the bar says it too. Not timed on your PC.
 - **PHOTO1:** saving a picture draws the town once at four times the usual size. Not timed on your PC. If it stops the game too long, set `wide` in `data/photo.json` to 2880.
 - **Up to the sea:** a wide open beach with nothing near is still "Not shut in here". Waves may wash over the lowest ground. Not tried on your PC.
+- **COMING1:** not timed on your PC (0.1 to 0.6 ms, twice a second, on the cloud machine). First vines and rough seas are not in it yet.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -641,6 +644,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.589 | GROW1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.590 | PHOTO1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 | v1.591 | up to the sea | Opus 5.6 | not recorded | not recorded | 1 | not recorded |
+| v1.592 | COMING1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

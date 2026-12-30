@@ -1068,7 +1068,7 @@ On 30 December six agents played, each sure that Borgo is one kind of game: a ci
   - Made in Claude Duet, joined on 30 Dec 2026.
   - One click or key: all panels, badges, rings and the "Paused" banner go. A slider for the hour changes the light only: no time passes. One click saves the picture, large, into a folder he can open from there, and, if he wants, into the town's book (BOOK3's and WINDOW1's way of keeping pictures).
   - Esc brings everything back as it was, the hour too.
-- [ ] **COMING1 · go for a mock-up, not yet for the game · "What is coming".** The one idea meant to bring all six back the next day: something is unfinished when one stops.
+- [x] v1.592 **COMING1 · go for a mock-up, not yet for the game · "What is coming".** The one idea meant to bring all six back the next day: something is unfinished when one stops.
   - **TAKEN: being done in Claude Duet since 30 Dec 2026, at Adam's word. Please do not start it.** The mock-up only.
   - A small row of pictures by the clock, each with the sunrises still to go: the ship, the half-built breakwall, rough seas tomorrow, the first vines, the feast, the tuna, a boat home from exploring. The nearest first, four at the most (pick). A click goes there.
   - Only what is really in the game. No rewards for coming back, no badges, no streaks: in a study in our notes side goals that do not serve the main goal drove many players away.
