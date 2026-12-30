@@ -1,6 +1,6 @@
 extends SceneTree
 ## FOG1: what of the sea has been seen, and that nothing tells where an island lies before a boat has been there.
-##   godot --headless --path godot --script res://tests/unknown_sea_test.gd
+##   godot --headless --path godot --script res://tests/unknown_sea_test.gd [-- --land=vernazza|manarola|riomaggiore]
 
 var checks := 0
 var failed := 0
@@ -14,7 +14,7 @@ func ok(cond: bool, what: String) -> void:
 
 
 func begin() -> void:
-	Chart.reset("capraia")
+	Chart.reset(Lands.home)
 	UnknownSea.reset()
 	UnknownSea.open_charted()
 
@@ -33,6 +33,21 @@ func _initialize() -> void:
 	for k in 48:                                                # the home waters all round
 		var d := Vector2.from_angle(TAU * k / 48.0)
 		ok(UnknownSea.seen_at(d * (UnknownSea.reach(0, d) + 100.0)), "home water is open, %d" % k)
+	var H: Dictionary = Island.isles[0]                         # CT2: all of its ground is seen, a made-up back as well, and the water before every bit of its coast
+	var dry := 0
+	var hid := 0
+	var most := 0
+	for z in range(-int(H.half), int(H.half) + 1, 4):
+		for x in range(-int(H.half), int(H.half) + 1, 4):
+			var p: Vector2 = H.at + Vector2(x, z)
+			if Island.coast(p.x, p.y) > -60.0:
+				dry += 1
+				hid += int(UnknownSea.left_at(p) > 0)
+				most = maxi(most, UnknownSea.left_at(p))
+	ok(dry > 1000 and hid == 0, "%s and 60 m of water round it are open: %d of %d spots are not (at most %d of 255)" % [H.name, hid, dry, most])
+	for q in UnknownSea.cfg.words.at:
+		var p := Vector2(q[0], q[1])
+		ok(UnknownSea.dark_round(p, 70.0) and Island.which_at(p) < 0, "Terra incognita lies on free unknown sea, %s" % p)
 	for i in range(1, Island.isles.size()):
 		var s: Dictionary = Island.isles[i]
 		ok(not UnknownSea.shows(str(s.name)), "%s is not drawn" % s.name)
@@ -79,7 +94,7 @@ func _initialize() -> void:
 	UnknownSea.open_charted()
 	ok(UnknownSea.all_known() and UnknownSea.left_at(Vector2(1300, 600)) == 0 and UnknownSea.left_at(Vector2(5000, 5000)) == 0, "all charted: no cover anywhere")
 	# a town from before this
-	Chart.reset("capraia")
+	Chart.reset(Lands.home)
 	Chart.seen[str(to.name)] = true
 	UnknownSea.from_save(null)
 	ok(UnknownSea.open_charted() == [] and UnknownSea.seen_at(to.at) and UnknownSea.seen_at((to.at as Vector2) * 0.5), "an old save: its islands and a way there are open")
