@@ -123,6 +123,17 @@ func _look_at(tid: int, P: Dictionary) -> int:
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	_lives(P)
 	_go_free(P)
+	for G in P.groups:
+		for F in G.folk:
+			for k in ["sets", "sits"]:
+				if F.has(k):                                      # (nobody goes down a wall)
+					var y := float(F.y)
+					var steep := 0.0
+					for i in range(1, int(float(F[k].ahead) / 0.1) + 1):
+						var on: float = f.walk_y(F.at + (F.out as Vector2) * 0.1 * i)
+						steep = maxf(steep, absf(on - y))
+						y = on
+					ok(steep < 0.25, "nobody goes down a wall to the water: %s %s, a step of %.2f" % [k, F.at, steep])
 	for q in P.lights:
 		for t: float in [0.0, 5.0, 11.0, 20.0, 33.0, 47.0, 60.0, 80.0, 100.0]:
 			if float(q.t) + t > float(q.out):                      # (burnt down)

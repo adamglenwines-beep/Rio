@@ -26,10 +26,15 @@ static func num(k: String) -> float:
 static func ahead(f, P: Dictionary, F: Dictionary) -> float:
 	var most := minf(float(F.gap) - num("keep_m"), num("ahead_m"))
 	var s := 0.0
+	var y := float(F.y)
 	while s + 0.1 <= most:
 		var p: Vector2 = F.at + (F.out as Vector2) * (s + 0.1)
 		if not F.quay and float(f.height(p.x, p.y)) < 0.05:
 			break
+		var on: float = f.walk_y(p)
+		if absf(on - y) > 0.2:                                  # (nor down a wall: many a harbour's paved ground ends in one, and no quay is drawn there)
+			break
+		y = on
 		var free := true
 		for q in P.taken:
 			if q != F.at and q.distance_squared_to(p) < 0.25:
@@ -135,6 +140,8 @@ static func _sitters(f, P: Dictionary, all: Array) -> void:
 			q.what = "sit"
 			q.ahead = step
 			q.y = f.walk_y(p)
+			if absf(float(q.y) - float(F.y)) > 0.3:
+				continue
 		F["sits"] = q
 		all[i][3].append([a - before(q.ahead) - 1.0, a + num("sit_s") + 1.0])
 		all[i][3].append([b - num("sit_s") - 1.0, b + before(q.ahead) + 1.0])
