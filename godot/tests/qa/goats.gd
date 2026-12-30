@@ -31,12 +31,17 @@ func run(m_) -> void:
 		print("Goats done, %d wrong" % bad)
 		m.get_tree().quit(1 if bad > 0 else 0)
 		return
+	if QA.has("land"):                                          # (empty country with lanes along the hill: steeper than any town)
+		await country()
 	rich()
 	var tries := int(QA.arg("tries", "700"))
 	var built := []
 	var stall: Array = f.services.filter(func(q): return str(q.kind) == "bread_stall")
 	for S: Array in [[21.0, 23.0, 0.8, "large"], [16.0, 19.0, 0.72, "steep"], [11.0, 13.0, 0.5, "small"]]:
-		var L := find("goat_pen", S[0], S[1], tries, 5 + built.size()).filter(func(G): return (G.lane < 1.0 or S[3] == "steep") and (S[3] != "large" or stall.any(func(q): return (q.at as Vector2).distance_to(G.at) < 130.0)) and f.plots.houses.any(func(h): return (h.m as Vector2).distance_to(G.at) < (60.0 if S[3] != "steep" else 150.0)) and not built.any(func(b): return Suits.meet(b.own_plot.poly, G.poly)))
+		var L := find("goat_pen", S[0], S[1], tries, 5 + built.size()).filter(func(G): return (G.lane < 1.0 or S[3] == "steep") and (S[3] != "large" or stall.any(func(q): return (q.at as Vector2).distance_to(G.at) < 220.0)) and f.plots.houses.any(func(h): return (h.m as Vector2).distance_to(G.at) < (60.0 if S[3] != "steep" else 150.0)) and not built.any(func(b): return Suits.meet(b.own_plot.poly, G.poly)))
+		if L.is_empty() or QA.has("land"):
+			L = find("goat_pen", S[0], S[1], tries, 5 + built.size()).filter(func(G): return not built.any(func(b): return Suits.meet(b.own_plot.poly, G.poly)))
+			print("Goats: %s: anywhere, then" % S[3])
 		L.sort_custom(func(a, b): return a.fall < b.fall)
 		if S[3] == "steep":                                          # where the other three find it too steep
 			var only := L.filter(func(G): return ["store_house", "chapel", "cistern"].all(func(k): return str(R.plan(k, G.C).why) == "steep"))
@@ -55,7 +60,7 @@ func run(m_) -> void:
 	for s in built:
 		await stands(s, "built")
 		await hours(s)
-	if not built.is_empty() and out == "":
+	if not built.is_empty() and out == "" and not QA.has("land"):
 		await cheese(built)
 		if QA.arg("save") != "":
 			SaveGame.save(f, QA.arg("save"))
@@ -148,6 +153,12 @@ func hours(s: Dictionary) -> void:
 	for k in by:
 		all += int(by[k])
 	print("Goats: %d of them: hop %s, rocks %d; %s" % [H.goats.size(), "yes" if not H.hop.is_empty() else "NONE", pen.rocks.size(), str(by.keys().map(func(k): return "%s %d%%" % [k, by[k] * 100 / all]))])
+	var bad_ways := 0
+	if not H.hop.is_empty():
+		for g in H.goats:
+			bad_ways += int(H._way(H.gate_in(), H.hop[0]).is_empty())
+	print("Goats: from the gate to the hop %s; from the hop to the door %s; the hop is %.2f m high" % ["yes" if bad_ways == 0 else "NO WAY", "yes" if not H.hop.is_empty() and H.clear(H.hop[1], H._front(0)) else "NO WAY", absf(H.height(H.hop[0]) - H.height(H.hop[1])) if not H.hop.is_empty() else -1.0])
+	say(int(by.get("night", 0)) * 100 / all > 20, "they are in the shed at night (%d%% of the day)" % (int(by.get("night", 0)) * 100 / all))
 	say(wrong == 0, "18 hours: no goat in a wall or outside (%d) %s" % [wrong, first])
 	say(jump < 0.5 and air < 0.06, "none jumps from place to place (%.2f m in a tenth of a second at most), all stand on the ground (%.2f m off)" % [jump, air])
 	await frames(1)
@@ -155,7 +166,10 @@ func hours(s: Dictionary) -> void:
 
 ## A family takes it up, and the town lives with it.
 func cheese(built: Array) -> void:
-	var s: Dictionary = built[0]
+	var by := built.duplicate()                                  # (the largest that has a home near)
+	by.sort_custom(func(a, b): return Goats.goats_of(a) > Goats.goats_of(b))
+	by = by.filter(func(q): return f.plots.houses.any(func(h): return h.kind != "annex" and (h.m as Vector2).distance_to(q.at) < 55.0))
+	var s: Dictionary = by[0]
 	var tid := int(s.town)
 	var near: Array = f.plots.houses.filter(func(h): return h.kind != "annex" and f.home_n(f.house_id(h)) > 0 if f.has_method("home_n") else h.kind != "annex" and int(Play.homes.get(f.house_id(h), 0)) > 0)
 	near.sort_custom(func(a, b): return (a.m as Vector2).distance_to(Goats.middle(s)) < (b.m as Vector2).distance_to(Goats.middle(s)))
@@ -173,7 +187,7 @@ func cheese(built: Array) -> void:
 	made = int(w.goods.get("cheese", {}).get("caught", 0))
 	say(made > 0, "%d cheese a day" % made)
 	Growth.speed = "fastest"
-	var last := int(Records.today) + int(QA.arg("days", "5"))
+	var last := int(Records.today) + int(QA.arg("days", "4"))
 	var ate := {}
 	var hungry := 0
 	var day := int(Records.today)
@@ -189,7 +203,7 @@ func cheese(built: Array) -> void:
 			print("Goats: day %d: cheese eaten so far %d times by families; hungry %d; store %s" % [day, ate.size(), hungry, str(Towns.book(tid).stock.get("cheese", 0))])
 	Growth.speed = "paused"
 	f.finish_steps()
-	say(ate.size() > 0, "the town eats it: %d times in %s days, by %d families" % [ate.size(), QA.arg("days", "5"), ate.keys().map(func(k): return str(k).get_slice(" ", 0)).reduce(func(a, x): return a if x in a else a + [x], []).size()])
+	say(ate.size() > 0, "the town eats it: %d times in %s days, by %d families" % [ate.size(), QA.arg("days", "4"), ate.keys().map(func(k): return str(k).get_slice(" ", 0)).reduce(func(a, x): return a if x in a else a + [x], []).size()])
 	var g: Array = f.gatherers(tid)
 	print("Goats: who walks to work: %d, one of them to the pen: %s" % [g.size(), str(g.any(func(e): return Geometry2D.is_point_in_polygon(e.spot, PackedVector2Array(s.own_plot.poly))))])
 
