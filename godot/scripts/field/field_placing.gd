@@ -497,30 +497,12 @@ func springs() -> Array:
 	return out
 
 
-## START1, wells anywhere: is the ground round `at` fit for a well and its piazza? A spring always is. "" or why not.
-func _well_ground(at: Vector2) -> String:
-	if springs().any(func(q): return at.distance_to(q) < 0.5):
-		return ""
-	var A: Dictionary = GameStart.cfg.anywhere
-	var hs := level_heights(at)
-	if hs.is_empty() or float(hs.min()) < float(A.above_sea):
-		return str(A.wet)
-	if float(hs.max()) - float(hs.min()) > float(A.drop):
-		return str(A.steep)
-	var own := PackedVector2Array(Towns.piazza(at))
-	for s in services:
-		for q in service_shapes(s):
-			if q.size() > 2 and not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty():
-				return str(A.full)
-	return ""
-
-
 ## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
 ## there. Returns "" or the reason it may not.
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
 ## the way lose their approval. Without it nothing is placed where it would take one.
 func place_service(kind: String, at: Vector2, take_plots := false, dry := false) -> String:
-	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0)
+	var near: Array = gaps().Fills.made.filter(func(m): return (m.at as Vector2).distance_to(at) < 16.0 and not m.has("of"))
 	if near.is_empty():
 		return _place_service(kind, at, take_plots, dry)
 	gaps().lift(near)                                         # N14, N15: a filled gap gives way to a building: the ground is asked about as if it were not filled
@@ -560,7 +542,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 			return service_keep(kind, spot, more, turn)
 		return service_shape({"kind": kind, "at": spot, "face": face, "turn": turn}, more)
 	if (Towns.is_well(kind) or bool(Households.cfg.services[kind].get("outpost", false))) and not charted_at(at):   # X3
-		return "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
+		return UnknownSea.no()
 	var on_deck := {}
 	if kind == "dockhouse" and land == "island":   # H3: it stands on a dock or pier, not on the shore
 		on_deck = dockhouse_spot(clicked, level)
@@ -578,13 +560,9 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if Towns.is_second(kind):
 		second_of = second_town(at)
 		if second_of.is_empty():
-			return "A second well stands %swithin %d m of its town's well." % ["" if GameStart.anywhere() else "on a spring ", int(Towns.cfg.second_well.near)]
+			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.at_spring(at))
-		if GameStart.anywhere():                               # START1: ground that no spring vouches for
-			var bad := _well_ground(at)
-			if bad != "":
-				return bad
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
 		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
@@ -833,6 +811,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if not is_nan(face):
 		placed["face"] = face
 	placed.merge(extra)
+	if not own_plots().giving.is_empty():                     # YARD1: with its plot of four corners
+		placed["own_plot"] = own_plots().giving
 	if level > 1:                                             # PL1
 		placed["level"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
@@ -878,6 +858,9 @@ func _update_ghost() -> void:
 		return
 	if Towns.is_piazzetta(place_kind) or place_kind in ["pier", "breakwall", "quay"]:   # B1, H1, L4, Q1: drawn, not placed: it has no ghost
 		_ghost = {}
+		return
+	if own_plots().on():                                      # YARD1
+		own_plots().hover()
 		return
 	var spot := place_spot(place_kind, _hover)
 	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
@@ -1069,6 +1052,8 @@ func placed_at(at: Vector2, that := {}) -> int:
 			d = 2.9 if Quay.away(services[i].poly, at) <= 0.0 else 9.0
 		if services[i].has("pools"):                             # O14: anywhere on them
 			d = 2.8 if SaltPans.covers(services[i], at) else 9.0
+		if services[i].has("own_plot") and Geometry2D.is_point_in_polygon(at, services[i].own_plot.poly):   # YARD1: anywhere on its plot
+			d = minf(d, 2.7)
 		if d < bd:
 			bd = d
 			best = i
@@ -1100,6 +1085,8 @@ func cannot_remove(i: int) -> String:
 		return breakwalls().holds(gone)
 	if str(gone.kind) == "quay" and quays().holds(gone) != "":   # Q1
 		return str(Quay.cfg.words.stands) % quays().holds(gone)
+	if gone.has("own_plot") and cottages_of(gone).any(func(h): return int(Play.homes.get(str(h.pid), 0)) > 0):   # YARD1: the cottage stands on its plot
+		return own_plots().OwnPlot.words("family")
 	return ""
 
 
@@ -1201,6 +1188,8 @@ func remove_service(at: Vector2, that := {}) -> bool:
 	LastActs.did("deleted: " + str(gone.kind), gone.at)
 	_place_gone(best)                                         # K3: the goods and loads of the later places move up with them
 	services.remove_at(best)
+	if gone.has("own_plot"):                                  # YARD1: its ground goes with it
+		own_plots().gone(gone)
 	if str(gone.kind) == "quay":
 		quays().forget()
 		quays_changed()

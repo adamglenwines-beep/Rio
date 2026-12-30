@@ -544,7 +544,11 @@ func services_changed() -> void:
 	osteria_looks = _osteria_looks()
 	# v1.274: a plain building or stall that looks as it did keeps its drawing; only the ones that changed are made again
 	var stocks := {}
+	var greens := {}
 	for st in trade.get("stalls", []):
+		if st.has("twin") and str(st.good) == Gardens.good():    # VEG1: is its crate of vegetables there?
+			greens[int(st.service)] = "|v" if int(st.stock) > 0 else ""
+			continue
 		stocks[int(st.service)] = int(st.stock)
 	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), BeachHaul.on()]))
 	var piazzas := "%s|%d" % [all, ramps().made_key()]             # (R1: a piazza's stairs may have become a ramp) (N5c: and nothing else that stands is drawn anew for that)
@@ -566,7 +570,7 @@ func services_changed() -> void:
 				continue
 		if plain:
 			var left := int(stocks.get(si, 0))
-			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
+			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock") and not p.has("good")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))] + str(greens.get(si, ""))
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -798,7 +802,7 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 			var variant: String = pr.get("variant", "")
 			var stock := 0
 			for st in trade.get("stalls", []):
-				if int(st.service) == si:
+				if int(st.service) == si and str(pr.get("good", st.good)) == str(st.good) and not (st.has("twin") and not pr.has("good") and str(st.good) == Gardens.good()):      # (VEG1: a prop of the stall's second good looks at that one; the others not at the vegetables)
 					stock = int(st.stock)
 			if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
 				continue
@@ -1433,6 +1437,8 @@ func _cottage_node(h: Dictionary) -> Node3D:
 		var loose := model.find_child("Props", true, false) as Node3D
 		if loose != null:
 			loose.visible = false
+	if h.has("own_ground"):                                     # YARD1: on a plot of four corners: its ground, walls and steps are made with that (scripts/gap_view.gd)
+		return root
 	var r: Array = Cottages.yard_of({"model": str(h.cottage), "tight": tight})
 	var w := float(r[1]) - float(r[0])
 	var d := float(r[3]) - float(r[2])

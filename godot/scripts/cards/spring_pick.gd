@@ -130,7 +130,8 @@ func _isle_tab(r: Node, i: String, n: String) -> void:
 	var h := CardKit.row(b, 8)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 14
-	CardKit.label(h, DockFacts.isle_words(i) if i != "" else str(Towns.book(tid).name), 20, "700", "gold" if lit else "ink")
+	var word := DockFacts.isle_words(i) if i != "" else str(Towns.book(tid).name)
+	CardKit.label(h, word.left(1).to_upper() + word.substr(1), 20, "700", "gold" if lit else "ink")
 	var plate := CardKit.box_style("well")
 	plate.set_corner_radius_all(13)
 	plate.content_margin_left = 9
@@ -201,15 +202,6 @@ func near(at: Vector2) -> void:
 	var s := _nearest(at)
 	if not s.is_empty() and (s.at as Vector2).distance_to(at) <= float(Voyages.cfg.fleet.spring_near):
 		choose(s)
-	elif GameStart.anywhere():                                  # START1: wells anywhere: any good ground of an island somebody has been to
-		var chk := Households.place_check(str(Towns.cfg.well), at, f.springs(), f.services)
-		var one := FoundFleet.spot(f, tid, chk.at) if bool(chk.ok) else {}
-		if one.is_empty():
-			var why: String = str(chk.why) if not bool(chk.ok) else FoundFleet._may(f, tid, chk.at, true)
-			if why != "" and f.game_ui != null:
-				f.game_ui.toast(why)
-		else:
-			choose(one)
 
 
 func _process(_delta: float) -> void:

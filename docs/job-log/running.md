@@ -15,11 +15,12 @@
 | HELP1: help at the moment it is needed (`wt-help1`) | 0:20 | Opus 5.6 | high |
 | TUNA1: the tuna run (`wt-tuna1`) | 0:20 | Opus 5.6 | medium |
 | Next: PICK1 when LIGHT2 is back (the same light files), SQUARE1 when FEAST2 round 3 is back (the same people) | | | |
-| STORE1: a new town begins with 8 stone and 12 wood (`wt-start1`) | 0:50 | Opus 5.6 | high |
+| STORE1: built, checked (`wt-start1`), goes out after YARD1 | 0:50 | Opus 5.6 | high |
+| START1: the settings of a new game (`wt-settings1`) | 1:50 | Opus 5.6 | high |
 | BRUSH1 (a priority): brush marks on painted walls (`wt-brush1`) | 1:10 | Opus 5.6 | high |
 | MIRROR1 (a priority): the harbour mirrors houses and boats (`wt-mirror1`) | 1:10 | Opus 5.6 | high |
-| GULL1 is built, in its whole check; its helper looks for why some cliff plants are drawn white | 1:10 | Opus 5.6 | medium |
 | GROW1: trees that take years (`wt-grow1`) | 1:40 | Opus 5.6 | high |
-| Next, the six of 11:20 am (function before looks): START1 (settings of a new game) after STORE1, SHIP1 after LH1, FAIR1 after START1, HARB1, MASON1; WINTER1 when LIGHT2 is back | | | |
+| HARB1: harbour works take long (`wt-harb1`) | 1:55 | Opus 5.6 | high |
+| Next: SHIP1 after LH1, FAIR1 after START1, MASON1 after HARB1, WINTER1 when LIGHT2 is out; WASH1 (looks) after BRUSH1 and MIRROR1 | | | |
 | SMOOTH1: no stops, steer by the slowest pictures (`wt-smooth1`) | 1:35 | Opus 5.6 | high |
 | Next: COLOUR1 when BRUSH1 is out, then PAINT1 | | | |
