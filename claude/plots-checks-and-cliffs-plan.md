@@ -883,7 +883,7 @@ He ticked all seven on a card in the project chat, and "Next, before looks jobs"
   - **Nobody may get stuck:** whatever a small town needs to reach 12 families has to come by the gozzo. A ship that called once does not stop calling because a few families left (pick: only below three quarters of the number).
   - It is about buying. What a town sells goes on as today, with every ship.
   - *Done when* a town of 5, one of 15 and one of 45 families each get their own ship and list; the fresh start reaches 12 families.
-- [ ] **GROW1 · go, TRADE1 is out · Trees that take years.** "Lemon trees take 1 year to grow, vineyards takes 3". Olives 2 (pick, ticked by him). A year is 16 sunrises.
+- [x] v1.589 **GROW1 · go, TRADE1 is out · Trees that take years.** "Lemon trees take 1 year to grow, vineyards takes 3". Olives 2 (pick, ticked by him). A year is 16 sunrises.
   - Vines give a third in the second year, two thirds in the third, all after that (pick). Lemons and olives nothing until they are grown.
   - Trees that stand there from the start are full grown. So are all terraces in a save from before.
   - **It shows its age:** small plants that grow, and on the card a picture with the sunrises still to go. Until then the family carries, as one without a trade does (pick).
