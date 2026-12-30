@@ -8,6 +8,7 @@ shader_type spatial;
 
 #include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/plaster_break.gdshaderinc"
+#include "res://shaders/brush.gdshaderinc"
 // E1 (16 Dec 2026) "shade under the roof edges": a narrow dark line close under the roof and a softer fade below it,
 // put on last for every kind of wall (plaster, brick, bare stone) in a warm dark brown; it follows the roof's slope on a
 // gable. Numbers in data/kit.json roof_shade.
@@ -102,12 +103,13 @@ vec3 painted(vec3 base, vec2 uv, float h, vec3 nz, vec3 nz2, float lum) {
 }
 
 void fragment() {
-	NORMAL_MAP = vec3(0.5, 0.5, 1.0);     // flat: no bumps, but the line counts. The kit's house corners and window sides have a direction
+	NORMAL_MAP = vec3(0.5, 0.5, 1.0);     // flat (the brush marks lean NORMAL itself, below), but the line counts. The kit's house corners and window sides have a direction
 	                                      // for bumps that lies along their normal, so with it they stay dark in the sun; without it they are lit
 	vec3 an = abs(wnrm);
 	vec2 uv = an.y > 0.7 ? wpos.xz : vec2(wpos.x * an.z + wpos.z * an.x, wpos.y);
 	float h = wpos.y - base_y;
-	if (FIRST_PASS) {                         // HI1: in the first of the two paintings the wall's plain direction is enough
+	if (FIRST_PAINTING && (built < 0.5 || -VERTEX.z > first_pass_eye.w)) {      // HI1: in the first of the two paintings the wall's plain direction is enough (BRUSH1: a painted
+	                                      // wall has no other one there, so it stops here however near it is; its picture is the same)
 		ROUGHNESS = 0.9;
 	} else if (built > 0.5) {
 		h = wpos.y - v_house.y;
@@ -176,6 +178,11 @@ void fragment() {
 	if (ground_h > 0.0 && h < ground_h) {
 		base = ground_tint;
 	}
+	vec2 way = normalize(vec2(-wnrm.z, wnrm.x) + vec2(1e-5, 0.0));      // BRUSH1: along the wall whichever way it faces
+	if (way.x + way.y * 0.3 < 0.0) way = -way;
+	vec2 suv = vec2(dot(wpos.xz, way), wpos.y);
+	vec2 suv_dx = dFdx(suv);
+	vec2 suv_dy = dFdy(suv);
 	vec3 nz = texture(noise_tex, uv * 0.045).rgb;
 	vec3 nz2 = texture(noise_tex, uv * 0.17 + vec2(0.37, 0.11)).rgb;
 	float lum = dot(texture(detail_tex, uv * 0.22).rgb, vec3(0.333));
@@ -199,12 +206,21 @@ void fragment() {
 		}
 	}
 	vec2 buv = vec2(uv.x, uv.y) * 0.55;
-	vec3 brick = texture(brick_tex, buv).rgb * vec3(1.15, 0.95, 0.85) + 0.04;
+	vec3 brick = vec3(0.0);
+	if (patch_mask > 0.0) {                                   // (BRUSH1: looked at only where it shows)
+		brick = textureGrad(brick_tex, buv, uv_dx * 0.55, uv_dy * 0.55).rgb * vec3(1.15, 0.95, 0.85) + 0.04;
+	}
 	if (wall_broken > 0.5) {                                  // brick deep in, sandy undercoat still on it round the edge
 		brick = mix(mix(brick, vec3(0.50, 0.40, 0.30), 0.30), vec3(0.62, 0.52, 0.39) * (0.8 + 0.4 * nz2.r), brk.y * 0.85);
 	}
 
 	vec3 col = painted(base, uv, h, nz, nz2, lum);
+	if (an.y < 0.5) {               // BRUSH1: the strokes of the lime brush; none where the plaster has fallen off
+		vec3 br = brush_marks(suv, suv_dx, suv_dy, nz2.g * 0.6 + nz.b * 0.4, 1.0 - patch_mask);
+		col *= br.z;
+		vec3 lean = vec3(way.x * br.x, br.y, way.y * br.x);
+		NORMAL = normalize(NORMAL - (VIEW_MATRIX * vec4(lean, 0.0)).xyz);
+	}
 	col = mix(col, col * 1.10 + 0.03, rim * 0.6);
 	col = mix(col, brick * 0.80, patch_mask * step(0.5, 1.0 - an.y));
 	if (brk.x + brk.z + abs(brk.w) > 0.0) {

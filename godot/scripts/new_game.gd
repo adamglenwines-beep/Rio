@@ -38,7 +38,6 @@ static func forget() -> void:
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
-	WorksYard.reset()                                         # HARB1
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	Trodden.reset()                                           # GROUND5: the pictures of where people walk on each piazza
