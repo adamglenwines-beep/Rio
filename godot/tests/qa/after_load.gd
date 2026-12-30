@@ -1,7 +1,7 @@
 extends RefCounted
 ## BOAT1 (30 Dec 2026): what does each picture of the first minute after a load cost, and does any of them work out the boats' ways or a carrier's in one go? Twice: with the save as it is (--nokept: as if it brought no
 ## ways), then saved here and loaded here. The longest pictures are told with what they were made of, in the game's own computing time. It also runs in an older version (with its whole path), to hold the two side by side.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/after_load.gd --qasave=late [--nokept] [--once] [--secs=60] [--top=8]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/after_load.gd --qasave=late [--nokept (then neither load has any)] [--once] [--secs=60] [--top=8]
 const QA := preload("res://tests/qa/qa.gd")
 const BOATS_MS := 45.0                  # most that a picture may give to the boats' ways: getting ready, or a slice and the one way it is at (they take 12 to 25 here, 700 before)
 const CARRIERS_MS := 70.0               # ... and to the carriers: ways_load_ms and what is over at its end (130 before)
@@ -60,8 +60,8 @@ func run(m) -> void:
 			was[c] = _step(c, was.get(c), now - hour, func(d: float) -> void: far = maxf(far, d))
 		hour = now
 	rows.sort_custom(func(a, b): return a[0] > b[0])
-	print("After load: %s: %s: %d pictures, longest %s ms; the boats' ways %.0f ms in all, most in one picture %.1f; the carriers most in one %.1f, all on their ways after %.1f s; the longest step of a boat %.1f m" % [QA.arg("qasave"), what, rows.size(),
-		", ".join(PackedStringArray(rows.slice(1, 9).map(func(r): return "%.0f" % r[0]))), boats, boats_most, carriers_most, all_in, far])
+	print("After load: %s: %s: %d pictures, longest after the first %s ms; the boats' ways %.0f ms in all, most in one picture %.1f; the carriers most in one %.1f, all on their ways after %.1f s; the longest step of a boat %.1f m" % [QA.arg("qasave"), what, rows.size(),
+		", ".join(PackedStringArray(rows.filter(func(r): return r[1] > 1).slice(0, 8).map(func(r): return "%.0f" % r[0]))), boats, boats_most, carriers_most, all_in, far])
 	for a in answers:
 		print("After load:   the boats' ways: ", a)
 	for r in rows.slice(0, int(QA.arg("top", "8"))):
