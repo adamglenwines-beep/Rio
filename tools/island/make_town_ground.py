@@ -113,7 +113,7 @@ for q in H.get("slips", []):
     on = ndimage.gaussian_filter(on, 1.5)
     ragged = 1 + 0.35 * np.clip(noise(X.shape, cell, [(5, 1.0), (2.5, 0.4)]), -1.5, 1.5) * sm(q["beach"], q["beach"] + 8, on)      # (the cut's edges are uneven, not the beach)
     off = np.maximum(off - 0.5 * q["wide"] * ragged, 0)
-    most = q["low"] + q["rise"] * np.minimum(dc, q["beach"]) + q["ramp"] * np.maximum(on - q["beach"], 0) + q["bank"] * off
+    most = q["low"] + q["rise"] * np.minimum(dc, q["beach"]) + q["ramp"] * np.maximum(on - q["beach"], 0) + q["bank"] * off + 0.09 * off * off      # (steeper and steeper, so it cuts no deeper into the hillside than it must)
     r = 1.0; h = np.where(off < 40, smin(h, most), h)
     beach = np.maximum(beach, 1 - sm(0, 4, off))
 h = np.maximum(h, 0.05)
