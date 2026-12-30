@@ -30,6 +30,8 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, Merchants, or Generalist. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
 - **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
 - **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
+- **CATS:** a cat for every placed chair, walking about by day and gone at night. Adam's idea, added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **DECOPLUS:** existing models as decorations, bunting and lights that go on click after click, and 12 new pieces from his Gemini sheet. Added at his word, 30 Dec, 6:16 pm. **Discuss first.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -75,6 +77,8 @@ something went wrong, and a late game with little left to do.
 | low | **SPEC** · Towns that specialise | Five paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
 | - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
 | - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
+| - | **CATS** · A cat for every chair | Sleeps, walks, goes home at night; the walk first | 4 to 6 rounds |
+| - | **DECOPLUS** · Existing models as decorations | About 40 models; lines that go on; 12 new pieces to choose from | 1 to 2 rounds, without the new pieces |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -896,6 +900,57 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 
 ---
 
+## To talk over: CATS · A cat for every chair
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:13 pm, of the Gemini sheet: "Great idea with the cat! New discussion for next repo run: 1 cat per placed chair. it should be animated and walk around the town. doesn't sleep on chair at night (goes into a house or fades out)". 6:16 pm: "add this to next repo run, discuss first".
+
+**The look to aim for:** number 3 on the sheet in the private repo `Rio-reference`, `briefs/decorations-2-2026-12-30/` (a ginger cat asleep on a green rush chair). Model it anew, never copy the picture here.
+
+### What Adam has said
+1. One cat for every chair the player places, however many there are.
+2. By day it sleeps on its chair, walks and sits about the town.
+3. It sits by fish stalls and landed boats, walks along low walls, and rubs against or follows a villager.
+4. At night the chair is empty: the cat goes into a house, or fades out.
+5. A click: it meows, has a name, and the camera follows it.
+
+### Claude's picks, shown to him, not yet confirmed
+- Only for looks: no food, no money, never in anyone's way. Delete the chair and its cat goes too.
+- It stays within about 40 m of its chair. Far from the camera it is neither drawn nor worked out.
+- Several coats (ginger, black, tabby, white with patches). Each cat keeps its own coat and an Italian name, such as Micio or Nerina.
+- At dusk it walks to the nearest house and is gone at the door. No house near: it fades out. A camera that follows it stops at the door.
+
+### In this order (a guess: 4 to 6 rounds)
+1. Chair, sleeping cat, walk, going home at night, the click. **Adam judges the walk before anything else is built:** the rest depends on it.
+2. Sitting by fish stalls and landed boats.
+3. Rubbing against and following a villager. The two must line up, or the cat slides through the legs.
+4. Low walls. The riskiest. Still wrong after three tries: leave it out.
+
+**There already, to look at first (not read closely):** the walking mule (`kit/people/mule.res`), clicking a walker and following with the camera (DAY1, `one_day_view.gd`), gulls that come and go by the hour (`gulls.gd`).
+**How far (guesses):** about 85% of a real cat from his usual height, 60 to 70% close up. From high up it is mostly something small that moves.
+
+---
+
+## To talk over: DECOPLUS · Existing models as decorations, and lines that go on
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:05 pm: "could a player hypothetically place any 3d asset we already have? that would prevent us from making a million new ones (eg crabbing pots, pot plants, flowers, oars, washing lines like bunting etc etc)". And: "with bunting and lights, rather than ending after 1 click, continue lights until double click or enter pressed. right click goes back 1". 6:16 pm: "add this to next repo run, discuss first".
+
+### 1. Models the game has already
+- About 40 would suit. Harbour: lobster pot, eel trap, leaning oars, net heap, net rack, rope coil, grapnel, bollards. Plants: geranium, herbs, ivy, succulents, painted pots, urn, pot clusters, window boxes, wall pots. Street and osteria: benches, cafe set, handcart, trough, umbrella, bougainvillea, barrels, jars, baskets, crates.
+- `decor_tool.gd` can stand a `model` on the ground already (the pots do). Each needs its room and how it stands or hangs, in `decorations.json`. A guess: 1 to 2 rounds.
+- **Leave out:** buildings, boats, churches and wells, because players expect those to work.
+- **Goods:** a placed fish crate must not look like real stock. To settle with him.
+- **Washing** between two points like bunting, with the new cloth of WASH1, so after it.
+- **First:** the speed test with 200 decorations on his PC (from DECO1), still to run.
+
+### 2. Bunting and lights that go on
+- Each click adds a stretch from where the last one ended. A stretch stays 24 m at most.
+- Double click or Enter ends the line. The second press of a double click must not add a stretch.
+- Right click takes back the last point. (Today it lets go of the first end.)
+- Claude's pick: each stretch is kept as its own piece, so if a house goes, only its stretches go with it.
+
+### 3. The 12 new ones Adam made with Gemini
+Same sheet as CATS: flower boat, old bicycle, cat on a chair, drying table, ship's bell, figurehead, hand pump, dovecote, beehives, bird cage, sundial, climbing jasmine. Which to make, and in what order, is still to talk over. The thin ones (bicycle spokes, cage wires) and the jasmine are the hardest.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -1005,3 +1060,4 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
 - 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
 - 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
+- 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
