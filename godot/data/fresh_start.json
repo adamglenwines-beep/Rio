@@ -3,6 +3,8 @@
  "days_most": 200,
  "ticks_per_day": 60,
  "stuck_days": 50,
+ "keep_about": "TUNA1 (30 Dec 2026): when the plan waits more than keep_after days in a row for a boat that cannot be ordered, the player keeps back the wood the step names under `keep` until it is ordered. With the tuna run more families have a second and third kind of food, so more houses move up and take every log: the leudo waited 15 days instead of 4, and the coin lay about meanwhile. Without the tuna run it never comes to that (4 days), and the game is the same as before to the last coin.",
+ "keep_after": 5,
  "free_hands": {
   "about": "Z1 (stone and quay run): when a founding boat has waited `after` days for settlers, or a boat on order for a boatwright, only because too few families are free, the script takes a house off its job, as a player would, trying these trades in order (never a town's last house of that trade). v1.312 finished the plan with one free family to spare; people who walk round stalls cost it one house, whose walk to water came to 140.5 m of the 140 allowed",
   "after": 3,
