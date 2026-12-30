@@ -28,6 +28,8 @@ func run(m_) -> void:
 		_routes()
 	if QA.arg("count") != "":
 		await _count(int(QA.arg("count")))
+	elif QA.arg("touches") != "":
+		await _touches(int(QA.arg("touches")))
 	else:
 		await _nights()
 	if not kept.has("loading"):
@@ -99,6 +101,53 @@ func _light(tid := 0) -> bool:
 
 
 ## ---- old against new, in numbers
+
+## --touches=<days>: how often two hulls touch in whole days with these routes (fishing boats and boats at rest left out).
+func _touches(days: int) -> void:
+	if QA.has("light"):
+		for tid in Towns.ids():
+			_light(tid)
+	var hulls = load("res://tests/qa/meetings.gd").new()
+	hulls.m = m
+	hulls.f = f
+	Growth.speed = "fastest"
+	while f.day_phase() > 0.02:                                 # (from a dawn on)
+		await m.get_tree().process_frame
+	Growth.speed = "slow"
+	Engine.time_scale = 3.0
+	var last := {}
+	var from := Records.today
+	var told := 0
+	var n := 0
+	while Records.today < from + days:
+		await m.get_tree().process_frame
+		var now := float(Records.today - from) + f.day_phase()
+		if int(now * 10.0) != told:
+			told = int(now * 10.0)
+			print("  day %.1f" % now)
+		var hs: Array = hulls.boats().filter(func(h): return not h.what in ["fishing boat", "boat at rest"])
+		for i in hs.size():
+			for j in range(i + 1, hs.size()):
+				if (hs[i].at as Vector2).distance_to(hs[j].at) > (hs[i].ln + hs[j].ln) * 0.5:
+					continue
+				var deep: float = hulls.depth(hs[i].poly, hs[j].poly)
+				if deep > 0.05:
+					var who := "%s and %s" % [hs[i].key, hs[j].key]
+					if not last.has(who) or now - last[who].to > 0.0008:
+						if last.has(who):
+							_touch(who, last[who])
+						n += 1
+						last[who] = {"from": now, "deep": 0.0, "at": hs[i].at.round()}
+					last[who].to = now
+					last[who].deep = maxf(last[who].deep, deep)
+	for who in last:
+		_touch(who, last[who])
+	print("TOUCHES %d in %d days" % [n, days])
+
+
+func _touch(who: String, t: Dictionary) -> void:
+	print("TOUCH %s: %.2f m for %.1f s from %.3f, at %s" % [who, t.deep, (t.to - t.from) * 720.0, t.from, t.at])
+
 
 func _count(days: int) -> void:
 	if QA.has("light"):
@@ -269,6 +318,9 @@ func _watch(until: float, dark_: bool) -> void:
 	var told := Time.get_ticks_msec()
 	var worst := 0.0
 	var hits := {}
+	var hulls = load("res://tests/qa/meetings.gd").new()
+	hulls.m = m
+	hulls.f = f
 	var ties := []
 	var state := {}
 	var was_p := f.day_phase()
@@ -299,14 +351,29 @@ func _watch(until: float, dark_: bool) -> void:
 			if dark_ and state.get(b[0], "") == "off" and b[3] == "in":
 				ties.append(b[0])
 			state[b[0]] = b[3]
-		for i in bs.size():
-			for j in range(i + 1, bs.size()):
-				if bs[i][3] != "" or bs[j][3] != "":
-					var gap: float = (bs[i][1] as Vector2).distance_to(bs[j][1])
-					if gap < 4.0:
-						hits["%s and %s" % [bs[i][0], bs[j][0]]] = minf(gap, float(hits.get("%s and %s" % [bs[i][0], bs[j][0]], INF)))
+		var hs: Array = hulls.boats().filter(func(h): return not h.what in ["fishing boat", "boat at rest"])
+		for i in hs.size():                                    # (hull against hull, as meetings.gd measures it)
+			for j in range(i + 1, hs.size()):
+				if (hs[i].at as Vector2).distance_to(hs[j].at) > (hs[i].ln + hs[j].ln) * 0.5:
+					continue
+				var deep: float = hulls.depth(hs[i].poly, hs[j].poly)
+				if deep > 0.05:
+					var who := "%s and %s" % [hs[i].key, hs[j].key]
+					if not hits.has(who):
+						hits[who] = []
+					if hits[who].is_empty() or p - float(hits[who][-1].to) > 0.0005:      # (a new moment)
+						hits[who].append({"deep": 0.0, "from": p, "at": hs[i].at.round(), "and": hs[j].at.round()})
+					var h: Dictionary = hits[who][-1]
+					h.deep = snappedf(maxf(h.deep, deep), 0.01)
+					h.to = p
 	Growth.speed = "paused"
 	ok(worst < 6.0, "no boat jumps (%.2f m at most from frame to frame)" % worst)
+	for who in hits:
+		for h in hits[who]:
+			print("  %s: %.2f m into each other for %.1f s from %.4f of the day, at %s and %s" % [who, h.deep, (h.to - h.from) * 720.0, h.from, h.at, h.and])
+	for r in Routes.list:
+		if not hits.is_empty() and r.has("go"):
+			print("    route %d: %s" % [r.id, _day_of(r)])
 	ok(hits.is_empty(), "nobody is run into %s" % str(hits))
 	if dark_:
 		ok(ties.is_empty(), "nobody comes in before first light %s" % str(ties))
