@@ -317,7 +317,7 @@ def lamp_wall():
     a2, b2 = V(0, -0.010, -0.112), V(0, -0.262, 0.138); d2 = unit(b2 - a2)
     p.box((-0.0055, 0, -0.009), (0.0055, float(np.linalg.norm(b2 - a2)), 0.009), 0.002, frame=(a2, -X, d2, np.cross(-X, d2)))
     p.sweep([(0, -0.458 - 0.019 * math.cos(TAU * i / 12), 0.151 + 0.019 * math.sin(TAU * i / 12)) for i in range(12)], flat(0.013, 0.005), closed=True, crease=50.0)            # the eye at the end of the arm
-    glass, eye = lantern(p, (0, -0.460, -0.196), 0.048, 0.067, 0.205, 0.087, 0.066, True, struts=False, bars=0.009)
+    glass, eye = lantern(p, (0, -0.460, -0.196), 0.046, 0.064, 0.196, 0.083, 0.094, True, struts=False, bars=0.009)
     link(p, 0, -0.460, eye - 0.004, 0.137, 0.0038)
     p.loft([(0.026, -0.203), (0.034, -0.200), (0.034, -0.194)], square(0.08), at=(0, -0.460, 0))
     return p.done(ao=0.10), glass

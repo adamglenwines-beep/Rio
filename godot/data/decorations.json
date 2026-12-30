@@ -45,7 +45,7 @@
  "LampPost": {"at": [0.0, 3.3822, 0.0], "low": 0.0965, "high": 0.1438, "tall": 0.325},
  "LampArm": {"at": [0.0, 2.836, 0.62], "low": 0.0946, "high": 0.1399, "tall": 0.315},
  "LampWallLong": {"at": [0.0, -0.279, 0.602], "low": 0.0946, "high": 0.1399, "tall": 0.315},
- "LampWall": {"at": [0.0, -0.1788, 0.46], "low": 0.0473, "high": 0.066, "tall": 0.205}
+ "LampWall": {"at": [0.0, -0.1796, 0.46], "low": 0.0453, "high": 0.063, "tall": 0.196}
 },
 "draw": {"about": "again_ms: so many ms of a picture may go on looking whether decorations near a changed house or lane still fit. cell: pieces of one kind within so many metres are drawn as one; cell_line: the same for lines, pools of light and shines, which are worked out anew when a piece is added there. range: metres from which small pieces are not drawn.", "again_ms": 2.5, "cell": 48.0, "cell_line": 24.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "bulbglass": 150.0, "tie": 90.0, "post": 420.0}},
 "words": {
