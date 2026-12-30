@@ -409,6 +409,11 @@ func _pictures() -> void:
 	for i in 6:                                                 # (the first stones come)
 		f._play_tick(float(Coin.cfg.rent.every_seconds) / 60.0)
 	var V := {"quay": [Vector2(103.5, 16), 62.0, -30.0, 46.0], "pier": [Vector2(108, -14), 40.0, -26.0, 32.0], "breakwall": [Vector2(112, -38), 40.0, -24.0, 40.0], "all": [Vector2(108, -6), 62.0, -38.0, 120.0]}
+	for k in ["quay", "breakwall"]:                             # the yards, with something in them
+		f.yard_got(_one(k), "stone", 14, "back", {})
+		f.yard_got(_one(k), "wood", 5, "back", {})
+		var c := WorksYard.middle(_one(k).site.yard)
+		V["yard " + k] = [c, 62.0 if k == "quay" else 40.0, -28.0, 17.0]
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
 			var t := a.trim_prefix("--view=").split(",")
@@ -435,7 +440,7 @@ func _pictures() -> void:
 			if not kind in only:
 				continue
 			var at: Vector2 = V[kind][0]
-			QA.look(m, Vector3(at.x, 0.0, at.y), V[kind][1], V[kind][2], V[kind][3])
+			QA.look(m, Vector3(at.x, maxf(0.0, PlotField.height(at.x, at.y)), at.y), V[kind][1], V[kind][2], V[kind][3])
 			await m.get_tree().process_frame
 			await QA.snap(m, "%s/%s-%s.jpg" % [QA.arg("out"), kind, share], int(QA.arg("frames", "6")))
 			print("Picture: %s %s" % [kind, share])
