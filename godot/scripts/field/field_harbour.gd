@@ -2163,7 +2163,7 @@ func _wall_click() -> void:
 			wall_why = wall_check(line, wall_pts)
 			_wall_seen = _wall_key(line)
 			_wall_tint_make()
-			note = str(W.preview) % [Breakwall.length(line), int(Breakwall.cost(Breakwall.length(line)).stone), wall_why if wall_why != "" else (wall_short(line) if wall_short(line) != "" else str(W.next))]
+			note = str(W.preview) % [Breakwall.length(line), int(Breakwall.cost(Breakwall.length(line)).stone), wall_why if wall_why != "" else HarbourSite.time_words("breakwall", Breakwall.length(line)) + (wall_short(line) if wall_short(line) != "" else str(W.next))]
 		wall_ms = Time.get_ticks_msec() - t0
 	_draw_preview()
 	_status()
@@ -2443,6 +2443,7 @@ func _pier_preview(mb: MeshBuilder) -> void:
 			var deep_words := (" The water at its end is %s m deep: %s can lie there." % [Routes._m(maxf(0.0, end_deep)), who]) if berths_on and land == "island" else ""
 			if good and land == "island":  # M1: how many boats could tie up to it
 				deep_words += " " + moorings().room_words({"id": "new", "town": Towns.active, "line": {"at": plan.at, "dir": plan.dir, "walk": int(plan.n) * Piers.unit(), "len": float(plan.len)}, "sides": [1.0, -1.0]})
+			deep_words = " " + HarbourSite.time_words("pier", float(plan.len)).strip_edges() + deep_words if good else deep_words      # HARB1
 			note = ("Pier: %.1f m (%s). %s%s" % [float(plan.len), Piers.price(plan.cost), few, deep_words]) if few != "" else ("Pier: %.1f m. Click to build: %s.%s" % [float(plan.len), Piers.price(plan.cost), deep_words]) if good else ("Pier: %.1f m (%s). %s" % [float(plan.len), Piers.price(plan.cost), str(plan.why)])
 		else:
 			note = str(plan.why)

@@ -1058,7 +1058,7 @@ func seller_line(s: Dictionary) -> String:
 ## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
-	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town", HarbourSite.left_words(s))
 	picker_box.add_child(body)
 	_carry_rows(s)
 	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
