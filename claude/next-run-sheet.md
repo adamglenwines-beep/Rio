@@ -37,6 +37,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SOUND2:** a listening test: about five new short sounds made with Susuki Foley, kept outside the game. Added at Adam's word, 30 Dec, 8:40 pm. For the next run.
 - **LOGI:** one Logistics screen that shows and sets every delivery in a town. Added at Adam's word, 30 Dec, 11:36 pm. **Discuss first.**
 - **STORES:** a store house can send goods to other store houses. Adam, 30 Dec, 11:36 pm: it "must be able to". The rules are to talk over.
+- **STALLS:** market stalls get the same delivery options as the other buildings. Adam, 30 Dec, 11:37 pm. **Discuss first.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -983,6 +984,14 @@ Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flowe
 - **Must not happen:** goods going round in a circle between two stores, or a store emptied that its own stalls need.
 - To another town it stays with boats and land routes, on the dock card.
 
+## To talk over: STALLS · The same options on a market stall
+**Wanted by Adam, not a go to build yet.** 30 Dec, 11:37 pm: "And market stalls also need to have the same options that you've given the other builings". Belongs with LOGI and STORES.
+- **Today (read in the code at v1.598, not played):** a stall can only be chosen from the other end, on a house's or store house's card. Its own pop-up has none of these settings.
+- `Choices.allows` already asks what is picked at both ends, so "Supplied by" on a stall looks like mostly a card's work. Not tried.
+- **Claude's pick:** a stall card in the style of the store house's: "Supplied by" (several store houses or makers), "Fetch below" and "Fill to" for each good it sells, and porters, mules and carts only for this stall.
+- **"Deliver to" does not carry over as it is:** nobody delivers from a stall, families come and fetch. It could mean which homes, or which part of the town, a stall serves. Ask him.
+- Rule of 21 Dec that stands unless he changes it: mules never go from a stall to a home.
+
 ## Fault: the path does not join the steps
 Adam, 30 Dec, 5:16 pm: "Path doesn't join steps properly", "for NEXT repo run". Seen on v1.588 (as he believes), in a new town.
 - His screenshot: a path being drawn from the shore round to the foot of the stone steps up to the well's piazza. The pale path strip ends beside the foot of the steps, with its blue edges broken and crossing there, and does not meet them cleanly.
@@ -1120,6 +1129,9 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 35. Should the sending store keep some back for its own stalls first?
 36. Is a pick a limit (only these), or a preference (these first, then others)? Today it is a limit, and it was not clear to him.
 
+**STALLS**
+37. Should a stall have a "Deliver to", meaning which homes may shop there, or is "Supplied by" with amounts and carriers enough?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -1159,3 +1171,4 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
 - 30 Dec, 8:40 pm. SOUND2: "Let's add that to the next repo run. Call it sound1 if that's not already taken, or something else of your choosing."
 - 30 Dec, 11:36 pm. LOGI: "I need to be able to see it all on a Logistics Screen - add this to NEXT repo run to discuss". STORES: "A store house must be able to send goods to other stores".
+- 30 Dec, 11:37 pm. STALLS: "And market stalls also need to have the same options that you've given the other builings".
