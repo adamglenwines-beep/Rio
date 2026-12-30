@@ -8,7 +8,6 @@
 | DECO2, step 1: lamps, bunting, lights, pots and post as on his sheet (`wt-deco2`) | 0:10 | Opus 5.6 | high |
 | FEAST2, round 3: workers go round the people who stand (`wt-feast3`) | 0:10 | Opus 5.6 | high |
 | DECO1, round 2 (the wider choice, shipwrecks, statues) follows DECO2 step 1: the same files | | | |
-| TOP20: counted; its helper puts his PC's times in (`wt-top20`) | 0:15 | Opus 5.6 | high |
 | HELP1: help at the moment it is needed (`wt-help1`) | 0:20 | Opus 5.6 | high |
 | TUNA1: the tuna run (`wt-tuna1`) | 0:20 | Opus 5.6 | medium |
 | Next: PICK1 when LIGHT2 is back (the same light files), SQUARE1 when FEAST2 round 3 is back (the same people) | | | |

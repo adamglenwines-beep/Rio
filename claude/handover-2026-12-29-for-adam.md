@@ -452,6 +452,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
 
 ## 5. Questions for you
+- **The twenty dearest things we draw** are counted and timed on your PC: [the report](../docs/reports/top-20.md). Window shutters are the dearest that can be made lighter (2.6 of about 40 ms). Five suggestions at its end, together perhaps 3 ms. The first two (simpler shutters from 40 m on, plainer laid stones from 40 m on) hardly show. **Shall they be built?**
 - **The lime kiln's smoke** looks like flat white paper close by and in full sun ([picture](../docs/progress/adam-feedback-2026-12-30/kiln-smoke.jpg): the last column is without it). Shall it get softer edges, some shade and a little see-through?
 - **Found by the newcomers, about rules:** the first day's food number is being mended (GOAL1). When a town reaches level 2, selling at the maker's door stops at once: **only the town's own card says so** ("From the next town level they buy at market: build ... first"), no message and no goal does. The price of a home is told when GOAL1 is out.
 - **Cottages above level 2:** you said they always stop at 2: job COT2, with the two views of how far water reaches.
