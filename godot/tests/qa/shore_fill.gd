@@ -61,6 +61,7 @@ func run(main) -> void:
 	for t in Towns.books:
 		if bool(Towns.books[t].founded):
 			Towns.books[t].purse = 5000
+			Towns.books[t].stock["stone"] = 400
 	var found := {"small": [], "large": []}
 	var spots := by_shore(9.0, 3.0)
 	var n := 0

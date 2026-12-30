@@ -434,8 +434,8 @@ func _do(s: Dictionary) -> String:
 			var noes := {}                                    # why not, and how often: for the last line, should it never be found
 			var at0 := _v(s.at, str(s.get("island", "")))
 			for ring in range(0, int(s.get("rings", 14)) + 1):
-				for k in (1 if ring == 0 else 16):
-					var q: Vector2 = at0 + Vector2.from_angle(TAU * k / 16.0) * float(s.get("step", 2.0)) * ring
+				for k in (1 if ring == 0 else 32):
+					var q: Vector2 = at0 + Vector2.from_angle(TAU * k / 32.0) * float(s.get("step", 2.0)) * ring
 					var w: String = field.place_service(str(s.kind), q)
 					if w == "":
 						var sv: Dictionary = field.services[-1]

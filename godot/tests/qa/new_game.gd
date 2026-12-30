@@ -50,6 +50,8 @@ const KEPT := {
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
+		"Lighthouses: _next", "Lighthouses: spent",    # (the same: 0 to 0.4 s until it looks again, and how long the last look took, 30 Dec)
+		"Coming_0: pic", "Coming_1: pic", "Coming_2: pic", "Coming_3: pic",    # (COMING1: the picture of a hidden place in the row; it gets the right one before it is shown again)
 		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
 		"place_sound cfg", "PlaceSounds: cfg", "PlaceSounds: rules", "PlaceSounds: held", "PlaceSounds: back", "PlaceSounds: still", "PlaceSounds: hands", "PlaceSounds: loops", "PlaceSounds: spots", "PlaceSounds: ringing",
 		"PlaceSounds: us", "PlaceSounds: _pic", "PlaceSounds: _files",    # (SOUND1: its numbers and files; what is heard follows where one looks, by the real clock)
