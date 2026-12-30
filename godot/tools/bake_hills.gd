@@ -5,7 +5,7 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	Island.ready("capraia")
+	Island.ready()                                            # (CT1: with -- --land=vernazza that land in Capraia's place)
 	CartRoads.ready()
 	for i in Island.isles.size():
 		var M := CartRoads._bare(i)

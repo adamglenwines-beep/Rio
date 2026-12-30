@@ -226,7 +226,7 @@ static func live_day(entry: Dictionary, told: Dictionary, work := {}) -> void:
 			for reason in L:
 				_add(e, str(reason), int(L[reason]))
 		else:                                                  # the count began in the middle of this day: only what spoiled and what is left is known
-			for reason in ["made", "route_in", "eaten", "bought", "salting", "route_out"]:
+			for reason in ["made", "route_in", "ship_in", "eaten", "bought", "salting", "route_out"]:
 				_add(e, reason, int((was.by as Dictionary).get(reason, 0)))
 			_add(e, "spoiled", int(L.get("spoiled", 0)))
 			_add(e, "kept_out", int(L.get("kept_out", 0)))
