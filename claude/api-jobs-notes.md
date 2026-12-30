@@ -270,3 +270,49 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - A box that opens on pointing (`CardKit.hover`) is stretched when its card is itself a container. Give the card's `hover_host` a plain sheet instead, as `carrier_list.gd` does. A test that only asks whether the box is there does not see it.
 
 **Left:** nothing of IDLE1 itself. Not published, `VERSION` not changed, the plan not ticked.
+
+## PLOT1 · done, 31 Dec 2026 (built on IDLE1 above; the newest `godot-v1`, notes only since v1.600, is merged in)
+
+**What it does**
+- **The Plots tool has two small pictures, left of Undo: several houses (as before), or one house.**
+- **One house: four clicks.** From the second corner on, the house that will be built stands there and follows the pointer: first the outline, a moment later a plain shape, and the real house as soon as the pointer rests. Its size is beside the pointer.
+- **Red when no house fits, with a few words:** too small, too narrow, not deep enough, front too short, corner too sharp, its sides cross, something in the way, too steep, the lane climbs too much, too close to the sea, a planted terrace, too far from water.
+- **Pulling a corner of a finished plot shows the same.** Let go where no house fits, and the plot goes back to what it was.
+- **R and T** turn it to another front, **Enter** takes the house as it is shown. Hammer, bin, undo and saving are those of every drawn plot.
+- What is shown and what is built come from the same search.
+
+**Where:** new `godot/scripts/single_plot.gd` (which house fits), `single_plot_tool.gd` (clicks, what is seen), `godot/data/single_plot.json` (sizes, words, colours). Changed: `plot_draw.gd`, `field_plots.gd`, `field_drawing.gd`, `field_screens.gd`, `field_harbour.gd`, `plot_field.gd`, `game_ui.gd`, `new_game.gd`, `goal_box.gd` and `goal_box.json` ("Click the last corner"). For speed: `plots.gd`, `play.gd`. `DESIGN.md` and the guide say it too.
+
+**Checked in Godot 4.8 on this PC**
+- `godot/tests/qa/one_plot.gd`, new, with real clicks and keys. `FIT` draws fifteen odd shapes. **On the island's slopes 10 got a house, on the flat test ground (`--hill`) 14.** Every one was planned exactly as shown. The others found no free place in the test town.
+- **Built and lived in:** 7 and 11 of them stand as they were shown: walls, height, roof, doors, windows, colours. The other 6 had no lane, so the hammer skips them. One difference is let through and printed: windows or doors at the foot of a wall, when another plot was drawn beside it later.
+- `SAVE`: saved, loaded, picked up, pulled, undone; a shape of several houses beside it; a new game. All pass.
+- **Late town (`faith`, 128 families), real window, one plot:** a picture takes 38 ms at rest and half of them under 48 while pulling, the longest 88. Letting go takes one picture of 114 ms. Without a window: letting go took 194 ms at first, now 110. Only one free place was found in that town, so this is one plot.
+- **Planning all plots anew: 60 to 76 ms before, 34 to 41 now.** This helps every change to plots. The plan is the same to the last number in two towns' saves, also with a lane taken away.
+- All 14 plot stories (`stories.gd`) pass. Rule tests: a new `single_plot_test` (1,000 odd outlines) and seven others on plots, floors and goals pass. `panels.gd` for the tools: 0 faults.
+- **Not run:** `save_safe_test` was stopped after two minutes without a result (saving was not touched), the other rule tests, `fresh_start`, and the window of 1920 x 1061.
+- Picture: `docs/progress/plot1-2026-12-31/one-plot.jpg`.
+
+**Claude's picks, easy to change**
+- The largest house is 9.6 m wide and 12 m deep. In a larger plot it stands at the first corner clicked, and the rest stays free.
+- No tick button: the fourth click or Enter plans it.
+- The house is shown as on its first day: two storeys, bare stone, as well off as the nearest house of level 1. It changes later with its family, as every house does.
+- A new game and a loaded one begin with "several houses".
+- With only one house planned, the small hammer and bin on the house are not shown; the large ones do the same.
+
+**What got a little worse**
+- The row over the tool bar is a little wider.
+- R also tilts the camera, as it does for a placed building.
+- The very first house shown after starting the game takes 60 to 130 ms.
+
+**What I would tune next:** letting go of a corner, by planning only the plots round it instead of all. And R without the camera.
+
+**Found on the way**
+- Mended: with ten shapes planned, their outlines took some 70 ms at every move of the pointer (worked out from one shape at 7 ms). They are remembered now, for shapes of several houses too.
+- A planned house that touches the free strip round a well or building is taken off the plan without a word (`_keep_clear`). The new tool keeps out of that strip. Whether a shape of several houses can still lose one that way was not looked at.
+
+**For the next job on this PC**
+- The island has no flat ground. For a test on flat ground start with `--hill`.
+- A second row over the tool bar covers the round buttons beside a shape: put new buttons in the row that is there.
+
+**Left:** nothing of PLOT1 itself. Not published, `VERSION` not changed, the plan not ticked.
