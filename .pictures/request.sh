@@ -1,6 +1,5 @@
-AT='/home/user/wt/deco2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-deco2'
-LIMIT=2400
+AT='/home/user/wt/brush1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-brush1'
+LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/deco2/pctry.log' 'xvfb-run' '-a' '-s' '-screen 0 1280x720x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--' '--play' '--plotdraw' '--askplots' '--qa=/tmp/claude-0/s/694582732614/scratchpad/deco2/pc/decor_parts_test.gd' '--qasave=town270' '--short')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/brush1/b1.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/brush.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/brush1/b1' '--hours=9.5,12,17,21.5' '--c=fronts,93.4,-7.5,-92,-12,13,6' '--c=use,50.5,-72,112,-42,60,4')

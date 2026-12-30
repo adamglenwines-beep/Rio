@@ -52,6 +52,18 @@ first_pass_dot={
 "type": "sampler2D",
 "value": ""
 }
+brush_tex={
+"type": "sampler2D",
+"value": ""
+}
+brush_k={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0.25)
+}
+brush_m={
+"type": "vec4",
+"value": Vector4(0.166667, 0.416667, 0.03, 0.06)
+}
 first_pass_ground={
 "type": "float",
 "value": 30.0
