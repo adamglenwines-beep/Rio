@@ -251,7 +251,19 @@ static func redraw(replanned: bool) -> void:
 ## A save was loaded, or a new game begun: the minutes are counted again from here, and the town that is left gets its sum (SMOOTH1).
 static func loaded() -> void:
 	sum(_version)
+	_new_minute()
 	_since = Time.get_ticks_usec()
+
+
+static func _new_minute() -> void:
+	_minute_t = 0.0
+	_boxes.fill(0)
+	_minute_stops = 0
+	_all = 0
+	_frames = 0
+	_sum_ms = 0.0
+	_worst_ms = 0.0
+	_script_ms = 0.0
 
 
 static func _counts() -> String:
@@ -349,14 +361,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 		_lines.append("%s | %s | day %d, speed %s | the last %.0f s: %s, average %.1f ms, worst %.0f ms, script %.1f ms a frame | %.1f minutes since the game was opened or a save loaded | %s" % [
 			Time.get_time_string_from_system(), version, day, speed, _minute_t, "%d frames, %s" % [_frames, how_smooth(_boxes, _frames, _minute_stops)] if _frames > 0 else "no frame counted", _sum_ms / maxf(1.0, _frames), _worst_ms, _script_ms / maxf(1.0, _all),
 			float(t0 - _since) / 60000000.0, _counts()])
-		_minute_t = 0.0
-		_boxes.fill(0)
-		_minute_stops = 0
-		_all = 0
-		_frames = 0
-		_sum_ms = 0.0
-		_worst_ms = 0.0
-		_script_ms = 0.0
+		_new_minute()
 	if _flush_t >= float(cfg.flush_s):
 		_flush_t = 0.0
 		flush()
