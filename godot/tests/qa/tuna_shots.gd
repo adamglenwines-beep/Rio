@@ -1,6 +1,6 @@
 extends RefCounted
 ## TUNA1 (30 Dec 2026), pictures: a saved town with tartanas, put into spring, week 3: the small tuna beside the season; a tartana that lands them; what Production says; and the next week the line in the town's book.
-##   --qasave=town270 --out=<folder> [--hour=10.2]
+##   --qasave=town270 --out=<folder> [--hour=10.9]
 const QA := preload("res://tests/qa/qa.gd")
 
 
@@ -16,7 +16,7 @@ func run(m) -> void:
 	Records.today = 18
 	f.refresh(false)
 	_day(f)
-	_to(f, float(QA.arg("hour", "10.2")))
+	_to(f, float(QA.arg("hour", "10.9")))
 	Track.good = "tuna"
 	var best: Node3D = null                                    # the tartana with the most tuna aboard or beside it
 	var most := -1
@@ -33,9 +33,9 @@ func run(m) -> void:
 	if f.track_view != null:
 		f.track_view.look_now()
 	f.game_ui.update()
-	for i in 90:
-		await m.get_tree().process_frame
-	await _snap(m, out + "/bar.png")
+	print("Shots: looking")
+	await QA.snap(m, out + "/bar.png", 14)
+	print("Shots: the bar is there")
 	Track.good = ""
 	m.get_viewport().disable_3d = true
 	_day(f)
