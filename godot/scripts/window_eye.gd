@@ -153,6 +153,7 @@ func _begin(tid: int) -> void:
 	if env.ssao_enabled or Quality.corners():
 		var above := minf(V.eye.y - float(V.ground), V.eye.y - f.cam.ground_h(V.eye.x, V.eye.z))
 		var share := LessPainting.corner_share(V.dist, LessPainting.nearest(above, -float(V.pitch), deg_to_rad(V.lens)))
+		share *= ShadeMap.corners_left()                         # LIGHT2
 		env.ssao_intensity = m.corner_full * share
 		env.ssao_enabled = share > 0.0 and Quality.corners()
 	_cam.environment = env
