@@ -44,7 +44,7 @@ static func mat(which: String) -> Material:
 		var wood := which == "Pole"
 		m.set_shader_parameter("other_c", load("res://kit/props/surfaces/wood_c.jpg" if wood else "res://kit/props/harbour_tex/QuayStone_color.jpg"))
 		m.set_shader_parameter("other_n", load("res://kit/props/surfaces/wood_n.jpg" if wood else "res://kit/props/harbour_tex/QuayStone_normal.jpg"))
-		m.set_shader_parameter("other_tint", Vector3(0.92, 0.88, 0.84) if wood else Vector3(1.15, 1.12, 1.04))
+		m.set_shader_parameter("other_tint", Vector3(0.92, 0.88, 0.84) if wood else Vector3(0.80, 0.80, 0.74))
 		m.set_shader_parameter("other_scale", Vector2(0.55, 1.0) if wood else Vector2(1, 1))
 		m.set_shader_parameter("rust", float(G.rust))
 		if G.has(which):
