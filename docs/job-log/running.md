@@ -5,6 +5,7 @@
 | LH1: the lighthouse (`wt-light-house`) | 23:00 | Opus 5.6 | high |
 | Next: SAIL1, when LH1 is out (the same boats) | | | |
 | CT2: built; its helper checks the fog of war on the three coast lands (`wt-twotowns`) | 23:20 | Opus 5.6 | high |
+| DECO2, step 1: lamps, bunting, lights, pots and post as on his sheet (`wt-deco2`) | 0:10 | Opus 5.6 | high |
 | FEAST2, round 3: workers go round the people who stand (`wt-feast3`) | 0:10 | Opus 5.6 | high |
 | DECO1, round 2 (the wider choice, shipwrecks, statues) follows DECO2 step 1: the same files | | | |
 | HELP1: help at the moment it is needed (`wt-help1`) | 0:20 | Opus 5.6 | high |
