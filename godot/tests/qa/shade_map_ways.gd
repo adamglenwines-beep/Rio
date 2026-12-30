@@ -78,7 +78,10 @@ func run(m_) -> void:
 		var c := Vector2i(((p - map._hm_at) / float(map.cfg.look.dot)).floor())
 		if not Rect2i(Vector2i.ZERO, map._hm).has_point(c): continue
 		all += 1
-		if H[c.y * map._hm.x + c.x] < PlotField.height(p.x, p.y) + 2.5: no.append(p.snapped(Vector2.ONE))
+		var top := 0.0                                           # (a cottage's middle lies before its door: look three metres round)
+		for y in range(maxi(c.y - 6, 0), mini(c.y + 7, map._hm.y)):
+			for x in range(maxi(c.x - 6, 0), mini(c.x + 7, map._hm.x)): top = maxf(top, H[y * map._hm.x + x])
+		if top < PlotField.height(p.x, p.y) + 2.5: no.append(p.snapped(Vector2.ONE))
 	ok(all > 5 and no.size() <= all * 0.1, "%d of %d houses are in the map; not (building works?): %s" % [all - no.size(), all, no])
 	# built
 	var spot := w + Vector2(12, 0)
