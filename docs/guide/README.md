@@ -87,14 +87,12 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
-| **What a new town has in store on its first day** | `towns.json` | `"store": {"stone": 8, "wood": 12},` | Up: an easier beginning, but a later town costs the old one as much more. A home takes 1 stone and 2 wood; the first six are free | 0 to 12 stone, 0 to 20 wood |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
 | **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |
 | **Weeks in a season** (one sunrise is a week) | `real_carry.json` | `"per_season": 4,` | Up: longer summers and winters. The date in a running town jumps | 2 to 8 |
-| **How many tuna a tartana brings** while the tuna run | `trades.json` | `"weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}}` | Season, week, tuna a day for each tartana. In all other weeks it is 5 | 6 to 30 |
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
@@ -105,7 +103,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 228 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 208 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.
