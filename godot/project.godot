@@ -31,6 +31,10 @@ window/size/viewport_height=900
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[threading]
+
+worker_pool/max_threads=12
+
 [rendering]
 
 ; V11: each window has numbers of its own for the shader, and Godot's store for such numbers holds only about 4,095 things as it comes (now four times as many, 3 MB more)
