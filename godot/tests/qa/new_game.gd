@@ -15,6 +15,7 @@ const KEPT := {
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red", "decor_view _own", "decor_view _lamps_of", "decor_view _lit_now",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
+		"lie_off cfg", "lie_off asked", "lie_off spent", "lie_off no_room", "lighthouse _next", "lighthouse _for", "lighthouse_view cfg", "lighthouse_view _halo",    # (LH1: numbers from their files, the soft shine's picture; when who keeps a light was last looked at)
 		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
@@ -89,6 +90,8 @@ var full := false                         # was there enough of a town to prove 
 func run(main) -> void:
 	m = main
 	f = m.field
+	HarbourSite.ready()
+	HarbourSite.cfg.masons.on = true                          # HARB1 (tests/play/flags.gd turns it off for check scripts)
 	Growth.speed = "paused"                                   # (the speed is a setting: New game leaves it as it is)
 	f.new_game()
 	await _settle()

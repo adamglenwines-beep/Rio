@@ -576,8 +576,9 @@ func _process(_delta: float) -> void:
 
 
 func _walk_all(_delta: float) -> void:
-	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
+	var folk := guests + HoistShow.crews + WorksYard.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
+	WorksYard.crews.clear()                                   # HARB1: the masons at the harbour
 	visible = (on or not folk.is_empty() or not guests_quick.is_empty() or more.is_valid())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
@@ -635,6 +636,8 @@ func _walk_all(_delta: float) -> void:
 			if out_by < 0.0:                                    # (PAIR1)
 				room = w.room[0 if bool(w.back) else 1]
 				out_by = maxf(out_by, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+		if g.has("past"):                                      # FEAST2: round the people of the evening
+			out_by += Walker.past_at(g.past, float(w.walked))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var f := 0
 		var look: Color = g.look
