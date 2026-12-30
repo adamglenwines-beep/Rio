@@ -3,7 +3,7 @@
 This page lists every script under `godot/scripts`, with its size, its description and the line of each function. Search it with grep and do not read it whole; it is made by `tools/run/code_index.py`, so do not edit it by hand.
 
 ## godot/scripts/abreast.gd
-3.5 KB, 69 lines. PAIR1 (29 Dec 2026): people who set out together do not walk in one another. The rules send those of one house, or the porters of one store, off in the same moment (or a blink apart), on the same way and at the
+3.4 KB, 69 lines. PAIR1 (29 Dec 2026): people who set out together do not walk in one another. The rules send those of one house, or the porters of one store, off in the same moment (or a blink apart), on the same way and at the
 ```
 godot/scripts/abreast.gd:11 static func doors(lists: Array) -> Dictionary
 godot/scripts/abreast.gd:22 static func door_of(from: String) -> String
@@ -12,7 +12,7 @@ godot/scripts/abreast.gd:65 static func spot(p: int, behind: float, side: float)
 ```
 
 ## godot/scripts/ahead.gd
-2.2 KB, 58 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
+2.1 KB, 58 lines. Tool stops (29 Dec 2026): what a click will ask for is worked out before the click, in quiet moments: on another processor where it is only sums, else a little in a picture. The numbers: data/play.json "ahead".
 ```
 godot/scripts/ahead.gd:13 func _init(field: PlotField) -> void
 godot/scripts/ahead.gd:18 static func C() -> Dictionary
@@ -21,7 +21,7 @@ godot/scripts/ahead.gd:33 func _process(delta: float) -> void
 ```
 
 ## godot/scripts/angler_man.gd
-9.6 KB, 232 lines. N1 (28 Dec 2026): draws one man who fishes from the shore, his rod, line and cork, the fish he lands, and the basket and forked stick beside him. How he moves: rod_pose.gd; when he is
+9.4 KB, 232 lines. N1 (28 Dec 2026): draws one man who fishes from the shore, his rod, line and cork, the fish he lands, and the basket and forked stick beside him. How he moves: rod_pose.gd; when he is
 ```
 godot/scripts/angler_man.gd:24 static func ready() -> void
 godot/scripts/angler_man.gd:57 static func _paint(c: Array, rough: float) -> StandardMaterial3D
@@ -35,7 +35,7 @@ godot/scripts/angler_man.gd:191 func show_as(row: float, there: float, wet: bool
 ```
 
 ## godot/scripts/angler_show.gd
-6.2 KB, 154 lines. N1 (28 Dec 2026): the men who fish from the shore with a rod, drawn (angler_man.gd) by what the rules say of them (angling.gd). Who is far from view costs nothing a frame: every
+6.0 KB, 154 lines. N1 (28 Dec 2026): the men who fish from the shore with a rod, drawn (angler_man.gd) by what the rules say of them (angling.gd). Who is far from view costs nothing a frame: every
 ```
 godot/scripts/angler_show.gd:15 func _process(delta: float) -> void
 godot/scripts/angler_show.gd:49 func forget() -> void
@@ -46,7 +46,7 @@ godot/scripts/angler_show.gd:152 func _next_fish(m: Dictionary, hour: float, s: 
 ```
 
 ## godot/scripts/angling.gd
-11.0 KB, 250 lines. N1 (28 Dec 2026): a fishing family without a boat fishes from the shore with a rod. Rules only, no drawing: where its man stands, what he brings ashore and when (one more landing of
+10.7 KB, 250 lines. N1 (28 Dec 2026): a fishing family without a boat fishes from the shore with a rod. Rules only, no drawing: where its man stands, what he brings ashore and when (one more landing of
 ```
 godot/scripts/angling.gd:15 func _init(field: PlotField) -> void
 godot/scripts/angling.gd:19 static func is_rod(key: String) -> bool
@@ -66,7 +66,7 @@ godot/scripts/angling.gd:245 static func looks(carrier: String) -> Dictionary
 ```
 
 ## godot/scripts/approval.gd
-4.6 KB, 93 lines. Approval (G6): how content a town is, 0 to 100. Rules only; numbers in data/approval.json.
+4.5 KB, 93 lines. Approval (G6): how content a town is, 0 to 100. Rules only; numbers in data/approval.json.
 ```
 godot/scripts/approval.gd:13 static func ready() -> void
 godot/scripts/approval.gd:25 static func score(f: Dictionary) -> Dictionary
@@ -77,7 +77,7 @@ godot/scripts/approval.gd:85 static func lines(result: Dictionary, n_families: i
 ```
 
 ## godot/scripts/arch_stone.gd
-14.9 KB, 290 lines. ST4 (29 Dec 2026): the arch over the player's stairs in stone. Drawing only; where it stands and how large it is: scripts/stair_arch.gd. After the archway in Alassio (Adam's picture): rough
+14.7 KB, 290 lines. ST4 (29 Dec 2026): the arch over the player's stairs in stone. Drawing only; where it stands and how large it is: scripts/stair_arch.gd. After the archway in Alassio (Adam's picture): rough
 ```
 godot/scripts/arch_stone.gd:10 static func look() -> Dictionary
 godot/scripts/arch_stone.gd:15 static func _c(a: Array) -> Color
@@ -95,7 +95,7 @@ godot/scripts/arch_stone.gd:268 static func ghost(mb: MeshBuilder, A: Dictionary
 ```
 
 ## godot/scripts/ask_box.gd
-3.3 KB, 91 lines. N32 (Part N, Adam's feedback on v1.455): one question in the middle of the screen, before something that cannot be undone: deleting a pier, loading a
+3.2 KB, 91 lines. N32 (Part N, Adam's feedback on v1.455): one question in the middle of the screen, before something that cannot be undone: deleting a pier, loading a
 ```
 godot/scripts/ask_box.gd:13 static func open(parent: Node, title: String, words: String, answers: Array, done: Callable) -> AskBox
 godot/scripts/ask_box.gd:76 func answer(i: int) -> void
@@ -103,7 +103,7 @@ godot/scripts/ask_box.gd:87 func _input(e: InputEvent) -> void
 ```
 
 ## godot/scripts/beach_haul.gd
-22.4 KB, 429 lines. P2 (26 Dec 2026): how a gozzo comes up a beach or a ramp in heaves, and goes down again. Rules only: nothing here draws. Numbers: data/beach_haul.json.
+22.0 KB, 429 lines. P2 (26 Dec 2026): how a gozzo comes up a beach or a ramp in heaves, and goes down again. Rules only: nothing here draws. Numbers: data/beach_haul.json.
 ```
 godot/scripts/beach_haul.gd:10 static func ready() -> void
 godot/scripts/beach_haul.gd:16 static func on() -> bool
@@ -140,7 +140,7 @@ godot/scripts/beach_haul.gd:418 static func rollers(G: Dictionary, d: float) -> 
 ```
 
 ## godot/scripts/beach_haul_show.gd
-34.4 KB, 717 lines. P2 (26 Dec 2026): draws the man and the child who pull their gozzo up the beach, or up a boat ramp, and push it down again in the morning; the rope at its bow and
+33.7 KB, 717 lines. P2 (26 Dec 2026): draws the man and the child who pull their gozzo up the beach, or up a boat ramp, and push it down again in the morning; the rope at its bow and
 ```
 godot/scripts/beach_haul_show.gd:37 static func ready() -> void
 godot/scripts/beach_haul_show.gd:86 static func make(to: Node3D, rests: Vector2, out: Vector2, high: Callable, land: Vector2, logs := true, rest_ := 0.0) -> BeachHaulShow
@@ -182,7 +182,7 @@ godot/scripts/beach_haul_show.gd:709 static func moment(C: Dictionary, t: float)
 ```
 
 ## godot/scripts/berthing.gd
-2.8 KB, 67 lines. Y2 (26 Dec 2026): how long a fishing boat takes to berth, and that no fish comes ashore before it has. Rules only: nothing here draws. Numbers: data/berthing.json.
+2.7 KB, 67 lines. Y2 (26 Dec 2026): how long a fishing boat takes to berth, and that no fish comes ashore before it has. Rules only: nothing here draws. Numbers: data/berthing.json.
 ```
 godot/scripts/berthing.gd:10 static func ready() -> void
 godot/scripts/berthing.gd:17 static func kind(sp: Dictionary) -> String
@@ -195,7 +195,7 @@ godot/scripts/berthing.gd:66 static func _num(s: float) -> String
 ```
 
 ## godot/scripts/big_boats.gd
-13.2 KB, 276 lines. T1: draws the new tartana and leudo. make() gives the boat for PropKit.add, in place of kit/props/boats/tartana.glb and leudo.glb: two parts,
+12.9 KB, 276 lines. T1: draws the new tartana and leudo. make() gives the boat for PropKit.add, in place of kit/props/boats/tartana.glb and leudo.glb: two parts,
 ```
 godot/scripts/big_boats.gd:19 static func on() -> bool
 godot/scripts/big_boats.gd:24 static func has(id: String) -> bool
@@ -223,7 +223,7 @@ godot/scripts/big_boats.gd:275 static func wind(_sea: Sea = null) -> Vector2
 ```
 
 ## godot/scripts/big_rig.gd
-19.2 KB, 357 lines. T1: makes the one mesh and the one material of a tartana's or leudo's yard, sails and ropes, from the places in data/big_boats.json
+18.9 KB, 357 lines. T1: makes the one mesh and the one material of a tartana's or leudo's yard, sails and ropes, from the places in data/big_boats.json
 ```
 godot/scripts/big_rig.gd:25 static func v3(a: Array) -> Vector3
 godot/scripts/big_rig.gd:30 static func at(p: Vector3, how := 0) -> Vector4
@@ -244,7 +244,7 @@ godot/scripts/big_rig.gd:321 static func paint(D: Dictionary, L: Dictionary) -> 
 ```
 
 ## godot/scripts/big_toss.gd
-8.9 KB, 223 lines. 26 Dec 2026 (Adam: "Yes, give it to the bigger boats"): a tartana or a leudo that comes alongside a quay with a bollard in reach of her bow: one of her own crew tosses the rope over it. The man, his
+8.6 KB, 223 lines. 26 Dec 2026 (Adam: "Yes, give it to the bigger boats"): a tartana or a leudo that comes alongside a quay with a bollard in reach of her bow: one of her own crew tosses the rope over it. The man, his
 ```
 godot/scripts/big_toss.gd:18 static func numbers() -> Dictionary
 godot/scripts/big_toss.gd:24 static func place(kind_: String, stone_: Vector2) -> Dictionary
@@ -271,7 +271,7 @@ godot/scripts/big_toss.gd:213 func strands(c_: float, to_boat: Transform3D, fine
 ```
 
 ## godot/scripts/boat_ramp.gd
-35.7 KB, 719 lines. Y6 (26 Dec 2026): a boat ramp and the mooring bollards after Adam's pictures (docs/mockups/boat-ramp): uneven setts with dark joints, a row of big worn stones along each side,
+35.0 KB, 719 lines. Y6 (26 Dec 2026): a boat ramp and the mooring bollards after Adam's pictures (docs/mockups/boat-ramp): uneven setts with dark joints, a row of big worn stones along each side,
 ```
 godot/scripts/boat_ramp.gd:16 static func ready() -> void
 godot/scripts/boat_ramp.gd:22 static func done_at_once() -> void
@@ -308,7 +308,7 @@ godot/scripts/boat_ramp.gd:684 static func turning(arm: float, aside: float) -> 
 ```
 
 ## godot/scripts/boat_routes.gd
-10.5 KB, 178 lines. Where a fishing boat is at each part of the day (C1). Rules only: nothing here draws.
+10.3 KB, 178 lines. Where a fishing boat is at each part of the day (C1). Rules only: nothing here draws.
 ```
 godot/scripts/boat_routes.gd:12 static func plan(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick := 0, route := Callable()) -> Dictionary
 godot/scripts/boat_routes.gd:18 static func plan_slowly(home: Vector2, out: Vector2, deep: Callable, S: Dictionary, pick: int, route: Callable, breathe: Callable, ahead := Callable()) -> Dictionary
@@ -331,7 +331,7 @@ godot/scripts/boat_sizes.gd:45 static func length(model: String) -> float
 ```
 
 ## godot/scripts/boat_ways.gd
-28.9 KB, 529 lines. E3: the town's side of sea_traffic.gd: which boats sail today, from where to where and when, and the ways they were given. The five
+28.4 KB, 529 lines. E3: the town's side of sea_traffic.gd: which boats sail today, from where to where and when, and the ways they were given. The five
 ```
 godot/scripts/boat_ways.gd:31 func _init(field: PlotField) -> void
 godot/scripts/boat_ways.gd:36 static func on() -> bool
@@ -359,7 +359,7 @@ godot/scripts/boat_ways.gd:497 func may() -> Callable
 ```
 
 ## godot/scripts/boats_live.gd
-52.5 KB, 1103 lines. O11 step 7 (28 Dec 2026): boats and roads. What a boat takes lies on the quay first, brought there by carriers; what it lands lies on the quay until it is fetched. Numbers: data/real_carry.json live_boats.
+51.4 KB, 1103 lines. O11 step 7 (28 Dec 2026): boats and roads. What a boat takes lies on the quay first, brought there by carriers; what it lands lies on the quay until it is fetched. Numbers: data/real_carry.json live_boats.
 ```
 godot/scripts/boats_live.gd:18 static func cfg() -> Dictionary
 godot/scripts/boats_live.gd:24 static func on(tid: int) -> bool
@@ -425,7 +425,7 @@ godot/scripts/boats_live.gd:1100 static func given_up(f, tid: int, stone: Dictio
 ```
 
 ## godot/scripts/boatyard.gd
-5.3 KB, 141 lines. S3: boats are built at a boatyard and belong to their home town (rules only, no drawing).
+5.1 KB, 141 lines. S3: boats are built at a boatyard and belong to their home town (rules only, no drawing).
 ```
 godot/scripts/boatyard.gd:17 static func ready() -> void
 godot/scripts/boatyard.gd:24 static func fleet(book: Dictionary, first := false) -> Dictionary
@@ -443,7 +443,7 @@ godot/scripts/boatyard.gd:134 static func words(book: Dictionary, used: Dictiona
 ```
 
 ## godot/scripts/book_art.gd
-19.7 KB, 550 lines. BOOK3 (29 Dec 2026): when the town's book gets a drawing, and where the drawings are kept. The town's rare moments, at most a few a year (data/town_book.json, drawing); each year's end the whole town, always
+19.2 KB, 550 lines. BOOK3 (29 Dec 2026): when the town's book gets a drawing, and where the drawings are kept. The town's rare moments, at most a few a year (data/town_book.json, drawing); each year's end the whole town, always
 ```
 godot/scripts/book_art.gd:45 static func C() -> Dictionary
 godot/scripts/book_art.gd:50 func setup(field) -> void
@@ -483,7 +483,7 @@ godot/scripts/book_art.gd:534 static func _shape_aside(id: String, key: String, 
 ```
 
 ## godot/scripts/book_eye.gd
-3.5 KB, 96 lines. BOOK3 (29 Dec 2026): what the one who draws for the town's book sees: the colours as they are painted (the small view has no light) and how far off everything is, taken after the solid things and before
+3.4 KB, 96 lines. BOOK3 (29 Dec 2026): what the one who draws for the town's book sees: the colours as they are painted (the small view has no light) and how far off everything is, taken after the solid things and before
 ```
 godot/scripts/book_eye.gd:15 func _init() -> void
 godot/scripts/book_eye.gd:21 static func can() -> bool
@@ -496,7 +496,7 @@ godot/scripts/book_eye.gd:87 static func clear() -> void
 ```
 
 ## godot/scripts/book_pdf.gd
-16.1 KB, 393 lines. BOOK3 (29 Dec 2026): the town's book as a PDF that can be printed and put on a shelf, written here without any other program: small pages (A5), an old letter that is packed into the file, text that stays
+15.7 KB, 393 lines. BOOK3 (29 Dec 2026): the town's book as a PDF that can be printed and put on a shelf, written here without any other program: small pages (A5), an old letter that is packed into the file, text that stays
 ```
 godot/scripts/book_pdf.gd:23 static func make(book: Dictionary, fonts: Dictionary, cfg: Dictionary, stop := [false]) -> PackedByteArray
 godot/scripts/book_pdf.gd:40 func _letter(font: FontFile) -> Dictionary
@@ -527,7 +527,7 @@ godot/scripts/book_pdf.gd:382 static func work(book: Dictionary, fonts: Dictiona
 ```
 
 ## godot/scripts/book_pen.gd
-31.9 KB, 910 lines. BOOK3 (29 Dec 2026): the hand that draws for the town's book. It is given how far off everything is and what colour it is painted (no light, no shadow), and answers with pen strokes: lines where forms end,
+31.1 KB, 910 lines. BOOK3 (29 Dec 2026): the hand that draws for the town's book. It is given how far off everything is and what colour it is painted (no light, no shadow), and answers with pen strokes: lines where forms end,
 ```
 godot/scripts/book_pen.gd:41 static func draw(raw: PackedByteArray, V: Dictionary, stop_ := [false]) -> Dictionary
 godot/scripts/book_pen.gd:56 static func judge(raw: PackedByteArray, V: Dictionary, C: Dictionary) -> Array
@@ -563,7 +563,7 @@ godot/scripts/book_pen.gd:894 static func pdf(art: Dictionary) -> String
 ```
 
 ## godot/scripts/book_spot.gd
-17.3 KB, 404 lines. BOOK3 (29 Dec 2026): from where somebody would draw a thing for the town's book: what it is (subject), and the places from which it is seen well (look, best). Never through a wall, a roof or a hill, never from
+16.9 KB, 404 lines. BOOK3 (29 Dec 2026): from where somebody would draw a thing for the town's book: what it is (subject), and the places from which it is seen well (look, best). Never through a wall, a roof or a hill, never from
 ```
 godot/scripts/book_spot.gd:20 func _init(field, subject: Dictionary, before = null) -> void
 godot/scripts/book_spot.gd:33 func step(ms: float) -> bool
@@ -587,7 +587,7 @@ godot/scripts/book_spot.gd:379 static func town(field, tid: int) -> Dictionary
 ```
 
 ## godot/scripts/breakwall.gd
-8.8 KB, 210 lines. Live goods plan L4 (v1.221): a stone breakwall in the sea, drawn by clicks as straight runs (an L, say).
+8.6 KB, 210 lines. Live goods plan L4 (v1.221): a stone breakwall in the sea, drawn by clicks as straight runs (an L, say).
 ```
 godot/scripts/breakwall.gd:12 static func ready() -> void
 godot/scripts/breakwall.gd:18 static func length(pts: Array) -> float
@@ -605,7 +605,7 @@ godot/scripts/breakwall.gd:173 static func join(pts: PackedVector2Array, side: f
 ```
 
 ## godot/scripts/breakwall_stone.gd
-19.5 KB, 393 lines. S4 (stone and quay run, 23 Dec 2026): a breakwall drawn as one: an upright wall of separate stones with caps on the
+19.2 KB, 393 lines. S4 (stone and quay run, 23 Dec 2026): a breakwall drawn as one: an upright wall of separate stones with caps on the
 ```
 godot/scripts/breakwall_stone.gd:12 static func ready() -> void
 godot/scripts/breakwall_stone.gd:17 static func reset() -> void
@@ -625,7 +625,7 @@ godot/scripts/breakwall_stone.gd:355 static func _boulders(root: Node3D, all: Ar
 ```
 
 ## godot/scripts/breakwall_way.gd
-24.5 KB, 551 lines. G5 (plots, checks and cliffs run, 24 Dec 2026): the way on to a breakwall from the land. Its top comes down (or goes up) in a slope no
+24.0 KB, 551 lines. G5 (plots, checks and cliffs run, 24 Dec 2026): the way on to a breakwall from the land. Its top comes down (or goes up) in a slope no
 ```
 godot/scripts/breakwall_way.gd:17 func _init(field: PlotField) -> void
 godot/scripts/breakwall_way.gd:21 static func cfg() -> Dictionary
@@ -662,7 +662,7 @@ godot/scripts/breakwall_way.gd:539 func words(w: Dictionary) -> String
 ```
 
 ## godot/scripts/build_live.gd
-21.7 KB, 505 lines. O11 step 6 (28 Dec 2026): building is supplied by the town's own carriers: homes going up, houses made bigger, quays, piers, breakwalls and terraces begun before all their stone is there, new towns by land.
+21.2 KB, 505 lines. O11 step 6 (28 Dec 2026): building is supplied by the town's own carriers: homes going up, houses made bigger, quays, piers, breakwalls and terraces begun before all their stone is there, new towns by land.
 ```
 godot/scripts/build_live.gd:21 static func cfg() -> Dictionary
 godot/scripts/build_live.gd:26 static func on() -> bool
@@ -704,7 +704,7 @@ godot/scripts/build_live.gd:504 static func moment(_T: Dictionary, _t: float, _D
 ```
 
 ## godot/scripts/building_works.gd
-5.2 KB, 147 lines. Live goods plan U1 (v1.222): a house approved to move up a level is built bigger over about a game day.
+5.0 KB, 147 lines. Live goods plan U1 (v1.222): a house approved to move up a level is built bigger over about a game day.
 ```
 godot/scripts/building_works.gd:13 static func ready() -> void
 godot/scripts/building_works.gd:18 static func on() -> bool
@@ -725,7 +725,7 @@ godot/scripts/building_works.gd:137 static func carried_words(id: String) -> Str
 ```
 
 ## godot/scripts/calm.gd
-10.7 KB, 265 lines. How calm the water is, one answer for the rule and for the picture (BW1 part 2, 28 Dec 2026; before it the rule looked out in every direction and did not know
+10.4 KB, 265 lines. How calm the water is, one answer for the rule and for the picture (BW1 part 2, 28 Dec 2026; before it the rule looked out in every direction and did not know
 ```
 godot/scripts/calm.gd:12 static func ready() -> void
 godot/scripts/calm.gd:23 static func isles() -> Dictionary
@@ -745,7 +745,7 @@ godot/scripts/calm.gd:261 static func times(b: String) -> String
 ```
 
 ## godot/scripts/cards/card_kit.gd
-27.7 KB, 642 lines. UI1 (28 Dec 2026): the parts the new dark cards are made of (docs/mockups/new-cards): the frame with its blue head, round
+27.0 KB, 642 lines. UI1 (28 Dec 2026): the parts the new dark cards are made of (docs/mockups/new-cards): the frame with its blue head, round
 ```
 godot/scripts/cards/card_kit.gd:14 static func ready() -> void
 godot/scripts/cards/card_kit.gd:19 static func col(name: String) -> Color
@@ -791,7 +791,7 @@ godot/scripts/cards/card_kit.gd:598 static func _open_hover(c: Control, fill: Ca
 ```
 
 ## godot/scripts/cards/dock_boats.gd
-18.9 KB, 494 lines. UI5 (28 Dec 2026): the Boats page of the dock card, after docs/mockups/new-cards/dock-boats.png and dock-boats-order.png: every boat of the town and its job, those that do
+18.5 KB, 494 lines. UI5 (28 Dec 2026): the Boats page of the dock card, after docs/mockups/new-cards/dock-boats.png and dock-boats-order.png: every boat of the town and its job, those that do
 ```
 godot/scripts/cards/dock_boats.gd:16 func _init(c: DockCard) -> void
 godot/scripts/cards/dock_boats.gd:21 func picked() -> Dictionary
@@ -824,7 +824,7 @@ godot/scripts/cards/dock_boats.gd:433 func _box() -> void
 ```
 
 ## godot/scripts/cards/dock_card.gd
-11.4 KB, 283 lines. UI1 (28 Dec 2026): the dock card, after docs/mockups/new-cards/dock-routes.png: one dark card with three pages. This file is what the pages share:
+11.1 KB, 283 lines. UI1 (28 Dec 2026): the dock card, after docs/mockups/new-cards/dock-routes.png: one dark card with three pages. This file is what the pages share:
 ```
 godot/scripts/cards/dock_card.gd:25 static func open(field, parent: Control, dock_, town: int) -> DockCard
 godot/scripts/cards/dock_card.gd:41 func close() -> void
@@ -844,7 +844,7 @@ godot/scripts/cards/dock_card.gd:266 func set_sea(points: Array) -> void
 ```
 
 ## godot/scripts/cards/dock_facts.gd
-28.6 KB, 621 lines. UI1 (28 Dec 2026): what the dock card says, read from the game (routes, boats, berths); no drawing and nothing kept. f = the PlotField.
+28.0 KB, 621 lines. UI1 (28 Dec 2026): what the dock card says, read from the game (routes, boats, berths); no drawing and nothing kept. f = the PlotField.
 ```
 godot/scripts/cards/dock_facts.gd:7 static func _say(path: String) -> String
 godot/scripts/cards/dock_facts.gd:12 static func fleet(f, tid: int) -> Array
@@ -883,7 +883,7 @@ godot/scripts/cards/dock_facts.gd:598 static func exploring(f, tid: int, isle: S
 ```
 
 ## godot/scripts/cards/dock_found.gd
-19.3 KB, 522 lines. UI6 (28 Dec 2026): the New town page of the dock card, after docs/mockups/new-cards/new-town-too-few-boats.png and new-town-ready.png: the place (chosen in the world, spring_pick.gd), what to
+18.8 KB, 522 lines. UI6 (28 Dec 2026): the New town page of the dock card, after docs/mockups/new-cards/new-town-too-few-boats.png and new-town-ready.png: the place (chosen in the world, spring_pick.gd), what to
 ```
 godot/scripts/cards/dock_found.gd:15 func _init(c: DockCard) -> void
 godot/scripts/cards/dock_found.gd:20 func fill() -> void
@@ -918,7 +918,7 @@ godot/scripts/cards/dock_found.gd:506 func _cut_sea(at: Array) -> void
 ```
 
 ## godot/scripts/cards/dock_routes.gd
-18.3 KB, 454 lines. UI1 (28 Dec 2026): the Routes page of the dock card, after docs/mockups/new-cards/dock-routes.png: one row a route, the chart with the ways, and the picked route's
+17.9 KB, 454 lines. UI1 (28 Dec 2026): the Routes page of the dock card, after docs/mockups/new-cards/dock-routes.png: one row a route, the chart with the ways, and the picked route's
 ```
 godot/scripts/cards/dock_routes.gd:12 func _init(c: DockCard) -> void
 godot/scripts/cards/dock_routes.gd:17 func picked() -> Dictionary
@@ -943,7 +943,7 @@ godot/scripts/cards/dock_routes.gd:438 func _compares(box: VBoxContainer, kind: 
 ```
 
 ## godot/scripts/cards/fix_facts.gd
-9.5 KB, 206 lines. FOOD1 (28 Dec 2026): "To fix it" on the Production screen takes its cause from the finder of the first cause (first_cause.gd), in the lines the screen had already (cards.json production.mend): same place, same
+9.3 KB, 206 lines. FOOD1 (28 Dec 2026): "To fix it" on the Production screen takes its cause from the finder of the first cause (first_cause.gd), in the lines the screen had already (cards.json production.mend): same place, same
 ```
 godot/scripts/cards/fix_facts.gd:11 static func better(ids: Array, R: Dictionary, old: Dictionary) -> Dictionary
 godot/scripts/cards/fix_facts.gd:56 static func new_ones(ids: Array, short: float) -> bool
@@ -956,7 +956,7 @@ godot/scripts/cards/fix_facts.gd:200 static func lies_plenty(w: Dictionary) -> b
 ```
 
 ## godot/scripts/cards/found_facts.gd
-8.6 KB, 168 lines. UI6 (28 Dec 2026): what the New town page of the dock card says, read from the game and the plan (field.fleet_plan, found_fleet.gd). No drawing. Asked only while the page is open.
+8.5 KB, 168 lines. UI6 (28 Dec 2026): what the New town page of the dock card says, read from the game and the plan (field.fleet_plan, found_fleet.gd). No drawing. Asked only while the page is open.
 ```
 godot/scripts/cards/found_facts.gd:11 static func _say(path: String) -> String
 godot/scripts/cards/found_facts.gd:16 static func still_good(f, tid: int) -> bool
@@ -970,7 +970,7 @@ godot/scripts/cards/found_facts.gd:167 static func many(kind: String, n: int) ->
 ```
 
 ## godot/scripts/cards/goal_rows.gd
-6.3 KB, 153 lines. GOAL1 (30 Dec 2026): the lines under the goal at the top left: a picture, a few words, and how much there is of what is missing. A click takes the tool in hand or goes there (WhyGo.go). What they say: goal_box.gd.
+6.1 KB, 153 lines. GOAL1 (30 Dec 2026): the lines under the goal at the top left: a picture, a few words, and how much there is of what is missing. A click takes the tool in hand or goes there (WhyGo.go). What they say: goal_box.gd.
 ```
 godot/scripts/cards/goal_rows.gd:17 func _init() -> void
 godot/scripts/cards/goal_rows.gd:23 func words() -> String
@@ -984,7 +984,7 @@ godot/scripts/cards/goal_rows.gd:143 static func pill(P: Dictionary) -> PanelCon
 ```
 
 ## godot/scripts/cards/home_card.gd
-38.8 KB, 854 lines. UI3 (28 Dec 2026): the house card, after docs/mockups/new-cards/house-ready.png and house-not-ready.png: the kind of house and its level, a picture of the
+38.0 KB, 854 lines. UI3 (28 Dec 2026): the house card, after docs/mockups/new-cards/house-ready.png and house-not-ready.png: the kind of house and its level, a picture of the
 ```
 godot/scripts/cards/home_card.gd:25 static func C() -> Dictionary
 godot/scripts/cards/home_card.gd:29 static func say(path: String) -> String
@@ -1033,7 +1033,7 @@ godot/scripts/cards/home_card.gd:821 func _pick_box(v: VBoxContainer) -> void
 ```
 
 ## godot/scripts/cards/home_facts.gd
-12.5 KB, 266 lines. UI3 (28 Dec 2026): what the new house card says beyond HouseFacts (scripts/house_facts.gd): the families' names, what each of them is doing now, the
+12.3 KB, 266 lines. UI3 (28 Dec 2026): what the new house card says beyond HouseFacts (scripts/house_facts.gd): the families' names, what each of them is doing now, the
 ```
 godot/scripts/cards/home_facts.gd:10 static func C() -> Dictionary
 godot/scripts/cards/home_facts.gd:15 static func say(path: String) -> String
@@ -1056,7 +1056,7 @@ godot/scripts/cards/home_facts.gd:241 static func price(f, h: Dictionary, F: Dic
 ```
 
 ## godot/scripts/cards/light_sign.gd
-3.2 KB, 81 lines. LH1 (30 Dec 2026): a small sign over a lighthouse that nobody keeps: a dark lamp, a family that is missing, and few words. It stands over one lighthouse at a time, the nearest to the middle of the picture,
+3.1 KB, 81 lines. LH1 (30 Dec 2026): a small sign over a lighthouse that nobody keeps: a dark lamp, a family that is missing, and few words. It stands over one lighthouse at a time, the nearest to the middle of the picture,
 ```
 godot/scripts/cards/light_sign.gd:10 func _init() -> void
 godot/scripts/cards/light_sign.gd:21 func look() -> void
@@ -1067,7 +1067,7 @@ godot/scripts/cards/light_sign.gd:79 func _draw() -> void
 ```
 
 ## godot/scripts/cards/prod_chart.gd
-7.1 KB, 154 lines. UI2 (28 Dec 2026): the graph of the production screen: made (a line with dots) against wanted (a dashed line), the band where families go without,
+7.0 KB, 154 lines. UI2 (28 Dec 2026): the graph of the production screen: made (a line with dots) against wanted (a dashed line), the band where families go without,
 ```
 godot/scripts/cards/prod_chart.gd:17 func _init() -> void
 godot/scripts/cards/prod_chart.gd:22 func show_lines(l: Array, first_day: int, b := {}, m := [], nothing := "") -> void
@@ -1080,7 +1080,7 @@ godot/scripts/cards/prod_chart.gd:142 func _draw_day(i: int, x: float, r: Rect2)
 ```
 
 ## godot/scripts/cards/prod_facts.gd
-17.4 KB, 393 lines. UI2 (28 Dec 2026): the numbers of the production screen, read from the towns' records (records.gd) when it asks. Nothing is drawn here and nothing is kept.
+17.0 KB, 393 lines. UI2 (28 Dec 2026): the numbers of the production screen, read from the towns' records (records.gd) when it asks. Nothing is drawn here and nothing is kept.
 ```
 godot/scripts/cards/prod_facts.gd:11 static func num(e: Dictionary, key: String, field: String) -> float
 godot/scripts/cards/prod_facts.gd:21 static func serves(key: String) -> float
@@ -1112,7 +1112,7 @@ godot/scripts/cards/prod_facts.gd:381 static func people(ids: Array, key: String
 ```
 
 ## godot/scripts/cards/sea_chart.gd
-13.2 KB, 327 lines. UI1 (28 Dec 2026): the sea chart of the dock card: the islands (ui/cards/chart.png), the towns, the ways between them and boats, each at its
+12.8 KB, 327 lines. UI1 (28 Dec 2026): the sea chart of the dock card: the islands (ui/cards/chart.png), the towns, the ways between them and boats, each at its
 ```
 godot/scripts/cards/sea_chart.gd:33 static func rect_of_sea() -> Rect2
 godot/scripts/cards/sea_chart.gd:39 func _init() -> void
@@ -1134,7 +1134,7 @@ godot/scripts/cards/sea_chart.gd:312 func _gui_input(e: InputEvent) -> void
 ```
 
 ## godot/scripts/cards/side_card.gd
-11.7 KB, 312 lines. UI3 (28 Dec 2026): a narrow dark card at the left of the screen with a box beside it: what the house card (home_card.gd) is made on, and meant for the
+11.4 KB, 312 lines. UI3 (28 Dec 2026): a narrow dark card at the left of the screen with a box beside it: what the house card (home_card.gd) is made on, and meant for the
 ```
 godot/scripts/cards/side_card.gd:27 static func S() -> Dictionary
 godot/scripts/cards/side_card.gd:32 func begin(field) -> void
@@ -1158,7 +1158,7 @@ godot/scripts/cards/side_card.gd:276 func _draw_arcs() -> void
 ```
 
 ## godot/scripts/cards/spring_pick.gd
-9.9 KB, 272 lines. UI6 (28 Dec 2026): a place for a new town is chosen in the world, after docs/mockups/new-cards/new-town-spring.png: the dock card steps aside, a small bar lists the islands with their free
+9.6 KB, 272 lines. UI6 (28 Dec 2026): a place for a new town is chosen in the world, after docs/mockups/new-cards/new-town-spring.png: the dock card steps aside, a small bar lists the islands with their free
 ```
 godot/scripts/cards/spring_pick.gd:18 static func begin(field, town: int, dock_) -> void
 godot/scripts/cards/spring_pick.gd:45 func back() -> void
@@ -1180,7 +1180,7 @@ godot/scripts/cards/spring_pick.gd:247 func _draw() -> void
 ```
 
 ## godot/scripts/cards/store_arcs.gd
-4.4 KB, 120 lines. UI4 (28 Dec 2026): what the store house's card draws in the town while it is open: the arcs of the good that is picked (blue comes in, gold goes out, red = no way there) with how far it is, a ring round the store,
+4.3 KB, 120 lines. UI4 (28 Dec 2026): what the store house's card draws in the town while it is open: the arcs of the good that is picked (blue comes in, gold goes out, red = no way there) with how far it is, a ring round the store,
 ```
 godot/scripts/cards/store_arcs.gd:17 func _init(field, at_: Vector2) -> void
 godot/scripts/cards/store_arcs.gd:37 func metres(p: Dictionary) -> int
@@ -1192,7 +1192,7 @@ godot/scripts/cards/store_arcs.gd:115 func _ring(p: Vector2, c: Color, k: float)
 ```
 
 ## godot/scripts/cards/store_card.gd
-26.7 KB, 679 lines. UI4 (28 Dec 2026): the store house's card, after docs/mockups/new-cards/store-house.png and store-house-warnings.png; the dockhouse, a store too, has the same. What it says: StoreFacts; what a click does: StoreRules
+26.1 KB, 679 lines. UI4 (28 Dec 2026): the store house's card, after docs/mockups/new-cards/store-house.png and store-house-warnings.png; the dockhouse, a store too, has the same. What it says: StoreFacts; what a click does: StoreRules
 ```
 godot/scripts/cards/store_card.gd:24 static func open(field, parent: Control, sv: Dictionary) -> StoreCard
 godot/scripts/cards/store_card.gd:37 func _exit_tree() -> void
@@ -1241,7 +1241,7 @@ godot/scripts/cards/store_card.gd:668 func _draw() -> void
 ```
 
 ## godot/scripts/cards/trade_card.gd
-9.5 KB, 221 lines. TRADE1 (29 Dec 2026): the trading post's card, in the store house card's style (store_card.gd): pictures and numbers, hardly a word. At the top the ship: when it calls, how full its hold will be with what is asked for,
+9.3 KB, 221 lines. TRADE1 (29 Dec 2026): the trading post's card, in the store house card's style (store_card.gd): pictures and numbers, hardly a word. At the top the ship: when it calls, how full its hold will be with what is asked for,
 ```
 godot/scripts/cards/trade_card.gd:17 static func open(field, parent: Control, sv: Dictionary) -> TradeCard
 godot/scripts/cards/trade_card.gd:31 static func facts(field, tid: int) -> Dictionary
@@ -1260,7 +1260,7 @@ godot/scripts/cards/trade_card.gd:210 func _show() -> void
 ```
 
 ## godot/scripts/cards/why_go.gd
-15.4 KB, 375 lines. WHY2 (30 Dec 2026): the first cause (first_cause.gd) on the screen: one plain line, and what a click on it does. Words and clicks: data/why.json. Nothing is worked out here that the finder does not know, and nothing
+15.1 KB, 375 lines. WHY2 (30 Dec 2026): the first cause (first_cause.gd) on the screen: one plain line, and what a click on it does. Words and clicks: data/why.json. Nothing is worked out here that the finder does not know, and nothing
 ```
 godot/scripts/cards/why_go.gd:12 static func ready() -> void
 godot/scripts/cards/why_go.gd:17 static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary
@@ -1288,7 +1288,7 @@ godot/scripts/cards/why_go.gd:356 static func _open(f, at) -> void
 ```
 
 ## godot/scripts/cards/why_sign.gd
-4.8 KB, 104 lines. WHY2 (30 Dec 2026): three first-time players out of three waited for families that could not come: a home needs stone and wood, and nothing said so where they looked, at the free plots. So one small sign stands over
+4.7 KB, 104 lines. WHY2 (30 Dec 2026): three first-time players out of three waited for families that could not come: a home needs stone and wood, and nothing said so where they looked, at the free plots. So one small sign stands over
 ```
 godot/scripts/cards/why_sign.gd:13 func _init() -> void
 godot/scripts/cards/why_sign.gd:22 func tell(homes: Dictionary) -> void
@@ -1301,7 +1301,7 @@ godot/scripts/cards/why_sign.gd:101 func _draw() -> void
 ```
 
 ## godot/scripts/cargo.gd
-4.1 KB, 99 lines. K4: what a boat shows on its deck. Rules only, no drawing: given a boat's model and its load
+4.0 KB, 99 lines. K4: what a boat shows on its deck. Rules only, no drawing: given a boat's model and its load
 ```
 godot/scripts/cargo.gd:10 static func ready() -> void
 godot/scripts/cargo.gd:17 static func boat(model: String) -> Dictionary
@@ -1311,7 +1311,7 @@ godot/scripts/cargo.gd:86 static func signature(model: String, cargo: Dictionary
 ```
 
 ## godot/scripts/carry_choices.gd
-8.1 KB, 149 lines. O12 (28 Dec 2026): the player's choices as the map and the cards use them: which ways there are, who could go on each, where a house's goods could go, and what one click does. It knows the running town (f, the
+8.0 KB, 149 lines. O12 (28 Dec 2026): the player's choices as the map and the cards use them: which ways there are, who could go on each, where a house's goods could go, and what one click does. It knows the running town (f, the
 ```
 godot/scripts/carry_choices.gd:9 static func ways(f, tid: int) -> Dictionary
 godot/scripts/carry_choices.gd:43 static func click(f, tid: int, good: String, key: String, kind: String, every := false) -> Dictionary
@@ -1325,7 +1325,7 @@ godot/scripts/carry_choices.gd:139 static func choose(f, h: Dictionary, name_at:
 ```
 
 ## godot/scripts/carry_now.gd
-19.9 KB, 425 lines. O11 step 8 (28 Dec 2026): what the screens say about carrying: the ONE place that is asked. Everything comes from the live count (LiveFish.towns[town] = T): crates that lie somewhere, loads that are
+19.5 KB, 425 lines. O11 step 8 (28 Dec 2026): what the screens say about carrying: the ONE place that is asked. Everything comes from the live count (LiveFish.towns[town] = T): crates that lie somewhere, loads that are
 ```
 godot/scripts/carry_now.gd:14 static func goods() -> Array
 godot/scripts/carry_now.gd:24 static func is_live(good: String) -> bool
@@ -1363,7 +1363,7 @@ godot/scripts/carry_now.gd:414 static func card(tid: int, at: Vector2, i := -1, 
 ```
 
 ## godot/scripts/carry_rows.gd
-6.8 KB, 171 lines. O11 step 8: the live lines of a card: what lies at a building, what is on its way there, what waits and why; and a town's carriers. Pictures and numbers, few words (data/real_carry.json waits). It looks
+6.6 KB, 171 lines. O11 step 8: the live lines of a card: what lies at a building, what is on its way there, what waits and why; and a town's carriers. Pictures and numbers, few words (data/real_carry.json waits). It looks
 ```
 godot/scripts/carry_rows.gd:15 static func building(parent: Control, field, tid: int, at: Vector2, i := -1, hid := "", on_dark := false, sells := "") -> CarryRows
 godot/scripts/carry_rows.gd:20 static func carriers(parent: Control, field, tid: int) -> CarryRows
@@ -1380,7 +1380,7 @@ godot/scripts/carry_rows.gd:162 func _words(row: Control, text: String, tone := 
 ```
 
 ## godot/scripts/carrying.gd
-3.3 KB, 96 lines. C1: what carrying on land is made of: how many mules a stable has and carts a shed, how steep a cart can go, what a good weighs, which mules are given to one building. Numbers: data/carrying.json.
+3.2 KB, 96 lines. C1: what carrying on land is made of: how many mules a stable has and carts a shed, how steep a cart can go, what a good weighs, which mules are given to one building. Numbers: data/carrying.json.
 ```
 godot/scripts/carrying.gd:9 static func ready() -> void
 godot/scripts/carrying.gd:14 static func weight(good: String) -> float
@@ -1408,7 +1408,7 @@ godot/scripts/cart_hills.gd:39 static func read(i: int, M: Dictionary) -> bool
 ```
 
 ## godot/scripts/cart_loads.gd
-9.9 KB, 233 lines. v1.339: the load in each mule cart, as the props the boats and stalls use: what it is, and roughly how much (empty,
+9.7 KB, 233 lines. v1.339: the load in each mule cart, as the props the boats and stalls use: what it is, and roughly how much (empty,
 ```
 godot/scripts/cart_loads.gd:15 static func ready_() -> void
 godot/scripts/cart_loads.gd:21 static func level(n: int, room: int, good := "") -> int
@@ -1423,7 +1423,7 @@ godot/scripts/cart_loads.gd:162 static func open_sack(fill: Color) -> ArrayMesh
 ```
 
 ## godot/scripts/cart_roads.gd
-22.9 KB, 621 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
+22.3 KB, 621 lines. Carts plan D1 (v1.194): where a cart road may run. Rules only: nothing here draws.
 ```
 godot/scripts/cart_roads.gd:25 static func ready() -> void
 godot/scripts/cart_roads.gd:31 static func reset() -> void
@@ -1457,7 +1457,7 @@ godot/scripts/cart_roads.gd:607 static func thin(pts: Array, longest := 40.0) ->
 ```
 
 ## godot/scripts/cart_shade.gd
-10.6 KB, 247 lines. D1 (v1.194): the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road may run any way, amber where only across
+10.3 KB, 247 lines. D1 (v1.194): the ground shaded by the hillside rule while the Cart road tool is picked: green where a cart road may run any way, amber where only across
 ```
 godot/scripts/cart_shade.gd:25 func _init() -> void
 godot/scripts/cart_shade.gd:29 static func reset() -> void
@@ -1472,7 +1472,7 @@ godot/scripts/cart_shade.gd:206 static func rows(i: int, n: int, cls: PackedByte
 ```
 
 ## godot/scripts/chain.gd
-16.5 KB, 342 lines. One resource chain in numbers, for the chain screen (chain_ui.gd draws it, after Adam's locked template).
+16.2 KB, 342 lines. One resource chain in numbers, for the chain screen (chain_ui.gd draws it, after Adam's locked template).
 ```
 godot/scripts/chain.gd:21 static func title(key: String) -> String
 godot/scripts/chain.gd:27 static func num(v: float) -> String
@@ -1496,7 +1496,7 @@ godot/scripts/chain.gd:260 static func build(field, ids: Array, good: String, da
 ```
 
 ## godot/scripts/chain_ui.gd
-17.2 KB, 358 lines. The resource chain screen, after Adam's locked template (14 Dec 2026; v1.170, put back in v1.172 with store
+16.9 KB, 358 lines. The resource chain screen, after Adam's locked template (14 Dec 2026; v1.170, put back in v1.172 with store
 ```
 godot/scripts/chain_ui.gd:22 func _ready() -> void
 godot/scripts/chain_ui.gd:26 func build() -> void
@@ -1514,7 +1514,7 @@ godot/scripts/chain_ui.gd:196 func _paint() -> void
 ```
 
 ## godot/scripts/chart.gd
-6.3 KB, 154 lines. X3: the unexplored sea chart. Rules only; numbers and the account in data/chart.json. Which
+6.1 KB, 154 lines. X3: the unexplored sea chart. Rules only; numbers and the account in data/chart.json. Which
 ```
 godot/scripts/chart.gd:18 static func ready() -> void
 godot/scripts/chart.gd:34 static func reset(home: String) -> void
@@ -1532,7 +1532,7 @@ godot/scripts/chart.gd:138 static func at(t: Dictionary, more := 0.0, course := 
 ```
 
 ## godot/scripts/choices.gd
-9.3 KB, 223 lines. O12 (28 Dec 2026): what the player has decided about carrying in a town: where goods go, where they come from, and who may carry them. ONE table, kept in the town's book (and saved with it), and only this
+9.1 KB, 223 lines. O12 (28 Dec 2026): what the player has decided about carrying in a town: where goods go, where they come from, and who may carry them. ONE table, kept in the town's book (and saved with it), and only this
 ```
 godot/scripts/choices.gd:18 static func of(book: Dictionary) -> Dictionary
 godot/scripts/choices.gd:23 static func any(book: Dictionary) -> bool
@@ -1563,7 +1563,7 @@ godot/scripts/choices.gd:210 static func _clean(book: Dictionary) -> void
 ```
 
 ## godot/scripts/cisterns.gd
-3.1 KB, 98 lines. Plan W2 (v1.208): cisterns. Rules and words only: no drawing, no mouse. A cistern feeds the
+3.0 KB, 98 lines. Plan W2 (v1.208): cisterns. Rules and words only: no drawing, no mouse. A cistern feeds the
 ```
 godot/scripts/cisterns.gd:12 static func ready() -> void
 godot/scripts/cisterns.gd:17 static func on() -> bool
@@ -1577,7 +1577,7 @@ godot/scripts/cisterns.gd:92 static func card(n: int) -> String
 ```
 
 ## godot/scripts/cliff_bush.gd
-5.8 KB, 115 lines. D1 (plots, checks and cliffs run): the bushes of the sea cliffs (lentisk, caper, spurge): thick green cushions that grow out of the rock
+5.7 KB, 115 lines. D1 (plots, checks and cliffs run): the bushes of the sea cliffs (lentisk, caper, spurge): thick green cushions that grow out of the rock
 ```
 godot/scripts/cliff_bush.gd:9 static func shapes(C: Dictionary) -> Array
 godot/scripts/cliff_bush.gd:16 static func _bush(C: Dictionary, which: int) -> ArrayMesh
@@ -1586,14 +1586,14 @@ godot/scripts/cliff_bush.gd:77 static func _leaves(A: Dictionary, lumps: Array, 
 ```
 
 ## godot/scripts/cliff_stone.gd
-3.2 KB, 66 lines. D1 (plots, checks and cliffs run): broken pieces of the cliffs' own rock: blocks with flat faces and sharp corners, as they come off
+3.1 KB, 66 lines. D1 (plots, checks and cliffs run): broken pieces of the cliffs' own rock: blocks with flat faces and sharp corners, as they come off
 ```
 godot/scripts/cliff_stone.gd:7 static func shapes(C: Dictionary) -> Array
 godot/scripts/cliff_stone.gd:14 static func _block(C: Dictionary, which: int) -> ArrayMesh
 ```
 
 ## godot/scripts/cliffs.gd
-20.8 KB, 458 lines. C2 (stone and quay run): one island's skin of rock, with fallen stones at its foot and shrubs on its ledges. Drawing only.
+20.3 KB, 458 lines. C2 (stone and quay run): one island's skin of rock, with fallen stones at its foot and shrubs on its ledges. Drawing only.
 ```
 godot/scripts/cliffs.gd:18 static func on() -> bool
 godot/scripts/cliffs.gd:22 static func R() -> Dictionary
@@ -1622,7 +1622,7 @@ godot/scripts/cliffs.gd:450 func _wet(all: Array) -> PackedByteArray
 ```
 
 ## godot/scripts/cloud_shadows.gd
-4.3 KB, 99 lines. V5 (26 Dec 2026): large soft shadows of clouds that drift over land, houses, trees and sea with the one wind (wind.gd). One sheet over the finished
+4.2 KB, 99 lines. V5 (26 Dec 2026): large soft shadows of clouds that drift over land, houses, trees and sea with the one wind (wind.gd). One sheet over the finished
 ```
 godot/scripts/cloud_shadows.gd:12 static func cfg() -> Dictionary
 godot/scripts/cloud_shadows.gd:18 static func light(sun_up: float) -> float
@@ -1638,7 +1638,7 @@ godot/scripts/cloud_shadows.gd:88 func _process(_delta: float) -> void
 ```
 
 ## godot/scripts/coin.gd
-12.5 KB, 274 lines. Coin and goals for the first playable (v1.60). Rules only: this file draws nothing and
+12.2 KB, 274 lines. Coin and goals for the first playable (v1.60). Rules only: this file draws nothing and
 ```
 godot/scripts/coin.gd:36 static func ready() -> void
 godot/scripts/coin.gd:43 static func reset() -> void
@@ -1663,7 +1663,7 @@ godot/scripts/coin.gd:255 static func panel(fams: Array, speed_factor := 1.0) ->
 ```
 
 ## godot/scripts/comes_in.gd
-16.0 KB, 363 lines. N35 (28 Dec 2026): a boat comes in to its place like a boat: it loses its way over the last metres, begins a wide bend early, its stern slides outwards in it, it goes
+15.7 KB, 363 lines. N35 (28 Dec 2026): a boat comes in to its place like a boat: it loses its way over the last metres, begins a wide bend early, its stern slides outwards in it, it goes
 ```
 godot/scripts/comes_in.gd:16 static func ready() -> void
 godot/scripts/comes_in.gd:22 static func reset() -> void
@@ -1686,7 +1686,7 @@ godot/scripts/comes_in.gd:323 static func into(f: PlotField, course: PackedVecto
 ```
 
 ## godot/scripts/coming.gd
-5.1 KB, 140 lines. COMING1 (30 Dec 2026): what is about to happen in the town that is shown, and in how many sunrises. Rules only, no drawing (coming_row.gd), and nothing is
+5.0 KB, 140 lines. COMING1 (30 Dec 2026): what is about to happen in the town that is shown, and in how many sunrises. Rules only, no drawing (coming_row.gd), and nothing is
 ```
 godot/scripts/coming.gd:11 static func ready() -> void
 godot/scripts/coming.gd:19 static func list(f, tid: int) -> Array
@@ -1704,7 +1704,7 @@ godot/scripts/coming.gd:135 static func words(e: Dictionary) -> String
 ```
 
 ## godot/scripts/coming_row.gd
-5.7 KB, 156 lines. COMING1 (30 Dec 2026): the small row of pictures left of the clock: what is coming, each with the sunrises still to go over a rising sun; today's has a frame
+5.5 KB, 156 lines. COMING1 (30 Dec 2026): the small row of pictures left of the clock: what is coming, each with the sunrises still to go over a rising sun; today's has a frame
 ```
 godot/scripts/coming_row.gd:13 static func add(row: Control, ui_: GameUI) -> ComingRow
 godot/scripts/coming_row.gd:38 func tell() -> void
@@ -1720,7 +1720,7 @@ godot/scripts/coming_row.gd:144 func _moon(c: Vector2, rad: float) -> void
 ```
 
 ## godot/scripts/cottages.gd
-14.9 KB, 371 lines. Country cottages round a cistern (v1.217, Adam): stand-alone houses that are not fitted to a lane's plots.
+14.6 KB, 371 lines. Country cottages round a cistern (v1.217, Adam): stand-alone houses that are not fitted to a lane's plots.
 ```
 godot/scripts/cottages.gd:17 static func ready() -> void
 godot/scripts/cottages.gd:22 static func on() -> bool
@@ -1751,7 +1751,7 @@ godot/scripts/cottages.gd:353 static func plot(c: Dictionary, tints: int, trims:
 ```
 
 ## godot/scripts/cut_face.gd
-12.0 KB, 281 lines. KA3 (27 Dec 2026): the hill is not drawn where lanes, pavings, steps and the banks beside them lie lower than it (PlotField.cut). Where a floor stops short of the edge of such a cut one
+11.7 KB, 281 lines. KA3 (27 Dec 2026): the hill is not drawn where lanes, pavings, steps and the banks beside them lie lower than it (PlotField.cut). Where a floor stops short of the edge of such a cut one
 ```
 godot/scripts/cut_face.gd:25 func _init() -> void
 godot/scripts/cut_face.gd:29 func begin() -> void
@@ -1769,7 +1769,7 @@ godot/scripts/cut_face.gd:274 static func _quad(T: Array, a: Vector3, b: Vector3
 ```
 
 ## godot/scripts/decor.gd
-4.2 KB, 140 lines. DECO1 (30 Dec 2026, Adam: "Decorations button ... lots of decorations around town"): the decorations the player put round the town, as a list, and what is saved of them. Rules only.
+4.1 KB, 140 lines. DECO1 (30 Dec 2026, Adam: "Decorations button ... lots of decorations around town"): the decorations the player put round the town, as a list, and what is saved of them. Rules only.
 ```
 godot/scripts/decor.gd:16 static func ready() -> void
 godot/scripts/decor.gd:21 static func words(k: String) -> String
@@ -1790,7 +1790,7 @@ godot/scripts/decor.gd:135 static func _into(o: Dictionary) -> Dictionary
 ```
 
 ## godot/scripts/decor_bar.gd
-2.5 KB, 67 lines. DECO1 (30 Dec 2026): the pictures of the Decorations tab in the Build menu. The tool: scripts/decor_tool.gd. Numbers and words: data/decorations.json.
+2.4 KB, 67 lines. DECO1 (30 Dec 2026): the pictures of the Decorations tab in the Build menu. The tool: scripts/decor_tool.gd. Numbers and words: data/decorations.json.
 ```
 godot/scripts/decor_bar.gd:8 static func tab(ui: GameUI) -> void
 godot/scripts/decor_bar.gd:20 static func picture(b: Button, which: String, wide: int) -> void
@@ -1799,7 +1799,7 @@ godot/scripts/decor_bar.gd:64 static func _space(ui: GameUI) -> void
 ```
 
 ## godot/scripts/decor_tool.gd
-35.0 KB, 973 lines. DECO1 (30 Dec 2026): the Decorations tab of the Build menu: where a decoration may go, putting it there, turning it, taking it away, Ctrl+Z, and what becomes of it when the house, the lane
+34.1 KB, 973 lines. DECO1 (30 Dec 2026): the Decorations tab of the Build menu: where a decoration may go, putting it there, turning it, taking it away, Ctrl+Z, and what becomes of it when the house, the lane
 ```
 godot/scripts/decor_tool.gd:25 func _init(field: PlotField) -> void
 godot/scripts/decor_tool.gd:32 func on() -> bool
@@ -1854,7 +1854,7 @@ godot/scripts/decor_tool.gd:956 func forget() -> void
 ```
 
 ## godot/scripts/decor_view.gd
-27.6 KB, 729 lines. DECO1 (30 Dec 2026): the decorations as they are seen (scripts/decor.gd says which there are, scripts/decor_tool.gd where they may go). Drawing only.
+26.9 KB, 729 lines. DECO1 (30 Dec 2026): the decorations as they are seen (scripts/decor.gd says which there are, scripts/decor_tool.gd where they may go). Drawing only.
 ```
 godot/scripts/decor_view.gd:22 func _init(field: PlotField) -> void
 godot/scripts/decor_view.gd:31 static func mat(which: String) -> Material
@@ -1893,7 +1893,7 @@ godot/scripts/decor_view.gd:715 func forget() -> void
 ```
 
 ## godot/scripts/deliver_view.gd
-28.2 KB, 740 lines. O12 (28 Dec 2026, Adam): "Deliver to" on the map. A click on the button of a house's card opens it: the map loses most of its colour, only the places this house's goods can go to keep theirs, each with
+27.5 KB, 740 lines. O12 (28 Dec 2026, Adam): "Deliver to" on the map. A click on the button of a house's card opens it: the map loses most of its colour, only the places this house's goods can go to keep theirs, each with
 ```
 godot/scripts/deliver_view.gd:42 static func ready() -> void
 godot/scripts/deliver_view.gd:47 static func W(key: String) -> String
@@ -1937,7 +1937,7 @@ godot/scripts/deliver_view.gd:726 static func faint(key: String, t: Texture2D) -
 ```
 
 ## godot/scripts/depth_shade.gd
-6.1 KB, 156 lines. H2: the water round a town shaded by how deep it is, while the Pier tool is in hand (harbour.json berths.shade): where only a gozzo can lie, where a tartana can, where any boat can.
+5.9 KB, 156 lines. H2: the water round a town shaded by how deep it is, while the Pier tool is in hand (harbour.json berths.shade): where only a gozzo can lie, where a tartana can, where any boat can.
 ```
 godot/scripts/depth_shade.gd:13 static func Z() -> Dictionary
 godot/scripts/depth_shade.gd:17 static func _nn() -> int
@@ -1955,7 +1955,7 @@ godot/scripts/depth_shade.gd:155 func forget() -> void
 ```
 
 ## godot/scripts/door_lamps.gd
-2.1 KB, 51 lines. U3 (25 Dec 2026): the lamp beside a house's door lights the ground at night. Drawing only. Numbers: data/door_lamps.json.
+2.0 KB, 51 lines. U3 (25 Dec 2026): the lamp beside a house's door lights the ground at night. Drawing only. Numbers: data/door_lamps.json.
 ```
 godot/scripts/door_lamps.gd:13 static func ready() -> void
 godot/scripts/door_lamps.gd:20 static func hang(wall: Node3D, at: Vector3) -> void
@@ -1964,7 +1964,7 @@ godot/scripts/door_lamps.gd:45 static func light(tree: SceneTree, how: float, af
 ```
 
 ## godot/scripts/door_steps.gd
-24.4 KB, 524 lines. X1 and X2 (25 Dec 2026): how somebody gets from the lane up to a house door. The sums only; scripts/door_steps_view.gd draws
+23.9 KB, 524 lines. X1 and X2 (25 Dec 2026): how somebody gets from the lane up to a house door. The sums only; scripts/door_steps_view.gd draws
 ```
 godot/scripts/door_steps.gd:20 static func ready() -> void
 godot/scripts/door_steps.gd:26 static func on() -> bool
@@ -1998,7 +1998,7 @@ godot/scripts/door_steps.gd:480 static func past(path: PackedVector2Array, cum: 
 ```
 
 ## godot/scripts/door_steps_view.gd
-35.3 KB, 779 lines. X1 and X2 (25 Dec 2026): draws the ways up to house doors that scripts/door_steps.gd works out: thresholds, the plain flights of kit pieces,
+34.5 KB, 779 lines. X1 and X2 (25 Dec 2026): draws the ways up to house doors that scripts/door_steps.gd works out: thresholds, the plain flights of kit pieces,
 ```
 godot/scripts/door_steps_view.gd:25 func doors() -> Array
 godot/scripts/door_steps_view.gd:58 static func half_of(bay: Dictionary) -> float
@@ -2039,7 +2039,7 @@ godot/scripts/door_steps_view.gd:767 static func iron() -> ShaderMaterial
 ```
 
 ## godot/scripts/drawn_ground.gd
-20.2 KB, 494 lines. D4 (plots, checks and cliffs run): the height of the ground as it is DRAWN. PlotField.height is the ground the rules know. What he sees
+19.7 KB, 494 lines. D4 (plots, checks and cliffs run): the height of the ground as it is DRAWN. PlotField.height is the ground the rules know. What he sees
 ```
 godot/scripts/drawn_ground.gd:50 static func know(k: int, top: PackedFloat32Array, rock: PackedByteArray, bare := PackedFloat32Array()) -> void
 godot/scripts/drawn_ground.gd:70 static func raised(k: int, top: PackedFloat32Array) -> void
@@ -2078,7 +2078,7 @@ godot/scripts/dressing.gd:14 static func clay_slots(clay: Color) -> Dictionary
 ```
 
 ## godot/scripts/facade.gd
-19.4 KB, 452 lines. Façade composer for the building kit. Given a wall run it chooses the bays and returns the
+18.9 KB, 452 lines. Façade composer for the building kit. Given a wall run it chooses the bays and returns the
 ```
 godot/scripts/facade.gd:25 static func fit(length: float, rng: RandomNumberGenerator = null) -> Dictionary
 godot/scripts/facade.gd:71 static func _pick(weights: Dictionary, rng: RandomNumberGenerator) -> String
@@ -2090,7 +2090,7 @@ godot/scripts/facade.gd:424 static func expand_bay(id: String, u: float, v: floa
 ```
 
 ## godot/scripts/fault_report.gd
-23.0 KB, 586 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
+22.5 KB, 586 lines. FR1 (Adam, 28 Dec 2026): a fault report with one key (F1). The picture is taken first, then a copy of the town in memory, then a small box asks for a
 ```
 godot/scripts/fault_report.gd:40 static func ready() -> void
 godot/scripts/fault_report.gd:47 static func start(m: Node3D, f: PlotField) -> FaultReport
@@ -2131,7 +2131,7 @@ godot/scripts/fault_report.gd:559 static func open_from_start(m: Node3D, f: Plot
 ```
 
 ## godot/scripts/feast.gd
-48.4 KB, 1093 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): the one evening a year on which a town with a church or a chapel sets lights on the water. Rules of it only: which evening, who comes, where they
+47.4 KB, 1093 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): the one evening a year on which a town with a church or a chapel sets lights on the water. Rules of it only: which evening, who comes, where they
 ```
 godot/scripts/feast.gd:21 static func ready() -> void
 godot/scripts/feast.gd:31 static func forget() -> void
@@ -2198,7 +2198,7 @@ godot/scripts/feast.gd:1088 static func for_book(tid: int, week: int) -> Diction
 ```
 
 ## godot/scripts/feast_folk.gd
-3.9 KB, 93 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): the people of the evening of lights on the water while they stand at the water: they look about, bend down to set a light, sit on the quay's edge. Feast says what each of
+3.8 KB, 93 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): the people of the evening of lights on the water while they stand at the water: they look about, bend down to set a light, sit on the quay's edge. Feast says what each of
 ```
 godot/scripts/feast_folk.gd:15 static func soon() -> void
 godot/scripts/feast_folk.gd:20 func made(M: MoversView, many: int) -> bool
@@ -2210,7 +2210,7 @@ godot/scripts/feast_folk.gd:92 func hand(kind: String, from: int, to: int, on: f
 ```
 
 ## godot/scripts/feast_life.gd
-14.6 KB, 324 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): what the people of the evening of lights on the water do while they stand there. Rules only, like Feast: seeded chance and the game's clock, nothing kept, nothing saved.
+14.2 KB, 324 lines. FEAST2 (30 Dec 2026; claude/the-feast.md): what the people of the evening of lights on the water do while they stand there. Rules only, like Feast: seeded chance and the game's clock, nothing kept, nothing saved.
 ```
 godot/scripts/feast_life.gd:21 static func num(k: String) -> float
 godot/scripts/feast_life.gd:26 static func ahead(f, P: Dictionary, F: Dictionary) -> float
@@ -2234,7 +2234,7 @@ godot/scripts/feast_life.gd:318 static func _chain(r: Dictionary, base: String, 
 ```
 
 ## godot/scripts/feast_pass.gd
-14.6 KB, 329 lines. FEAST2, third round (30 Dec 2026; claude/the-feast.md): on the evening of lights on the water, whoever still works goes round the people who stand there or come along, as people do. Only how they are drawn: the
+14.3 KB, 329 lines. FEAST2, third round (30 Dec 2026; claude/the-feast.md): on the evening of lights on the water, whoever still works goes round the people who stand there or come along, as people do. Only how they are drawn: the
 ```
 godot/scripts/feast_pass.gd:19 func _init(field) -> void
 godot/scripts/feast_pass.gd:23 static func num(k: String) -> float
@@ -2254,7 +2254,7 @@ godot/scripts/feast_pass.gd:309 func _may(W: Dictionary, gone: float, x: float, 
 ```
 
 ## godot/scripts/feast_view.gd
-32.7 KB, 855 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): draws the evening on which lights are set on the water (Feast has the rules). On every other day of the year this node does one comparison a picture
+31.9 KB, 855 lines. FEAST1 (29 Dec 2026, Claude's own project; claude/the-feast.md): draws the evening on which lights are set on the water (Feast has the rules). On every other day of the year this node does one comparison a picture
 ```
 godot/scripts/feast_view.gd:48 func _init(f: PlotField) -> void
 godot/scripts/feast_view.gd:54 func forget() -> void
@@ -2294,7 +2294,7 @@ godot/scripts/feast_view.gd:809 func _real_lights(t: float, glow: float) -> void
 ```
 
 ## godot/scripts/fertility.gd
-9.0 KB, 220 lines. O13 (28 Dec 2026): what grows where. Rules only: nothing here draws (scripts/fertility_view.gd does). For each crop every spot of an island gives a full
+8.8 KB, 220 lines. O13 (28 Dec 2026): what grows where. Rules only: nothing here draws (scripts/fertility_view.gd does). For each crop every spot of an island gives a full
 ```
 godot/scripts/fertility.gd:18 static func ready() -> void
 godot/scripts/fertility.gd:24 static func kinds() -> Array
@@ -2315,7 +2315,7 @@ godot/scripts/fertility.gd:194 static func make_picture() -> Dictionary
 ```
 
 ## godot/scripts/fertility_view.gd
-14.3 KB, 379 lines. O13 (28 Dec 2026): shows what grows where (scripts/fertility.gd has the rule; numbers and words: data/fertility.json). Drawing and buttons only.
+13.9 KB, 379 lines. O13 (28 Dec 2026): shows what grows where (scripts/fertility.gd has the rule; numbers and words: data/fertility.json). Drawing and buttons only.
 ```
 godot/scripts/fertility_view.gd:31 func setup(field_: PlotField) -> void
 godot/scripts/fertility_view.gd:42 func _ready() -> void
@@ -2343,7 +2343,7 @@ godot/scripts/fertility_view.gd:343 func _isle_signs() -> void
 ```
 
 ## godot/scripts/field/field_base.gd
-49.1 KB, 796 lines. The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
+48.3 KB, 796 lines. The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
 ```
 godot/scripts/field/field_base.gd:453 static func maps_rect() -> Rect2
 godot/scripts/field/field_base.gd:462 static func map_spot(p: Vector2) -> Vector2
@@ -2381,7 +2381,7 @@ godot/scripts/field/field_base.gd:790 static func terraced(h0: float, tw: float)
 ```
 
 ## godot/scripts/field/field_boats.gd
-64.1 KB, 1305 lines. The field: the boats of the towns (S2, out of field_harbour.gd). Where they lie, the fishing boats going out and coming home, their sails, nets and catch, and the boatyard's book.
+62.8 KB, 1305 lines. The field: the boats of the towns (S2, out of field_harbour.gd). Where they lie, the fishing boats going out and coming home, their sails, nets and catch, and the boatyard's book.
 ```
 godot/scripts/field/field_boats.gd:31 func boat_book(tid: int) -> Dictionary
 godot/scripts/field/field_boats.gd:39 func boats_held(tid: int, skip = null) -> Dictionary
@@ -2438,7 +2438,7 @@ godot/scripts/field/field_boats.gd:1274 func boats_catch(good: String) -> Array
 ```
 
 ## godot/scripts/field/field_buildings.gd
-75.7 KB, 1493 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
+74.2 KB, 1493 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
 ```
 godot/scripts/field/field_buildings.gd:21 func _draw_water() -> void
 godot/scripts/field/field_buildings.gd:42 func town_cobble(s: Dictionary) -> Material
@@ -2491,7 +2491,7 @@ godot/scripts/field/field_buildings.gd:1422 func _cottage_node(h: Dictionary) ->
 ```
 
 ## godot/scripts/field/field_cards.gd
-90.6 KB, 1641 lines. The field: the cards (S2, out of field_screens.gd). What the card of a house, a placed building, a carrier, a dock or a store house says, and the picker of functions.
+89.0 KB, 1641 lines. The field: the cards (S2, out of field_screens.gd). What the card of a house, a placed building, a carrier, a dock or a store house says, and the picker of functions.
 ```
 godot/scripts/field/field_cards.gd:16 func cistern_lines(s: Dictionary) -> String
 godot/scripts/field/field_cards.gd:42 func cistern_words(h: Dictionary) -> String
@@ -2548,7 +2548,7 @@ godot/scripts/field/field_cards.gd:1639 static func need_words(needs: Array) -> 
 ```
 
 ## godot/scripts/field/field_daily.gd
-94.2 KB, 1957 lines. The field: the daily rules (F3). Families, needs, trade, building works, building sites and the end of the day.
+92.3 KB, 1957 lines. The field: the daily rules (F3). Families, needs, trade, building works, building sites and the end of the day.
 ```
 godot/scripts/field/field_daily.gd:31 func cistern_houses(s: Dictionary) -> Array
 godot/scripts/field/field_daily.gd:36 func house_capped(id: String, level: int) -> bool
@@ -2663,7 +2663,7 @@ godot/scripts/field/field_daily.gd:1943 func family_leaves(tid: int) -> bool
 ```
 
 ## godot/scripts/field/field_drawing.gd
-59.7 KB, 1229 lines. The field: what is drawn over the town (F3). The outlines and colours of a plan, the plots, the preview of what is being drawn, drawn plots, the reach view,
+58.5 KB, 1229 lines. The field: what is drawn over the town (F3). The outlines and colours of a plan, the plots, the preview of what is being drawn, drawn plots, the reach view,
 ```
 godot/scripts/field/field_drawing.gd:51 func _draw_ready_marks() -> void
 godot/scripts/field/field_drawing.gd:99 func ready_words() -> String
@@ -2720,7 +2720,7 @@ godot/scripts/field/field_drawing.gd:1197 func _f2_check() -> void
 ```
 
 ## godot/scripts/field/field_ground.gd
-93.1 KB, 1950 lines. The field: the ground between the houses, drawn (S2, out of field_drawing.gd). Lanes with their edges and walls, the paving before houses, back yards,
+91.2 KB, 1950 lines. The field: the ground between the houses, drawn (S2, out of field_drawing.gd). Lanes with their edges and walls, the paving before houses, back yards,
 ```
 godot/scripts/field/field_ground.gd:50 func _pad_floor(L: Dictionary, ys: PackedFloat32Array, i: int) -> bool
 godot/scripts/field/field_ground.gd:62 func _seam_mat(lvl: int, s: Dictionary) -> ShaderMaterial
@@ -2782,7 +2782,7 @@ godot/scripts/field/field_ground.gd:1859 func _draw_yards() -> void
 ```
 
 ## godot/scripts/field/field_harbour.gd
-114.2 KB, 2488 lines. The field: the harbour (F3). What is built at the shore: docks, dockhouses, piers, boat ramps, breakwalls and quays, where they fit, what they cost and how they are drawn.
+111.8 KB, 2488 lines. The field: the harbour (F3). What is built at the shore: docks, dockhouses, piers, boat ramps, breakwalls and quays, where they fit, what they cost and how they are drawn.
 ```
 godot/scripts/field/field_harbour.gd:35 func shore_dist(h: Dictionary) -> float
 godot/scripts/field/field_harbour.gd:57 static func near_all() -> Dictionary
@@ -2894,7 +2894,7 @@ godot/scripts/field/field_harbour.gd:2478 func _ramp_way_y(s: Dictionary, p: Vec
 ```
 
 ## godot/scripts/field/field_live.gd
-101.4 KB, 2010 lines. The field: the live goods (S2, out of field_daily.gd). The ways that carriers go, the plan of each town's day for its goods, and that plan going on hour by hour.
+99.4 KB, 2010 lines. The field: the live goods (S2, out of field_daily.gd). The ways that carriers go, the plan of each town's day for its goods, and that plan going on hour by hour.
 ```
 godot/scripts/field/field_live.gd:11 func _carry_place(key: String, _tid: int) -> String
 godot/scripts/field/field_live.gd:48 func _cart_way(a: Vector2, b: Vector2) -> bool
@@ -2984,7 +2984,7 @@ godot/scripts/field/field_live.gd:1979 func _live_hours(tid: int, T: Dictionary,
 ```
 
 ## godot/scripts/field/field_piazzas.gd
-53.5 KB, 1069 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
+52.4 KB, 1069 lines. The field: the piazzas, drawn (S2, out of field_drawing.gd). Their floors, gates and tracks, the kerb, walls and steps of a levelled one, and the hill cut away for it.
 ```
 godot/scripts/field/field_piazzas.gd:13 func _draw_piazza_model(root: Node3D, s: Dictionary, lvl: int) -> void
 godot/scripts/field/field_piazzas.gd:80 func _paving_mat(lvl: int, apron: bool) -> ShaderMaterial
@@ -3014,7 +3014,7 @@ godot/scripts/field/field_piazzas.gd:1059 func _well_floor_mat(lvl: int, s: Dict
 ```
 
 ## godot/scripts/field/field_placing.gd
-71.9 KB, 1421 lines. The field: placing and taking away (S2, out of plot_field.gd). Buildings and their ghost, piazzas and their levels, piazzettas, the olive press, and the boats' ways that come with them.
+70.5 KB, 1421 lines. The field: placing and taking away (S2, out of plot_field.gd). Buildings and their ghost, piazzas and their levels, piazzettas, the olive press, and the boats' ways that come with them.
 ```
 godot/scripts/field/field_placing.gd:14 func fishing_day() -> FishingDay
 godot/scripts/field/field_placing.gd:24 func boat_ways() -> BoatWays
@@ -3066,7 +3066,7 @@ godot/scripts/field/field_placing.gd:1414 func press_click(h) -> void
 ```
 
 ## godot/scripts/field/field_plots.gd
-75.5 KB, 2062 lines. The field: plots by the player's hand (S2, out of plot_field.gd). Asking for plots, changing them, painting on houses, drawn plots, country cottages.
+73.5 KB, 2062 lines. The field: plots by the player's hand (S2, out of plot_field.gd). Asking for plots, changing them, painting on houses, drawn plots, country cottages.
 ```
 godot/scripts/field/field_plots.gd:13 func _plot_spots(plan: Array) -> Dictionary
 godot/scripts/field/field_plots.gd:21 func follow_plots(moved: Dictionary) -> void
@@ -3182,7 +3182,7 @@ godot/scripts/field/field_plots.gd:2014 func _generate_near() -> void
 ```
 
 ## godot/scripts/field/field_routes.gd
-72.3 KB, 1417 lines. The field: boats to other places (S2, out of field_harbour.gd). Outposts, founding and exploring, the routes between towns, the trading ship, and the ways by sea they all take.
+70.9 KB, 1417 lines. The field: boats to other places (S2, out of field_harbour.gd). Outposts, founding and exploring, the routes between towns, the trading ship, and the ways by sea they all take.
 ```
 godot/scripts/field/field_routes.gd:12 func outpost_resource(at: Vector2) -> Dictionary
 godot/scripts/field/field_routes.gd:25 func outpost_ends(s: Dictionary) -> Array
@@ -3246,7 +3246,7 @@ godot/scripts/field/field_routes.gd:1319 func _sail_trade_ships() -> void
 ```
 
 ## godot/scripts/field/field_screens.gd
-89.0 KB, 1499 lines. The field: screens (F3). The top bar, the panel of buttons, the hints and the words that the player reads; the questions that the game asks.
+87.6 KB, 1499 lines. The field: screens (F3). The top bar, the panel of buttons, the hints and the words that the player reads; the questions that the game asks.
 ```
 godot/scripts/field/field_screens.gd:69 func water_shown() -> bool
 godot/scripts/field/field_screens.gd:74 func well_shown() -> String
@@ -3307,7 +3307,7 @@ godot/scripts/field/field_screens.gd:1484 func zd_hint() -> String
 ```
 
 ## godot/scripts/field/field_walks.gd
-67.3 KB, 1509 lines. The field: walking (S2, out of plot_field.gd). The one walking map and what stands in the way on it, the height of whatever somebody stands on, the heights of lanes and floors,
+65.8 KB, 1509 lines. The field: walking (S2, out of plot_field.gd). The one walking map and what stands in the way on it, the height of whatever somebody stands on, the heights of lanes and floors,
 ```
 godot/scripts/field/field_walks.gd:11 static func on_maps(p: Vector2) -> bool
 godot/scripts/field/field_walks.gd:33 func _walk_marks() -> int
@@ -3377,7 +3377,7 @@ godot/scripts/field/field_walks.gd:1505 func _pad_at(p: Vector2) -> float
 ```
 
 ## godot/scripts/first_cause.gd
-37.5 KB, 773 lines. WHY1 (29 Dec 2026): why does a family go without something? The one place that follows the way of a good back, from the family's door to the first thing that is stuck: the stall, the store house,
+36.7 KB, 773 lines. WHY1 (29 Dec 2026): why does a family go without something? The one place that follows the way of a good back, from the family's door to the first thing that is stuck: the stall, the store house,
 ```
 godot/scripts/first_cause.gd:18 static func ready() -> void
 godot/scripts/first_cause.gd:24 static func num(key: String) -> float
@@ -3429,7 +3429,7 @@ godot/scripts/first_cause.gd:761 static func _pick(faults: Array, short: int, g:
 ```
 
 ## godot/scripts/first_pass.gd
-3.3 KB, 78 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
+3.2 KB, 78 lines. HI1 (28 Dec 2026): tells the materials which of its two paintings of the solid things Godot is at (shaders/first_pass.gdshaderinc). With the soft dark in corners on, the first one works out the
 ```
 godot/scripts/first_pass.gd:16 static func begin(we: WorldEnvironment) -> void
 godot/scripts/first_pass.gd:34 static func set_on(yes: bool) -> void
@@ -3440,7 +3440,7 @@ godot/scripts/first_pass.gd:76 func _render_callback(_type: int, _data: RenderDa
 ```
 
 ## godot/scripts/fish_trips.gd
-7.0 KB, 126 lines. H1 (second half): the hours of one fishing boat's trip. Rules only: nothing here draws, and nothing here changes a catch or when it
+6.9 KB, 126 lines. H1 (second half): the hours of one fishing boat's trip. Rules only: nothing here draws, and nothing here changes a catch or when it
 ```
 godot/scripts/fish_trips.gd:9 static func cfg() -> Dictionary
 godot/scripts/fish_trips.gd:15 static func rows_for(metres: float, pace := 0.0) -> float
@@ -3453,7 +3453,7 @@ godot/scripts/fish_trips.gd:122 static func out_then(leave: float, home: float, 
 ```
 
 ## godot/scripts/fishing_day.gd
-15.8 KB, 304 lines. H1 (second half): the town's side of fish_trips.gd: when each fishing boat is out, and who of its house is ashore meanwhile. It reads the
+15.5 KB, 304 lines. H1 (second half): the town's side of fish_trips.gd: when each fishing boat is out, and who of its house is ashore meanwhile. It reads the
 ```
 godot/scripts/fishing_day.gd:17 func _init(field: PlotField) -> void
 godot/scripts/fishing_day.gd:21 static func on() -> bool
@@ -3478,14 +3478,14 @@ godot/scripts/fishing_day.gd:297 func who_walks(hid: String, a: float, b: float)
 ```
 
 ## godot/scripts/flight_stone.gd
-6.7 KB, 105 lines. A flight of public steps in stone. The stones are those of a piazza's steps (PL2, KA3; they stood in PlotField._pad_stones until N5 needed them for the
+6.6 KB, 105 lines. A flight of public steps in stone. The stones are those of a piazza's steps (PL2, KA3; they stood in PlotField._pad_stones until N5 needed them for the
 ```
 godot/scripts/flight_stone.gd:13 static func stones(sw: StoneWall, head: Vector2, out: Vector2, steps: int, y: float, rise: float, tread: float, half: float, tint: Color, key: int, land: Callable, rim := PackedVector2Array()) -> void
 godot/scripts/flight_stone.gd:43 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void
 ```
 
 ## godot/scripts/foot_ways.gd
-83.9 KB, 1934 lines. P1 (24 Dec 2026): on foot from the boat. Piers and docks as ways of the walking map (plot_field.gd, _hh_lanes), and the one rule that nobody
+82.0 KB, 1934 lines. P1 (24 Dec 2026): on foot from the boat. Piers and docks as ways of the walking map (plot_field.gd, _hh_lanes), and the one rule that nobody
 ```
 godot/scripts/foot_ways.gd:29 func _init(field: PlotField) -> void
 godot/scripts/foot_ways.gd:35 func forget() -> void
@@ -3578,7 +3578,7 @@ godot/scripts/foot_ways.gd:1906 func _ashore(at: Vector2, home: Vector2, drop: V
 ```
 
 ## godot/scripts/found_fleet.gd
-11.1 KB, 223 lines. UI6 (28 Dec 2026): a town founded from the dock card: first the place, then what to take, then the boats, any mix. This is what is done with the plan
+10.9 KB, 223 lines. UI6 (28 Dec 2026): a town founded from the dock card: first the place, then what to take, then the boats, any mix. This is what is done with the plan
 ```
 godot/scripts/found_fleet.gd:11 static func families(f, tid: int) -> int
 godot/scripts/found_fleet.gd:20 static func due(tid: int) -> int
@@ -3595,7 +3595,7 @@ godot/scripts/found_fleet.gd:217 static func way(f, tid: int, at: Vector2) -> Di
 ```
 
 ## godot/scripts/founding.gd
-7.3 KB, 173 lines. Founding a second town (T2). Rules only: nothing here draws.
+7.1 KB, 173 lines. Founding a second town (T2). Rules only: nothing here draws.
 ```
 godot/scripts/founding.gd:17 static func cfg() -> Dictionary
 godot/scripts/founding.gd:23 static func is_site(s: Dictionary) -> bool
@@ -3619,7 +3619,7 @@ godot/scripts/founding.gd:170 static func eat(b: Dictionary, hungry: int) -> int
 ```
 
 ## godot/scripts/freeze_log.gd
-18.0 KB, 395 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
+17.6 KB, 395 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
 ```
 godot/scripts/freeze_log.gd:60 static func ready() -> void
 godot/scripts/freeze_log.gd:68 static func _on_pre_draw() -> void
@@ -3647,7 +3647,7 @@ godot/scripts/freeze_log.gd:394 static func file_path() -> String
 ```
 
 ## godot/scripts/fresh_plots.gd
-20.8 KB, 476 lines. C1 (v1.354): the scripted player's hand on the Plots tool, for the fresh-start game played the way Adam plays (Draw plots on, no
+20.4 KB, 476 lines. C1 (v1.354): the scripted player's hand on the Plots tool, for the fresh-start game played the way Adam plays (Draw plots on, no
 ```
 godot/scripts/fresh_plots.gd:29 func room(tid: int) -> int
 godot/scripts/fresh_plots.gd:34 func draw(tid: int, free: int) -> String
@@ -3678,7 +3678,7 @@ godot/scripts/fresh_plots.gd:475 func _near(spots: Array) -> String
 ```
 
 ## godot/scripts/fresh_start.gd
-83.8 KB, 1484 lines. K1 (depth run): the fresh-start game. A scripted player that starts a new game and plays
+82.4 KB, 1484 lines. K1 (depth run): the fresh-start game. A scripted player that starts a new game and plays
 ```
 godot/scripts/fresh_start.gd:77 static func ready() -> void
 godot/scripts/fresh_start.gd:86 static func _one_of(flags: Array, args: Array) -> String
@@ -3724,7 +3724,7 @@ godot/scripts/fresh_start.gd:1480 func _all_days(tid: int, good: String, why: St
 ```
 
 ## godot/scripts/function_menu.gd
-11.7 KB, 312 lines. O17 (28 Dec 2026, Adam: "smaller building functions menu ... icons that you can hover over"): the house functions
+11.4 KB, 312 lines. O17 (28 Dec 2026, Adam: "smaller building functions menu ... icons that you can hover over"): the house functions
 ```
 godot/scripts/function_menu.gd:20 static func C() -> Dictionary
 godot/scripts/function_menu.gd:26 static func groups(offered: Array) -> Array
@@ -3744,7 +3744,7 @@ godot/scripts/function_menu.gd:302 func _small(row: Control, picture_name: Strin
 ```
 
 ## godot/scripts/furniture.gd
-11.7 KB, 235 lines. O16 (28 Dec 2026): goods that last: a family needs a new one only every so many sunrises (trades.json goods.<good>.lasts; furniture: 4, about once a month). The furniture maker makes them at home from timber that is carried to
+11.5 KB, 235 lines. O16 (28 Dec 2026): goods that last: a family needs a new one only every so many sunrises (trades.json goods.<good>.lasts; furniture: 4, about once a month). The furniture maker makes them at home from timber that is carried to
 ```
 godot/scripts/furniture.gd:14 static func _good(good: String) -> Dictionary
 godot/scripts/furniture.gd:21 static func lasts(good: String) -> int
@@ -3763,7 +3763,7 @@ godot/scripts/furniture.gd:228 static func join(T: Dictionary, w: Dictionary) ->
 ```
 
 ## godot/scripts/game_clock.gd
-3.9 KB, 97 lines. U1 (25 Dec 2026): the game's clock: paused, 1x, 5x and 10x. Rules only: this file draws nothing. Numbers: data/play.json -> arrivals.speeds, clock.
+3.8 KB, 97 lines. U1 (25 Dec 2026): the game's clock: paused, 1x, 5x and 10x. Rules only: this file draws nothing. Numbers: data/play.json -> arrivals.speeds, clock.
 ```
 godot/scripts/game_clock.gd:15 static func cfg() -> Dictionary
 godot/scripts/game_clock.gd:21 static func times(name := "") -> float
@@ -3781,7 +3781,7 @@ godot/scripts/game_clock.gd:94 static func from_save(behind: float) -> void
 ```
 
 ## godot/scripts/game_ui.gd
-111.6 KB, 2571 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
+109.1 KB, 2571 lines. The game's screen (island-run-plan.md, U1). Layout and colours: data/ui.json.
 ```
 godot/scripts/game_ui.gd:77 static func icon(name: String) -> Texture2D
 godot/scripts/game_ui.gd:90 static func set_icon(b: Button, name: String, width: int, top := false) -> void
@@ -3888,7 +3888,7 @@ godot/scripts/game_ui.gd:2570 func _fix_facts(tid: int) -> Dictionary
 ```
 
 ## godot/scripts/gap_fills.gd
-5.9 KB, 123 lines. N14, N15 (28 Dec 2026): the gaps the player filled, as a list, and what is saved of them. Rules only. The tool: scripts/gap_tool.gd. Used by preload, without a class_name.
+5.8 KB, 123 lines. N14, N15 (28 Dec 2026): the gaps the player filled, as a list, and what is saved of them. Rules only. The tool: scripts/gap_tool.gd. Used by preload, without a class_name.
 ```
 godot/scripts/gap_fills.gd:16 static func ready() -> void
 godot/scripts/gap_fills.gd:24 static func reset() -> void
@@ -3908,7 +3908,7 @@ godot/scripts/gap_fills.gd:112 static func from_save(list) -> void
 ```
 
 ## godot/scripts/gap_ground.gd
-33.4 KB, 907 lines. N14, N15 (28 Dec 2026): finds the gap under the pointer: free ground that houses, walls, lanes or a piazza shut in; and cuts it into small level terraces with steps between
+32.5 KB, 907 lines. N14, N15 (28 Dec 2026): finds the gap under the pointer: free ground that houses, walls, lanes or a piazza shut in; and cuts it into small level terraces with steps between
 ```
 godot/scripts/gap_ground.gd:26 func _init(field: PlotField, c: Dictionary) -> void
 godot/scripts/gap_ground.gd:31 func forget() -> void
@@ -3954,7 +3954,7 @@ godot/scripts/gap_plants.gd:20 static func hay() -> Mesh
 ```
 
 ## godot/scripts/gap_tool.gd
-20.7 KB, 576 lines. N14, N15 (28 Dec 2026): one tool that fills the gaps between houses. He points at free ground that houses, walls, lanes or a piazza shut in; the gap is outlined; a click opens
+20.1 KB, 576 lines. N14, N15 (28 Dec 2026): one tool that fills the gaps between houses. He points at free ground that houses, walls, lanes or a piazza shut in; the gap is outlined; a click opens
 ```
 godot/scripts/gap_tool.gd:28 func _init(field: PlotField) -> void
 godot/scripts/gap_tool.gd:37 func on() -> bool
@@ -4002,7 +4002,7 @@ godot/scripts/gap_tool.gd:553 func preview(mb: MeshBuilder) -> void
 ```
 
 ## godot/scripts/gap_view.gd
-28.0 KB, 651 lines. N14, N15 (28 Dec 2026): draws the filled gaps (scripts/gap_fills.gd): their paving or trodden earth, the low walls and steps between the floors (the stones N26's terraces are built
+27.4 KB, 651 lines. N14, N15 (28 Dec 2026): draws the filled gaps (scripts/gap_fills.gd): their paving or trodden earth, the low walls and steps between the floors (the stones N26's terraces are built
 ```
 godot/scripts/gap_view.gd:21 func _init(field: PlotField) -> void
 godot/scripts/gap_view.gd:25 func clear() -> void
@@ -4026,7 +4026,7 @@ godot/scripts/gap_view.gd:640 static func _cost(to: Control, icon: String, words
 ```
 
 ## godot/scripts/gather.gd
-2.9 KB, 64 lines. v1.281: goods that come from where they really are (roadmap 20 Dec 2026, item A2; lemons are the test good).
+2.8 KB, 64 lines. v1.281: goods that come from where they really are (roadmap 20 Dec 2026, item A2; lemons are the test good).
 ```
 godot/scripts/gather.gd:11 static func ready() -> void
 godot/scripts/gather.gd:17 static func has(good: String) -> bool
@@ -4035,7 +4035,7 @@ godot/scripts/gather.gd:55 static func count(trip: Dictionary, now: float, total
 ```
 
 ## godot/scripts/goal_box.gd
-16.7 KB, 351 lines. GOAL1 (30 Dec 2026): what the box at the top left says under the goal. Four first-time players out of four were sent to the wrong tool by it, and then told of lemons while their people had no food and no homes could
+16.4 KB, 351 lines. GOAL1 (30 Dec 2026): what the box at the top left says under the goal. Four first-time players out of four were sent to the wrong tool by it, and then told of lemons while their people had no food and no homes could
 ```
 godot/scripts/goal_box.gd:12 static func ready() -> void
 godot/scripts/goal_box.gd:18 static func rows(f, homes := {}, asked := {}) -> Array
@@ -4061,7 +4061,7 @@ godot/scripts/goal_box.gd:337 static func _price_of(tid: int, from: int, n: int,
 ```
 
 ## godot/scripts/goods_live.gd
-14.0 KB, 293 lines. O11 step 3 (28 Dec 2026): the goods that are sold but not eaten (firewood, wine, oil, pottery, clothing) are carried live, crate by crate, like the foods (LiveFish): made at the maker's house, carried
+13.7 KB, 293 lines. O11 step 3 (28 Dec 2026): the goods that are sold but not eaten (firewood, wine, oil, pottery, clothing) are carried live, crate by crate, like the foods (LiveFish): made at the maker's house, carried
 ```
 godot/scripts/goods_live.gd:14 static func cfg() -> Dictionary
 godot/scripts/goods_live.gd:22 static func keys() -> Array
@@ -4086,7 +4086,7 @@ godot/scripts/goods_live.gd:273 static func join(T: Dictionary, w: Dictionary) -
 ```
 
 ## godot/scripts/gozzo_new.gd
-16.0 KB, 364 lines. H1: draws the new gozzo and its crew (kit/props/gozzo/gozzo.res, made by tools/bake_gozzo.gd). make() gives the boat for PropKit; one
+15.6 KB, 364 lines. H1: draws the new gozzo and its crew (kit/props/gozzo/gozzo.res, made by tools/bake_gozzo.gd). make() gives the boat for PropKit; one
 ```
 godot/scripts/gozzo_new.gd:38 static func on() -> bool
 godot/scripts/gozzo_new.gd:42 static func ready() -> void
@@ -4112,7 +4112,7 @@ godot/scripts/gozzo_new.gd:336 func dip(sea: Sea, eye: Vector3) -> void
 ```
 
 ## godot/scripts/graphics_page.gd
-4.9 KB, 134 lines. GS1 (28 Dec 2026): Menu, Graphics: the page in the Menu's place, so that the town stays in view, and the small counter of pictures a second. Only buttons and clicks: what
+4.8 KB, 134 lines. GS1 (28 Dec 2026): Menu, Graphics: the page in the Menu's place, so that the town stays in view, and the small counter of pictures a second. Only buttons and clicks: what
 ```
 godot/scripts/graphics_page.gd:13 func setup(game_ui) -> void
 godot/scripts/graphics_page.gd:89 func _button(to: Control, text: String, tip: String, called: String, does: Callable) -> Button
@@ -4123,7 +4123,7 @@ godot/scripts/graphics_page.gd:133 func _count() -> void
 ```
 
 ## godot/scripts/ground_cover.gd
-56.3 KB, 1247 lines. What lies on the open ground round the town (drawing only; no rules):
+55.0 KB, 1247 lines. What lies on the open ground round the town (drawing only; no rules):
 ```
 godot/scripts/ground_cover.gd:44 func _ready() -> void
 godot/scripts/ground_cover.gd:88 func add_button(box: Control) -> void
@@ -4172,7 +4172,7 @@ godot/scripts/ground_cover.gd:1238 func _mesh(v: PackedVector3Array, nr: PackedV
 ```
 
 ## godot/scripts/ground_use.gd
-18.3 KB, 433 lines. LOOK2 (28 Dec 2026): the ground shows use. Drawing only, no rule knows of it. A second small map beside the trodden ground (GroundCover._wear, which stays what it was for everybody
+17.9 KB, 433 lines. LOOK2 (28 Dec 2026): the ground shows use. Drawing only, no rule knows of it. A second small map beside the trodden ground (GroundCover._wear, which stays what it was for everybody
 ```
 godot/scripts/ground_use.gd:27 func _init(cover_) -> void
 godot/scripts/ground_use.gd:32 static func on() -> bool
@@ -4208,7 +4208,7 @@ godot/scripts/growth_bar.gd:64 func _sun(c: Control) -> void
 ```
 
 ## godot/scripts/gull_mesh.gd
-6.7 KB, 136 lines. GULL1 (30 Dec 2026): the one model of a gull, made here from a few numbers: some 400 triangles, bow at +z as with the boats, left wing at +x, life size (1.4 m from tip to tip), its middle at the origin.
+6.6 KB, 136 lines. GULL1 (30 Dec 2026): the one model of a gull, made here from a few numbers: some 400 triangles, bow at +z as with the boats, left wing at +x, life size (1.4 m from tip to tip), its middle at the origin.
 ```
 godot/scripts/gull_mesh.gd:15 static func make() -> ArrayMesh
 godot/scripts/gull_mesh.gd:33 static func _v(st: SurfaceTool, p: Vector3, uv: Vector2, part: float, side := 0.0) -> void
@@ -4221,7 +4221,7 @@ godot/scripts/gull_mesh.gd:125 static func _eye(st: SurfaceTool, side: float) ->
 ```
 
 ## godot/scripts/gulls.gd
-31.5 KB, 784 lines. GULL1 (30 Dec 2026, Adam: "Sea gulls following fishing ship"): how gulls fly and where they sit. Rules only: no node, no drawing, and nothing in the game's rules asks them. Who tells them where the
+30.8 KB, 784 lines. GULL1 (30 Dec 2026, Adam: "Sea gulls following fishing ship"): how gulls fly and where they sit. Rules only: no node, no drawing, and nothing in the game's rules asks them. Who tells them where the
 ```
 godot/scripts/gulls.gd:81 static func ready() -> void
 godot/scripts/gulls.gd:86 func _init() -> void
@@ -4265,7 +4265,7 @@ godot/scripts/gulls.gd:778 func stands(b: Bird) -> Transform3D
 ```
 
 ## godot/scripts/gulls_view.gd
-24.8 KB, 616 lines. GULL1 (30 Dec 2026): draws the gulls (scripts/gulls.gd says how they fly and where they sit) and tells them what is there: which boats have fish aboard, where one can sit, what stands in the way.
+24.2 KB, 616 lines. GULL1 (30 Dec 2026): draws the gulls (scripts/gulls.gd says how they fly and where they sit) and tells them what is there: which boats have fish aboard, where one can sit, what stands in the way.
 ```
 godot/scripts/gulls_view.gd:39 func _init(of, on_sea: Sea) -> void
 godot/scripts/gulls_view.gd:49 static func on() -> bool
@@ -4297,7 +4297,7 @@ godot/scripts/gulls_view.gd:602 func _show(_dt: float) -> void
 ```
 
 ## godot/scripts/hand_carts.gd
-5.4 KB, 91 lines. HC2 (29 Dec 2026): what the dockhouse's workers push, as it is seen: a wooden sack truck (kit/props/street/sack_truck.glb), tipped back to the hands, its two small wheels turning, and on it a small stack that
+5.3 KB, 91 lines. HC2 (29 Dec 2026): what the dockhouse's workers push, as it is seen: a wooden sack truck (kit/props/street/sack_truck.glb), tipped back to the hands, its two small wheels turning, and on it a small stack that
 ```
 godot/scripts/hand_carts.gd:9 func push(where: Transform3D, slope: float, ahead: float, grip: Vector3, metres: float, goods: Array, n: int) -> void
 godot/scripts/hand_carts.gd:32 static func how_much(good: String, n: int) -> int
@@ -4306,7 +4306,7 @@ godot/scripts/hand_carts.gd:78 func _put_all(key: String, where: Transform3D, wh
 ```
 
 ## godot/scripts/hand_loads.gd
-20.6 KB, 442 lines. E2: what people carry, in both arms, on a shoulder or hanging from a hand: the goods models of the carts and boats, small.
+20.2 KB, 442 lines. E2: what people carry, in both arms, on a shoulder or hanging from a hand: the goods models of the carts and boats, small.
 ```
 godot/scripts/hand_loads.gd:32 static func hands_ready() -> void
 godot/scripts/hand_loads.gd:37 func _init() -> void
@@ -4330,7 +4330,7 @@ godot/scripts/hand_loads.gd:345 static func bucket(full: bool) -> ArrayMesh
 ```
 
 ## godot/scripts/harbour_master.gd
-19.2 KB, 413 lines. M1 (stone and quay run): one harbour master gives every boat of a town its place, so no two overlap. Rules only: nothing here
+18.8 KB, 413 lines. M1 (stone and quay run): one harbour master gives every boat of a town its place, so no two overlap. Rules only: nothing here
 ```
 godot/scripts/harbour_master.gd:17 static func ready() -> void
 godot/scripts/harbour_master.gd:23 static func allot(boats: Array, W: Dictionary, kept := {}) -> Dictionary
@@ -4360,7 +4360,7 @@ godot/scripts/harbour_master.gd:401 static func clashes(spots: Dictionary) -> Ar
 ```
 
 ## godot/scripts/harbour_site.gd
-23.8 KB, 584 lines. W1 (plots, checks and cliffs run, 24 Dec 2026): a quay, pier or breakwall begun before the town has all its stone and wood.
+23.3 KB, 584 lines. W1 (plots, checks and cliffs run, 24 Dec 2026): a quay, pier or breakwall begun before the town has all its stone and wood.
 ```
 godot/scripts/harbour_site.gd:21 static func ready() -> void
 godot/scripts/harbour_site.gd:26 static func on() -> bool
@@ -4418,7 +4418,7 @@ godot/scripts/harbour_site.gd:535 static func cut_quay(s: Dictionary, share_: fl
 ```
 
 ## godot/scripts/harbour_site_view.gd
-22.7 KB, 484 lines. W1 (plots, checks and cliffs run): a quay, pier or breakwall that is still being built, drawn for plot_field.gd: the part that is paid
+22.3 KB, 484 lines. W1 (plots, checks and cliffs run): a quay, pier or breakwall that is still being built, drawn for plot_field.gd: the part that is paid
 ```
 godot/scripts/harbour_site_view.gd:13 func _init(field: PlotField) -> void
 godot/scripts/harbour_site_view.gd:18 static func by_stones(s: Dictionary) -> bool
@@ -4450,7 +4450,7 @@ godot/scripts/harbour_site_view.gd:472 func _rope(mb: MeshBuilder, a: Vector3, b
 ```
 
 ## godot/scripts/haul.gd
-18.8 KB, 431 lines. C3 (depth run): land and sea joined up. Rules only; numbers and the plain-words account are
+18.4 KB, 431 lines. C3 (depth run): land and sea joined up. Rules only; numbers and the plain-words account are
 ```
 godot/scripts/haul.gd:18 static func ready() -> void
 godot/scripts/haul.gd:35 static func dock_speed(level: int) -> float
@@ -4475,7 +4475,7 @@ godot/scripts/haul.gd:430 static func _n(v: float) -> String
 ```
 
 ## godot/scripts/hidden_things.gd
-4.2 KB, 107 lines. HI1 (28 Dec 2026): what stands behind a house or behind a hill is left out before the graphics card hears of it. Each house carries a plain
+4.1 KB, 107 lines. HI1 (28 Dec 2026): what stands behind a house or behind a hill is left out before the graphics card hears of it. Each house carries a plain
 ```
 godot/scripts/hidden_things.gd:13 static func on() -> bool
 godot/scripts/hidden_things.gd:21 static func _before() -> void
@@ -4486,7 +4486,7 @@ godot/scripts/hidden_things.gd:100 static func _blocker(under: Node, v: PackedVe
 ```
 
 ## godot/scripts/hill_grass.gd
-16.8 KB, 400 lines. L1 (stone and quay run): dry grass in clumps near the camera, laid in small squares as he moves and thinned out with distance.
+16.4 KB, 400 lines. L1 (stone and quay run): dry grass in clumps near the camera, laid in small squares as he moves and thinned out with distance.
 ```
 godot/scripts/hill_grass.gd:22 static func ready() -> void
 godot/scripts/hill_grass.gd:27 func _ready() -> void
@@ -4506,7 +4506,7 @@ godot/scripts/hill_grass.gd:331 func _path_stones(k: Vector2i, mid: Vector3, hs:
 ```
 
 ## godot/scripts/hill_plants.gd
-19.3 KB, 394 lines. X3 (plots, checks and cliffs run, 25 Dec 2026): real plants of the dry hills in place of the spiky clumps: mastic, myrtle, rock rose, rosemary,
+18.9 KB, 394 lines. X3 (plots, checks and cliffs run, 25 Dec 2026): real plants of the dry hills in place of the spiky clumps: mastic, myrtle, rock rose, rosemary,
 ```
 godot/scripts/hill_plants.gd:15 static func on() -> bool
 godot/scripts/hill_plants.gd:19 static func C() -> Dictionary
@@ -4530,7 +4530,7 @@ godot/scripts/hill_plants.gd:356 static func _agave(b: Leaves, K: Dictionary, rn
 ```
 
 ## godot/scripts/hoist.gd
-20.2 KB, 424 lines. T3-hoist (27 Dec 2026): what goes on when a leudo loads or unloads at a pier with its own mast. Rules of the show only, no drawing and nothing the
+19.8 KB, 424 lines. T3-hoist (27 Dec 2026): what goes on when a leudo loads or unloads at a pier with its own mast. Rules of the show only, no drawing and nothing the
 ```
 godot/scripts/hoist.gd:18 static func ready() -> void
 godot/scripts/hoist.gd:24 static func on() -> bool
@@ -4568,7 +4568,7 @@ godot/scripts/hoist.gd:407 static func fit(n: int, edge: float, deck: Callable) 
 ```
 
 ## godot/scripts/hoist_man.gd
-2.8 KB, 70 lines. T3-hoist (27 Dec 2026): plays the man who guides a load on the leudo's hoist (hoist_man.res, made by tools/kit/props/big_boats/crew/hoist.py), and the
+2.7 KB, 70 lines. T3-hoist (27 Dec 2026): plays the man who guides a load on the leudo's hoist (hoist_man.res, made by tools/kit/props/big_boats/crew/hoist.py), and the
 ```
 godot/scripts/hoist_man.gd:14 static func hand() -> Dictionary
 godot/scripts/hoist_man.gd:21 static func man(look: Vector3) -> MeshInstance3D
@@ -4578,7 +4578,7 @@ godot/scripts/hoist_man.gd:61 static func hands(D: Dictionary) -> Array
 ```
 
 ## godot/scripts/hoist_show.gd
-62.9 KB, 1494 lines. T3-hoist (27 Dec 2026): draws a leudo's load on its boards, the hoist at a pier, and the men aboard the boats that carry goods while these lie tied
+61.5 KB, 1494 lines. T3-hoist (27 Dec 2026): draws a leudo's load on its boards, the hoist at a pier, and the men aboard the boats that carry goods while these lie tied
 ```
 godot/scripts/hoist_show.gd:74 func _init() -> void
 godot/scripts/hoist_show.gd:78 func _process(_delta: float) -> void
@@ -4656,7 +4656,7 @@ godot/scripts/hoist_show.gd:1493 func men() -> int
 ```
 
 ## godot/scripts/house.gd
-26.3 KB, 603 lines. Builds one Ligurian house from a small spec (see scripts/main.gd for the specs).
+25.7 KB, 603 lines. Builds one Ligurian house from a small spec (see scripts/main.gd for the specs).
 ```
 godot/scripts/house.gd:20 static func height(spec: Dictionary) -> float
 godot/scripts/house.gd:24 static func build(spec: Dictionary, mats: Dictionary, wall_mat: ShaderMaterial) -> MeshInstance3D
@@ -4676,7 +4676,7 @@ godot/scripts/house.gd:585 static func _chimney(mb: MeshBuilder, rng: RandomNumb
 ```
 
 ## godot/scripts/house_card.gd
-15.0 KB, 326 lines. The town card at the well and the market's limits (issue 17, v1.164), in the style of the first house card (overnight 9,
+14.7 KB, 326 lines. The town card at the well and the market's limits (issue 17, v1.164), in the style of the first house card (overnight 9,
 ```
 godot/scripts/house_card.gd:7 static func C() -> Dictionary
 godot/scripts/house_card.gd:12 static func W(key: String) -> Variant
@@ -4694,7 +4694,7 @@ godot/scripts/house_card.gd:273 static func market(field, tid: int, parent: Cont
 ```
 
 ## godot/scripts/house_facts.gd
-12.6 KB, 240 lines. House card run HC1 (v1.285): everything the new house card shows for one house, as a plain dictionary.
+12.3 KB, 240 lines. House card run HC1 (v1.285): everything the new house card shows for one house, as a plain dictionary.
 ```
 godot/scripts/house_facts.gd:9 static func N() -> Dictionary
 godot/scripts/house_facts.gd:14 static func word(key: String) -> String
@@ -4716,7 +4716,7 @@ godot/scripts/house_floor.gd:46 static func follow(kept: Dictionary, was: Dictio
 ```
 
 ## godot/scripts/house_plants.gd
-8.1 KB, 176 lines. Plants on a kit house (v1.45): flowered window boxes in place of the plain ones, pots on
+7.9 KB, 176 lines. Plants on a kit house (v1.45): flowered window boxes in place of the plain ones, pots on
 ```
 godot/scripts/house_plants.gd:12 static func ready() -> void
 godot/scripts/house_plants.gd:20 static func show_all(tree: SceneTree) -> void
@@ -4730,7 +4730,7 @@ godot/scripts/house_plants.gd:169 static func no_doorstep(wall: Node3D, bay: Dic
 ```
 
 ## godot/scripts/households.gd
-72.7 KB, 1663 lines. Household rules, first slice (G1, v1.52). Rules only: this file draws nothing and knows
+71.0 KB, 1663 lines. Household rules, first slice (G1, v1.52). Rules only: this file draws nothing and knows
 ```
 godot/scripts/households.gd:31 static func rung(house_level: int, floor: int) -> int
 godot/scripts/households.gd:38 func house_level_peek(id: String) -> int
@@ -4807,7 +4807,7 @@ godot/scripts/households.gd:1650 static func report(fams: Array) -> String
 ```
 
 ## godot/scripts/in_use_shape.gd
-4.3 KB, 87 lines. X4 (25 Dec 2026): the simple shape of a whole building, for the white line round it (track_view.gd draws that line eight times over, so it must not carry
+4.2 KB, 87 lines. X4 (25 Dec 2026): the simple shape of a whole building, for the white line round it (track_view.gd draws that line eight times over, so it must not carry
 ```
 godot/scripts/in_use_shape.gd:17 static func key_of(mesh: Mesh) -> String
 godot/scripts/in_use_shape.gd:26 static func ready() -> void
@@ -4816,7 +4816,7 @@ godot/scripts/in_use_shape.gd:80 static func _where(n: Node, in_root: Dictionary
 ```
 
 ## godot/scripts/island.gd
-18.1 KB, 452 lines. The pre-made islands (island-run-plan.md, I1; weekend-run-plan.md, J1). Each island's ground
+17.7 KB, 452 lines. The pre-made islands (island-run-plan.md, I1; weekend-run-plan.md, J1). Each island's ground
 ```
 godot/scripts/island.gd:28 static func old_terraces() -> bool
 godot/scripts/island.gd:32 static func _ground() -> Dictionary
@@ -4848,7 +4848,7 @@ godot/scripts/island.gd:442 static func sea_shelf() -> bool
 ```
 
 ## godot/scripts/island_trees.gd
-30.8 KB, 761 lines. The trees of the islands (v1.230, drawing only; no rule reads them): olives on the olive
+30.1 KB, 761 lines. The trees of the islands (v1.230, drawing only; no rule reads them): olives on the olive
 ```
 godot/scripts/island_trees.gd:28 static func cfg() -> Dictionary
 godot/scripts/island_trees.gd:34 static func _lemon_leaves(m: BaseMaterial3D, cut: float) -> ShaderMaterial
@@ -4889,7 +4889,7 @@ godot/scripts/island_trees.gd:731 func _oleanders(list: Array, rng: RandomNumber
 ```
 
 ## godot/scripts/keeping.gd
-7.5 KB, 167 lines. Issue 19 (v1.144): goods keep for different times. Rules only; numbers in data/trades.json
+7.3 KB, 167 lines. Issue 19 (v1.144): goods keep for different times. Rules only; numbers in data/trades.json
 ```
 godot/scripts/keeping.gd:16 static func keeps(good: String) -> int
 godot/scripts/keeping.gd:32 static func carried(book: Dictionary) -> Dictionary
@@ -4903,7 +4903,7 @@ godot/scripts/keeping.gd:165 static func words(good: String) -> String
 ```
 
 ## godot/scripts/kept_ways.gd
-8.4 KB, 154 lines. LD1 (29 Dec 2026, Adam: "less route planning after loading": yes): the ways that took long to find are saved with the game, so that a town just loaded need not look for all of them again
+8.2 KB, 154 lines. LD1 (29 Dec 2026, Adam: "less route planning after loading": yes): the ways that took long to find are saved with the game, so that a town just loaded need not look for all of them again
 ```
 godot/scripts/kept_ways.gd:23 static func reset() -> void
 godot/scripts/kept_ways.gd:32 static func to_save(f: PlotField) -> Dictionary
@@ -4921,7 +4921,7 @@ godot/scripts/kept_ways.gd:142 static func _plain(v: Variant, named := "") -> Va
 ```
 
 ## godot/scripts/kiln_smoke.gd
-8.4 KB, 239 lines. Smoke from a kiln's chimney and a glow in its stoking mouth, shown only while the kiln burns
+8.2 KB, 239 lines. Smoke from a kiln's chimney and a glow in its stoking mouth, shown only while the kiln burns
 ```
 godot/scripts/kiln_smoke.gd:25 static func ready() -> void
 godot/scripts/kiln_smoke.gd:30 static func _v(a: Array) -> Vector3
@@ -4934,7 +4934,7 @@ godot/scripts/kiln_smoke.gd:226 func _process(_delta: float) -> void
 ```
 
 ## godot/scripts/kit.gd
-4.0 KB, 101 lines. The building kit: reads data/kit.json and hands out the pieces' meshes (made in Blender by
+3.9 KB, 101 lines. The building kit: reads data/kit.json and hands out the pieces' meshes (made in Blender by
 ```
 godot/scripts/kit.gd:16 static func ready() -> void
 godot/scripts/kit.gd:26 static func dim(name: String) -> float
@@ -4946,7 +4946,7 @@ godot/scripts/kit.gd:96 static func place_all(parent: Node3D, placements: Array,
 ```
 
 ## godot/scripts/kit_house.gd
-22.1 KB, 491 lines. Builds a whole house out of kit pieces (v1.13). The code decides the shape (footprint,
+21.6 KB, 491 lines. Builds a whole house out of kit pieces (v1.13). The code decides the shape (footprint,
 ```
 godot/scripts/kit_house.gd:28 static func footprint(spec: Dictionary) -> Array
 godot/scripts/kit_house.gd:36 static func height(spec: Dictionary) -> float
@@ -4962,7 +4962,7 @@ godot/scripts/kit_house.gd:479 static func _clip(poly: Array, A: Vector2, B: flo
 ```
 
 ## godot/scripts/land_ahoy.gd
-2.2 KB, 49 lines. AHOY1 (30 Dec 2026): when an exploring boat sights its island: a little before it is there, by the course it really sails. Rules only; numbers: data/news.json "land". The trip itself remembers that it was told
+2.1 KB, 49 lines. AHOY1 (30 Dec 2026): when an exploring boat sights its island: a little before it is there, by the course it really sails. Rules only; numbers: data/news.json "land". The trip itself remembers that it was told
 ```
 godot/scripts/land_ahoy.gd:9 static func look() -> void
 godot/scripts/land_ahoy.gd:21 static func sighted(t: Dictionary) -> bool
@@ -4973,7 +4973,7 @@ godot/scripts/land_ahoy.gd:48 static func name_of(isle: String) -> String
 ```
 
 ## godot/scripts/lands.gd
-3.3 KB, 83 lines. CT1 (30 Dec 2026, Adam: "Copy cinque terre town topography"): which ground the game stands on. Usually Capraia; data/lands.json lists the others,
+3.2 KB, 83 lines. CT1 (30 Dec 2026, Adam: "Copy cinque terre town topography"): which ground the game stands on. Usually Capraia; data/lands.json lists the others,
 ```
 godot/scripts/lands.gd:12 static func ready() -> void
 godot/scripts/lands.gd:25 static func other() -> bool
@@ -4986,7 +4986,7 @@ godot/scripts/lands.gd:81 static func go(tree: SceneTree, land: String, slot := 
 ```
 
 ## godot/scripts/lane_heights.gd
-20.8 KB, 450 lines. KA3 (27 Dec 2026): how high each lane lies along its length. A lane is level from side to side, at the height of the highest ground under it (so it
+20.3 KB, 450 lines. KA3 (27 Dec 2026): how high each lane lies along its length. A lane is level from side to side, at the height of the highest ground under it (so it
 ```
 godot/scripts/lane_heights.gd:13 static func find(f: PlotField, A: Meets, feet: Array) -> Dictionary
 godot/scripts/lane_heights.gd:44 static func one(f: PlotField, A: Meets, feet: Array) -> Dictionary
@@ -5003,7 +5003,7 @@ godot/scripts/lane_heights.gd:437 static func _on_line(M: Dictionary, ys: Packed
 ```
 
 ## godot/scripts/lane_route.gd
-12.2 KB, 353 lines. R2 (v1.174, Adam: a new lane "wraps round it and hugs its outline", as Manor Lords does). Rules only:
+11.8 KB, 353 lines. R2 (v1.174, Adam: a new lane "wraps round it and hugs its outline", as Manor Lords does). Rules only:
 ```
 godot/scripts/lane_route.gd:16 static func obstacles(shapes: Array, grow: float, lanes := [], lane_free := 0.0) -> Array
 godot/scripts/lane_route.gd:72 static func route(pts: Array, obs: Array, ok_at := Callable(), lanes := [], snap := 0.0) -> Dictionary
@@ -5018,7 +5018,7 @@ godot/scripts/lane_route.gd:348 static func _area(poly: PackedVector2Array) -> f
 ```
 
 ## godot/scripts/lane_stone.gd
-17.8 KB, 401 lines. S2 (stone and quay run, 23 Dec 2026): a lane's edges in separate stones: a wall with caps where the ground falls away, a row
+17.4 KB, 401 lines. S2 (stone and quay run, 23 Dec 2026): a lane's edges in separate stones: a wall with caps where the ground falls away, a row
 ```
 godot/scripts/lane_stone.gd:20 static func ready() -> void
 godot/scripts/lane_stone.gd:26 func reset() -> void
@@ -5049,7 +5049,7 @@ godot/scripts/last_acts.gd:19 static func lines() -> PackedStringArray
 ```
 
 ## godot/scripts/layer_test.gd
-6.5 KB, 172 lines. v1.273: the picture built up one layer at a time (Adam, 19 Dec 2026), to see what each part costs.
+6.3 KB, 172 lines. v1.273: the picture built up one layer at a time (Adam, 19 Dec 2026), to see what each part costs.
 ```
 godot/scripts/layer_test.gd:17 static func start(m: Node3D, f: PlotField) -> LayerTest
 godot/scripts/layer_test.gd:27 func _exit_tree() -> void
@@ -5079,7 +5079,7 @@ godot/scripts/less_painting.gd:59 static func outside(planes: Array[Plane], at: 
 ```
 
 ## godot/scripts/levelling.gd
-6.1 KB, 150 lines. L1: piazza levelling. Rules only: nothing here draws.
+5.9 KB, 150 lines. L1: piazza levelling. Rules only: nothing here draws.
 ```
 godot/scripts/levelling.gd:12 static func ready() -> void
 godot/scripts/levelling.gd:18 static func radius(at = null) -> float
@@ -5099,7 +5099,7 @@ godot/scripts/levelling.gd:148 static func wants_wall(drop: float) -> bool
 ```
 
 ## godot/scripts/lie_off.gd
-19.3 KB, 429 lines. LH1 (30 Dec 2026): a boat that would tie up after dark lies off the harbour, its lamp lit, until first light, unless the harbour's lighthouse is lit. Rules only: nothing here draws.
+18.9 KB, 429 lines. LH1 (30 Dec 2026): a boat that would tie up after dark lies off the harbour, its lamp lit, until first light, unless the harbour's lighthouse is lit. Rules only: nothing here draws.
 ```
 godot/scripts/lie_off.gd:22 static func ready() -> void
 godot/scripts/lie_off.gd:27 static func reset() -> void
@@ -5132,7 +5132,7 @@ godot/scripts/lie_off.gd:427 static func adds(f, tid: int, now: float, whole: fl
 ```
 
 ## godot/scripts/light_set.gd
-9.9 KB, 235 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
+9.7 KB, 235 lines. LOOK1 (Adam, 28 Dec 2026): the light by day, set by the player with sliders. LOOK4 (29 Dec): ten of them, and three sets: morning, noon, late
 ```
 godot/scripts/light_set.gd:23 static func ready() -> void
 godot/scripts/light_set.gd:41 static func say(one: String) -> void
@@ -5158,7 +5158,7 @@ godot/scripts/light_set.gd:233 static func haze(density: float, hour: float) -> 
 ```
 
 ## godot/scripts/light_sliders.gd
-19.8 KB, 507 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
+19.3 KB, 507 lines. LOOK1 (28 Dec 2026), LOOK4 (29 Dec): the panel with the ten light sliders. It opens from Test tools (Look) and lies at the side, so that he sees his
 ```
 godot/scripts/light_sliders.gd:29 static func start(m: Node3D, f: PlotField) -> void
 godot/scripts/light_sliders.gd:41 func _exit_tree() -> void
@@ -5190,7 +5190,7 @@ godot/scripts/light_sliders.gd:497 func _sheet(pairs: Array) -> Image
 ```
 
 ## godot/scripts/lighthouse.gd
-4.1 KB, 105 lines. LH1 (30 Dec 2026): who keeps the light of a town's lighthouse, and is it lit? Rules only: nothing here draws.
+4.0 KB, 105 lines. LH1 (30 Dec 2026): who keeps the light of a town's lighthouse, and is it lit? Rules only: nothing here draws.
 ```
 godot/scripts/lighthouse.gd:14 static func reset() -> void
 godot/scripts/lighthouse.gd:20 static func lit(tid: int) -> bool
@@ -5202,7 +5202,7 @@ godot/scripts/lighthouse.gd:99 static func keeper(f, s: Dictionary) -> Dictionar
 ```
 
 ## godot/scripts/lighthouse_view.gd
-8.0 KB, 226 lines. LH1 (30 Dec 2026): what is seen of the light at night: a warm lamp in every lighthouse that is kept, with one slow, faint beam; one real light at most, at the one nearest the camera; and a lamp at the
+7.8 KB, 226 lines. LH1 (30 Dec 2026): what is seen of the light at night: a warm lamp in every lighthouse that is kept, with one slow, faint beam; one real light at most, at the one nearest the camera; and a lamp at the
 ```
 godot/scripts/lighthouse_view.gd:17 static func ready() -> void
 godot/scripts/lighthouse_view.gd:26 func _init(f = null) -> void
@@ -5218,7 +5218,7 @@ godot/scripts/lighthouse_view.gd:202 static func halo(across: float, alpha: floa
 ```
 
 ## godot/scripts/lime.gd
-2.8 KB, 75 lines. M4: lime (rules only, no drawing). A lime kiln burns stone with wood into lime, a stored
+2.7 KB, 75 lines. M4: lime (rules only, no drawing). A lime kiln burns stone with wood into lime, a stored
 ```
 godot/scripts/lime.gd:16 static func ready() -> void
 godot/scripts/lime.gd:22 static func upgrade_extra(level: int) -> Dictionary
@@ -5228,7 +5228,7 @@ godot/scripts/lime.gd:50 static func burn(stock: Dictionary, kilns: int, limits 
 ```
 
 ## godot/scripts/limits.gd
-5.9 KB, 163 lines. P4 (depth run): production limits and reserves, per good and per town. Rules only. Numbers
+5.8 KB, 163 lines. P4 (depth run): production limits and reserves, per good and per town. Rules only. Numbers
 ```
 godot/scripts/limits.gd:17 static func ready() -> void
 godot/scripts/limits.gd:23 static func can_limit(good: String) -> bool
@@ -5254,7 +5254,7 @@ godot/scripts/line_chart.gd:21 static func _num(v: float) -> String
 ```
 
 ## godot/scripts/live_day.gd
-37.5 KB, 924 lines. O11 step 1 (28 Dec 2026): what the live rules (LiveFish) have worked out about a town and keep from one moment to the next, so that at each moment they look only where something has changed. Nothing
+36.6 KB, 924 lines. O11 step 1 (28 Dec 2026): what the live rules (LiveFish) have worked out about a town and keep from one moment to the next, so that at each moment they look only where something has changed. Nothing
 ```
 godot/scripts/live_day.gd:152 static func of(town: Dictionary, afresh := false) -> LiveDay
 godot/scripts/live_day.gd:168 static func kept(town: Dictionary) -> LiveDay
@@ -5307,7 +5307,7 @@ godot/scripts/live_day.gd:921 func leftovers(place: String) -> Array
 ```
 
 ## godot/scripts/live_fish.gd
-81.7 KB, 1798 lines. Live goods plan L2 (v1.223): live fish. Rules only, no drawing. A fish is in one place at a time: landed
+80.0 KB, 1798 lines. Live goods plan L2 (v1.223): live fish. Rules only, no drawing. A fish is in one place at a time: landed
 ```
 godot/scripts/live_fish.gd:25 static func ready() -> void
 godot/scripts/live_fish.gd:30 static func on() -> bool
@@ -5406,7 +5406,7 @@ godot/scripts/live_fish.gd:1796 static func look_again() -> void
 ```
 
 ## godot/scripts/live_view.gd
-54.2 KB, 1141 lines. Live goods plan L5 (v1.226): see the live fish happen. While fish is shown on the map (and live fish is on), every
+53.1 KB, 1141 lines. Live goods plan L5 (v1.226): see the live fish happen. While fish is shown on the map (and live fish is on), every
 ```
 godot/scripts/live_view.gd:23 func _ready() -> void
 godot/scripts/live_view.gd:28 func forget() -> void
@@ -5453,7 +5453,7 @@ godot/scripts/live_view.gd:1140 func _col(a: Array) -> Color
 ```
 
 ## godot/scripts/look.gd
-12.7 KB, 260 lines. The rest of the Cala look in the real game (roofs and shadows run, 17 Dec 2026): A1 haze, G1 ground, B1 bushes,
+12.4 KB, 260 lines. The rest of the Cala look in the real game (roofs and shadows run, 17 Dec 2026): A1 haze, G1 ground, B1 bushes,
 ```
 godot/scripts/look.gd:11 static func ready() -> void
 godot/scripts/look.gd:30 static func ground(m: ShaderMaterial, day := 1.0) -> void
@@ -5474,7 +5474,7 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-76.2 KB, 1506 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+74.7 KB, 1506 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:242 func play(file: String) -> Object
@@ -5513,7 +5513,7 @@ godot/scripts/main.gd:1496 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
-88.5 KB, 1821 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
+86.7 KB, 1821 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
 ```
 godot/scripts/main_land.gd:60 func _valley_ground(mat: Material) -> void
 godot/scripts/main_land.gd:147 func _island_ground(mat: Material) -> void
@@ -5559,7 +5559,7 @@ godot/scripts/main_land.gd:1780 func _valley_boulders() -> void
 ```
 
 ## godot/scripts/map_layers.gd
-5.8 KB, 153 lines. Overnight 5 (v1.159): which map layers are shown (the Map layers button). State only; numbers and
+5.7 KB, 153 lines. Overnight 5 (v1.159): which map layers are shown (the Map layers button). State only; numbers and
 ```
 godot/scripts/map_layers.gd:11 static func ready() -> void
 godot/scripts/map_layers.gd:17 static func shown(layer: String) -> bool
@@ -5581,7 +5581,7 @@ godot/scripts/map_layers.gd:150 static func set_layer(layer: String, show: bool)
 ```
 
 ## godot/scripts/market.gd
-3.6 KB, 108 lines. A1 (carrying and markets run, v1.183): a market's daily selling cap per good. Rules only; numbers
+3.5 KB, 108 lines. A1 (carrying and markets run, v1.183): a market's daily selling cap per good. Rules only; numbers
 ```
 godot/scripts/market.gd:12 static func ready() -> void
 godot/scripts/market.gd:19 static func goods() -> Array
@@ -5597,7 +5597,7 @@ godot/scripts/market.gd:102 static func at_all(book: Dictionary) -> Dictionary
 ```
 
 ## godot/scripts/meet_stone.gd
-22.5 KB, 486 lines. KA3 (27 Dec 2026): what belongs to neither side where two things people walk on meet: the block at each corner of an opening, a pier's landing in the
+22.1 KB, 486 lines. KA3 (27 Dec 2026): what belongs to neither side where two things people walk on meet: the block at each corner of an opening, a pier's landing in the
 ```
 godot/scripts/meet_stone.gd:11 static func block(sw: StoneWall, spot: Vector2, along: Vector2, y0: float, y1: float, tint: Color, in_ := Vector2.ZERO) -> void
 godot/scripts/meet_stone.gd:35 static func landing(root: Node3D, R: Meets, n: int, ground: Callable, tint: Color, floor_mat: Material) -> void
@@ -5618,7 +5618,7 @@ godot/scripts/meet_stone.gd:448 static func cut_stairs(stairs: Array, R: Meets, 
 ```
 
 ## godot/scripts/meets.gd
-59.6 KB, 1394 lines. KA3 (27 Dec 2026, Adam's photos 09 to 22): one record of everything people walk on and of every place where two such things meet. Lane, piazza,
+58.2 KB, 1394 lines. KA3 (27 Dec 2026, Adam's photos 09 to 22): one record of everything people walk on and of every place where two such things meet. Lane, piazza,
 ```
 godot/scripts/meets.gd:41 static func ready() -> void
 godot/scripts/meets.gd:46 func _init(field: PlotField, look := true) -> void
@@ -5697,7 +5697,7 @@ godot/scripts/meets.gd:1349 func catch(p: Vector2, from := Vector2.INF, sites :=
 ```
 
 ## godot/scripts/mesh_builder.gd
-10.9 KB, 284 lines. Collects triangles per material name and turns them into one ArrayMesh.
+10.6 KB, 284 lines. Collects triangles per material name and turns them into one ArrayMesh.
 ```
 godot/scripts/mesh_builder.gd:11 func _s(mat: String) -> Dictionary
 godot/scripts/mesh_builder.gd:21 func merge(o: MeshBuilder) -> void
@@ -5716,7 +5716,7 @@ godot/scripts/mesh_builder.gd:262 func commit(mats: Dictionary) -> ArrayMesh
 ```
 
 ## godot/scripts/mooring.gd
-50.1 KB, 1138 lines. M1 (stone and quay run): the harbour master's eyes and hands. Gathers a town's boats, docks, beaches and water for
+49.0 KB, 1138 lines. M1 (stone and quay run): the harbour master's eyes and hands. Gathers a town's boats, docks, beaches and water for
 ```
 godot/scripts/mooring.gd:22 func _init(field: PlotField) -> void
 godot/scripts/mooring.gd:27 func spot(key: String) -> Dictionary
@@ -5778,7 +5778,7 @@ godot/scripts/mooring.gd:1107 func ride(sea: Sea) -> void
 ```
 
 ## godot/scripts/movers.gd
-14.1 KB, 286 lines. Follow-on D (v1.154): placeholder movers. Rules only (no drawing): which trips happen in a day,
+13.9 KB, 286 lines. Follow-on D (v1.154): placeholder movers. Rules only (no drawing): which trips happen in a day,
 ```
 godot/scripts/movers.gd:14 static func ready() -> void
 godot/scripts/movers.gd:20 static func step_pace(by: int) -> void
@@ -5795,7 +5795,7 @@ godot/scripts/movers.gd:273 static func carries(t: Dictionary, w: Dictionary, no
 ```
 
 ## godot/scripts/movers_view.gd
-34.1 KB, 747 lines. Follow-on D (v1.154): draws the movers (Movers has the rules): people, mules and carts (made by tools/bake_people.gd), one
+33.4 KB, 747 lines. Follow-on D (v1.154): draws the movers (Movers has the rules): people, mules and carts (made by tools/bake_people.gd), one
 ```
 godot/scripts/movers_view.gd:24 func _ready() -> void
 godot/scripts/movers_view.gd:87 func _put(kind: String, f: int, where: Transform3D, look: Color, far: bool, seen := 1.0) -> void
@@ -5821,7 +5821,7 @@ godot/scripts/movers_view.gd:746 func counts() -> Dictionary
 ```
 
 ## godot/scripts/music.gd
-4.1 KB, 123 lines. N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
+4.0 KB, 123 lines. N12: a few old recordings, one at a time with minutes of quiet between, soft at both ends, silent while the game is paused.
 ```
 godot/scripts/music.gd:19 func _init() -> void
 godot/scripts/music.gd:36 func _exit_tree() -> void
@@ -5839,7 +5839,7 @@ godot/scripts/music.gd:119 func _loudness() -> void
 ```
 
 ## godot/scripts/neighbour_town.gd
-11.2 KB, 304 lines. NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it, nobody lives there, it
+10.9 KB, 304 lines. NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it, nobody lives there, it
 ```
 godot/scripts/neighbour_town.gd:28 static func ready() -> void
 godot/scripts/neighbour_town.gd:34 static func can_be() -> bool
@@ -5861,7 +5861,7 @@ godot/scripts/neighbour_town.gd:272 func _process(_d: float) -> void
 ```
 
 ## godot/scripts/net_show.gd
-22.7 KB, 497 lines. H2: draws the man of a fishing gozzo while he throws his round net and hauls it in, the net itself, the drops, the rings on the water, the fish
+22.2 KB, 497 lines. H2: draws the man of a fishing gozzo while he throws his round net and hauls it in, the net itself, the drops, the rings on the water, the fish
 ```
 godot/scripts/net_show.gd:51 static func ready() -> void
 godot/scripts/net_show.gd:103 static func reset() -> void
@@ -5888,7 +5888,7 @@ godot/scripts/net_show.gd:469 func ride(sea: Sea) -> void
 ```
 
 ## godot/scripts/net_throw.gd
-9.1 KB, 232 lines. H2: when the man in a fishing gozzo gets up, throws his round net, hauls it in and sits down again. Rules only: nothing here draws
+8.8 KB, 232 lines. H2: when the man in a fishing gozzo gets up, throws his round net, hauls it in and sits down again. Rules only: nothing here draws
 ```
 godot/scripts/net_throw.gd:28 static func ready() -> void
 godot/scripts/net_throw.gd:33 static func on() -> bool
@@ -5915,7 +5915,7 @@ godot/scripts/net_throw.gd:213 func _speed(left: float) -> float
 ```
 
 ## godot/scripts/new_game.gd
-14.2 KB, 199 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
+14.0 KB, 199 lines. A3 (v1.342): the ONE list of what a new game clears. "New game" in the Menu runs through it (start), and loading a save clears the same
 ```
 godot/scripts/new_game.gd:16 static func forget() -> void
 godot/scripts/new_game.gd:106 static func strip(f: PlotField) -> void
@@ -5925,7 +5925,7 @@ godot/scripts/new_game.gd:198 static func _copy(v)
 ```
 
 ## godot/scripts/new_time.gd
-6.7 KB, 172 lines. The new way time works (roofs and shadows run, T section; data/time.json). Rules only. Behind one switch:
+6.5 KB, 172 lines. The new way time works (roofs and shadows run, T section; data/time.json). Rules only. Behind one switch:
 ```
 godot/scripts/new_time.gd:13 static func ready() -> void
 godot/scripts/new_time.gd:35 static func _day() -> Dictionary
@@ -5943,7 +5943,7 @@ godot/scripts/new_time.gd:166 static func all_live() -> bool
 ```
 
 ## godot/scripts/news.gd
-2.1 KB, 61 lines. AHOY1 (30 Dec 2026): good news that waits for a click. Rules only: what there is to tell, where it is and since which day; news_buttons.gd draws it. Numbers and kinds: data/news.json.
+2.0 KB, 61 lines. AHOY1 (30 Dec 2026): good news that waits for a click. Rules only: what there is to tell, where it is and since which day; news_buttons.gd draws it. Numbers and kinds: data/news.json.
 ```
 godot/scripts/news.gd:12 static func ready() -> void
 godot/scripts/news.gd:18 static func tell(kind: String, key: String, at: Vector2, line := "") -> void
@@ -5957,7 +5957,7 @@ godot/scripts/news.gd:59 static func from_save(d) -> void
 ```
 
 ## godot/scripts/news_buttons.gd
-9.4 KB, 273 lines. AHOY1 (30 Dec 2026; Adam: "If land sighted, get land ahoy or similar alert (like whiskerwood red flag alert, but maybe a green flag alert or telescope icon alert or ship sail)"): each piece of good news in
+9.1 KB, 273 lines. AHOY1 (30 Dec 2026; Adam: "If land sighted, get land ahoy or similar alert (like whiskerwood red flag alert, but maybe a green flag alert or telescope icon alert or ship sail)"): each piece of good news in
 ```
 godot/scripts/news_buttons.gd:18 static func start(game_ui) -> void
 godot/scripts/news_buttons.gd:24 func _init() -> void
@@ -5980,7 +5980,7 @@ godot/scripts/news_buttons.gd:265 func _gather(n: Node, out: Array) -> void
 ```
 
 ## godot/scripts/night_sky.gd
-3.8 KB, 70 lines. N41 (28 Dec 2026): the night sky: its blue, the stars, the Milky Way and how they turn. Numbers in data/night_sky.json; drawn by shaders/sky.gdshader.
+3.7 KB, 70 lines. N41 (28 Dec 2026): the night sky: its blue, the stars, the Milky Way and how they turn. Numbers in data/night_sky.json; drawn by shaders/sky.gdshader.
 ```
 godot/scripts/night_sky.gd:12 static func ready(mat: ShaderMaterial, tilt: float) -> void
 godot/scripts/night_sky.gd:33 static func _colour(a: Array) -> Color
@@ -5992,7 +5992,7 @@ godot/scripts/night_sky.gd:64 static func tick(time_h: float, delta: float) -> v
 ```
 
 ## godot/scripts/number_spread.gd
-6.1 KB, 138 lines. X4 (25 Dec 2026): the numbers over places, boats and carriers never cover each other: one that would is moved up. Rules only, on the screen's
+5.9 KB, 138 lines. X4 (25 Dec 2026): the numbers over places, boats and carriers never cover each other: one that would is moved up. Rules only, on the screen's
 ```
 godot/scripts/number_spread.gd:18 static func places(items: Array, apart: float, soft: float, low := {}) -> Dictionary
 godot/scripts/number_spread.gd:22 static func _from_below(items: Array, low: Dictionary) -> Array
@@ -6003,7 +6003,7 @@ godot/scripts/number_spread.gd:129 static func covered(items: Array, up: Diction
 ```
 
 ## godot/scripts/on_quay.gd
-17.0 KB, 344 lines. KA9 (28 Dec 2026): a placed building on a quay. It stands flat on the paving, wholly on it, its door towards the paving, and leaves free what the quay is for: the water's
+16.7 KB, 344 lines. KA9 (28 Dec 2026): a placed building on a quay. It stands flat on the paving, wholly on it, its door towards the paving, and leaves free what the quay is for: the water's
 ```
 godot/scripts/on_quay.gd:11 static func ready() -> void
 godot/scripts/on_quay.gd:23 static func reset() -> void
@@ -6029,7 +6029,7 @@ godot/scripts/on_quay.gd:336 static func warning(f: PlotField, kind: String, q: 
 ```
 
 ## godot/scripts/one_day.gd
-21.0 KB, 470 lines. DAY1 (29 Dec 2026): one person's day: who somebody on the lanes is, what they are doing at this moment, and their day so far. Rules only: no nodes, and nothing here is asked by any other rule. It only reads;
+20.6 KB, 470 lines. DAY1 (29 Dec 2026): one person's day: who somebody on the lanes is, what they are doing at this moment, and their day so far. Rules only: no nodes, and nothing here is asked by any other rule. It only reads;
 ```
 godot/scripts/one_day.gd:16 static func ready() -> void
 godot/scripts/one_day.gd:22 static func forget() -> void
@@ -6071,7 +6071,7 @@ godot/scripts/one_day.gd:441 static func _loads_done(f, P: Dictionary, legs: Arr
 ```
 
 ## godot/scripts/one_day_roofs.gd
-10.3 KB, 256 lines. DAY1 (29 Dec 2026): how high everything is around somebody the camera goes with: houses to their ridge, buildings to their top, the ground and the sea. Only sums, no drawing: a map of small squares, each worked
+10.0 KB, 256 lines. DAY1 (29 Dec 2026): how high everything is around somebody the camera goes with: houses to their ridge, buildings to their top, the ground and the sea. Only sums, no drawing: a map of small squares, each worked
 ```
 godot/scripts/one_day_roofs.gd:14 func _init(field) -> void
 godot/scripts/one_day_roofs.gd:23 func look() -> bool
@@ -6093,7 +6093,7 @@ godot/scripts/one_day_roofs.gd:243 func before(p: Vector2, field) -> Vector3
 ```
 
 ## godot/scripts/one_day_view.gd
-34.9 KB, 907 lines. DAY1 (29 Dec 2026): the camera that goes along with somebody, the line at the foot of the picture with their day so far over it, and the click that begins it. Who it is and what is true of them: one_day.gd.
+34.0 KB, 907 lines. DAY1 (29 Dec 2026): the camera that goes along with somebody, the line at the foot of the picture with their day so far over it, and the click that begins it. Who it is and what is true of them: one_day.gd.
 ```
 godot/scripts/one_day_view.gd:55 func _init(field_ = null) -> void
 godot/scripts/one_day_view.gd:63 static func C() -> Dictionary
@@ -6141,7 +6141,7 @@ godot/scripts/one_day_view.gd:871 func _make() -> void
 ```
 
 ## godot/scripts/open_ground.gd
-12.1 KB, 321 lines. W1 (stone and quay run, 23 Dec 2026): one paved piece of open ground: its outline, its height and the shapes that stand
+11.8 KB, 321 lines. W1 (stone and quay run, 23 Dec 2026): one paved piece of open ground: its outline, its height and the shapes that stand
 ```
 godot/scripts/open_ground.gd:31 static func ready() -> void
 godot/scripts/open_ground.gd:37 static func of(shape: Dictionary) -> OpenGround
@@ -6166,7 +6166,7 @@ godot/scripts/open_ground.gd:288 static func smooth(path: PackedVector2Array, gr
 ```
 
 ## godot/scripts/orbit_camera.gd
-10.0 KB, 272 lines. City-builder camera (v1.21).
+9.7 KB, 272 lines. City-builder camera (v1.21).
 ```
 godot/scripts/orbit_camera.gd:47 func _ready() -> void
 godot/scripts/orbit_camera.gd:51 func ground_h(x: float, z: float) -> float
@@ -6187,7 +6187,7 @@ godot/scripts/orbit_camera.gd:232 func _process(dt: float) -> void
 ```
 
 ## godot/scripts/origins.gd
-7.5 KB, 238 lines. M1 (depth run): stone remembers where it came from. Rules only; the kinds and the
+7.3 KB, 238 lines. M1 (depth run): stone remembers where it came from. Rules only; the kinds and the
 ```
 godot/scripts/origins.gd:20 static func tint(origin: String, mix: float) -> Color
 godot/scripts/origins.gd:29 static func roof_for(book: Dictionary) -> String
@@ -6217,7 +6217,7 @@ godot/scripts/origins.gd:235 static func gain_parts(book: Dictionary, parts: Dic
 ```
 
 ## godot/scripts/outposts.gd
-6.9 KB, 144 lines. Outposts (J5). Rules only: nothing here draws. Numbers in data/outposts.json.
+6.8 KB, 144 lines. Outposts (J5). Rules only: nothing here draws. Numbers in data/outposts.json.
 ```
 godot/scripts/outposts.gd:13 static func ready() -> void
 godot/scripts/outposts.gd:19 static func blank(home: int, kind: String) -> Dictionary
@@ -6233,7 +6233,7 @@ godot/scripts/outposts.gd:136 static func words(o: Dictionary) -> String
 ```
 
 ## godot/scripts/own_food.gd
-4.7 KB, 99 lines. FOOD1 (29 Dec 2026): a family that makes food (fishers, gatherers, lemon growers, bakers) used to put a crate of its own in its larder every day. The larder was always full of that, so it never went to a
+4.6 KB, 99 lines. FOOD1 (29 Dec 2026): a family that makes food (fishers, gatherers, lemon growers, bakers) used to put a crate of its own in its larder every day. The larder was always full of that, so it never went to a
 ```
 godot/scripts/own_food.gd:12 static func plan(P: Dictionary, asks: Dictionary) -> void
 godot/scripts/own_food.gd:44 static func _sells(L: Dictionary) -> bool
@@ -6245,7 +6245,7 @@ godot/scripts/own_food.gd:96 static func waits(T: Dictionary, S: Dictionary, n: 
 ```
 
 ## godot/scripts/own_plot.gd
-48.8 KB, 1160 lines. YARD1 (30 Dec 2026, Adam: "a version of some placed buildings to test doing in 4 corner plot version [...] exactly like manor lords, with size affecting what gets into the plot"):
+47.7 KB, 1160 lines. YARD1 (30 Dec 2026, Adam: "a version of some placed buildings to test doing in 4 corner plot version [...] exactly like manor lords, with size affecting what gets into the plot"):
 ```
 godot/scripts/own_plot.gd:23 static func ready() -> void
 godot/scripts/own_plot.gd:33 static func words(k: String) -> String
@@ -6293,7 +6293,7 @@ godot/scripts/own_plot.gd:1138 func _low_wall(floors: Array, P: PackedVector2Arr
 ```
 
 ## godot/scripts/own_plot_tool.gd
-23.8 KB, 613 lines. YARD1 (30 Dec 2026): the Build tool for a building on a plot of four corners. The rules (where it stands, the level ground, what gets in) are scripts/own_plot.gd; this file has the
+23.2 KB, 613 lines. YARD1 (30 Dec 2026): the Build tool for a building on a plot of four corners. The rules (where it stands, the level ground, what gets in) are scripts/own_plot.gd; this file has the
 ```
 godot/scripts/own_plot_tool.gd:28 func _init(field: PlotField) -> void
 godot/scripts/own_plot_tool.gd:34 func offers(kind: String) -> bool
@@ -6338,7 +6338,7 @@ godot/scripts/own_plot_tool.gd:588 func buttons(row: HBoxContainer) -> void
 ```
 
 ## godot/scripts/own_stairs.gd
-4.8 KB, 124 lines. N5 (28 Dec 2026, Adam: "would love to add a staircase here"): the stairs the player placed himself, as a list, and what is saved of them. Rules only.
+4.7 KB, 124 lines. N5 (28 Dec 2026, Adam: "would love to add a staircase here"): the stairs the player placed himself, as a list, and what is saved of them. Rules only.
 ```
 godot/scripts/own_stairs.gd:13 static func ready() -> void
 godot/scripts/own_stairs.gd:18 static func words(k: String) -> String
@@ -6370,7 +6370,7 @@ godot/scripts/pace.gd:66 func drop() -> void
 ```
 
 ## godot/scripts/pad_fronts.gd
-7.8 KB, 181 lines. KA7 (27 Dec 2026, Adam's photo 17): where houses stand right behind the edge of a piazza that was cut into the slope. There the house holds the
+7.6 KB, 181 lines. KA7 (27 Dec 2026, Adam's photo 17): where houses stand right behind the edge of a piazza that was cut into the slope. There the house holds the
 ```
 godot/scripts/pad_fronts.gd:15 static func find(at: Vector2, rim: Callable, houses: Array, goes_on := Callable()) -> Array
 godot/scripts/pad_fronts.gd:69 static func to_the_corner(at: Vector2, f: Dictionary, rim: Callable, houses: Array, goes_on: Callable) -> void
@@ -6384,7 +6384,7 @@ godot/scripts/pad_fronts.gd:179 static func into(at: Vector2, f: Dictionary, a: 
 ```
 
 ## godot/scripts/palette.gd
-2.6 KB, 74 lines. Town colour palettes (v1.37). The colours live in data/palettes.json; this only picks from them.
+2.5 KB, 74 lines. Town colour palettes (v1.37). The colours live in data/palettes.json; this only picks from them.
 ```
 godot/scripts/palette.gd:10 static func ready() -> void
 godot/scripts/palette.gd:23 static func cur() -> Dictionary
@@ -6395,7 +6395,7 @@ godot/scripts/palette.gd:60 static func look(slot: int, n: int, seed: int) -> Di
 ```
 
 ## godot/scripts/photo.gd
-4.0 KB, 91 lines. PHOTO1 (30 Dec 2026): what a picture the player takes is called, where it lies, and its line in the town's book. No drawing and no mouse here, and no rule of the game knows of it.
+3.9 KB, 91 lines. PHOTO1 (30 Dec 2026): what a picture the player takes is called, where it lies, and its line in the town's book. No drawing and no mouse here, and no rule of the game knows of it.
 ```
 godot/scripts/photo.gd:17 static func ready() -> void
 godot/scripts/photo.gd:22 static func W() -> Dictionary
@@ -6407,7 +6407,7 @@ godot/scripts/photo.gd:73 static func on_page(v: VBoxContainer, e: Dictionary) -
 ```
 
 ## godot/scripts/photo_eye.gd
-4.2 KB, 114 lines. PHOTO1 (30 Dec 2026): takes the large picture: a view of its own, larger than the screen, looks once from where the player's camera stands, and another processor writes it down. The town's window (window_eye.gd) has to be
+4.1 KB, 114 lines. PHOTO1 (30 Dec 2026): takes the large picture: a view of its own, larger than the screen, looks once from where the player's camera stands, and another processor writes it down. The town's window (window_eye.gd) has to be
 ```
 godot/scripts/photo_eye.gd:18 func _init() -> void
 godot/scripts/photo_eye.gd:23 func _exit_tree() -> void
@@ -6419,7 +6419,7 @@ godot/scripts/photo_eye.gd:107 static func _work(im: Image, good: float, path: S
 ```
 
 ## godot/scripts/photo_view.gd
-20.3 KB, 521 lines. PHOTO1 (30 Dec 2026, Adam: "a camera button"): one click or key, and only the town is left: every panel, badge, ring, line and outline and the word "Paused" are put away. The game stands still, a slider moves the sun
+19.8 KB, 521 lines. PHOTO1 (30 Dec 2026, Adam: "a camera button"): one click or key, and only the town is left: every panel, badge, ring, line and outline and the word "Paused" are put away. The game stands still, a slider moves the sun
 ```
 godot/scripts/photo_view.gd:37 static func start(main, field) -> void
 godot/scripts/photo_view.gd:56 func _exit_tree() -> void
@@ -6452,7 +6452,7 @@ godot/scripts/photo_view.gd:504 static func _track(colours: Array) -> StyleBoxTe
 ```
 
 ## godot/scripts/piazza_shape.gd
-13.5 KB, 356 lines. Follow-on B (v1.151): a piazza that follows the ground instead of a perfect circle. Rules only;
+13.2 KB, 356 lines. Follow-on B (v1.151): a piazza that follows the ground instead of a perfect circle. Rules only;
 ```
 godot/scripts/piazza_shape.gd:16 static func make(at: Vector2, area: float, height: Callable, C: Dictionary) -> PackedVector2Array
 godot/scripts/piazza_shape.gd:76 static func at_spring(at: Vector2) -> PackedVector2Array
@@ -6483,7 +6483,7 @@ godot/scripts/pictures_ahead.gd:35 static func _all() -> Array
 ```
 
 ## godot/scripts/piers.gd
-10.0 KB, 243 lines. Plan H1: piers drawn like paths. The rules only: how long a drawn pier is, which kit pieces make it,
+9.7 KB, 243 lines. Plan H1: piers drawn like paths. The rules only: how long a drawn pier is, which kit pieces make it,
 ```
 godot/scripts/piers.gd:21 static func ready() -> void
 godot/scripts/piers.gd:26 static func unit() -> float
@@ -6505,7 +6505,7 @@ godot/scripts/piers.gd:225 static func groups(lines: Array) -> Array
 ```
 
 ## godot/scripts/place_ground.gd
-25.3 KB, 569 lines. FS1 (28 Dec 2026): the ground round a placed building. What lies between it and a lane, a house, a quay or a piazza near by is levelled and paved (or trodden earth), and things
+24.7 KB, 569 lines. FS1 (28 Dec 2026): the ground round a placed building. What lies between it and a lane, a house, a quay or a piazza near by is levelled and paved (or trodden earth), and things
 ```
 godot/scripts/place_ground.gd:25 static func ready() -> void
 godot/scripts/place_ground.gd:37 func _init(field: PlotField) -> void
@@ -6536,7 +6536,7 @@ godot/scripts/place_ground.gd:567 func free_at(at: Vector2, own: Callable) -> bo
 ```
 
 ## godot/scripts/place_help.gd
-26.0 KB, 627 lines. PL1 (28 Dec 2026, Adam): three helps with the Build tool. Drawing, clicks and keys only; what may be chosen, what it costs and which are "the others" is PlaceRules. Numbers: data/place_help.json.
+25.4 KB, 627 lines. PL1 (28 Dec 2026, Adam): three helps with the Build tool. Drawing, clicks and keys only; what may be chosen, what it costs and which are "the others" is PlaceRules. Numbers: data/place_help.json.
 ```
 godot/scripts/place_help.gd:30 func _init(field_ = null) -> void
 godot/scripts/place_help.gd:36 func forget() -> void
@@ -6572,7 +6572,7 @@ godot/scripts/place_help.gd:595 func _draw() -> void
 ```
 
 ## godot/scripts/place_player.gd
-8.9 KB, 223 lines. SOUND1: plays what PlaceSound finds round the view. Soft at both ends, never cut; a sound that is silent has no player going. In a pause only sea and wind go on; faster than normal too: the rest belongs
+8.7 KB, 223 lines. SOUND1: plays what PlaceSound finds round the view. Soft at both ends, never cut; a sound that is silent has no player going. In a pause only sea and wind go on; faster than normal too: the rest belongs
 ```
 godot/scripts/place_player.gd:28 func _init() -> void
 godot/scripts/place_player.gd:41 func setup(f, m: Music) -> void
@@ -6591,7 +6591,7 @@ godot/scripts/place_player.gd:218 func _file(n: String, goes_round: bool) -> Aud
 ```
 
 ## godot/scripts/place_rules.gd
-7.0 KB, 179 lines. PL1 (28 Dec 2026, Adam): what the Build tool knows about levels, and about the others of a kind. Rules only: no drawing, no mouse. Numbers: data/place_help.json.
+6.8 KB, 179 lines. PL1 (28 Dec 2026, Adam): what the Build tool knows about levels, and about the others of a kind. Rules only: no drawing, no mouse. Numbers: data/place_help.json.
 ```
 godot/scripts/place_rules.gd:13 static func ready() -> void
 godot/scripts/place_rules.gd:18 static func reset() -> void
@@ -6614,7 +6614,7 @@ godot/scripts/place_rules.gd:167 static func tour(list: Array, from: Vector2) ->
 ```
 
 ## godot/scripts/place_sound.gd
-16.1 KB, 394 lines. SOUND1 (29 Dec 2026, Claude's own project with Adam's yes; what it wants to be: claude/sound-of-the-place.md): what there is to be heard where one looks. Rules only: no player, no node; it reads the
+15.7 KB, 394 lines. SOUND1 (29 Dec 2026, Claude's own project with Adam's yes; what it wants to be: claude/sound-of-the-place.md): what there is to be heard where one looks. Rules only: no player, no node; it reads the
 ```
 godot/scripts/place_sound.gd:39 static func ready() -> void
 godot/scripts/place_sound.gd:45 static func forget() -> void
@@ -6645,7 +6645,7 @@ godot/scripts/place_sound.gd:391 func take_bell() -> Dictionary
 ```
 
 ## godot/scripts/play.gd
-19.1 KB, 472 lines. The first playable's own rules (v1.58 on): which plots the player has approved, who lives
+18.7 KB, 472 lines. The first playable's own rules (v1.58 on): which plots the player has approved, who lives
 ```
 godot/scripts/play.gd:39 static func ready() -> void
 godot/scripts/play.gd:45 static func reset() -> void
@@ -6674,7 +6674,7 @@ godot/scripts/play.gd:467 static func arrival_seconds(n_families: int, wealth: f
 ```
 
 ## godot/scripts/plot_draw.gd
-23.0 KB, 640 lines. Plot drawing plan (D1 to D5, 16 Dec 2026): house plots drawn by hand, as zones the game's planner fills.
+22.4 KB, 640 lines. Plot drawing plan (D1 to D5, 16 Dec 2026): house plots drawn by hand, as zones the game's planner fills.
 ```
 godot/scripts/plot_draw.gd:31 static func ready() -> void
 godot/scripts/plot_draw.gd:39 static func on() -> bool
@@ -6720,7 +6720,7 @@ godot/scripts/plot_draw.gd:633 static func from_save(d) -> void
 ```
 
 ## godot/scripts/plot_edit.gd
-18.8 KB, 555 lines. Plan G1 (v1.204): changing suggested plots by hand. Rules and state only: which plots are picked, the
+18.3 KB, 555 lines. Plan G1 (v1.204): changing suggested plots by hand. Rules and state only: which plots are picked, the
 ```
 godot/scripts/plot_edit.gd:22 static func ready() -> void
 godot/scripts/plot_edit.gd:27 static func on() -> bool
@@ -6758,7 +6758,7 @@ godot/scripts/plot_edit.gd:551 static func from_save(d: Dictionary) -> void
 ```
 
 ## godot/scripts/plot_field.gd
-74.9 KB, 1702 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+73.2 KB, 1702 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
 ```
 godot/scripts/plot_field.gd:23 func _ready() -> void
 godot/scripts/plot_field.gd:112 func refresh_soon(replan := false) -> void
@@ -6832,7 +6832,7 @@ godot/scripts/plot_field.gd:1699 func load_example(name: String) -> void
 ```
 
 ## godot/scripts/plot_rows.gd
-57.2 KB, 1374 lines. Part B of the plots run (v1.347 on): how houses fit together. The planner (plots.gd) lays houses along the lanes one after another. What is
+55.9 KB, 1374 lines. Part B of the plots run (v1.347 on): how houses fit together. The planner (plots.gd) lays houses along the lanes one after another. What is
 ```
 godot/scripts/plot_rows.gd:20 static func note(t: String) -> void
 godot/scripts/plot_rows.gd:25 static func on(P: Plots, part: String) -> bool
@@ -6898,7 +6898,7 @@ godot/scripts/plot_rows.gd:1355 static func _to_cell(P: Plots, i: int, cell: Arr
 ```
 
 ## godot/scripts/plots.gd
-95.5 KB, 2539 lines. Path and plot rules for the path-drawing test (v1.18). Rules only: nothing here draws
+93.0 KB, 2539 lines. Path and plot rules for the path-drawing test (v1.18). Rules only: nothing here draws
 ```
 godot/scripts/plots.gd:66 func rs(p: Vector2) -> Vector2
 godot/scripts/plots.gd:78 func ws(q: Vector2) -> Vector2
@@ -6984,7 +6984,7 @@ godot/scripts/plots.gd:2349 func _pocket_part(poly: Array, first_new: int) -> vo
 ```
 
 ## godot/scripts/press_yard.gd
-13.5 KB, 335 lines. O2 (28 Dec 2026, Adam: "far too big a footprint ... just make it a new house type for now"): the olive press is a
+13.2 KB, 335 lines. O2 (28 Dec 2026, Adam: "far too big a footprint ... just make it a new house type for now"): the olive press is a
 ```
 godot/scripts/press_yard.gd:14 static func ready() -> void
 godot/scripts/press_yard.gd:20 static func as_use(kind: String) -> String
@@ -7012,7 +7012,7 @@ godot/scripts/press_yard.gd:323 func _slab(mb: MeshBuilder, P: Dictionary) -> vo
 ```
 
 ## godot/scripts/production_ui.gd
-34.9 KB, 877 lines. P2, made anew by UI2 (28 Dec 2026, after docs/mockups/new-cards/production.png): the production screen, one dark card. Left: every good with two bars, made
+34.0 KB, 877 lines. P2, made anew by UI2 (28 Dec 2026, after docs/mockups/new-cards/production.png): the production screen, one dark card. Left: every good with two bars, made
 ```
 godot/scripts/production_ui.gd:36 func _init() -> void
 godot/scripts/production_ui.gd:41 static func C() -> Dictionary
@@ -7062,7 +7062,7 @@ godot/scripts/production_ui.gd:863 static func level_of(key: String) -> int
 ```
 
 ## godot/scripts/prop_kit.gd
-13.2 KB, 254 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
+12.9 KB, 254 lines. The prop kit: reads data/kit_props.json (plus kit_market, kit_goods, kit_plants, kit_textured, kit_dockhouse, kit_dock and kit_boats) and puts the Blender-made props (tools/kit/props/)
 ```
 godot/scripts/prop_kit.gd:28 static func ready() -> void
 godot/scripts/prop_kit.gd:58 static func ids(group: String) -> Array
@@ -7079,7 +7079,7 @@ godot/scripts/prop_kit.gd:241 static func profile() -> PackedFloat32Array
 ```
 
 ## godot/scripts/props.gd
-5.3 KB, 108 lines. Small things built in code: pots with plants, washing lines, oil jars.
+5.2 KB, 108 lines. Small things built in code: pots with plants, washing lines, oil jars.
 ```
 godot/scripts/props.gd:15 static func pot(mb: MeshBuilder, rng: RandomNumberGenerator, at: Vector3, s := 1.0, colourful := 0.35) -> void
 godot/scripts/props.gd:67 static func pot_row(mb: MeshBuilder, rng: RandomNumberGenerator, a: Vector3, b: Vector3, count: int, out: Vector3) -> void
@@ -7088,7 +7088,7 @@ godot/scripts/props.gd:103 static func jar(mb: MeshBuilder, at: Vector3, s := 1.
 ```
 
 ## godot/scripts/quality.gd
-10.7 KB, 279 lines. GS1 (28 Dec 2026): the graphics settings: what is chosen, where it is kept, and the ONE place that sets it (before: v1.273, three levels). Numbers and
+10.4 KB, 279 lines. GS1 (28 Dec 2026): the graphics settings: what is chosen, where it is kept, and the ONE place that sets it (before: v1.273, three levels). Numbers and
 ```
 godot/scripts/quality.gd:21 static func ready() -> void
 godot/scripts/quality.gd:42 static func read(path: String) -> Dictionary
@@ -7118,7 +7118,7 @@ godot/scripts/quality.gd:277 static func no_props(dist: float) -> bool
 ```
 
 ## godot/scripts/quay.gd
-43.9 KB, 1024 lines. Q1 (stone and quay run, 23 Dec 2026): a stone quay. The player draws its sea edge; the ground between that edge and what
+42.9 KB, 1024 lines. Q1 (stone and quay run, 23 Dec 2026): a stone quay. The player draws its sea edge; the ground between that edge and what
 ```
 godot/scripts/quay.gd:12 static func ready() -> void
 godot/scripts/quay.gd:17 static func on() -> bool
@@ -7164,7 +7164,7 @@ godot/scripts/quay.gd:1023 static func away(poly: Array, p: Vector2) -> float
 ```
 
 ## godot/scripts/quay_laying.gd
-21.0 KB, 517 lines. K-quay (26 Dec 2026, Adam: "Quay stone by stone sounds great"): in what order the stones of a quay are laid, and how that is drawn. Drawing only.
+20.4 KB, 517 lines. K-quay (26 Dec 2026, Adam: "Quay stone by stone sounds great"): in what order the stones of a quay are laid, and how that is drawn. Drawing only.
 ```
 godot/scripts/quay_laying.gd:49 static func ready() -> void
 godot/scripts/quay_laying.gd:54 static func on() -> bool
@@ -7198,7 +7198,7 @@ godot/scripts/quay_laying.gd:508 static func turn_things(share: float, was: floa
 ```
 
 ## godot/scripts/quay_stone.gd
-17.8 KB, 334 lines. no description
+17.5 KB, 334 lines. no description
 ```
 godot/scripts/quay_stone.gd:12 static func draw(root: Node3D, s: Dictionary, ground: Callable, stop: Callable, gaps: Array, flights: Array, doors: Array, tint: Color, floor_mat: Material, lay: QuayLaying = null, R: Meets = null) -> void
 godot/scripts/quay_stone.gd:241 static func _core_rows(mb: MeshBuilder, lay: QuayLaying, a: Vector2, b: Vector2, ya: float, yb: float, top: float, o: Vector2, col: Color) -> void
@@ -7209,7 +7209,7 @@ godot/scripts/quay_stone.gd:326 static func fine(poly: PackedVector2Array, step:
 ```
 
 ## godot/scripts/quay_tool.gd
-70.0 KB, 1491 lines. Q1 (stone and quay run): the Quay tool, and the quays that stand, for plot_field.gd: what the player clicks, the preview, building
+68.5 KB, 1491 lines. Q1 (stone and quay run): the Quay tool, and the quays that stand, for plot_field.gd: what the player clicks, the preview, building
 ```
 godot/scripts/quay_tool.gd:21 func _init(field: PlotField) -> void
 godot/scripts/quay_tool.gd:28 static func deck() -> float
@@ -7284,7 +7284,7 @@ godot/scripts/quay_tool.gd:1469 func _heap_at(s: Dictionary, way: Array, sp: Arr
 ```
 
 ## godot/scripts/ramp_ground.gd
-22.8 KB, 503 lines. R2 (plots, checks and cliffs run, 25 Dec 2026): where a ramp from a piazza fits that ends on open ground, on a lane or a path. Rules only, no
+22.3 KB, 503 lines. R2 (plots, checks and cliffs run, 25 Dec 2026): where a ramp from a piazza fits that ends on open ground, on a lane or a path. Rules only, no
 ```
 godot/scripts/ramp_ground.gd:25 static func find(T: Array, W: Dictionary, how := {}) -> Dictionary
 godot/scripts/ramp_ground.gd:61 static func stand(T: Array, W: Dictionary, m: Dictionary) -> Dictionary
@@ -7310,7 +7310,7 @@ godot/scripts/ramp_ground.gd:501 static func cart_over(d: float, up: float) -> b
 ```
 
 ## godot/scripts/ramp_join.gd
-8.4 KB, 175 lines. W2 (stone and quay run, 23 Dec 2026): the stone way from the top of a boat ramp to the piazza or lane behind it. Rules
+8.2 KB, 175 lines. W2 (stone and quay run, 23 Dec 2026): the stone way from the top of a boat ramp to the piazza or lane behind it. Rules
 ```
 godot/scripts/ramp_join.gd:7 static func cfg() -> Dictionary
 godot/scripts/ramp_join.gd:16 static func find(at: Vector2, dir: Vector2, deck: float, targets: Array, ground: Callable, blocked: Callable, half := -1.0, inside := 0.0, flat := 0.0, only_flat := false) -> Dictionary
@@ -7323,7 +7323,7 @@ godot/scripts/ramp_join.gd:164 static func shape(r: Dictionary, half: float, fro
 ```
 
 ## godot/scripts/ramp_laying.gd
-8.5 KB, 169 lines. N11 (28 Dec 2026, Adam: "The boat ramp is built stone by stone, as the quay is"): in what order the stones of a boat ramp are laid. Drawing only.
+8.3 KB, 169 lines. N11 (28 Dec 2026, Adam: "The boat ramp is built stone by stone, as the quay is"): in what order the stones of a boat ramp are laid. Drawing only.
 ```
 godot/scripts/ramp_laying.gd:20 func _init(s: Dictionary, r: Dictionary, deck_: float, ground: Callable) -> void
 godot/scripts/ramp_laying.gd:39 static func outline(s: Dictionary) -> PackedVector2Array
@@ -7337,7 +7337,7 @@ godot/scripts/ramp_laying.gd:100 func fill(root: Node3D, ground: Callable) -> vo
 ```
 
 ## godot/scripts/ramp_lip.gd
-12.0 KB, 207 lines. K5 (26 Dec 2026, Adam: "make the boat ramp lip softer", "less straight"): the upper end of a boat ramp that joins nothing. Its paving ended there on a ruler's line on the
+11.8 KB, 207 lines. K5 (26 Dec 2026, Adam: "make the boat ramp lip softer", "less straight"): the upper end of a boat ramp that joins nothing. Its paving ended there on a ruler's line on the
 ```
 godot/scripts/ramp_lip.gd:8 static func cfg() -> Dictionary
 godot/scripts/ramp_lip.gd:15 static func edge(u: float, hw: float, phase: Vector3, soft: Array) -> float
@@ -7351,7 +7351,7 @@ godot/scripts/ramp_lip.gd:139 static func stones(foot: LaneStone.Foot, at: Vecto
 ```
 
 ## godot/scripts/ramp_stone.gd
-12.1 KB, 213 lines. R1 (plots, checks and cliffs run): a ramp's stones: cobbles like the paving it stands on, a wall of the quay's own stones under each open side
+11.9 KB, 213 lines. R1 (plots, checks and cliffs run): a ramp's stones: cobbles like the paving it stands on, a wall of the quay's own stones under each open side
 ```
 godot/scripts/ramp_stone.gd:13 static func draw(root: Node3D, r: Dictionary, ground: Callable, tint: Color, floor_mat: Material, works: StepLaying = null) -> void
 godot/scripts/ramp_stone.gd:180 static func mouth(r: Dictionary) -> PackedVector2Array
@@ -7361,7 +7361,7 @@ godot/scripts/ramp_stone.gd:211 static func rib(sw: StoneWall, c: Array, half: f
 ```
 
 ## godot/scripts/ramp_tool.gd
-60.9 KB, 1351 lines. R1 (plots, checks and cliffs run): Logistics, "Steps into a ramp": which flights of public steps there are, what the player sees and clicks,
+59.6 KB, 1351 lines. R1 (plots, checks and cliffs run): Logistics, "Steps into a ramp": which flights of public steps there are, what the player sees and clicks,
 ```
 godot/scripts/ramp_tool.gd:19 func _init(field: PlotField) -> void
 godot/scripts/ramp_tool.gd:24 static func words() -> Dictionary
@@ -7446,7 +7446,7 @@ godot/scripts/ramp_wash.gd:41 static func _mat(calm: String) -> ShaderMaterial
 ```
 
 ## godot/scripts/ramp_winch.gd
-7.0 KB, 171 lines. P2 (26 Dec 2026): the hand winch at the top of a boat ramp, in the place of the old capstan of the ramp's model: two posts, a drum that lies across, an iron crank. It is drawn
+6.8 KB, 171 lines. P2 (26 Dec 2026): the hand winch at the top of a boat ramp, in the place of the old capstan of the ramp's model: two posts, a drum that lies across, an iron crank. It is drawn
 ```
 godot/scripts/ramp_winch.gd:14 static func lies() -> Transform3D
 godot/scripts/ramp_winch.gd:21 static func stands() -> Vector3
@@ -7462,7 +7462,7 @@ godot/scripts/ramp_winch.gd:157 static func _coils(st: SurfaceTool, x0: float, x
 ```
 
 ## godot/scripts/ramps.gd
-24.3 KB, 567 lines. R1 (plots, checks and cliffs run, 24 Dec 2026): a flight of public steps made into a ramp that carts can use. Rules only, no drawing and no
+23.8 KB, 567 lines. R1 (plots, checks and cliffs run, 24 Dec 2026): a flight of public steps made into a ramp that carts can use. Rules only, no drawing and no
 ```
 godot/scripts/ramps.gd:20 static func ready() -> void
 godot/scripts/ramps.gd:25 static func reset() -> void
@@ -7502,7 +7502,7 @@ godot/scripts/ramps.gd:542 static func soften(r: Dictionary, ground: Callable) -
 ```
 
 ## godot/scripts/real_carry.gd
-7.2 KB, 155 lines. Real carrying run (claude/real-carrying-plan.md). One switch for the run; numbers in data/real_carry.json.
+7.0 KB, 155 lines. Real carrying run (claude/real-carrying-plan.md). One switch for the run; numbers in data/real_carry.json.
 ```
 godot/scripts/real_carry.gd:14 static func ready() -> void
 godot/scripts/real_carry.gd:28 static func apply() -> void
@@ -7518,7 +7518,7 @@ godot/scripts/real_carry.gd:152 static func arrival_wait(n_families: int) -> flo
 ```
 
 ## godot/scripts/records.gd
-19.9 KB, 489 lines. P1 (depth run): the production records. Rules only: this file draws nothing. Numbers and
+19.4 KB, 489 lines. P1 (depth run): the production records. Rules only: this file draws nothing. Numbers and
 ```
 godot/scripts/records.gd:35 static func ready() -> void
 godot/scripts/records.gd:40 static func reset() -> void
@@ -7551,7 +7551,7 @@ godot/scripts/records.gd:485 static func idle_words(w: Dictionary) -> String
 ```
 
 ## godot/scripts/road_tool.gd
-13.3 KB, 282 lines. KA3 piece 6 (27 Dec 2026, Adam's photo 22: "drawing road to piazza is currently unclear where it will connect"): where a road that is being drawn joins what stands,
+13.0 KB, 282 lines. KA3 piece 6 (27 Dec 2026, Adam's photo 22: "drawing road to piazza is currently unclear where it will connect"): where a road that is being drawn joins what stands,
 ```
 godot/scripts/road_tool.gd:18 func _init(field: PlotField) -> void
 godot/scripts/road_tool.gd:26 func _record() -> Meets
@@ -7572,7 +7572,7 @@ godot/scripts/road_tool.gd:281 static func _v(p: Vector2, y: float) -> Vector3
 ```
 
 ## godot/scripts/rod_pose.gd
-12.3 KB, 256 lines. N1 (28 Dec 2026): how the man with the rod stands and moves. He is the man of the rope toss (kit/props/gozzo/toss_bones.res, drawn from bones since Y9); his new poses are not kept in
+12.0 KB, 256 lines. N1 (28 Dec 2026): how the man with the rod stands and moves. He is the man of the rope toss (kit/props/gozzo/toss_bones.res, drawn from bones since Y9); his new poses are not kept in
 ```
 godot/scripts/rod_pose.gd:15 static func ready() -> void
 godot/scripts/rod_pose.gd:21 static func make(P: Dictionary) -> void
@@ -7588,7 +7588,7 @@ godot/scripts/rod_pose.gd:219 static func _reach(M: Array, J: Dictionary, side: 
 ```
 
 ## godot/scripts/roof_tiles.gd
-19.4 KB, 503 lines. R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
+18.9 KB, 503 lines. R1/R2 (roofs and shadows run, 17 Dec 2026): the 3D tiled clay roof on houses, from the Cala mock-up
 ```
 godot/scripts/roof_tiles.gd:41 func mesh(mat: Material) -> ArrayMesh
 godot/scripts/roof_tiles.gd:59 func t(a: Vector3, b: Vector3, cc: Vector3, na: Vector3, nb: Vector3, nc: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, col: Color, face: Vector3) -> void
@@ -7615,7 +7615,7 @@ godot/scripts/roof_tiles.gd:479 static func model_tint(src: StandardMaterial3D, 
 ```
 
 ## godot/scripts/rope_man.gd
-4.0 KB, 80 lines. O3 (28 Dec 2026): the man of the gozzo, bent by bones: the same man, with the same trousers, boots and shirt, whether he tosses the rope (toss_bones.res), rows (row_bones.res), throws the net
+3.9 KB, 80 lines. O3 (28 Dec 2026): the man of the gozzo, bent by bones: the same man, with the same trousers, boots and shirt, whether he tosses the rope (toss_bones.res), rows (row_bones.res), throws the net
 ```
 godot/scripts/rope_man.gd:9 static func read(file: String, key: String, shader: String) -> Dictionary
 godot/scripts/rope_man.gd:26 static func row_at(times: PackedFloat32Array, t: float, from := 0, count := -1) -> float
@@ -7623,7 +7623,7 @@ godot/scripts/rope_man.gd:40 static func corners(P: Dictionary, s: int, row: flo
 ```
 
 ## godot/scripts/rope_toss.gd
-5.8 KB, 135 lines. T5 (28 Dec 2026): the rules of the rope that is tossed on to a bollard. Nothing here draws (scripts/toss_show.gd does). A fishing gozzo that comes home to a quay
+5.7 KB, 135 lines. T5 (28 Dec 2026): the rules of the rope that is tossed on to a bollard. Nothing here draws (scripts/toss_show.gd does). A fishing gozzo that comes home to a quay
 ```
 godot/scripts/rope_toss.gd:12 static func loop() -> Dictionary
 godot/scripts/rope_toss.gd:23 static func ready() -> void
@@ -7641,7 +7641,7 @@ godot/scripts/rope_toss.gd:129 static func curve(L: Array, c: float) -> float
 ```
 
 ## godot/scripts/round_stone.gd
-21.8 KB, 439 lines. ST3 (29 Dec 2026): stairs round a stone post, in stone (scripts/stair_round.gd says where every step lies). Drawing only. Every step is one worn block, broad outside and narrow
+21.3 KB, 439 lines. ST3 (29 Dec 2026): stairs round a stone post, in stone (scripts/stair_round.gd says where every step lies). Drawing only. Every step is one worn block, broad outside and narrow
 ```
 godot/scripts/round_stone.gd:10 static func _v(p: Vector2, y: float) -> Vector3
 godot/scripts/round_stone.gd:14 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void
@@ -7662,7 +7662,7 @@ godot/scripts/round_stone.gd:431 func turn(at: Vector3, what: int, _up := 1.0) -
 ```
 
 ## godot/scripts/rounds.gd
-20.3 KB, 426 lines. O6 (28 Dec 2026): mules and carts (and people, where it costs them next to nothing) carry several goods to several places on one round: 4 fish to one stall, 4 lemons to the next, 4 salted fish to a third,
+19.9 KB, 426 lines. O6 (28 Dec 2026): mules and carts (and people, where it costs them next to nothing) carry several goods to several places on one round: 4 fish to one stall, 4 lemons to the next, 4 salted fish to a third,
 ```
 godot/scripts/rounds.gd:16 static func cfg() -> Dictionary
 godot/scripts/rounds.gd:21 static func on() -> bool
@@ -7694,7 +7694,7 @@ godot/scripts/rounds.gd:414 static func renumber(T: Dictionary, no: Callable) ->
 ```
 
 ## godot/scripts/routes.gd
-23.1 KB, 519 lines. The player's own boat routes between their towns (J4). Rules only; numbers in
+22.6 KB, 519 lines. The player's own boat routes between their towns (J4). Rules only; numbers in
 ```
 godot/scripts/routes.gd:18 static func ready() -> void
 godot/scripts/routes.gd:23 static func reset() -> void
@@ -7736,7 +7736,7 @@ godot/scripts/routes.gd:510 static func words(r: Dictionary, names: Dictionary) 
 ```
 
 ## godot/scripts/rowing.gd
-5.2 KB, 122 lines. H1: how the man in a fishing gozzo rows. Rules only: nothing here draws (scripts/gozzo_new.gd does). One of these for each boat;
+5.1 KB, 122 lines. H1: how the man in a fishing gozzo rows. Rules only: nothing here draws (scripts/gozzo_new.gd does). One of these for each boat;
 ```
 godot/scripts/rowing.gd:23 static func ready() -> void
 godot/scripts/rowing.gd:28 func _init(place: int, rest_at := 0.0) -> void
@@ -7749,7 +7749,7 @@ godot/scripts/rowing.gd:114 static func moment(at: PackedFloat32Array, ph: float
 ```
 
 ## godot/scripts/sail_gozzo.gd
-4.7 KB, 95 lines. T4 (26 Dec 2026): draws the new sailing gozzo (routes, founding trips, outposts, idle boats) for PropKit.add, in place of
+4.6 KB, 95 lines. T4 (26 Dec 2026): draws the new sailing gozzo (routes, founding trips, outposts, idle boats) for PropKit.add, in place of
 ```
 godot/scripts/sail_gozzo.gd:18 static func on() -> bool
 godot/scripts/sail_gozzo.gd:23 static func has(id: String) -> bool
@@ -7760,7 +7760,7 @@ godot/scripts/sail_gozzo.gd:70 static func make(variant: String, colours_: Dicti
 ```
 
 ## godot/scripts/sailing.gd
-11.0 KB, 212 lines. T2: how a tartana or a leudo sails. Rules only: nothing here draws (scripts/sailing_boat.gd does), and nothing in the game asks it: courses,
+10.8 KB, 212 lines. T2: how a tartana or a leudo sails. Rules only: nothing here draws (scripts/sailing_boat.gd does), and nothing in the game asks it: courses,
 ```
 godot/scripts/sailing.gd:35 static func cfg() -> Dictionary
 godot/scripts/sailing.gd:39 func _init(which := "tartana", own := 0.0) -> void
@@ -7775,7 +7775,7 @@ godot/scripts/sailing.gd:211 func says() -> Dictionary
 ```
 
 ## godot/scripts/sailing_boat.gd
-15.6 KB, 365 lines. T2: draws a tartana or leudo under sail: hands the numbers of scripts/sailing.gd (the rules) to the graphics card (big_rig.gdshader the sail
+15.2 KB, 365 lines. T2: draws a tartana or leudo under sail: hands the numbers of scripts/sailing.gd (the rules) to the graphics card (big_rig.gdshader the sail
 ```
 godot/scripts/sailing_boat.gd:56 static func of(node: Node3D, key: String) -> SailingBoat
 godot/scripts/sailing_boat.gd:78 static func _read() -> bool
@@ -7798,7 +7798,7 @@ godot/scripts/sailing_boat.gd:364 func men() -> int
 ```
 
 ## godot/scripts/salt_look.gd
-14.9 KB, 316 lines. O14 (28 Dec 2026): what a salt work looks like (scripts/salt_pans.gd says where its pools lie; numbers: data/salt_pans.json look). Drawing only.
+14.5 KB, 316 lines. O14 (28 Dec 2026): what a salt work looks like (scripts/salt_pans.gd says where its pools lie; numbers: data/salt_pans.json look). Drawing only.
 ```
 godot/scripts/salt_look.gd:12 static func L() -> Dictionary
 godot/scripts/salt_look.gd:18 static func draw(root: Node3D, s: Dictionary) -> void
@@ -7819,7 +7819,7 @@ godot/scripts/salt_look.gd:268 static func _hut(walls: MeshBuilder, wood: MeshBu
 ```
 
 ## godot/scripts/salt_pans.gd
-23.1 KB, 609 lines. O14 (28 Dec 2026): salt pans. Rules only: where one may lie and what shape it takes there, who works it and how much salt the season gives. The pointer, the
+22.5 KB, 609 lines. O14 (28 Dec 2026): salt pans. Rules only: where one may lie and what shape it takes there, who works it and how much salt the season gives. The pointer, the
 ```
 godot/scripts/salt_pans.gd:17 static func ready() -> void
 godot/scripts/salt_pans.gd:25 static func know(services: Array) -> bool
@@ -7861,7 +7861,7 @@ godot/scripts/salt_pans.gd:605 static func hull_of(s: Dictionary, extra := 0.0) 
 ```
 
 ## godot/scripts/salt_tool.gd
-12.3 KB, 319 lines. O14 (28 Dec 2026): salt pans in the player's hand, for plot_field.gd and the Terraces tool, behind whose button they stand: the outline under the pointer,
+12.0 KB, 319 lines. O14 (28 Dec 2026): salt pans in the player's hand, for plot_field.gd and the Terraces tool, behind whose button they stand: the outline under the pointer,
 ```
 godot/scripts/salt_tool.gd:25 func _init(field: PlotField) -> void
 godot/scripts/salt_tool.gd:30 static func say(what: String) -> String
@@ -7889,7 +7889,7 @@ godot/scripts/salt_tool.gd:311 func card(s: Dictionary) -> Array
 ```
 
 ## godot/scripts/salting.gd
-20.4 KB, 445 lines. O7 (28 Dec 2026): the salting house takes the leftover fish. Families shop first. From from_hour the porters and the free mules carry the fish that would spoil that night (landed
+19.9 KB, 445 lines. O7 (28 Dec 2026): the salting house takes the leftover fish. Families shop first. From from_hour the porters and the free mules carry the fish that would spoil that night (landed
 ```
 godot/scripts/salting.gd:18 static func rule() -> Dictionary
 godot/scripts/salting.gd:23 static func _good() -> String
@@ -7922,7 +7922,7 @@ godot/scripts/salting.gd:441 static func less(T: Dictionary, there: Dictionary) 
 ```
 
 ## godot/scripts/sand_edge.gd
-11.5 KB, 211 lines. Y3 (26 Dec 2026): where the paving of a lane, or the paving before a house, ends at open ground. It ended on a ruler's line. Now sand lies between
+11.3 KB, 211 lines. Y3 (26 Dec 2026): where the paving of a lane, or the paving before a house, ends at open ground. It ended on a ruler's line. Now sand lies between
 ```
 godot/scripts/sand_edge.gd:17 static func numbers() -> Dictionary
 godot/scripts/sand_edge.gd:23 static func set_up(m: ShaderMaterial) -> void
@@ -7937,7 +7937,7 @@ godot/scripts/sand_edge.gd:134 static func lane(mb: MeshBuilder, P: Array, open:
 ```
 
 ## godot/scripts/save_game.gd
-22.0 KB, 467 lines. Saving and loading a game (v1.141, 13 Dec 2026; Adam: "Priority - game needs save function").
+21.5 KB, 467 lines. Saving and loading a game (v1.141, 13 Dec 2026; Adam: "Priority - game needs save function").
 ```
 godot/scripts/save_game.gd:30 static func path(slot: String) -> String
 godot/scripts/save_game.gd:37 static func _file(slot: String) -> String
@@ -7968,7 +7968,7 @@ godot/scripts/save_game.gd:451 static func take_pending(field: Node) -> bool
 ```
 
 ## godot/scripts/sea.gd
-42.2 KB, 935 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
+41.3 KB, 935 lines. The rolling sea (data/water.json -> rolling, shaders/water.gdshader).
 ```
 godot/scripts/sea.gd:58 static func numbers() -> Dictionary
 godot/scripts/sea.gd:67 static func calmer() -> Dictionary
@@ -8013,7 +8013,7 @@ godot/scripts/sea.gd:858 static func _grid(m: Dictionary, coarse := 1.0) -> Arra
 ```
 
 ## godot/scripts/sea_beds.gd
-7.1 KB, 139 lines. V12b (26 Dec 2026): the sea floor at Cala: dark beds of stone with a lane of pale sand, the stones' shadows, and a real net of sunlight that runs over it (KA10: the way the waves go)
+6.9 KB, 139 lines. V12b (26 Dec 2026): the sea floor at Cala: dark beds of stone with a lane of pale sand, the stones' shadows, and a real net of sunlight that runs over it (KA10: the way the waves go)
 ```
 godot/scripts/sea_beds.gd:12 static func on() -> bool
 godot/scripts/sea_beds.gd:17 static func isles() -> bool
@@ -8026,7 +8026,7 @@ godot/scripts/sea_beds.gd:123 static func nets() -> Texture2DArray
 ```
 
 ## godot/scripts/sea_chart_rules.gd
-12.3 KB, 273 lines. CHART1 (29 Dec 2026): the rules of the old sea chart that the picture becomes when he zooms far out: when it is there, which drawing a town
+12.0 KB, 273 lines. CHART1 (29 Dec 2026): the rules of the old sea chart that the picture becomes when he zooms far out: when it is there, which drawing a town
 ```
 godot/scripts/sea_chart_rules.gd:10 static func ready() -> void
 godot/scripts/sea_chart_rules.gd:18 static func wanted(dist: float, now: bool, free: bool) -> bool
@@ -8050,7 +8050,7 @@ godot/scripts/sea_chart_rules.gd:269 static func way_crosses(way: PackedVector2A
 ```
 
 ## godot/scripts/sea_chart_view.gd
-45.5 KB, 1147 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
+44.3 KB, 1147 lines. CHART1 (29 Dec 2026; Adam: "once we're zoomed out all the way, or almost all the way, potentially changing to a old C charting map style view"):
 ```
 godot/scripts/sea_chart_view.gd:69 static func start(main_, field_) -> void
 godot/scripts/sea_chart_view.gd:83 static func can(yes: bool) -> void
@@ -8113,7 +8113,7 @@ godot/scripts/sea_chart_view.gd:1131 func _fly(dt: float) -> void
 ```
 
 ## godot/scripts/sea_fog.gd
-6.8 KB, 162 lines. FOG1 (30 Dec 2026): the cover over the sea that nobody has seen yet, as in other games of building and discovery (rules and the map of what has been seen:
+6.6 KB, 162 lines. FOG1 (30 Dec 2026): the cover over the sea that nobody has seen yet, as in other games of building and discovery (rules and the map of what has been seen:
 ```
 godot/scripts/sea_fog.gd:24 func _init() -> void
 godot/scripts/sea_fog.gd:41 static func start(main_, water: ShaderMaterial) -> SeaFog
@@ -8127,7 +8127,7 @@ godot/scripts/sea_fog.gd:149 func _clear_view() -> bool
 ```
 
 ## godot/scripts/sea_lanes.gd
-14.6 KB, 432 lines. K2: sea lanes. Boats that cross the sea (founding boats, route boats, outpost boats, the
+14.2 KB, 432 lines. K2: sea lanes. Boats that cross the sea (founding boats, route boats, outpost boats, the
 ```
 godot/scripts/sea_lanes.gd:21 static func ready() -> void
 godot/scripts/sea_lanes.gd:28 static func setup(height: Callable, rect: Rect2) -> void
@@ -8159,7 +8159,7 @@ godot/scripts/sea_lanes.gd:421 static func crosses_land(p: PackedVector2Array, s
 ```
 
 ## godot/scripts/sea_mend.gd
-3.8 KB, 81 lines. V12 (25 Dec 2026): the repairs of the sea: round glints only where the sun falls, darker sand, broken rock in place of dark blobs on the sea floor, and a
+3.7 KB, 81 lines. V12 (25 Dec 2026): the repairs of the sea: round glints only where the sun falls, darker sand, broken rock in place of dark blobs on the sea floor, and a
 ```
 godot/scripts/sea_mend.gd:11 static func on() -> bool
 godot/scripts/sea_mend.gd:16 static func lace() -> bool
@@ -8170,7 +8170,7 @@ godot/scripts/sea_mend.gd:61 static func numbers(m: ShaderMaterial, water: Dicti
 ```
 
 ## godot/scripts/sea_mirror.gd
-5.4 KB, 123 lines. MIRROR1 (30 Dec 2026): calm water near land mirrors houses, boats, piers and lit windows. A thin sheet over the sea, in squares, only where there is water near land
+5.3 KB, 123 lines. MIRROR1 (30 Dec 2026): calm water near land mirrors houses, boats, piers and lit windows. A thin sheet over the sea, in squares, only where there is water near land
 ```
 godot/scripts/sea_mirror.gd:18 static func numbers() -> Dictionary
 godot/scripts/sea_mirror.gd:25 static func share(down: float) -> float
@@ -8181,7 +8181,7 @@ godot/scripts/sea_mirror.gd:98 func _process(_delta: float) -> void
 ```
 
 ## godot/scripts/sea_rocks.gd
-14.6 KB, 339 lines. K1 (roofs and shadows run, 17 Dec 2026): rocks in the sea at Cala del Ceppo (and, F3, along that whole side), as in the test town (branch
+14.3 KB, 339 lines. K1 (roofs and shadows run, 17 Dec 2026): rocks in the sea at Cala del Ceppo (and, F3, along that whole side), as in the test town (branch
 ```
 godot/scripts/sea_rocks.gd:27 static func ready() -> void
 godot/scripts/sea_rocks.gd:42 static func covers(p: Vector2, margin := 0.0) -> bool
@@ -8201,7 +8201,7 @@ godot/scripts/sea_rocks.gd:310 static func open_ways(ways: Array, set_blocks: Ca
 ```
 
 ## godot/scripts/sea_speed.gd
-4.6 KB, 88 lines. N34, N36 (27 Dec 2026): how long a boat needs for its way. Rules only: nothing here draws. Before, every trip was counted in whole days and the boat
+4.5 KB, 88 lines. N34, N36 (27 Dec 2026): how long a boat needs for its way. Rules only: nothing here draws. Before, every trip was counted in whole days and the boat
 ```
 godot/scripts/sea_speed.gd:15 static func ready() -> void
 godot/scripts/sea_speed.gd:21 static func pace(boat: String) -> float
@@ -8214,7 +8214,7 @@ godot/scripts/sea_speed.gd:75 static func there(now: float, secs: float) -> Stri
 ```
 
 ## godot/scripts/sea_traffic.gd
-31.1 KB, 706 lines. E3: boats that keep out of each other's way. Rules only: nothing here draws, and nothing here changes what a boat carries, catches or
+30.4 KB, 706 lines. E3: boats that keep out of each other's way. Rules only: nothing here draws, and nothing here changes what a boat carries, catches or
 ```
 godot/scripts/sea_traffic.gd:60 static func ready() -> void
 godot/scripts/sea_traffic.gd:65 static func on() -> bool
@@ -8248,7 +8248,7 @@ godot/scripts/sea_traffic.gd:702 static func _hull(at: Vector2, d: Vector2, b: D
 ```
 
 ## godot/scripts/sea_wash.gd
-9.8 KB, 208 lines. Sea round one (22 Dec 2026): what stands in the water, for the foam. A top-down picture of how far each spot is
+9.6 KB, 208 lines. Sea round one (22 Dec 2026): what stands in the water, for the foam. A top-down picture of how far each spot is
 ```
 godot/scripts/sea_wash.gd:20 static func fresh() -> void
 godot/scripts/sea_wash.gd:28 static func signature(tree: SceneTree, services: Array, steps := true) -> String
@@ -8262,7 +8262,7 @@ godot/scripts/sea_wash.gd:192 static func _blur(a: PackedFloat32Array, w: int, h
 ```
 
 ## godot/scripts/shade_map.gd
-42.8 KB, 1019 lines. LIGHT2 (30 Dec 2026): a map of light, so that shade knows where it is. Until now ambient, fill and bounce are the same at every spot: a narrow lane gets as much light as the open quay. The map is a box of points round
+41.8 KB, 1019 lines. LIGHT2 (30 Dec 2026): a map of light, so that shade knows where it is. Until now ambient, fill and bounce are the same at every spot: a narrow lane gets as much light as the open quay. The map is a box of points round
 ```
 godot/scripts/shade_map.gd:131 func _init() -> void
 godot/scripts/shade_map.gd:136 func _render_callback(_type: int, data: RenderData) -> void
@@ -8317,7 +8317,7 @@ godot/scripts/shade_map.gd:1002 func _work_on_card(jobs: Array, sun: Vector3) ->
 ```
 
 ## godot/scripts/shaped_stone.gd
-13.8 KB, 266 lines. ST2 (29 Dec 2026): stairs in the shape the player picked, in stone: any row of strips (steps and landings) as scripts/stair_shape.gd gives them, with open sides, low stone walls or an
+13.6 KB, 266 lines. ST2 (29 Dec 2026): stairs in the shape the player picked, in stone: any row of strips (steps and landings) as scripts/stair_shape.gd gives them, with open sides, low stone walls or an
 ```
 godot/scripts/shaped_stone.gd:13 static func _v(p: Vector2, y: float) -> Vector3
 godot/scripts/shaped_stone.gd:18 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, tread_mat: Material, works: StepLaying = null) -> void
@@ -8331,7 +8331,7 @@ godot/scripts/shaped_stone.gd:217 static func ghost(mb: MeshBuilder, F: Dictiona
 ```
 
 ## godot/scripts/shop_fronts.gd
-13.1 KB, 297 lines. Plan OS2 (17 Dec 2026): a general "shop front" rule. Each shop type in data/shop_fronts.json has a door, and a list
+12.8 KB, 297 lines. Plan OS2 (17 Dec 2026): a general "shop front" rule. Each shop type in data/shop_fronts.json has a door, and a list
 ```
 godot/scripts/shop_fronts.gd:14 static func ready() -> void
 godot/scripts/shop_fronts.gd:25 static func rng_for(key: String, level: int, tries: int) -> RandomNumberGenerator
@@ -8344,7 +8344,7 @@ godot/scripts/shop_fronts.gd:294 static func look_key(f: Dictionary) -> String
 ```
 
 ## godot/scripts/shore_map.gd
-4.9 KB, 127 lines. Where the water meets the land (v1.39). Looks at the shapes that stand in the water (ground,
+4.8 KB, 127 lines. Where the water meets the land (v1.39). Looks at the shapes that stand in the water (ground,
 ```
 godot/scripts/shore_map.gd:12 static func build(root: Node, water_y: float, origin: Vector2, size: Vector2i, cell: float, skip: Array = []) -> Dictionary
 godot/scripts/shore_map.gd:108 static func _cross(a: Vector3, b: Vector3, y: float) -> Vector3
@@ -8352,7 +8352,7 @@ godot/scripts/shore_map.gd:113 static func _stamp(d: PackedFloat32Array, w: int,
 ```
 
 ## godot/scripts/shore_waves.gd
-8.4 KB, 198 lines. V14 (26 Dec 2026), a living shore: hands the picture of the waves near land (tools/sea/shore_waves.py: when a crest passes, how much of the swell comes in)
+8.2 KB, 198 lines. V14 (26 Dec 2026), a living shore: hands the picture of the waves near land (tools/sea/shore_waves.py: when a crest passes, how much of the swell comes in)
 ```
 godot/scripts/shore_waves.gd:16 static func on() -> bool
 godot/scripts/shore_waves.gd:21 static func fronts() -> bool
@@ -8369,13 +8369,13 @@ godot/scripts/shore_waves.gd:144 static func calm(S: Dictionary, segs: PackedVec
 ```
 
 ## godot/scripts/sign_font.gd
-1.4 KB, 30 lines. Tool stops (29 Dec 2026): the game's own letters have no ✓ and no arrows. For each button with such a sign the machine was asked anew which of its own fonts has one (some 3 ms a button here, 26 ms for the trade post's
+1.3 KB, 30 lines. Tool stops (29 Dec 2026): the game's own letters have no ✓ and no arrows. For each button with such a sign the machine was asked anew which of its own fonts has one (some 3 ms a button here, 26 ms for the trade post's
 ```
 godot/scripts/sign_font.gd:9 static func ready() -> void
 ```
 
 ## godot/scripts/sit.gd
-3.3 KB, 75 lines. K5: where a model with a deep stone base of its own stands on a slope. Rules only (no
+3.2 KB, 75 lines. K5: where a model with a deep stone base of its own stands on a slope. Rules only (no
 ```
 godot/scripts/sit.gd:13 static func place(at: Vector2, cfg: Dictionary, height: Callable) -> Dictionary
 godot/scripts/sit.gd:42 static func best(at: Vector2, cfg: Dictionary, height: Callable, ok: Callable) -> Vector2
@@ -8383,7 +8383,7 @@ godot/scripts/sit.gd:65 static func legs(at: Vector2, feet: Array, height: Calla
 ```
 
 ## godot/scripts/site_ground.gd
-5.8 KB, 106 lines. N38 (27 Dec 2026): no hole in the ground where a piazza is. The hill is cut away for a levelled piazza as soon as it is planned (field_drawing.gd _cut_pads), and
+5.7 KB, 106 lines. N38 (27 Dec 2026): no hole in the ground where a piazza is. The hill is cut away for a levelled piazza as soon as it is planned (field_drawing.gd _cut_pads), and
 ```
 godot/scripts/site_ground.gd:12 static func material() -> ShaderMaterial
 godot/scripts/site_ground.gd:23 static func edge(at: Vector2, y: float, rim: Callable, land: Callable, C: Dictionary) -> Array
@@ -8392,7 +8392,7 @@ godot/scripts/site_ground.gd:91 static func boxes_view(node: Node3D, boxes: bool
 ```
 
 ## godot/scripts/site_piles.gd
-3.5 KB, 81 lines. O11 (28 Dec 2026): what has been carried to a building site lies there to be seen until it is built in: stone, timber, tiles and lime in small stacks before the front wall of a house going up or being
+3.4 KB, 81 lines. O11 (28 Dec 2026): what has been carried to a building site lies there to be seen until it is built in: stone, timber, tiles and lime in small stacks before the front wall of a house going up or being
 ```
 godot/scripts/site_piles.gd:12 func _process(delta: float) -> void
 godot/scripts/site_piles.gd:21 func look() -> void
@@ -8401,7 +8401,7 @@ godot/scripts/site_piles.gd:65 func _spots(o: Dictionary, C: Dictionary) -> Arra
 ```
 
 ## godot/scripts/soft_foot.gd
-52.9 KB, 1104 lines. V10 (25 and 26 Dec 2026): painted houses meet the ground softly, as Adam's picture docs/mockups/house-foot has it: a soft shade in the corner of wall
+51.9 KB, 1104 lines. V10 (25 and 26 Dec 2026): painted houses meet the ground softly, as Adam's picture docs/mockups/house-foot has it: a soft shade in the corner of wall
 ```
 godot/scripts/soft_foot.gd:33 static func ready() -> void
 godot/scripts/soft_foot.gd:38 static func on() -> bool
@@ -8448,7 +8448,7 @@ godot/scripts/soft_foot.gd:1077 func _put_small(node: Node3D, kind: String, cell
 ```
 
 ## godot/scripts/spread_boxes.gd
-4.1 KB, 93 lines. O12: small boxes on the screen (marks over places, pills beside arrows) that make room for each other and for boxes that stay where they are. Rules only, nothing is drawn here.
+4.0 KB, 93 lines. O12: small boxes on the screen (marks over places, pills beside arrows) that make room for each other and for boxes that stay where they are. Rules only, nothing is drawn here.
 ```
 godot/scripts/spread_boxes.gd:9 static func step(items: Array, fixed: Array, area: Rect2, gap: float, times := 12, look := -1) -> void
 godot/scripts/spread_boxes.gd:47 static func _spot(i: int, c: PackedVector2Array, want: PackedVector2Array, half: PackedVector2Array, fc: PackedVector2Array, fh: PackedVector2Array, area: Rect2, gap: float) -> Vector2
@@ -8458,7 +8458,7 @@ godot/scripts/spread_boxes.gd:85 static func covered(items: Array, fixed: Array)
 ```
 
 ## godot/scripts/stair_arch.gd
-10.2 KB, 223 lines. ST4 (29 Dec 2026): the arch over the player's stairs. Adam's picture for it: the archway in Alassio, a watercolour of about 1860 ("The archway nails something that I've been thinking
+10.0 KB, 223 lines. ST4 (29 Dec 2026): the arch over the player's stairs. Adam's picture for it: the archway in Alassio, a watercolour of about 1860 ("The archway nails something that I've been thinking
 ```
 godot/scripts/stair_arch.gd:15 static func C() -> Dictionary
 godot/scripts/stair_arch.gd:21 static func keeps() -> Array
@@ -8474,7 +8474,7 @@ godot/scripts/stair_arch.gd:165 static func settle(F: Dictionary, land: Callable
 ```
 
 ## godot/scripts/stair_buttons.gd
-7.4 KB, 177 lines. ST2 (29 Dec 2026): the small pictures beside the stairs he is placing or has clicked: seven ways to go, three widths, three kinds of sides, the hammer and the bin. Screen only; what
+7.2 KB, 177 lines. ST2 (29 Dec 2026): the small pictures beside the stairs he is placing or has clicked: seven ways to go, three widths, three kinds of sides, the hammer and the bin. Screen only; what
 ```
 godot/scripts/stair_buttons.gd:18 static func put(plan_) -> void
 godot/scripts/stair_buttons.gd:32 func _fill() -> void
@@ -8484,7 +8484,7 @@ godot/scripts/stair_buttons.gd:161 func _beside() -> void
 ```
 
 ## godot/scripts/stair_extras.gd
-12.6 KB, 272 lines. ST4 (29 Dec 2026, Adam: "dressing (flower pots, a lamp, a small shrine on a landing), never in anybody's way; an arch over the stairs"): what stands on the player's own stairs beside their
+12.3 KB, 272 lines. ST4 (29 Dec 2026, Adam: "dressing (flower pots, a lamp, a small shrine on a landing), never in anybody's way; an arch over the stairs"): what stands on the player's own stairs beside their
 ```
 godot/scripts/stair_extras.gd:15 static func ready() -> void
 godot/scripts/stair_extras.gd:20 static func has(with_: String, k: String) -> bool
@@ -8507,14 +8507,14 @@ godot/scripts/stair_extras.gd:271 static func _off_steps(F: Dictionary, own: Dic
 ```
 
 ## godot/scripts/stair_extras_view.gd
-4.6 KB, 92 lines. ST4 (29 Dec 2026): the pots, the lamp, the shrine and the arch on the player's stairs, as they are seen. Drawing only; what stands where: scripts/stair_extras.gd. The pots are the town's own
+4.5 KB, 92 lines. ST4 (29 Dec 2026): the pots, the lamp, the shrine and the arch on the player's stairs, as they are seen. Drawing only; what stands where: scripts/stair_extras.gd. The pots are the town's own
 ```
 godot/scripts/stair_extras_view.gd:12 static func draw(root: Node3D, F: Dictionary, land: Callable, tint: Color, works: StepLaying = null) -> void
 godot/scripts/stair_extras_view.gd:68 static func ghost(mb: MeshBuilder, F: Dictionary, c: Color, dark: Color, land: Callable) -> void
 ```
 
 ## godot/scripts/stair_plan.gd
-13.9 KB, 410 lines. ST2 (29 Dec 2026): choosing the shape of stairs. Rules only; the small pictures beside the stairs are scripts/stair_buttons.gd, the shapes scripts/stair_shape.gd. StairsTool.plan is the
+13.5 KB, 410 lines. ST2 (29 Dec 2026): choosing the shape of stairs. Rules only; the small pictures beside the stairs are scripts/stair_buttons.gd, the shapes scripts/stair_shape.gd. StairsTool.plan is the
 ```
 godot/scripts/stair_plan.gd:25 func _init(tool) -> void
 godot/scripts/stair_plan.gd:29 func open() -> bool
@@ -8552,7 +8552,7 @@ godot/scripts/stair_plan.gd:391 func unused() -> bool
 ```
 
 ## godot/scripts/stair_round.gd
-12.5 KB, 267 lines. ST3 (29 Dec 2026, Adam: "for them to potentially be spiral stairs, spiral stone staircases ... more so for looks"): stairs that wind round a stone post. Rules only (the stones:
+12.2 KB, 267 lines. ST3 (29 Dec 2026, Adam: "for them to potentially be spiral stairs, spiral stone staircases ... more so for looks"): stairs that wind round a stone post. Rules only (the stones:
 ```
 godot/scripts/stair_round.gd:22 static func forget() -> void
 godot/scripts/stair_round.gd:27 static func metre(a: Vector2, b: Vector2) -> float
@@ -8577,7 +8577,7 @@ godot/scripts/stair_round.gd:266 static func turns(R: Dictionary) -> float
 ```
 
 ## godot/scripts/stair_shape.gd
-11.3 KB, 250 lines. ST2 (29 Dec 2026, Adam: "have them either go straight out or turn to the left or turn to the right ... these would remain stairs", "more so for looks, so once again people can really
+11.0 KB, 250 lines. ST2 (29 Dec 2026, Adam: "have them either go straight out or turn to the left or turn to the right ... these would remain stairs", "more so for looks, so once again people can really
 ```
 godot/scripts/stair_shape.gd:22 static func cfg() -> Dictionary
 godot/scripts/stair_shape.gd:28 static func usual() -> Dictionary
@@ -8599,7 +8599,7 @@ godot/scripts/stair_shape.gd:230 static func _sides(P: Array, top: Vector2, out:
 ```
 
 ## godot/scripts/stairs_tool.gd
-74.8 KB, 1640 lines. N5 (28 Dec 2026): stairs the player places himself, a button in Logistics. He points at the edge of raised ground (a piazza, a quay, a road, a terrace)
+73.2 KB, 1640 lines. N5 (28 Dec 2026): stairs the player places himself, a button in Logistics. He points at the edge of raised ground (a piazza, a quay, a road, a terrace)
 ```
 godot/scripts/stairs_tool.gd:37 func _init(field: PlotField) -> void
 godot/scripts/stairs_tool.gd:49 func tops(s: Dictionary) -> Array
@@ -8697,7 +8697,7 @@ godot/scripts/stairs_tool.gd:1631 func clear() -> void
 ```
 
 ## godot/scripts/stand_view.gd
-12.4 KB, 283 lines. N26 (28 Dec 2026): draws what a placed building on a slope stands on (scripts/stands.gd): the paving round it, the terrace's walls down to the ground, the low walls that hold
+12.1 KB, 283 lines. N26 (28 Dec 2026): draws what a placed building on a slope stands on (scripts/stands.gd): the paving round it, the terrace's walls down to the ground, the low walls that hold
 ```
 godot/scripts/stand_view.gd:8 static func rim(s: Dictionary, land: Callable) -> Array
 godot/scripts/stand_view.gd:47 static func _runs(kinds: PackedInt32Array, want: Array) -> Array
@@ -8710,7 +8710,7 @@ godot/scripts/stand_view.gd:282 static func _v(p: Vector2, y: float) -> Vector3
 ```
 
 ## godot/scripts/stands.gd
-20.1 KB, 455 lines. N26 (28 Dec 2026): how a placed building sits on a slope. Its floor is halfway between the lowest and the highest ground under it; the hill behind is cut away, and in
+19.7 KB, 455 lines. N26 (28 Dec 2026): how a placed building sits on a slope. Its floor is halfway between the lowest and the highest ground under it; the hill behind is cut away, and in
 ```
 godot/scripts/stands.gd:13 static func ready() -> void
 godot/scripts/stands.gd:18 static func has(s: Dictionary) -> bool
@@ -8750,7 +8750,7 @@ godot/scripts/step_ashore.gd:44 static func ashore(was: float, seconds: float, l
 ```
 
 ## godot/scripts/step_laying.gd
-4.8 KB, 97 lines. ST1 (28 Dec 2026): in what order the stones of stairs or a ramp are laid. Drawing only. As at a quay (scripts/quay_laying.gd) and a boat ramp the finished stones are made once, each with
+4.7 KB, 97 lines. ST1 (28 Dec 2026): in what order the stones of stairs or a ramp are laid. Drawing only. As at a quay (scripts/quay_laying.gd) and a boat ramp the finished stones are made once, each with
 ```
 godot/scripts/step_laying.gd:16 func _init(line: PackedVector2Array, low_: float, high: float, half_: float, one_: float, ground: Callable, B: Dictionary) -> void
 godot/scripts/step_laying.gd:27 func core() -> Color
@@ -8761,7 +8761,7 @@ godot/scripts/step_laying.gd:57 func run(root: Node3D, line: PackedVector2Array,
 ```
 
 ## godot/scripts/step_works.gd
-4.9 KB, 126 lines. ST1 (28 Dec 2026, Adam: "build steps one brick at a time like we do other things", "Let's go with 1 minute at normal speed"): the stairs and the ramps that are being built. Rules only,
+4.7 KB, 126 lines. ST1 (28 Dec 2026, Adam: "build steps one brick at a time like we do other things", "Let's go with 1 minute at normal speed"): the stairs and the ramps that are being built. Rules only,
 ```
 godot/scripts/step_works.gd:23 static func cfg() -> Dictionary
 godot/scripts/step_works.gd:28 static func words(k: String) -> String
@@ -8778,7 +8778,7 @@ godot/scripts/step_works.gd:108 static func from_save(old) -> void
 ```
 
 ## godot/scripts/step_works_view.gd
-20.5 KB, 506 lines. ST1 (28 Dec 2026): the stairs and ramps being built (scripts/step_works.gd), in the town: they are begun, seen, given up and finished here. StairsTool.works is the one there is.
+20.0 KB, 506 lines. ST1 (28 Dec 2026): the stairs and ramps being built (scripts/step_works.gd), in the town: they are begun, seen, given up and finished here. StairsTool.works is the one there is.
 ```
 godot/scripts/step_works_view.gd:25 func _init(field: PlotField) -> void
 godot/scripts/step_works_view.gd:32 func begin_stairs(F: Dictionary, m: Dictionary, own := {}, paid := {}) -> void
@@ -8813,7 +8813,7 @@ godot/scripts/step_works_view.gd:485 func _heap(w: Dictionary, N: Dictionary) ->
 ```
 
 ## godot/scripts/steps_bank.gd
-47.0 KB, 1021 lines. KA3 (27 Dec 2026, Adam's photo 20): the earth beside steps, and beside a lane that lies lower than the hill. What lay over the ends of the steps was the
+46.0 KB, 1021 lines. KA3 (27 Dec 2026, Adam's photo 20): the earth beside steps, and beside a lane that lies lower than the hill. What lay over the ends of the steps was the
 ```
 godot/scripts/steps_bank.gd:29 static func ready() -> void
 godot/scripts/steps_bank.gd:34 func _init(field: PlotField) -> void
@@ -8860,7 +8860,7 @@ godot/scripts/steps_bank.gd:1019 func to_shader(m: ShaderMaterial) -> void
 ```
 
 ## godot/scripts/stock_live.gd
-23.2 KB, 469 lines. O11 step 4 (28 Dec 2026): a town's stock has places. Every piece of stone, timber, clay, fibre, tiles, lime, flour, salt, salted fish, luxuries and grain lies as a crate in a store house ("store:<number>")
+22.8 KB, 469 lines. O11 step 4 (28 Dec 2026): a town's stock has places. Every piece of stone, timber, clay, fibre, tiles, lime, flour, salt, salted fish, luxuries and grain lies as a crate in a store house ("store:<number>")
 ```
 godot/scripts/stock_live.gd:19 static func cfg() -> Dictionary
 godot/scripts/stock_live.gd:25 static func goods() -> Array
@@ -8895,7 +8895,7 @@ godot/scripts/stock_live.gd:459 static func by_way(places: Array, at: Vector2, w
 ```
 
 ## godot/scripts/stock_place.gd
-3.0 KB, 65 lines. O11 step 2, "one door to the stock": every change of a town's stock goes through here, and nowhere else
+2.9 KB, 65 lines. O11 step 2, "one door to the stock": every change of a town's stock goes through here, and nowhere else
 ```
 godot/scripts/stock_place.gd:11 static func _held(of: Variant) -> Dictionary
 godot/scripts/stock_place.gd:18 static func lying(of: Variant, good: String) -> int
@@ -8908,7 +8908,7 @@ godot/scripts/stock_place.gd:63 static func set_all(of: Variant, held: Dictionar
 ```
 
 ## godot/scripts/stone_run.gd
-1.4 KB, 42 lines. The stone and quay run's switches in one place (data/stone_run.json): StoneRun.on("walls"). Rules and drawing both ask
+1.3 KB, 42 lines. The stone and quay run's switches in one place (data/stone_run.json): StoneRun.on("walls"). Rules and drawing both ask
 ```
 godot/scripts/stone_run.gd:10 static func ready() -> void
 godot/scripts/stone_run.gd:18 static func on(what: String) -> bool
@@ -8917,7 +8917,7 @@ godot/scripts/stone_run.gd:30 static func buttons(row: Node, changed: Callable) 
 ```
 
 ## godot/scripts/stone_wall.gd
-44.7 KB, 926 lines. PL1 (piazza look run, 20 Dec 2026): a wall built of separate stones. Drawing only: no rule reads it.
+43.8 KB, 926 lines. PL1 (piazza look run, 20 Dec 2026): a wall built of separate stones. Drawing only: no rule reads it.
 ```
 godot/scripts/stone_wall.gd:46 static func floor_material(lvl: int, kind := "", tread := false, town_stone := Color(0, 0, 0, 0), worn := true) -> ShaderMaterial
 godot/scripts/stone_wall.gd:95 static func _live(m: ShaderMaterial, yes: bool) -> void
@@ -8958,7 +8958,7 @@ godot/scripts/stone_wall.gd:857 func commit(parent: Node3D, off := Vector3.ZERO,
 ```
 
 ## godot/scripts/store_facts.gd
-15.1 KB, 330 lines. UI4 (28 Dec 2026): what a store house's card says (scripts/cards/store_card.gd draws it), and what can be picked for it on the map (DeliverView). Only asked for while the card is open.
+14.8 KB, 330 lines. UI4 (28 Dec 2026): what a store house's card says (scripts/cards/store_card.gd draws it), and what can be picked for it on the map (DeliverView). Only asked for while the card is open.
 ```
 godot/scripts/store_facts.gd:8 static func key_of(f, s: Dictionary) -> String
 godot/scripts/store_facts.gd:12 static func name_of(s: Dictionary) -> String
@@ -8984,7 +8984,7 @@ godot/scripts/store_facts.gd:329 static func pic_of(name: String, or_: String) -
 ```
 
 ## godot/scripts/store_rules.gd
-16.9 KB, 359 lines. SH1 (28 Dec 2026, Adam): what a store house takes in. Rules only, no drawing. Numbers: data/store_house.json.
+16.5 KB, 359 lines. SH1 (28 Dec 2026, Adam): what a store house takes in. Rules only, no drawing. Numbers: data/store_house.json.
 ```
 godot/scripts/store_rules.gd:17 static func ready() -> void
 godot/scripts/store_rules.gd:22 static func on() -> bool
@@ -9029,7 +9029,7 @@ godot/scripts/store_rules.gd:346 static func renumber(T: Dictionary, no: Callabl
 ```
 
 ## godot/scripts/suggest.gd
-7.2 KB, 204 lines. Live goods plan P1 (v1.220): plots suggested only when asked. Rules only, no drawing. Drawing a road
+7.0 KB, 204 lines. Live goods plan P1 (v1.220): plots suggested only when asked. Rules only, no drawing. Drawing a road
 ```
 godot/scripts/suggest.gd:16 static func ready() -> void
 godot/scripts/suggest.gd:23 static func asked() -> bool
@@ -9049,7 +9049,7 @@ godot/scripts/suggest.gd:198 static func why_none(watered_out: int, steep: int) 
 ```
 
 ## godot/scripts/suits.gd
-9.0 KB, 192 lines. N14, N15 (28 Dec 2026): what suits a piece of ground in the town, and where things may stand on it. Rules only: nothing here draws, and nothing here knows the tool that
+8.8 KB, 192 lines. N14, N15 (28 Dec 2026): what suits a piece of ground in the town, and where things may stand on it. Rules only: nothing here draws, and nothing here knows the tool that
 ```
 godot/scripts/suits.gd:12 static func ready() -> void
 godot/scripts/suits.gd:20 static func round_about(f: PlotField, at: Vector2) -> Dictionary
@@ -9064,7 +9064,7 @@ godot/scripts/suits.gd:188 static func size_of(poly: PackedVector2Array) -> floa
 ```
 
 ## godot/scripts/sun_reach.gd
-12.3 KB, 237 lines. V4 (25 Dec 2026): how far the shadows of the sun and the moon reach, by how far the camera is up and how it looks down. Sums only, nothing is
+12.1 KB, 237 lines. V4 (25 Dec 2026): how far the shadows of the sun and the moon reach, by how far the camera is up and how it looks down. Sums only, nothing is
 ```
 godot/scripts/sun_reach.gd:9 static func ready() -> void
 godot/scripts/sun_reach.gd:14 static func on() -> bool
@@ -9085,7 +9085,7 @@ godot/scripts/sun_reach.gd:236 static func casters(p: Dictionary) -> int
 ```
 
 ## godot/scripts/tar_catch.gd
-16.9 KB, 371 lines. T3-net (26 Dec 2026): what comes up with a tartana's net: the fish (in the bag, falling on the deck, jumping there, gone into the crates one by one), the water that
+16.5 KB, 371 lines. T3-net (26 Dec 2026): what comes up with a tartana's net: the fish (in the bag, falling on the deck, jumping there, gone into the crates one by one), the water that
 ```
 godot/scripts/tar_catch.gd:26 static func ready(file: Dictionary) -> void
 godot/scripts/tar_catch.gd:58 static func forget() -> void
@@ -9105,7 +9105,7 @@ godot/scripts/tar_catch.gd:365 func ride(w: Vector3) -> void
 ```
 
 ## godot/scripts/tar_net.gd
-16.4 KB, 355 lines. T3-net (25 Dec 2026): the hours of a tartana's net. Rules only, nothing here draws. Everything that happens is a function of ONE clock, `at` (seconds of the
+16.0 KB, 355 lines. T3-net (25 Dec 2026): the hours of a tartana's net. Rules only, nothing here draws. Everything that happens is a function of ONE clock, `at` (seconds of the
 ```
 godot/scripts/tar_net.gd:43 static func ready() -> void
 godot/scripts/tar_net.gd:49 static func on() -> bool
@@ -9133,7 +9133,7 @@ godot/scripts/tar_net.gd:346 static func pole(k: int, t: float, R: Dictionary) -
 ```
 
 ## godot/scripts/tar_show.gd
-9.0 KB, 200 lines. T3-net (25 Dec 2026): draws what scripts/tar_net.gd says: the net and its corks (tar_net.gdshader), the two poles with their lines, and the two men at the port
+8.8 KB, 200 lines. T3-net (25 Dec 2026): draws what scripts/tar_net.gd says: the net and its corks (tar_net.gdshader), the two poles with their lines, and the two men at the port
 ```
 godot/scripts/tar_show.gd:30 static func ready() -> void
 godot/scripts/tar_show.gd:61 func _init(node: Node3D, who: Array) -> void
@@ -9148,7 +9148,7 @@ godot/scripts/tar_show.gd:190 func ride(sea: Sea) -> void
 ```
 
 ## godot/scripts/terrace_laying.gd
-11.1 KB, 232 lines. N17 (27 Dec 2026): a terrace wall while the masons build it. Drawing only; how far they are is scripts/terrace_work.gd.
+10.9 KB, 232 lines. N17 (27 Dec 2026): a terrace wall while the masons build it. Drawing only; how far they are is scripts/terrace_work.gd.
 ```
 godot/scripts/terrace_laying.gd:23 func _init(field: PlotField, wall: Dictionary, walls: TerraceWalls) -> void
 godot/scripts/terrace_laying.gd:45 func along(p: Vector2) -> float
@@ -9161,7 +9161,7 @@ godot/scripts/terrace_laying.gd:204 func look() -> void
 ```
 
 ## godot/scripts/terrace_look.gd
-22.9 KB, 444 lines. C1 (stone and quay run): what the farm terraces are drawn with: walls (D2: of single stones, pale and heavy), the shade at a wall's
+22.5 KB, 444 lines. C1 (stone and quay run): what the farm terraces are drawn with: walls (D2: of single stones, pale and heavy), the shade at a wall's
 ```
 godot/scripts/terrace_look.gd:19 static func ready() -> void
 godot/scripts/terrace_look.gd:24 static func on() -> bool
@@ -9186,7 +9186,7 @@ godot/scripts/terrace_look.gd:434 static func ground_look(m: ShaderMaterial) -> 
 ```
 
 ## godot/scripts/terrace_plan.gd
-15.0 KB, 402 lines. TH1 (29 Dec 2026, Adam: "you draw the length and then click on a couple of different height options to see what they would look like, and then when you're happy, click to
+14.6 KB, 402 lines. TH1 (29 Dec 2026, Adam: "you draw the length and then click on a couple of different height options to see what they would look like, and then when you're happy, click to
 ```
 godot/scripts/terrace_plan.gd:22 func _init(tool: TerraceTool) -> void
 godot/scripts/terrace_plan.gd:27 static func C() -> Dictionary
@@ -9218,7 +9218,7 @@ godot/scripts/terrace_plan.gd:394 func spot() -> Vector2
 ```
 
 ## godot/scripts/terrace_plan_ui.gd
-7.2 KB, 190 lines. TH1: the small buttons over a terrace wall that is a plan (scripts/terrace_plan.gd): drop it, its height (low, normal, high), build it, and under them what it costs and how much
+7.1 KB, 190 lines. TH1: the small buttons over a terrace wall that is a plan (scripts/terrace_plan.gd): drop it, its height (low, normal, high), build it, and under them what it costs and how much
 ```
 godot/scripts/terrace_plan_ui.gd:20 func _init(of) -> void
 godot/scripts/terrace_plan_ui.gd:25 func _ready() -> void
@@ -9233,7 +9233,7 @@ godot/scripts/terrace_plan_ui.gd:185 func _word(text: String, colour: Color) -> 
 ```
 
 ## godot/scripts/terrace_tool.gd
-45.3 KB, 1081 lines. K7 (26 Dec 2026): the Terraces tool, for plot_field.gd: what the player clicks, the preview and its words, paying, building, taking back and pulling
+44.2 KB, 1081 lines. K7 (26 Dec 2026): the Terraces tool, for plot_field.gd: what the player clicks, the preview and its words, paying, building, taking back and pulling
 ```
 godot/scripts/terrace_tool.gd:31 func _init(field: PlotField) -> void
 godot/scripts/terrace_tool.gd:37 static func T() -> Dictionary
@@ -9311,7 +9311,7 @@ godot/scripts/terrace_tool.gd:1077 func _post(mb: MeshBuilder, p: Vector2, E: fl
 ```
 
 ## godot/scripts/terrace_view.gd
-17.8 KB, 412 lines. no description
+17.4 KB, 412 lines. no description
 ```
 godot/scripts/terrace_view.gd:30 func know(i: int, G: Dictionary) -> PackedFloat32Array
 godot/scripts/terrace_view.gd:40 static func lift_corners(now: PackedFloat32Array, h: PackedFloat32Array, n: int, grid: Dictionary, squares) -> void
@@ -9338,7 +9338,7 @@ godot/scripts/terrace_view.gd:406 func _in_rock(p: Vector2, wide: float) -> bool
 ```
 
 ## godot/scripts/terrace_walls.gd
-50.3 KB, 1058 lines. Dry-stone terrace walls built from kit pieces (v1.48, tools/kit/terrace.py). Drawing only: the
+49.3 KB, 1058 lines. Dry-stone terrace walls built from kit pieces (v1.48, tools/kit/terrace.py). Drawing only: the
 ```
 godot/scripts/terrace_walls.gd:39 func _steps_every() -> float
 godot/scripts/terrace_walls.gd:46 func build(parts: PackedVector3Array, n: int, half: float) -> void
@@ -9383,7 +9383,7 @@ godot/scripts/terrace_walls.gd:1028 func _stairs() -> void
 ```
 
 ## godot/scripts/terrace_work.gd
-3.0 KB, 55 lines. N17 (27 Dec 2026, Adam: "Terraces are built stone by stone, and may be begun before the stone is there, as quays are"): how far a terrace wall that is
+2.9 KB, 55 lines. N17 (27 Dec 2026, Adam: "Terraces are built stone by stone, and may be begun before the stone is there, as quays are"): how far a terrace wall that is
 ```
 godot/scripts/terrace_work.gd:12 static func cfg() -> Dictionary
 godot/scripts/terrace_work.gd:17 static func last_part(w: Dictionary, was: float) -> Dictionary
@@ -9395,7 +9395,7 @@ godot/scripts/terrace_work.gd:54 static func done(w: Dictionary) -> bool
 ```
 
 ## godot/scripts/terraces.gd
-89.8 KB, 2104 lines. K7 (26 Dec 2026): the terraces the player builds. Rules only: nothing here draws (scripts/terrace_view.gd does). Numbers: data/terraces.json.
+87.8 KB, 2104 lines. K7 (26 Dec 2026): the terraces the player builds. Rules only: nothing here draws (scripts/terrace_view.gd does). Numbers: data/terraces.json.
 ```
 godot/scripts/terraces.gd:44 static func ready() -> void
 godot/scripts/terraces.gd:53 static func reset() -> void
@@ -9535,7 +9535,7 @@ godot/scripts/terraces.gd:2092 static func from_save(d) -> void
 ```
 
 ## godot/scripts/toss_show.gd
-25.2 KB, 556 lines. T5 (29 Dec 2026): draws the man of a fishing gozzo who tosses his rope on to a bollard as he comes home to a quay, the coil, the rope, the loop that flies and the loop round the
+24.6 KB, 556 lines. T5 (29 Dec 2026): draws the man of a fishing gozzo who tosses his rope on to a bollard as he comes home to a quay, the coil, the rope, the loop that flies and the loop round the
 ```
 godot/scripts/toss_show.gd:30 static func ready() -> void
 godot/scripts/toss_show.gd:40 static func bones() -> bool
@@ -9577,7 +9577,7 @@ godot/scripts/toss_show.gd:507 static func _draw(mesh: ArrayMesh, S: Array, tied
 ```
 
 ## godot/scripts/town_bar.gd
-10.3 KB, 255 lines. Plan T1 (v1.201): the numbers on the top bar, worked out from plain facts. Rules only: no drawing, no
+10.1 KB, 255 lines. Plan T1 (v1.201): the numbers on the top bar, worked out from plain facts. Rules only: no drawing, no
 ```
 godot/scripts/town_bar.gd:9 static func ready() -> void
 godot/scripts/town_bar.gd:16 static func free_families(jobless: int, boatwrights: int, crews: int) -> int
@@ -9595,7 +9595,7 @@ godot/scripts/town_bar.gd:161 static func lines(id: String, F: Dictionary, of: S
 ```
 
 ## godot/scripts/town_book.gd
-34.8 KB, 816 lines. BOOK1 (29 Dec 2026, Adam: "build the third into the game"): the town's book, which writes itself. Rules only: no drawing, and nothing here changes the game.
+34.0 KB, 816 lines. BOOK1 (29 Dec 2026, Adam: "build the third into the game"): the town's book, which writes itself. Rules only: no drawing, and nothing here changes the game.
 ```
 godot/scripts/town_book.gd:28 static func ready() -> void
 godot/scripts/town_book.gd:33 static func on() -> bool
@@ -9652,7 +9652,7 @@ godot/scripts/town_book.gd:808 static func text(tid: int) -> String
 ```
 
 ## godot/scripts/town_book_facts.gd
-11.2 KB, 257 lines. BOOK1 (29 Dec 2026): what the town's book is told: once a week (rent day), after the records of the week are written, how each town stands (TownBook.look has
+10.9 KB, 257 lines. BOOK1 (29 Dec 2026): what the town's book is told: once a week (rent day), after the records of the week are written, how each town stands (TownBook.look has
 ```
 godot/scripts/town_book_facts.gd:10 static func day(f) -> void
 godot/scripts/town_book_facts.gd:27 static func arriving(coming: Dictionary) -> void
@@ -9669,7 +9669,7 @@ godot/scripts/town_book_facts.gd:240 static func still(f, e: Dictionary) -> bool
 ```
 
 ## godot/scripts/town_book_view.gd
-21.2 KB, 575 lines. BOOK1 (29 Dec 2026): the page of the town's book, and its small button beside the date. Only drawing and clicks: what is written is decided in town_book.gd.
+20.7 KB, 575 lines. BOOK1 (29 Dec 2026): the page of the town's book, and its small button beside the date. Only drawing and clicks: what is written is decided in town_book.gd.
 ```
 godot/scripts/town_book_view.gd:37 static func P() -> Dictionary
 godot/scripts/town_book_view.gd:42 static func ink(strong := 1.0) -> Color
@@ -9709,7 +9709,7 @@ godot/scripts/town_book_view.gd:574 func _exit_tree() -> void
 ```
 
 ## godot/scripts/town_marks.gd
-4.4 KB, 125 lines. V3 (25 Dec 2026): a mark for each town that says what it is drawn from, so that only the town where something changed is drawn again.
+4.3 KB, 125 lines. V3 (25 Dec 2026): a mark for each town that says what it is drawn from, so that only the town where something changed is drawn again.
 ```
 godot/scripts/town_marks.gd:17 func _init(field: PlotField) -> void
 godot/scripts/town_marks.gd:21 func _isle(k: int) -> Dictionary
@@ -9722,7 +9722,7 @@ godot/scripts/town_marks.gd:117 func sweep(step: String, parent: Node3D) -> void
 ```
 
 ## godot/scripts/town_window.gd
-4.7 KB, 133 lines. WINDOW1 (30 Dec 2026): one window for each town: a view the player has chosen, and the pictures taken from it, one each season. Only what is known and when a picture is due; nothing is drawn here, and no rule of
+4.6 KB, 133 lines. WINDOW1 (30 Dec 2026): one window for each town: a view the player has chosen, and the pictures taken from it, one each season. Only what is known and when a picture is due; nothing is drawn here, and no rule of
 ```
 godot/scripts/town_window.gd:16 static func ready() -> void
 godot/scripts/town_window.gd:21 static func on() -> bool
@@ -9743,7 +9743,7 @@ godot/scripts/town_window.gd:127 static func file_words(tid: int, day: int) -> S
 ```
 
 ## godot/scripts/towns.gd
-24.1 KB, 621 lines. Towns (W1): the well is the heart of a town. Rules only, nothing drawn here.
+23.5 KB, 621 lines. Towns (W1): the well is the heart of a town. Rules only, nothing drawn here.
 ```
 godot/scripts/towns.gd:21 static func reset_books() -> void
 godot/scripts/towns.gd:28 static func _blank(id: int) -> Dictionary
@@ -9804,7 +9804,7 @@ godot/scripts/towns.gd:604 static func level_lines(b: Dictionary, counts: Dictio
 ```
 
 ## godot/scripts/track.gd
-34.4 KB, 884 lines. Plan T3 (v1.203): track a good on the map. Rules only: which good is tracked, and from a town's plain
+33.6 KB, 884 lines. Plan T3 (v1.203): track a good on the map. Rules only: which good is tracked, and from a town's plain
 ```
 godot/scripts/track.gd:14 static func ready() -> void
 godot/scripts/track.gd:19 static func on() -> bool
@@ -9852,7 +9852,7 @@ godot/scripts/track.gd:882 static func line_width(n: int) -> float
 ```
 
 ## godot/scripts/track_view.gd
-65.2 KB, 1514 lines. Plan T3 (v1.203): draws a tracked good on the map (Track has the rules): the good's picture over each
+63.8 KB, 1514 lines. Plan T3 (v1.203): draws a tracked good on the map (Track has the rules): the good's picture over each
 ```
 godot/scripts/track_view.gd:18 func _init() -> void
 godot/scripts/track_view.gd:22 func sync(delta: float) -> void
@@ -9914,7 +9914,7 @@ godot/scripts/track_view.gd:1513 func number_up(id: String) -> float
 ```
 
 ## godot/scripts/trade_post.gd
-10.5 KB, 240 lines. The off-map trade post (J6). Rules only; numbers in data/trade_post.json.
+10.2 KB, 240 lines. The off-map trade post (J6). Rules only; numbers in data/trade_post.json.
 ```
 godot/scripts/trade_post.gd:18 static func ready() -> void
 godot/scripts/trade_post.gd:23 static func blank() -> Dictionary
@@ -9936,7 +9936,7 @@ godot/scripts/trade_post.gd:228 static func lines(book: Dictionary) -> String
 ```
 
 ## godot/scripts/trades.gd
-68.2 KB, 1131 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
+67.1 KB, 1131 lines. Trades, first slice (v1.59): fishing families and the fish stall. Rules only: this file
 ```
 godot/scripts/trades.gd:23 static func ready() -> void
 godot/scripts/trades.gd:29 static func planted(trade: String) -> bool
@@ -9969,7 +9969,7 @@ godot/scripts/trades.gd:1126 static func key_colour(function: String) -> Color
 ```
 
 ## godot/scripts/trodden.gd
-3.6 KB, 69 lines. GROUND5 (29 Dec 2026): where people walk on a piazza (the ways from stall to stall, the dirt round the stalls, the worn tracks to the well) as one small picture from above, painted by the graphics card
+3.5 KB, 69 lines. GROUND5 (29 Dec 2026): where people walk on a piazza (the ways from stall to stall, the dirt round the stalls, the worn tracks to the well) as one small picture from above, painted by the graphics card
 ```
 godot/scripts/trodden.gd:15 static func give(root: Node, m: ShaderMaterial, at: Vector2, tracks: PackedVector4Array, ways: PackedVector4Array) -> void
 godot/scripts/trodden.gd:63 static func reset() -> void
@@ -9989,7 +9989,7 @@ godot/scripts/tuna_run.gd:64 static func next_mode() -> void
 ```
 
 ## godot/scripts/unknown_sea.gd
-12.8 KB, 329 lines. FOG1 (30 Dec 2026): the sea that nobody has seen yet, as in other games of building and discovery. Rules only, nothing here draws: a small map of what
+12.4 KB, 329 lines. FOG1 (30 Dec 2026): the sea that nobody has seen yet, as in other games of building and discovery. Rules only, nothing here draws: a small map of what
 ```
 godot/scripts/unknown_sea.gd:19 static func ready() -> void
 godot/scripts/unknown_sea.gd:29 static func on() -> bool
@@ -10019,7 +10019,7 @@ godot/scripts/unknown_sea.gd:321 static func sign_at(isle: String, shows_: Rect2
 ```
 
 ## godot/scripts/upgrades.gd
-5.3 KB, 135 lines. M6: houses move up a level only when the player says so (rules only, no drawing).
+5.2 KB, 135 lines. M6: houses move up a level only when the player says so (rules only, no drawing).
 ```
 godot/scripts/upgrades.gd:31 static func ready_cfg() -> void
 godot/scripts/upgrades.gd:36 static func reset() -> void
@@ -10037,7 +10037,7 @@ godot/scripts/upgrades.gd:130 static func count(houses: Array) -> int
 ```
 
 ## godot/scripts/uses.gd
-4.6 KB, 119 lines. What each plot is used for (v1.29): homes, shops, workshops. Rules only: this file draws
+4.4 KB, 119 lines. What each plot is used for (v1.29): homes, shops, workshops. Rules only: this file draws
 ```
 godot/scripts/uses.gd:14 static func ready() -> void
 godot/scripts/uses.gd:23 static func assign(houses: Array) -> Dictionary
@@ -10048,7 +10048,7 @@ godot/scripts/uses.gd:110 static func choose(houses: Array, h: Dictionary, use: 
 ```
 
 ## godot/scripts/voyages.gd
-12.6 KB, 264 lines. Founding by boat, with chosen cargo (J3). Rules only; numbers in data/boats.json.
+12.3 KB, 264 lines. Founding by boat, with chosen cargo (J3). Rules only; numbers in data/boats.json.
 ```
 godot/scripts/voyages.gd:21 static func ready() -> void
 godot/scripts/voyages.gd:26 static func reset() -> void
@@ -10071,7 +10071,7 @@ godot/scripts/voyages.gd:256 static func words(boat: String, cargo: Dictionary, 
 ```
 
 ## godot/scripts/wakes.gd
-12.1 KB, 277 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
+11.9 KB, 277 lines. T2: the wakes of the tartane and leudi (V14, 26 Dec 2026: and of the gozzi, rowed or under sail, smaller): one flat strip of foam behind each while it moves (shaders/wake.gdshader lays it on the waves). Drawing only.
 ```
 godot/scripts/wakes.gd:26 func _init(of: Sea) -> void
 godot/scripts/wakes.gd:33 static func on() -> bool
@@ -10091,7 +10091,7 @@ godot/scripts/wakes.gd:250 static func _strip() -> ArrayMesh
 ```
 
 ## godot/scripts/walker.gd
-8.4 KB, 207 lines. FPS2 (29 Dec 2026): one person, mule or cart on its way, with everything that stays the same on that way written down once, in typed fields, so that a picture costs little: where
+8.2 KB, 207 lines. FPS2 (29 Dec 2026): one person, mule or cart on its way, with everything that stays the same on that way written down once, in typed fields, so that a picture costs little: where
 ```
 godot/scripts/walker.gd:69 func takes(W: Dictionary) -> void
 godot/scripts/walker.gd:87 func goes_to(s: float, back_: bool, still_: bool) -> void
@@ -10104,7 +10104,7 @@ godot/scripts/walker.gd:206 static func rests(far: float, moves: float, dots: fl
 ```
 
 ## godot/scripts/wall_laying.gd
-3.9 KB, 83 lines. HARB1 (30 Dec 2026): in what order the stones of a breakwall are laid. Drawing only.
+3.8 KB, 83 lines. HARB1 (30 Dec 2026): in what order the stones of a breakwall are laid. Drawing only.
 ```
 godot/scripts/wall_laying.gd:15 static func lead_of(long_: float) -> float
 godot/scripts/wall_laying.gd:20 func _init(line: PackedVector2Array, top_: float, ground: Callable) -> void
@@ -10118,7 +10118,7 @@ godot/scripts/wall_laying.gd:80 func go(share: float, was: float, upto: float, g
 ```
 
 ## godot/scripts/water_build.gd
-2.0 KB, 54 lines. X4: building out over the water, limited by depth. Rules only; numbers and the account in
+1.9 KB, 54 lines. X4: building out over the water, limited by depth. Rules only; numbers and the account in
 ```
 godot/scripts/water_build.gd:10 static func ready() -> void
 godot/scripts/water_build.gd:25 static func allows(kind: String) -> bool
@@ -10127,7 +10127,7 @@ godot/scripts/water_build.gd:52 static func stone(lo: float, floor_y: float) -> 
 ```
 
 ## godot/scripts/water_line.gd
-2.4 KB, 77 lines. Plan W1 (v1.207): no house plots beyond the water line. Rules and words only: no drawing, no mouse.
+2.3 KB, 77 lines. Plan W1 (v1.207): no house plots beyond the water line. Rules and words only: no drawing, no mouse.
 ```
 godot/scripts/water_line.gd:9 static func ready() -> void
 godot/scripts/water_line.gd:14 static func on() -> bool
@@ -10149,7 +10149,7 @@ godot/scripts/weathering.gd:10 static func material(id: String, slot: String, m:
 ```
 
 ## godot/scripts/well_ground.gd
-16.8 KB, 419 lines. COT2 (30 Dec 2026, Adam): how far the wells reach, asked of the ground itself and not only of the lanes, and where a cistern does some good. Sums only, nothing here draws
+16.4 KB, 419 lines. COT2 (30 Dec 2026, Adam): how far the wells reach, asked of the ground itself and not only of the lanes, and where a cistern does some good. Sums only, nothing here draws
 ```
 godot/scripts/well_ground.gd:36 func _init(field: PlotField) -> void
 godot/scripts/well_ground.gd:40 static func C() -> Dictionary
@@ -10180,7 +10180,7 @@ godot/scripts/well_ground.gd:415 static func _byte(V: Dictionary) -> int
 ```
 
 ## godot/scripts/well_ground_view.gd
-6.8 KB, 174 lines. COT2 (30 Dec 2026): shows on the ground itself how far the wells reach while the plots are in hand (grey with thin lines = no well in reach), and while a cistern is in hand where it goes
+6.6 KB, 174 lines. COT2 (30 Dec 2026): shows on the ground itself how far the wells reach while the plots are in hand (grey with thin lines = no well in reach), and while a cistern is in hand where it goes
 ```
 godot/scripts/well_ground_view.gd:21 func setup(f: PlotField) -> void
 godot/scripts/well_ground_view.gd:33 func _asked() -> String
@@ -10195,7 +10195,7 @@ godot/scripts/well_ground_view.gd:161 func _show_legend(what: String) -> void
 ```
 
 ## godot/scripts/who_carries.gd
-20.3 KB, 393 lines. O11 step 1 (28 Dec 2026): the ONE place that decides who carries: for every way of every good. Rules only, no drawing. Nobody else writes T.busy (tests/who_carries_test.gd reads the scripts and
+20.0 KB, 393 lines. O11 step 1 (28 Dec 2026): the ONE place that decides who carries: for every way of every good. Rules only, no drawing. Nobody else writes T.busy (tests/who_carries_test.gd reads the scripts and
 ```
 godot/scripts/who_carries.gd:33 func sooner(n: int) -> bool
 godot/scripts/who_carries.gd:39 func _takes(n: int, r: int, e: float) -> float
@@ -10229,7 +10229,7 @@ godot/scripts/who_carries.gd:382 static func renumber(T: Dictionary, no: Callabl
 ```
 
 ## godot/scripts/who_pills.gd
-15.1 KB, 413 lines. O12 (28 Dec 2026, Adam): beside each arrow of the good on the map a small pill with three pictures: porter, mule, cart. Each is allowed (plain), goes first (gold ring and star) or is forbidden (faded, a red
+14.7 KB, 413 lines. O12 (28 Dec 2026, Adam): beside each arrow of the good on the map a small pill with three pictures: porter, mule, cart. Each is allowed (plain), goes first (gold ring and star) or is forbidden (faded, a red
 ```
 godot/scripts/who_pills.gd:26 func _init(field_ = null) -> void
 godot/scripts/who_pills.gd:32 func _ready() -> void
@@ -10270,7 +10270,7 @@ godot/scripts/wind.gd:38 static func gust(at: Vector2, clock: float) -> float
 ```
 
 ## godot/scripts/window_eye.gd
-14.6 KB, 368 lines. WINDOW1 (30 Dec 2026): takes the picture from a town's window (town_window.gd says when), so that nobody feels it. Taken the way BOOK3 takes its looks (book_eye.gd, book_art.gd): a small view of its own that is
+14.2 KB, 368 lines. WINDOW1 (30 Dec 2026): takes the picture from a town's window (town_window.gd says when), so that nobody feels it. Taken the way BOOK3 takes its looks (book_eye.gd, book_art.gd): a small view of its own that is
 ```
 godot/scripts/window_eye.gd:47 static func C() -> Dictionary
 godot/scripts/window_eye.gd:52 func setup(main, field) -> void
@@ -10304,7 +10304,7 @@ godot/scripts/window_glance.gd:13 func _render_callback(_type: int, _data: Rende
 ```
 
 ## godot/scripts/window_lights.gd
-6.1 KB, 119 lines. V11 (26 Dec 2026): which room lies behind a window, and when its lamp is lit and put out. Rules only, no drawing (that is scripts/window_rooms.gd).
+6.0 KB, 119 lines. V11 (26 Dec 2026): which room lies behind a window, and when its lamp is lit and put out. Rules only, no drawing (that is scripts/window_rooms.gd).
 ```
 godot/scripts/window_lights.gd:9 static func ready() -> void
 godot/scripts/window_lights.gd:15 static func pick(words: Array) -> float
@@ -10318,7 +10318,7 @@ godot/scripts/window_lights.gd:114 static func lit_at(e: Vector4, hour: float) -
 ```
 
 ## godot/scripts/window_rooms.gd
-9.3 KB, 191 lines. V11 (26 Dec 2026): draws the rooms behind the windows of the kit's houses, lit and dark at the hours that scripts/window_lights.gd gives.
+9.2 KB, 191 lines. V11 (26 Dec 2026): draws the rooms behind the windows of the kit's houses, lit and dark at the hours that scripts/window_lights.gd gives.
 ```
 godot/scripts/window_rooms.gd:21 static func material() -> ShaderMaterial
 godot/scripts/window_rooms.gd:48 static func hour(time_h: float, lamps: float, day: float) -> void
@@ -10334,7 +10334,7 @@ godot/scripts/window_rooms.gd:185 static func _kind(m: Mesh) -> String
 ```
 
 ## godot/scripts/window_view.gd
-17.8 KB, 484 lines. WINDOW1 (30 Dec 2026): where the player chooses the town's window, and where one leafs through its pictures. The way in is the small window on the page of the town's book. Paper, ink and letters are the book's.
+17.3 KB, 484 lines. WINDOW1 (30 Dec 2026): where the player chooses the town's window, and where one leafs through its pictures. The way in is the small window on the page of the town's book. Paper, ink and letters are the book's.
 ```
 godot/scripts/window_view.gd:36 static func W() -> Dictionary
 godot/scripts/window_view.gd:41 static func start(main, field) -> void
@@ -10366,7 +10366,7 @@ godot/scripts/window_view.gd:469 func _put_rows() -> void
 ```
 
 ## godot/scripts/works.gd
-2.5 KB, 67 lines. S1: works (rules only, no drawing). A works is a placed building that turns stored goods
+2.4 KB, 67 lines. S1: works (rules only, no drawing). A works is a placed building that turns stored goods
 ```
 godot/scripts/works.gd:17 static func ready() -> void
 godot/scripts/works.gd:23 static func is_works(kind: String) -> bool
@@ -10374,7 +10374,7 @@ godot/scripts/works.gd:34 static func day(stock: Dictionary, kept: Array, limits
 ```
 
 ## godot/scripts/works_live.gd
-19.3 KB, 400 lines. O11 step 5 (28 Dec 2026): makers and works are supplied by carriers: potters (clay), clothing workshops (fibre), bakers (flour), lime kilns (stone, timber), mills (grain), salting houses (salt), boatyards (timber).
+18.9 KB, 400 lines. O11 step 5 (28 Dec 2026): makers and works are supplied by carriers: potters (clay), clothing workshops (fibre), bakers (flour), lime kilns (stone, timber), mills (grain), salting houses (salt), boatyards (timber).
 ```
 godot/scripts/works_live.gd:17 static func cfg() -> Dictionary
 godot/scripts/works_live.gd:23 static func on() -> bool
@@ -10402,7 +10402,7 @@ godot/scripts/works_live.gd:391 static func before(_f, _tid: int, T: Dictionary,
 ```
 
 ## godot/scripts/works_yard.gd
-11.8 KB, 258 lines. HARB1 (30 Dec 2026, Adam: "temporary placed building which is just roped pegs"): the yard beside a quay, pier or breakwall that is being built. It appears by itself on dry, level ground near
+11.6 KB, 258 lines. HARB1 (30 Dec 2026, Adam: "temporary placed building which is just roped pegs"): the yard beside a quay, pier or breakwall that is being built. It appears by itself on dry, level ground near
 ```
 godot/scripts/works_yard.gd:9 static func cfg() -> Dictionary
 godot/scripts/works_yard.gd:15 static func find(f: PlotField, s: Dictionary) -> Array
@@ -10420,7 +10420,7 @@ godot/scripts/works_yard.gd:222 static func on_it(f: PlotField, s: Dictionary) -
 ```
 
 ## godot/scripts/yard_life.gd
-5.1 KB, 133 lines. Things in the yards (v1.32): pots, washing lines, woodpiles, barrels, benches and wells
+5.0 KB, 133 lines. Things in the yards (v1.32): pots, washing lines, woodpiles, barrels, benches and wells
 ```
 godot/scripts/yard_life.gd:14 static func ready() -> void
 godot/scripts/yard_life.gd:23 static func plan(plots: Plots, stretches: Array, level_ok: Callable, breathe := Callable()) -> Array
