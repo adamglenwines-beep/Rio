@@ -177,12 +177,6 @@
    "button": "Cloud shadows",
    "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
   },
-  "fog": {
-   "on": true,
-   "off": "--nofog",
-   "button": "Cover over the unknown sea",
-   "tip": "FOG1: the sea that nobody has seen lies under a plain cover, and what is seen once stays open. Off = an island nobody has been to is seen from afar as plain hazy land, as in v1.567"
-  },
   "sea_shore": {
    "on": true,
    "off": "--oldshore",

@@ -106,7 +106,7 @@ func _look_sea() -> void:
 	var c := Island.coast(p.x, p.y)
 	var h := maxf(0.0, ear.y)
 	var n := _night(C)
-	var s := near(Vector2(c, h).length(), C) if c > -900.0 and not UnknownSea.hides(p) else 0.0      # (FOG1: no surf where nobody knows of a shore)
+	var s := near(Vector2(c, h).length(), C) if c > -900.0 else 0.0
 	_shore = p + Island.seaward(p.x, p.y) * c
 	var o: float = _open.get(Vector2i((_shore / float(C.cell)).floor()), level.get("_o", 0.5))
 	level["_o"] = o
