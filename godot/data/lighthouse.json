@@ -1,0 +1,17 @@
+{
+ "about": "LH1 (30 Dec 2026): how a lit lighthouse looks at night, and the lamp of a boat that lies off the harbour (scripts/lighthouse_view.gd). Drawing only: who keeps the light is scripts/lighthouse.gd, what it is for data/lie_off.json, its price data/coin.json. Lengths in metres.",
+ "colour": [1.0, 0.72, 0.4],
+ "lamp_at": [10.22, 17.62],
+ "lamp_at_about": "how high the middle of the lantern is, for the low and the tall tower (from the models)",
+ "core": {"about": "the flame behind the glass", "radius": 0.3, "energy": 5.0},
+ "halo": {"about": "the soft shine round the lantern: across, and how strong", "across": 7.0, "alpha": 0.55},
+ "light": {"about": "the one real light, at the lit lighthouse nearest the camera (no shadows): it warms the gallery, the rock and the nearest roofs. far: beyond so many metres from the camera there is none", "on": true, "energy": 1.6, "range": 26.0, "attenuation": 1.2, "far": 260.0},
+ "beam": {"about": "one slow, faint beam: a single see-through strip, no real light. turn = seconds for one turn; length; wide = its width at the far end; alpha = how strong at its foot (0.075 is faint, 0.13 a bar of light); colour = paler than the lamp; down = metres it sinks over its length", "on": true, "turn": 18.0, "length": 120.0, "wide": 13.0, "alpha": 0.075, "colour": [1.0, 0.84, 0.6], "down": 3.0},
+ "boat": {
+  "about": "the lamp of a boat that lies off the harbour: the same lamp as on an anchovy boat, at its stern. at = where its foot stands (across, up, along: minus = astern); halo = metres across; no real light",
+  "at": {"gozzo": [0.0, 0.55, -1.9], "tartana": [0.0, 1.25, -4.6], "leudo": [0.0, 1.9, -5.4]},
+  "halo": 4.2, "glow": 0.13, "energy": 4.0
+ },
+ "card": {"about": "the words on the lighthouse's own card", "lit": "Boats come in at night too.", "out": "Dark: boats wait for daylight.", "keeper": "Kept by the %s family", "nobody": "Needs a family without a trade"},
+ "sign": {"about": "the small sign over a lighthouse that nobody keeps (scripts/cards/light_sign.gd)", "dark": "Nobody to light it", "tip": "Needs a family without a trade", "above": 3.0, "far": 420.0, "text": 18, "pic": 32}
+}
