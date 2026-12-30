@@ -170,3 +170,56 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - **A click on a line of "Cannot go on" can end far from the house it means.** The camera jumps to the house and its card opens at once. The card then pushes the view aside, but by where the camera stood before the jump. With the view far away before the click, the house ends off the screen (seen). From near by it should be a small error (not looked at). To mend: `_place_popup` in `game_ui.gd` should wait one picture after `WhyGo._jump` before it measures. This deserves a small job.
 
 **Left:** nothing of FIT1 itself. `docs/code-index.md` was not made anew (no Python here).
+
+## SAIL1 · done, 31 Dec 2026 (built on FIT1 above; `godot-v1` had nothing newer than v1.600)
+
+**What it does**
+- **A boat creeps until its sail is up.** Pushed off or under oars it makes about a quarter of its speed. As the sail opens it gathers way.
+- **Before its harbour the sail comes in and the boat slows**, then creeps to its place.
+- **Every trip leaves, arrives and lasts as before.** No route, hour, load or price changes. The time lost at the ends is made up under sail, so there a boat is somewhat faster than it was.
+- Every kind with a sail does it: route boats, outpost boats, fishing tartane, voyages, the boat that explores, and the trading ship. The rowed fishing gozzi have no sail and are not touched.
+- The sailing gozzo sets and rolls its sail too now. Before, it had full sail even in its berth.
+
+**Where:** `godot/scripts/sail_pace.gd` (new: how far along its way a boat is, and when its sail opens and comes in, from one plan, so the two go together). Numbers: `godot/data/sea_speeds.json`, block `"sail"`. Used by `sailing.gd`, `sailing_boat.gd`, `outposts.gd`, `voyages.gd`, `chart.gd`, `lie_off.gd`, `sea_traffic.gd`, `field/field_boats.gd` and `field/field_routes.gd`. `DESIGN.md` and `docs/guide/README.md` say it too. `--oldsailpace` starts the game without SAIL1, to compare.
+
+**Checked in Godot 4.8 on this PC**
+- New script `godot/tests/qa/sail_pace.gd`: every leg of every boat through a whole day, in the town of 128 families (save `faith`). 0 faults. Legs in the morning half were compared with the old way: same hours, same length.
+
+  | Boat, metres a second | Before the sail opens | At the most, now | At the most, before |
+  |---|---|---|---|
+  | Route gozzo | 0.8 | 3.0 | 2.7 |
+  | Outpost tartana | 1.1 | 4.1 | not noted; it made 3.4 before its sail opened |
+  | Fishing tartana | about 1.0 | 3.1 | 1.55 all the way |
+  | Trading ship, leaving | 0.45 | 1.7 | 2.2 |
+
+- New rule test `godot/tests/sail_pace_test.gd`, and 17 others that have to do with boats, pass. The other rule tests were not run.
+- **Three older tests were changed**, because what they expected is no longer so: `sailing_test` (the sailing gozzo now sets its sail), `voyages_test` and `outposts_test` (at half time a boat is now "about half way", with a wider range).
+- Sails and crews through a whole day at normal speed (`tests/qa/hoist.gd`): 0 faults.
+- Saved while a tartana was setting its sail, then loaded: it went on from there.
+- At 10 times speed, a whole day (`tests/qa/sailing.gd --qaspeed=fast`): 86 faults at 8 boats, all of one kind, see "Found on the way". The old way has 162 at 13 boats.
+- Cost: moving every boat takes 3.35 thousandths of a second a picture against 3.30, less than the difference from run to run. Measured without a window, not on the graphics card; nothing new is drawn.
+- Looked at in a real window: gozzo and tartana leaving, gozzo arriving, trading ship leaving. Picture: `docs/progress/sail1-2026-12-31/before-and-now.jpg`.
+
+**Claude's picks, easy to change**
+- A quarter of its speed before the sail opens (`slow`), and 0.42 once it is in (`in`), so that it does not crawl home.
+- Under sail at most 1.38 times as fast as before on the same way, or the kind's own full speed if that is more (`faster`). That is why the fishing tartana can go twice as fast as before.
+- On a short way a boat creeps less slowly, or not at all if there is no time for it.
+- The trading ship comes into the picture at full speed with its sail up. The exploring boat goes round the island with its sail up.
+- The sailing gozzo's yard stays up in the berth; only the sail is rolled up.
+
+**What got a little worse**
+- **In a crowded harbour some boats overlap for longer.** Moments when two boats go through each other (`tests/qa/meetings.gd`), old against now:
+  - town with extra boats: 15 a day, now 10; but 68 seconds together in two days, now 87. The longest was 5.5 seconds, now 13.2 (a creeping outpost tartana and a gozzo).
+  - with exploring and a new town as well: 11 a day, now 8.5; 284 seconds, now 299.
+  - the town as it is: 3 a day now, the longest 4.6 seconds. The old way was not run there.
+- At 10 times speed sail and speed do not go together exactly.
+
+**What I would tune next:** creeping boats giving way to each other in the harbour. And a man at the oars in the sailing gozzo: it has nobody aboard, and that shows more now that it creeps.
+
+**Found on the way, not touched (the old way has it too)**
+- At 10 times speed some boats sail for a while with nobody aboard. The cause was not looked for.
+- When the plan of a route changes while its boat is at sea, the boat can lie up to 14 m beside its new way, or jump some 9 m.
+
+**For the next job on this PC:** `sail_pace.gd --follow=<boat>` takes pictures from beside one boat. Do not call a flag `--film`: the game has its own, and ends.
+
+**Left:** nothing of SAIL1 itself. Not looked at: his window of 1920 x 1061. `docs/code-index.md` was not made anew (no Python here). Not published, `VERSION` not changed.

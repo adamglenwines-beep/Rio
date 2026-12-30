@@ -4,7 +4,7 @@ const QA := preload("res://tests/qa/qa.gd")
 ##   godot --headless --fixed-fps 10 --path godot -- --play --plotdraw --askplots --qasave=faith --qa=res://tests/qa/sail_pace.gd [--list] [--from=0.05] [--to=0.99] [--qaspeed=fast] [--more]
 ##     a day in numbers: each leg of each boat (how fast until the sail opens, at the most, and once it is in), and what is wrong. --more: other kinds of boat on the routes,
 ##     a trading ship that calls, a founding boat and one that explores. --oldsailpace: as it was before
-##   without --headless, --film=<name of a boat, as the list gives it> [--at=<part of the day>] [--secs=60] [--each=5] --out=DIR: pictures from beside it every so many seconds of the day
+##   without --headless, --follow=<name of a boat, as the list gives it> [--at=<part of the day>] [--secs=60] [--each=5] [--light=11: the hour of the light] [--still: the camera does not turn with it] [--look=x,z: nor go with it] --out=DIR: pictures from beside it every so many seconds of the day
 
 var m
 var f
@@ -24,8 +24,8 @@ func run(main) -> void:
 		await m.get_tree().process_frame
 	if QA.has("more"):
 		_more()
-	if QA.arg("film") != "":
-		await _film(QA.arg("film"), QA.arg("out", "/tmp/sailpace"))
+	if QA.arg("follow") != "":
+		await _film(QA.arg("follow"), QA.arg("out", "/tmp/sailpace"))
 	else:
 		await _list()
 	m.get_tree().quit()
@@ -147,7 +147,7 @@ func _ends(who: String) -> void:
 func _film(who: String, out: String) -> void:
 	DirAccess.make_dir_recursive_absolute(out)
 	var day := float(Coin.cfg.rent.every_seconds)
-	QA.prep(m, f.live_hour())
+	QA.prep(m, float(QA.arg("light", str(f.live_hour()))))
 	Growth.speed = "slow"
 	Coin.clock = float(QA.arg("at", "0.1")) * day
 	for i in 60:                                              # (what goes on from picture to picture is under way)
@@ -169,7 +169,8 @@ func _film(who: String, out: String) -> void:
 			var s: SailingBoat = b.get_meta(&"sailing") if b.has_meta(&"sailing") else null
 			if first == Vector3.INF:
 				first = b.position
-			QA.look(m, Vector3(b.position.x, 2.5, b.position.z), rad_to_deg(b.transform.basis.get_euler().y) + yaw if not QA.has("still") else yaw, float(QA.arg("pitch", "-16")), float(QA.arg("dist", "26")), 45.0)
+			var fixed := QA.arg("look").split_floats(",", false)
+			QA.look(m, Vector3(fixed[0], 2.5, fixed[1]) if fixed.size() == 2 else Vector3(b.position.x, 2.5, b.position.z), rad_to_deg(b.transform.basis.get_euler().y) + yaw if not QA.has("still") else yaw, float(QA.arg("pitch", "-16")), float(QA.arg("dist", "26")), 45.0)
 			print("Sail pace film %02d: %.1f s, %s at (%.1f, %.1f), %.1f m from where it began; sail %.2f" % [n, Coin.clock - from, who, b.position.x, b.position.z, b.position.distance_to(first), s.rule.open if s != null else -1.0])
 			Growth.speed = "paused"
 			await QA.snap(m, "%s/%02d.jpg" % [out, n])

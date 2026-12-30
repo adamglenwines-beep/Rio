@@ -260,6 +260,9 @@ A **Manor Lords-style hybrid**:
 - **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
+- **Slow until the sail is up (SAIL1, 31 Dec 2026).** Adam: "ships are slow until sail unfurled". Pushed off or under oars a boat makes about a quarter of its speed; as the sail opens it gathers way; before its harbour the sail
+  comes in and it creeps to its place. Every kind with a sail, the sailing gozzo (whose sail now goes up and down too) and the trading ship as well. A trip takes as long as before, so the boat is a little faster under sail; on a very
+  short way it creeps less slowly. Numbers: `godot/data/sea_speeds.json` "sail"; rules: `scripts/sail_pace.gd`.
 - **Where lanes, piazzas, quays and steps meet** (KA3, 27 Dec 2026, being built). One record (`scripts/meets.gd`) knows every such place, so both sides see the same opening. A lane comes level by itself to a piazza, quay or
   lane it joins, up to 0.6 m; more than that is one flight of steps before the edge. A lane whose side only brushes past a piazza keeps its own height. **A house keeps the floor it was given when its plot was approved**, whatever the
   lane before it does later. Where two of them meet at one height nothing stands between them, no stones, no wall, and narrow slivers are paved over; a few fingers of difference is a flat slope. At a drop
