@@ -367,6 +367,7 @@ func _do_grow() -> void:
 func _aged(days: int) -> void:
 	for w in Terraces.walls:
 		w["since"] = Records.today - days
+		w.erase("fields")
 	Terraces.version += 1
 	Terraces.turn += 1
 	f.terrace_view._day = -1
