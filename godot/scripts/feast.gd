@@ -428,7 +428,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	var some := []
 	var many := 0
 	for q in fams:                                             # FEAST2: places are given in the order in which they come, so that nobody has to go through those who stand there already
-		if many >= int(float(cfg.folk.most) * 1.3):
+		if many >= int(float(cfg.folk.most) * 1.6):          # (not everybody finds a place)
 			break
 		q["kinds"] = _kinds([q.hid, q.fam])
 		many += (q.kinds as Array).size()
@@ -521,10 +521,13 @@ static func _leaves(f, P: Dictionary, W: Dictionary, from: Array, at: Vector2) -
 	for q in P.tails:                                          # (nor where those of the same family, or who come at about the same time, still have to pass)
 		if int(q[2]) > no - 7 and Geometry2D.get_closest_point_to_segment(at, q[0], q[1]).distance_squared_to(at) < r:
 			return -1
+	var tries := 0
 	for i: int in from:
 		var a: Vector2 = W.path[i]
-		if a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at) and (a.distance_to(at) < 0.3 or _straight(f, a, at)):
-			return i
+		if tries < 2 and a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at):
+			tries += 1
+			if a.distance_to(at) < 0.3 or _straight(f, a, at):
+				return i
 	return -1
 
 
@@ -688,12 +691,12 @@ static func _slot(P: Dictionary, G: Dictionary, want: float, from: float, to: fl
 	var first := roundi(want / TICK)
 	var best := first
 	var least := INF
-	for k in 160:
-		var t0 := first + ((k + 1) / 2 if k % 2 == 1 else -k / 2)
+	for k in 80:
+		var t0 := first + ((k + 1) if k % 2 == 1 else -k)       # (a second later, a second earlier, two seconds later ..)
 		if t0 * TICK < from or t0 * TICK > to:
 			continue
 		var bad := 0
-		for i in n:
+		for i in range(0, n, 2):
 			if at[i] == Vector2.INF:
 				continue
 			for q in P.moves.get(t0 + i, []):
