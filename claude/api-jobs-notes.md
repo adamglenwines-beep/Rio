@@ -4,6 +4,13 @@ Jobs from `claude/plots-checks-and-cliffs-plan.md`, done one at a time without A
 the `VERSION` label are untouched. Whoever publishes joins this branch, gives the version its number, writes its section in
 `godot/README.md`, ticks the job in the plan and moves it to the archive.
 
+**For the next job on this PC**
+- Godot is in `C:\Adam\Games\Godot` (use the `..._console.exe` of 4.8). `godot/.godot` is filled now, so nothing has to be imported first.
+- Set `APPDATA` to a folder of your own before every run, so that Adam's saves are never touched. `BorgoApiRuns\temp\goal2\g.sh` does
+  that, and its folder has the save `goal2`: a scripted town of 53 families (`--qasave=goal2`).
+- Running Godot here rewrites about 900 `.import` files (line endings, and a few settings of pictures). Do not commit them; put them back
+  with `git checkout -- ':(glob)godot/**/*.import'`.
+
 ## GOAL2 · done, 31 Dec 2026 (built on v1.600, `2e002771`)
 
 **What it does**
