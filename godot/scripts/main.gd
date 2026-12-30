@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.572 · The evening of lights: people who bend, turn and sit"
+const VERSION := "v1.576 · No long stop after a load"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -216,6 +216,8 @@ func _ready() -> void:
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
 	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
+	if field != null and field.game_ui != null:
+		preload("res://scripts/news_buttons.gd").start(field.game_ui)   # AHOY1: good news at the edge of the screen
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	FaultReport.start(self, field)                             # FR1: the last child of all
@@ -1213,6 +1215,19 @@ func _ui() -> void:
 				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
+	var tun := Button.new()                                   # TUNA1
+	TunaRun.ready()
+	tun.name = "TunaRunSwitch"
+	tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+	tun.tooltip_text = str(TunaRun.C().words.button_tip)
+	tun.focus_mode = Control.FOCUS_NONE
+	tun.pressed.connect(func():
+		TunaRun.next_mode()
+		tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+		if field != null:
+			field._live_sig = ""
+			field.refresh(false))
+	row.add_child(tun)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"

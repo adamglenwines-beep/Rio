@@ -1,6 +1,7 @@
-AT='/home/user/wt/feast3'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
-LIMIT=1740
+AT='/home/user/wt/tuna1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast3/why3-town270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/feast3/why.gd' '--set=town270')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/t-7.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/t-7.log' '--freshtry=trades/trades/fishing/fleet/run/weeks/Spring/2=7' '--freshtry=trades/trades/fishing/fleet/run/weeks/Spring/3=10' '--freshtry=trades/trades/fishing/fleet/run/weeks/Spring/4=10' '--freshtry=trades/trades/fishing/fleet/run/weeks/Summer/1=7')
+export T='2600'
+export QUIET='1500'
