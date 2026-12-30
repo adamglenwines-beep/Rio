@@ -1,0 +1,6 @@
+# VEG1: how the food "vegetables" is added (for GOAT1's join). Key: `vegetables`
+My rule for lists: I put it directly AFTER "lemons" (so `"lemons", "vegetables", "bread"`); please put `cheese` directly AFTER "bread" (or at the end, after salted_fish), then the two joins do not touch the same place.
+Lists of foods (data/): time.json `foods` + `ready_at` · real_carry.json `live_foods.foods`, `rounds` goods list (l. 87) · trades.json `goods.vegetables`, `stalls.lemon_stall.also` · routes.json · cargo.json · cart_loads.json (two lists) · hand_loads.json · store_house.json (l. 80) · icons.json · limits.json `foods/no limit` list · town_book.json `goods` · trade_post.json (not planned for vegetables) · map_layers/track if needed.
+A second good on one stall: trades.json stalls.X.also = [..] (as tuna). `trades.gd work()` counts an `also` good only if somebody makes it that day (second_goods): I widen that line: gardens, what lies there and what boats bring.
+Who makes it: NOT a trade. The day's sum gets `town.gardens = {house id: crates today}` (field_daily.gd `_trade_input_of`), and trades.gd adds an extra pass for that house (like the tuna pass, `hp`). Cheese has a trade of its own in trades.json, so it needs none of this.
+(More when it is built: see the commit(s) on branch wt-veg1.)

@@ -1,36 +1,40 @@
 # Handoff to the new chat (30 Dec 2026)
 
-Written while the last jobs finish; the table is right at the moment of the last commit. Adam: "please complete any jobs you've started. I'll move the remainder to a new chat."
+Adam closed the chat early, because the usage was nearly gone. Adam: "please complete any jobs you've started. I'll move the remainder to a new chat."
 
 ## Read, in this order
 1. `CLAUDE.md`. 2. This page. 3. `claude/plots-checks-and-cliffs-plan.md`: the list of jobs (take the block FINISH UP out once this chat has closed). 4. `claude/handover-2026-12-29-for-adam.md`: everything decided for him, and the questions still open.
 
 ## What is out since the last handoff's end
-v1.577 gulls · v1.578 the map of light (off at first) · v1.579 fog of war over the unknown sea · v1.580 plots of four corners for chapel, store and cottage · v1.581 the game tells how smooth it runs · v1.582 a small store of stone and wood at the start · v1.583 the decorations as on his sheet.
+v1.577 gulls · v1.578 the map of light (off at first) · v1.579 fog of war over the unknown sea · v1.580 plots of four corners for chapel, store and cottage · v1.581 the game tells how smooth it runs · v1.582 a small store of stone and wood at the start · v1.583 the decorations as on his sheet · v1.584 three roadside shrines · v1.585 the tuna run.
 
-## What was in hand when he said "finish up"
-| Job | Branch | How far |
-|---|---|---|
-| SHR1, three shrines | `wt-shr1` | whole check on the joined copy |
-| LIGHT2, stops at the first switch-on | `wt-light3` | helper finishes |
-| LH1, lighthouse | `wt-light-house` | helper finishes |
-| CT2, Riomaggiore and Manarola | `wt-twotowns` | helper finishes |
-| FEAST2, rounds 3 and 4 | `wt-feast3` | helper finishes |
-| HELP1, hints | `wt-help1` | helper finishes |
-| TUNA1, the tuna run | `wt-tuna1` | helper finishes |
-| START1, settings of a new game | `wt-settings1` | helper finishes |
-| BRUSH1, brush marks | `wt-brush1` | helper finishes |
-| MIRROR1, the harbour mirrors | `wt-mirror1` | helper finishes |
-| GROW1, trees that take years | `wt-grow1` | helper finishes |
-| HARB1, harbour works take long | `wt-harb1` | helper finishes |
-| VEG1, vegetables | `wt-veg1` | helper finishes |
-| GOAT1, goats and cheese | `wt-goat1` | helper finishes |
-| SMOOTH1, step 2 | `wt-smooth1-step2` | helper finishes the two mends already written |
+## What was still going out as this was written
+Each had, or was in, its last whole check, and goes out by itself only if every part is green: **v1.586** harbour works (HARB1), **v1.587** the lighthouse (LH1), **v1.588** the feast, rounds 3 and 4 (FEAST2). The label in `godot/scripts/main.gd` on `main` says how far it came. v1.584 (three shrines) and v1.585 (the tuna run) are out.
+The scripted game's words, in order: v1.584 `3b7d28ba...` / `ed2148b1...`; v1.586 `f01aa924...`; v1.587 and v1.588 `74ff3072...`; with GROW1 `0cdbcfeb...`. Where the houses stand is the same in all.
 
-These branch names live only on the machine of this chat. What is not published is saved on the side branch `claude/amazing-carson-6ziqxe`.
+## Parked jobs: one side branch each, all pushed
+Nothing half done is on `godot-v1` or `main`. For each job the helper's notes, the README text and the publishing texts lie in `claude/parked-2026-12-30/` (`NAME-NOTES.md`, `readme-NAME.md`, `NAME-pub.env`, `NAME-hand.1/2/3`). The version numbers in them are guesses: put in the real ones. The first four are joined on top of one another, so take them in this order.
+
+| Job | Branch | What works | What is left | What did not work, or falls short |
+|---|---|---|---|---|
+| GROW1, trees that take years | `claude/parked-grow1` | everything; joined with tuna, harbour works, lighthouse and feast, the whole check is green (232 of 232, 14 of 14, 0 faults) | publish it: nothing else | in the scripted game about 10% of families are short of food around days 60 to 72; one rule of that game was loosened (`grow1-hand.2`) |
+| MIRROR1, the harbour mirrors | `claude/parked-mirror1` (on GROW1) | everything; joined check green except the rule tests, which were still running | rule tests on the joined copy, then publish | on the PC 0 ms from the usual height, 2.3 to 3.0 low over the harbour (088, 089; the aim was 2). Now 14 steps instead of 20: request 096 was to time it. By day softer than the picture Adam fell for |
+| SMOOTH1, step 2, first part | `claude/parked-smooth1` (on MIRROR1) | the stop after a building is mostly gone at 1x; whole check green on v1.583 | whole check on the joined copy (was running), then publish; requests 097, 098 time it | at 10x in a large town it helps about half the time. Eleven causes left, in order: end of `docs/reports/smooth.md` |
+| CT2, Riomaggiore and Manarola | `claude/parked-twotowns` | both lands, fog of war on them; helper's whole check passed on v1.581 with STORE1 | was in a last check after merging v1.583: run it once more, then publish. PC test `lands_test.gd` (days -30) is written | Riomaggiore's first valley is full with 15 houses; the "No new homes" sign swallowed clicks: see whether that is mended |
+| START1, the screen for a new game | `claude/parked-settings1` (on MIRROR1 and CT2) | the screen, four lands, Calm, Normal, Hard, wells anywhere; checks green on v1.583 and v1.584 | after CT2: whole check on the joined copy, publish | the scripted game passes on Normal only. Calm and Hard are played to the end, but coin lies about too long: 13 and 38 days, 12 allowed. Adam or the new chat decides whether that limit counts only for Normal |
+| LIGHT2, the first switch-on | `claude/parked-light2` | shaders are made ahead, so the stops of up to 2.9 s should go; the "land" stop too | whole check on the newest version, publish, time on his PC (days -31: `pc-tests/lightfirst_test.gd`) | the first time after an update the new light takes about three minutes to come. One stop at "given out" is left, cause not found. A variant with one more line in `project.godot` is the local branch `wt-light2b-threads`, in the side branch's history only if it was merged |
+| BRUSH1, brush marks on walls | `claude/parked-brush1` | the look, version 1; whole check green on v1.575 | was in its check after merging v1.583; run it again, then time it on his PC with the mended test (days -26) | 092: the marks cost 0.1 to 0.7 ms, but that version was 0.7 to 2.4 ms slower than v1.581 even with the marks off. Adam was at the PC, so it is not proved. **Settle this before publishing.** 093 does not count |
+| HELP1, hints | `claude/parked-help1` | twelve hints, saved with the game, none in older towns; own tests | the four plays with and without hints are written down in its notes: finish the comparison; merge the newest version; whole check | played by the helper in four parts, not by real newcomers. If hints bring nothing: say so and leave them off |
+| VEG1, vegetables people eat | `claude/parked-veg1` | gardens, card, stall, icon; words unchanged | the clay pot in the icon is grey; merge the newest, whole check | a spare crate rotted at the garden's door: gardens now skip the door. Fills 4 to 7% of the food. Pesto waits for GOAT1 |
+| GOAT1, goats and cheese | `claude/parked-goat1` | rules, pen, herd, shed, cheese, icons are built | the last files went in as work in progress; look at the pictures, merge the newest and VEG1, speed old against new, whole check | nothing looked at by me yet |
+
+**Tools of this chat** (publishing, checks on GitHub's machines, helpers' brief) lie in the same folder as `*.sh` and `JOBS.md`. They hold paths of this chat's machine: read them as recipes.
+
+## His PC
+Done and in the handover: 086 to 092. Laid and not to be started without a new word from him ("no more timings on my PC", 30 Dec): 094 and 095 (decorations), 096 (mirror), 097 and 098 (smoothness). The request files still lie there.
 
 ## Not begun: for the new chat
-SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
+SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. COMING1, NEIGH1, PHOTO1 and RINGS1 are marked TAKEN: leave them alone. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
 
 ## What he said in this chat that counts from now on
 - The shortest suitable trip for everybody; stairs only when that makes the trip shorter. Carts do not go over steps, mules climb.
@@ -48,3 +52,5 @@ Only by the mailbox: a request in `pc-tests/requests/` of the private repo `Rio-
 - Publishing in the same command as a merge that has not been looked at: nearly sent out a clash. Merge, look, then publish.
 - GitHub's settings and tags cannot be written from the cloud.
 - A cloud time is not a time of his PC: say which it is.
+- A check of the brush marks on his PC looked at the wrong places in `town270`, because every save is called "pctest" there.
+- A helper's branch joined on another unpublished branch saves checks, but then the order of publishing is fixed.

@@ -1,0 +1,13 @@
+# GROW1 notes
+- 30 Dec: no earlier notes were here; started from v1.576 (f040468d).
+- Design: each wall remembers when it was planted (`since`, Records.today; missing = full grown). A young terrace goes the road of `lacks` (why "young") so its grower is "idle" and carries; vines' thirds multiply `soil`.
+- Base words v1.576: 58293a1f5401488f25c62d0f34666ff2, houses ebd3939e641f066a46a5d52aa3f941d3 (logs/boat-576-fresh.log). There lemon terrace day 11, vines day 25, olives ~day 80 (game ends 90).
+- Data: terraces.json crops.kinds.<k>.bears = share by whole years since planting; year = TownBook.per_year() (16).
+- Walls: since, older ([[line, since]] of joined older pieces), before (same-day undo of a changed crop). near.growing = {kind:{d,left,...}} for young ones (Trades.growing); bearing-but-young ones multiply soil. Drawing: vines leaf size in INSTANCE_CUSTOM.a, trees by size; TerraceView looks once a day.
+- Written so far (uncommitted until noted): rules (terraces, trades, fertility rank, field_harbour near.part/growing), finder+why+production lines, cards with scripts/growth_bar.gd, goal box step "growing", drawing (tree size, vine leaf alpha, TerraceView._grown). chk.sh NAME.. = parse checks.
+- All rules/cards/drawing committed (last 1a8e76e1). grow_test 32 ok; 21 near tests ok. terrace_crops --do=growers (test houses stale fixed) and --do=grow (pictures). 45 day local fresh run: town 1-2 days behind, never short of food: no quicker first lemon terrace needed.
+- fresh run "one" (before plan change): all reached, 4 days later, oil d117, FAIL coin piles up (60 days over 300, waiting for olives). Plan changed: olives planted when town 2 founded (cargo stone 12), wine imported from level 3 on, step flag trees. Run "three" on GitHub = that. "two" cancelled.
+- To do: look at pictures p1 (GitHub), measure day step (m.gd as godot/tests/qa/zz_m.gd, remove after), sheets, whole check, final message. README text $S/readme/grow1.md done; DESIGN done.
+- (after pause) Lead: finish, no new jobs. Merge origin/godot-v1 (v1.583), then wt-tuna1 on top to play fresh start with both; words without my job 3b7d28ba.../ed2148b1.... All checks once at end. Never push. Pictures p1 are in $S/grow1/p1.
+- e62 (with STORE1, TUNA1, cargo 8, no stone sold before town 2, wood reserve 10): PASS, words 9ed56554…/ed2148b1…, 117 days, oil d107. Merged v1.584 + tuna1 75c63046. Whole check started: $S/grow1/full.out, logs $S/logs/grow1-*.
+- DONE 3e0dc378: whole check passed (closing_test mended and run again). Handed back.
