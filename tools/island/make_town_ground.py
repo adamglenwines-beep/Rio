@@ -64,17 +64,30 @@ sd = sd_f[::SS, ::SS]; d_cut = ndimage.gaussian_filter(d_cut, 1.0 / fine)[::SS, 
 # ---- the ground
 h = np.maximum(real(X, Z), 0.3) * S["height"]
 # the open end of the valley: a saddle some way in from the back
-saddle = B["saddle"] * np.exp(-((d_cut - B["saddle_at"]) / B["saddle_wide"]) ** 2) * (1 + 0.10 * noise(X.shape, cell, [(11, 1.0), (5, 0.5)]))
 r = B["soft"]
 smax = lambda a, b: 0.5 * (a + b + np.sqrt((a - b) ** 2 + r * r)) - 0.5 * r * np.exp(-np.abs(a - b) / r)
 smin = lambda a, b: -smax(-a, -b)
-back = np.array(src["back_side"], float)                                     # only on the back: a soft mask along the cut's land side
-bi = Image.new("L", X.shape[::-1], 0)
-ImageDraw.Draw(bi).polygon([((x + He) / cell, (z + He) / cell) for x, z in back], fill=255)
-on_back = ndimage.gaussian_filter((np.asarray(bi) > 127).astype(float), 8 / cell)
-h = np.where(on_back > 0.01, h * (1 - on_back) + smax(h, saddle) * on_back, h)
+if "back_side" in src:
+    saddle = B["saddle"] * np.exp(-((d_cut - B["saddle_at"]) / B["saddle_wide"]) ** 2) * (1 + 0.10 * noise(X.shape, cell, [(11, 1.0), (5, 0.5)]))
+    back = np.array(src["back_side"], float)                                     # only on the back: a soft mask along the cut's land side
+    bi = Image.new("L", X.shape[::-1], 0)
+    ImageDraw.Draw(bi).polygon([((x + He) / cell, (z + He) / cell) for x, z in back], fill=255)
+    on_back = ndimage.gaussian_filter((np.asarray(bi) > 127).astype(float), 8 / cell)
+    h = np.where(on_back > 0.01, h * (1 - on_back) + smax(h, saddle) * on_back, h)
+for q in src.get("rims", []):                                               # CT2: the same, gentler, for a valley that ends higher up: a low rim at its open end. round: where; high, at, wide as the saddle's
+    bi = Image.new("L", X.shape[::-1], 0)
+    ImageDraw.Draw(bi).polygon([((x + He) / cell, (z + He) / cell) for x, z in q["round"]], fill=255)
+    on = ndimage.gaussian_filter((np.asarray(bi) > 127).astype(float), 8 / cell)
+    also = q["high"] * np.exp(-((d_cut - q["at"]) / q["wide"]) ** 2) * (1 + 0.03 * noise(X.shape, cell, [(11, 1.0), (5, 0.5)]))
+    h = np.where(on > 0.01, h * (1 - on) + smax(h, also) * on, h)
 uneven = B["uneven"] * sm(0, 25, d_cut) * noise(X.shape, cell, [(12, 1.0), (5, 0.5)])                # (gullies and ribs in the face, not lumps on the hill above it)
-face = B["foot"] + B["rise"] * np.maximum(d_cut, 0) + uneven + 0.8 * noise(X.shape, cell, [(3, 1.0)])
+up = B["rise"] * np.maximum(d_cut, 0)
+if "ledge" in B:                                                             # CT2: a high face stands in steps: a sheer piece, then a ledge that slopes; the ledges rise and fall along the coast and are missing here and there
+    L = B["ledge"]
+    at = up + L["wander"] * noise(X.shape, cell, [(26, 1.0), (9, 0.4)])
+    share = np.mod(at / L["every"], 1.0); deep = L["deep"] * sm(-0.9, 0.5, noise(X.shape, cell, [(22, 1.0)]))
+    up = up + deep * L["every"] * (sm(0.0, 1.0, share) - share) * sm(0, 6, up)
+face = B["foot"] + up + uneven + 0.8 * noise(X.shape, cell, [(3, 1.0)])
 h = smin(h, np.maximum(face, 0.6))
 # the springs: a little levelling, so a well and its piazza fit
 for x, z in src["springs"]:
@@ -88,6 +101,21 @@ for x, z, rad in H["spots"]:
     beach = np.maximum(beach, 1 - sm(0.7 * rad, 1.15 * rad, np.hypot(X - x, Z - z)))
 w = beach * (1 - sm(0.45 * H["beach_wide"], 1.6 * H["beach_wide"], dc))
 h = h * (1 - w) + np.minimum(h, H["beach_low"] + H["beach_rise"] * dc) * w
+# CT2: a slip: a small beach and from it a way cut up through the edge of the rock to the street behind, so the ground is no higher there than: `low` + `rise` a metre
+# in from the water for the first `beach` metres (boats lie there), then `ramp` a metre along the line; within half of `wide` of the line, and up its banks `bank` a metre
+for q in H.get("slips", []):
+    off = np.full(X.shape, 1e9); on = np.zeros(X.shape); gone = 0.0; P = np.array(q["line"], float)
+    for a, b in zip(P[:-1], P[1:]):
+        ab = b - a; long = float(np.hypot(*ab))
+        t = np.clip(((X - a[0]) * ab[0] + (Z - a[1]) * ab[1]) / (long * long), 0, 1)
+        o = np.hypot(X - a[0] - t * ab[0], Z - a[1] - t * ab[1])
+        on = np.where(o < off, gone + t * long, on); off = np.minimum(o, off); gone += long
+    on = ndimage.gaussian_filter(on, 1.5)
+    ragged = 1 + 0.35 * np.clip(noise(X.shape, cell, [(5, 1.0), (2.5, 0.4)]), -1.5, 1.5) * sm(q["beach"], q["beach"] + 8, on)      # (the cut's edges are uneven, not the beach)
+    off = np.maximum(off - 0.5 * q["wide"] * ragged, 0)
+    most = q["low"] + q["rise"] * np.minimum(dc, q["beach"]) + q["ramp"] * np.maximum(on - q["beach"], 0) + q["bank"] * off + 0.09 * off * off      # (steeper and steeper, so it cuts no deeper into the hillside than it must)
+    r = 1.0; h = np.where(off < 40, smin(h, most), h)
+    beach = np.maximum(beach, 1 - sm(0, 4, off))
 h = np.maximum(h, 0.05)
 
 # ---- the sea floor (sea_floor.py, as for the other islands), and the two files

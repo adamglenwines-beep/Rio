@@ -1,4 +1,4 @@
-# The ground of Vernazza (CT1, 30 Dec 2026)
+# The ground of Vernazza, Manarola and Riomaggiore (CT1 and CT2, 30 Dec 2026)
 
 Adam: "Copy cinque terre town topography". A land to begin a game on, in Capraia's place, with the real lie of the land of one of the five towns.
 
@@ -22,8 +22,7 @@ Adam: "Copy cinque terre town topography". A land to begin a game on, in Capraia
 | Manarola | 253,000 m2 | 25% | the same, on a bend, with no room by the water |
 | **Vernazza** | 201,000 m2 | 26% | **a real harbour behind a hook of rock, flat ground behind it, and the stream's valley as the main street** |
 
-`DESIGN.md` names Riomaggiore. Vernazza is the only one of the three where boats can lie and a piazza fits by the water, which the game needs first.
-To make Riomaggiore instead: another source file with another middle and cut; its heights are in the same download (middle about 1559080, 4883330).
+Vernazza is the only one of the three where boats can lie and a piazza fits by the water, so it came first. The other two followed the same day (CT2, at the end of this page).
 
 ## How it is made
 
@@ -31,6 +30,7 @@ To make Riomaggiore instead: another source file with another middle and cut; it
     python3 tools/sea/isle_beds.py --plan --only=vernazza; python3 tools/sea/shore_waves.py --only=vernazza; python3 tools/sea/lace_ways.py --only=vernazza
     godot --headless --path godot -s res://tools/bake_hills.gd -- --land=vernazza
     tools/cliffs/bake.sh vernazza                                          (the rock on the steep ground)
+    python3 tools/textures/set_imports.py && godot --headless --path godot --import     (a new land: its rock pictures packed for the graphics card)
     python3 tools/seachart/draw_chart.py islands --only=vernazza
     python3 tools/island/check_island.py vernazza
     godot --headless --path godot -s tests/lands_test.gd
@@ -45,9 +45,30 @@ To make Riomaggiore instead: another source file with another middle and cut; it
 
 ## In the game
 
-`godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game: Vernazza" (or start flag `--land=vernazza`). The game closes and opens again, because very much is
+`godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game on", "Vernazza" (or start flag `--land=vernazza`). The game closes and opens again, because very much is
 worked out from the ground once. Capraia lies elsewhere then and is not in the sea; Giannutri, Palmaria and Gorgona are where they always are. A saved town knows its land: loading it from the other one opens the game again there.
 
-Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 46 days, 26 houses, 52 families, dock, trading ship, a boat to Palmaria.
+Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 38 days, 29 houses, 55 families, dock, trading ship, a boat to Palmaria.
 From land to land and back through the Menu and the saves: `godot/tests/qa/lands_menu.gd`. Pictures: `godot/tests/qa/vernazza_look.gd`.
 The bare ground costs more to draw than Capraia's (there is 2.2 times as much of it): about 10% a frame from the usual height, 20% with the whole land in view (`godot/tests/qa/land_cost.gd`, software renderer).
+
+# Manarola and Riomaggiore (CT2, 30 Dec 2026)
+
+Adam circled the parts he likes on a picture of the real heights ("a rough guide"), wants Riomaggiore shrunk to 70%, and shores that differ: "one port might have space for 1 or 2 boats, the
+other one might have space for 2 or 3". Small towns, where the ground is the limit. Same heights, same download and licence as Vernazza; the pieces are `manarola/manarola_5m.png` and
+`riomaggiore/riomaggiore_5m.png`.
+
+    for n in manarola riomaggiore: the commands above, with python3 tools/island/make_town_ground.py tools/island/$n_source.json first and python3 tools/seachart/draw_chart.py spots last
+
+| | Manarola | Riomaggiore |
+|---|---|---|
+| size | real (1 to 1) | 70% in all three directions, so its slopes are as steep as the real ones |
+| real | the cove, the headland beside it (30 m), the street from the cove round the foot of the hill (12 to 40 m), the hill of the vineyards (over 100 m) | the cleft with the marina, both valleys, the ridge between them (60 m), the rocky shore |
+| trimmed | about 15 m of the headland's tip | nothing he circled |
+| made up | the north and east: the hills keep their tops and fall into the sea over steep faces with ledges (`back.ledge`), up to 125 m high | the same; and a low rim where each valley runs on inland in reality (`rims`) |
+| changed | the edge of the rock at the cove: a small shore 11 m wide and a way up to the street (`harbour.slips`) | the same, 8 m wide |
+| gozzi on the shore | 3 (2 beside a dock) | 2 (1 beside a dock) |
+| room to build | 21,300 m², 745 families by `island_size.py` (Capraia 19,500 and 705, Vernazza 26,600 and 927) | 25,800 m², 688 families; two thirds of it steep |
+| played (`fresh_start.sh <log> --land=<name>`) | 37 days: 29 houses, 55 families, dock, trading ship, a boat to Palmaria | 37 days: 15 houses, 27 families, the same; its first valley is full then |
+
+Which got which: Manarola's real cove is the wider one. Riomaggiore's is a cleft, and shrunk to 70% as well.

@@ -150,6 +150,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The harbour mirrors (v1.595):** in the morning or at night, tilt the camera low over a calm harbour. Switch: Menu, Graphics, "Mirror on the water".
 - **Fewer stops (v1.596):** in your largest town, put down a building at normal speed: the game should hardly stand still.
 - **The map of light, first switch-on (v1.597):** Test tools, Look, "Map of light". The button counts; go on playing for about three minutes until the new light fades in.
+- **Riomaggiore and Manarola (v1.598):** Menu, New game on.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -319,6 +320,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **MIRROR1:** as strong as real calm water, ripples 0.5, only within 110 m of land, all there up to 25° of tilt and gone at 36°; on at Medium, High and As now, off at Low. The town window and the pictures in the book are without it. Numbers: `data/sea_mirror.json`.
 - **SMOOTH1, step 2:** people, carriers and the plan of the day share 26 thousandths of a second a picture (`purse_ms` in `data/play.json`).
 - **LIGHT2, the first switch-on:** a slow, quiet start was chosen over a quick one that stops the game. Pace: "ahead" in `godot/data/shade_map.json`.
+- **CT2:** Manarola got room for three boats, Riomaggiore for two, because the real cove of Manarola is wider; about 15 m of the tip of its headland is cut off; the back is made up: steep faces with ledges. Springs, woods, stone, clay and fields: `godot/data/islands/`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -500,6 +502,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **MIRROR1:** softer than the picture you fell for: windows cannot be read in it by day, and at noon it is faint. It mirrors only what is in the picture. On your PC, before two savings: nothing from the usual height, 2.3 to 3.0 ms low over the harbour (the aim was 2). Not timed since. Still to do: the calmer the water, the clearer the mirror.
 - **SMOOTH1, step 2:** two mends of eleven causes are done. At 10x in a large town the stop after a building is still there about half the time. The rest, longest first, is at the end of `docs/reports/smooth.md`; the stop right after the load is the first.
 - **LIGHT2, the first switch-on (v1.597):** not timed on your PC. One stop, just when the light is given out, is left; its cause was not found. The variant on `claude/parked-light2-threads` is untouched.
+- **CT2:** Riomaggiore's first valley is full with 15 houses and 27 families in the scripted town, and had no room for the osteria; nobody has played a long game on either land; not timed on his card.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -665,6 +668,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.595 | MIRROR1 | Opus 5.6, high | not recorded | not recorded | 3 | not recorded |
 | v1.596 | SMOOTH1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.597 | LIGHT2 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
+| v1.598 | CT2 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
