@@ -40,6 +40,15 @@
     0.62
    ]
   },
+  "vernazza": {
+   "name": "Vernazza sandstone",
+   "words": "grey-brown sandstone, the stone of the terrace walls",
+   "colour": [
+    0.56,
+    0.52,
+    0.45
+   ]
+  },
   "portoro": {
    "name": "Portoro",
    "words": "black marble veined with gold, rare",
@@ -74,7 +83,8 @@
   "capraia": "capraia",
   "giannutri": "giannutri",
   "palmaria": "palmaria",
-  "gorgona": "gorgona"
+  "gorgona": "gorgona",
+  "vernazza": "vernazza"
  },
  "looks": {
   "trim_mix": 0.85,

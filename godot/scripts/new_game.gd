@@ -47,6 +47,8 @@ static func forget() -> void:
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
+	preload("res://scripts/decor.gd").reset()                  # DECO1
+	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
@@ -119,6 +121,7 @@ static func strip(f: PlotField) -> void:
 		f.one_day.forget()
 	if f.feast != null:                                       # FEAST1
 		f.feast.forget()
+	f.decor().forget()                                        # DECO1
 	if f.place_help != null:                                  # PL1
 		f.place_help.forget()
 	if f.who_pills != null:
@@ -176,6 +179,9 @@ static func start(f: PlotField) -> void:
 		f.set(n, _copy(f.at_start[n]))
 	if f.fertility_view != null:
 		f.fertility_view.put_away()       # (O13)
+	if f.well_view != null:                                    # COT2: the old town's ground goes
+		f.well_view.queue_free()
+		f.well_view = null
 	f.set_tool("select")               # the tool a game opens with
 	f.close_picker()
 	f.refresh()

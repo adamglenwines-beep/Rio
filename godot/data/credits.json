@@ -42,6 +42,7 @@
    "licence": "CC0"
   },
   {"kind": "picture", "in_game": true, "what": "Leaves, flowers and vegetables of the potted plants", "who": "Adam, with Gemini", "work": "36 pictures made for Borgo, December 2026"},
+  {"kind": "map", "in_game": true, "what": "The lie of the land of Vernazza", "who": "Regione Liguria", "work": "DTM - Modello Digitale del Terreno - Liguria ed. 2023; changed for the game", "url": "https://geoportal.regione.liguria.it", "licence": "CC BY 4.0"},
   {"kind": "picture", "in_game": true, "what": "The stone of the sea cliffs", "who": "Amal Kumar", "work": "marble_cliff_04, marble_cliff_05 and marble_cliff_06 (Poly Haven)", "url": "https://polyhaven.com/a/marble_cliff_05", "licence": "CC0"},
   {
    "kind": "picture",
