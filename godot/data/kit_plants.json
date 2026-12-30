@@ -724,45 +724,45 @@
      "TerracottaAged"
     ],
     "size_m": {
-     "w": 0.74,
-     "d": 0.76,
-     "h": 1.76,
+     "w": 0.77,
+     "d": 0.82,
+     "h": 1.78,
      "min_z": 0.0
     },
-    "tris": 2868,
-    "tris_unique": 2868,
+    "tris": 2708,
+    "tris_unique": 2708,
     "ao_baked": true,
     "variants": {
      "Lemon": {
       "size_m": {
-       "w": 0.74,
-       "d": 0.76,
-       "h": 1.76,
+       "w": 0.77,
+       "d": 0.82,
+       "h": 1.78,
        "min_z": 0.0
       },
-      "tris": 1668,
+      "tris": 1644,
       "children": [
        "Lemon_mesh"
       ],
       "tris_far": [
-       507,
-       134
+       581,
+       146
       ]
      },
      "Bay": {
       "size_m": {
-       "w": 0.55,
+       "w": 0.53,
        "d": 0.53,
-       "h": 1.35,
+       "h": 1.36,
        "min_z": 0.0
       },
-      "tris": 1200,
+      "tris": 1064,
       "children": [
        "Bay_mesh"
       ],
       "tris_far": [
-       291,
-       88
+       283,
+       94
       ]
      }
     }

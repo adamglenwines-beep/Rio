@@ -11,6 +11,8 @@ var f: PlotField
 var ghost := Node3D.new()                    # the piece in the hand
 var lamps := []                              # every flame: [where, how strong]
 var _groups := {}                            # "kind|part|cell" -> [its node, what it was made from]
+var _ropes := MeshInstance3D.new()
+var _pools := MeshInstance3D.new()
 var _pool_of := {}                           # a flame's spot -> its pool's points
 var _reals: Array[OmniLight3D] = []
 var _held := {}                              # which lamp each real light stands at
@@ -24,6 +26,11 @@ func _init(field: PlotField) -> void:
 	name = "Decorations"
 	Decor.ready()
 	add_child(ghost)
+	add_child(_ropes)
+	add_child(_pools)
+	_ropes.material_override = mat("rope")
+	_pools.material_override = mat("pool")
+	_pools.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 # ------------------------------------------------------------------ what they are made of
@@ -33,97 +40,40 @@ static func mat(which: String) -> Material:
 		return _mats[which]
 	Decor.ready()
 	var L: Dictionary = Decor.cfg.light
-	var G: Dictionary = Decor.cfg.glass
 	var flame := Color(L.flame[0], L.flame[1], L.flame[2])
-	var m := ShaderMaterial.new()
-	var iron := G.has(which) and G[which] is Dictionary or which in ["Pole", "iron"]
-	m.shader = load("res://shaders/decor_%s.gdshader" % ("iron" if iron else which))
-	if iron:                                                  # (DECO2: a lamp, the post or the hook: one surface, one material of its own)
-		m.set_shader_parameter("iron_c", load("res://kit/props/surfaces/iron_c.jpg"))
-		m.set_shader_parameter("iron_n", load("res://kit/props/surfaces/iron_n.jpg"))
-		var wood := which == "Pole"
-		m.set_shader_parameter("other_c", load("res://kit/props/surfaces/wood_c.jpg" if wood else "res://kit/props/harbour_tex/QuayStone_color.jpg"))
-		m.set_shader_parameter("other_n", load("res://kit/props/surfaces/wood_n.jpg" if wood else "res://kit/props/harbour_tex/QuayStone_normal.jpg"))
-		m.set_shader_parameter("other_tint", Vector3(0.92, 0.88, 0.84) if wood else Vector3(1.15, 1.12, 1.04))
-		m.set_shader_parameter("other_scale", Vector2(0.55, 1.0) if wood else Vector2(1, 1))
-		m.set_shader_parameter("rust", float(G.rust))
-		if G.has(which):
-			var g: Dictionary = G[which]
-			m.set_shader_parameter("mid", Vector3(g.at[0], g.at[1], g.at[2]))
-			m.set_shader_parameter("pane", Vector3(g.low, g.high, g.tall))
-			m.set_shader_parameter("flame", flame)
-			m.set_shader_parameter("amber", Color(G.amber[0], G.amber[1], G.amber[2]))
-			m.set_shader_parameter("strength", float(G.burn))
-			_lamps_of.append(m)
+	var out: Material
 	match which:
-		"bulb", "glass":
-			m.set_shader_parameter("flame", flame)
-			m.set_shader_parameter("strength", float(L.bulb))
-			_lamps_of.append(m)
-		"glow":
-			m.set_shader_parameter("flame", flame)
-			m.set_shader_parameter("far", float(L.glow_far))
-			_lamps_of.append(m)
-		"pool":
-			m.set_shader_parameter("flame", flame)
-			m.set_shader_parameter("strength", float(L.pool_strength))
-			_lamps_of.append(m)
-		"flag":
-			m.set_shader_parameter("weave", load("res://kit/props/textured/garments_tex_linen_weave.jpg"))
-			m.set_shader_parameter("weave_n", load("res://kit/props/textured/garments_tex_linen_normal.jpg"))
-			m.set_shader_parameter("dye", dyes())
-	_mats[which] = m
-	return m
-
-
-static var _lamps_of: Array[ShaderMaterial] = []   # all that burns at night: told in one go how far the lamps are lit
-static var _lit_now := 0.0
-
-static func burn(how: float) -> void:
-	_lit_now = how
-	for m in _lamps_of:
-		m.set_shader_parameter("lit", how)
-
-
-## All colours of cloth and yarn, one after the other: a flag says by number which it has. The last is white yarn.
-static func dyes() -> PackedVector3Array:
-	var out := PackedVector3Array()
-	for k: String in Decor.cfg.order:
-		for c: Array in Decor.kind(k).get("cloth", []):
-			var q := Color(c[0], c[1], c[2]).srgb_to_linear()
-			out.append(Vector3(q.r, q.g, q.b))
-	assert(out.size() < 32, "decor_flag.gdshader: more colours than it has room for")
-	out.resize(32)
-	var w := Color(0.86, 0.82, 0.72).srgb_to_linear()
-	out[31] = Vector3(w.r, w.g, w.b)
+		"rope":
+			var m := StandardMaterial3D.new()
+			m.vertex_color_use_as_albedo = true
+			m.roughness = 0.95
+			out = m
+		"iron":
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.10, 0.10, 0.11)
+			m.roughness = 0.55
+			out = m
+		_:
+			var m := ShaderMaterial.new()
+			m.shader = load("res://shaders/decor_%s.gdshader" % which)
+			if which != "flag":
+				m.set_shader_parameter("flame", flame)
+			if which == "bulb":
+				m.set_shader_parameter("strength", float(L.bulb))
+			if which == "glow":
+				m.set_shader_parameter("far", float(L.glow_far))
+			if which == "pool":
+				m.set_shader_parameter("strength", float(L.pool_strength))
+			if which == "flag":
+				m.set_shader_parameter("weave", load("res://kit/props/textured/garments_tex_linen_weave.jpg"))
+				m.set_shader_parameter("weave_n", load("res://kit/props/textured/garments_tex_linen_normal.jpg"))
+			out = m
+	_mats[which] = out
 	return out
 
 
-## Where a kind's own colours begin in that list.
-static func dye_of(kind: String) -> int:
-	var n := 0
-	for k: String in Decor.cfg.order:
-		if k == kind:
-			return n
-		n += (Decor.kind(k).get("cloth", []) as Array).size()
-	return 0
-
-
-## DECO2: a model of the decorations' own (tools/kit/props/decor.py), as Godot took it in, with its simpler copies for far away.
-static var _own := {}
-static func own(which: String) -> Mesh:
-	if _own.is_empty():
-		var root: Node = (load("res://kit/props/decor/decor.glb") as PackedScene).instantiate()
-		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-			_own[str(mi.name)] = mi.mesh
-		root.free()
-		for k: String in _own:
-			(_own[k] as Mesh).surface_set_material(0, mat({"BulbIn": "bulb", "BulbGlass": "glass", "Flag": "flag", "FlagLace": "flag", "TiePole": "rope", "TiePost": "rope", "TieHook": "rope", "WirePole": "rope", "WirePost": "rope"}.get(k, k)))
-	return _own[which]
-
-
-## The parts of a kind that stands or hangs by itself.
-static func parts(k: String) -> Array:
+## The parts of a kind that stands or hangs by itself. mats: the town's materials (a wall lamp's iron and glass are those of the houses' lamps, so that it glows with them).
+static func parts(k: String, mats := {}) -> Array:
 	if _parts.has(k):
 		return _parts[k]
 	var K := Decor.kind(k)
@@ -136,19 +86,97 @@ static func parts(k: String) -> Array:
 			near = float(T.new_draw.near)
 		for part in ["trunk", "leaves", "far"]:
 			out.append({"mesh": M[part], "at": Transform3D.IDENTITY, "tree": part, "near": near, "bias": 0.35 if part == "trunk" else IslandTrees.LEAVES_BIAS})
-	elif K.has("piece"):
-		out.append({"mesh": own(str(K.piece)), "at": Transform3D.IDENTITY})
-	elif K.has("model"):
+	elif K.has("model") or K.has("part"):
 		var root := Node3D.new()
-		var n := PropKit.add(root, str(K.model), Vector3.ZERO, 0.0, str(K.get("var", "")))
+		var n := PropKit.add(root, str(K.get("model", "lamp_post_arm")), Vector3.ZERO, 0.0, str(K.get("var", "")))
 		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			if K.has("part"):
+				if mi.layers != SunReach.SHEET:
+					out.append({"mesh": _arm(mi), "at": Transform3D.IDENTITY})
+				continue
 			var m: Mesh = mi.mesh.duplicate()
 			for i in m.get_surface_count():
 				if mi.get_surface_override_material(i) != null:
 					m.surface_set_material(i, mi.get_surface_override_material(i))
 			out.append({"mesh": m, "at": mi.transform, "layers": mi.layers, "cast": mi.cast_shadow, "plant": str(K.model) == "pot_tree"})
 		root.free()
-	_parts[k] = out
+		if str(K.get("model", "")) == "lamp_post":                # (the model's lantern stood 4 cm over its post: the neck between them)
+			var st := SurfaceTool.new()
+			st.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var c := Color(0.95, 0.95, 0.95)
+			_turned(st, [[3.13, 0.062], [3.165, 0.058], [3.18, 0.036], [3.22, 0.034]], 12, [c, c, c, c])
+			var neck := st.commit()
+			neck.surface_set_material(0, mat("iron"))
+			out.append({"mesh": neck, "at": Transform3D.IDENTITY})
+	elif K.has("kit"):
+		var m: Mesh = Kit.mesh(str(K.kit), str(K.node)).duplicate()
+		for i in m.get_surface_count():
+			var slot := m.surface_get_material(i).resource_name
+			if slot == "Lamp":
+				m.surface_set_material(i, mats.get("lamp", glass()))
+			elif slot == "Iron":
+				m.surface_set_material(i, mats.get("kit_iron", mat("iron")))
+		out.append({"mesh": m, "at": Transform3D(Basis.from_scale(Vector3.ONE * float(K.get("scale", 1.0))), Vector3.ZERO)})
+	if not K.has("kit") or not mats.is_empty():
+		_parts[k] = out
+	return out
+
+
+## The glass of a wall lamp where there is no town whose lamps it burns with (the pictures of the menu).
+static func glass() -> StandardMaterial3D:
+	if _mats.has("glass"):
+		return _mats.glass
+	var m := StandardMaterial3D.new()
+	_mats["glass"] = m
+	m.albedo_color = Color(1.0, 0.86, 0.6)
+	m.emission_enabled = true
+	m.emission = Color(1.0, 0.75, 0.4)
+	m.emission_energy_multiplier = 1.5
+	return m
+
+
+## The arm and the lantern of the street lamp without its post, on an iron strip of its own: for a wall.
+static func _arm(mi: MeshInstance3D) -> ArrayMesh:
+	const BACK := 0.05                        # how far from the post's middle the arm is cut off: that comes to lie on the wall
+	const UP := 3.115                         # the height on the post that becomes the middle of the strip
+	var out := ArrayMesh.new()
+	for s in mi.mesh.get_surface_count():
+		var A := mi.mesh.surface_get_arrays(s)
+		var V: PackedVector3Array = A[Mesh.ARRAY_VERTEX]
+		var I: PackedInt32Array = A[Mesh.ARRAY_INDEX]
+		var P := PackedVector3Array()
+		var N := PackedVector3Array()
+		var C := PackedColorArray()
+		var U := PackedVector2Array()
+		for t in range(0, I.size(), 3):
+			var box := AABB(V[I[t]], Vector3.ZERO).expand(V[I[t + 1]]).expand(V[I[t + 2]])
+			if box.position.y < 2.6 or not (box.position.z > 0.4 or maxf(absf(box.position.x), absf(box.end.x)) < 0.03 and (box.end.z > 0.075 or box.end.y < 3.3)):
+				continue
+			for k in 3:
+				var i := I[t + k]
+				P.append(V[i] - Vector3(0, UP, BACK))
+				N.append(A[Mesh.ARRAY_NORMAL][i])
+				C.append(A[Mesh.ARRAY_COLOR][i] if A[Mesh.ARRAY_COLOR] != null else Color.WHITE)
+				U.append(A[Mesh.ARRAY_TEX_UV][i] if A[Mesh.ARRAY_TEX_UV] != null else Vector2.ZERO)
+		if P.is_empty():
+			continue
+		var B := []
+		B.resize(Mesh.ARRAY_MAX)
+		B[Mesh.ARRAY_VERTEX] = P
+		B[Mesh.ARRAY_NORMAL] = N
+		B[Mesh.ARRAY_COLOR] = C
+		B[Mesh.ARRAY_TEX_UV] = U
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, B)
+		out.surface_set_material(out.get_surface_count() - 1, mi.get_surface_override_material(s))
+	# the strip it is forged to, with its rivets
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_block(st, Vector3(0, 0, 0.009), Vector3(0.06, 0.80, 0.018), Color(0.9, 0.9, 0.9))
+	for y in [-0.33, 0.0, 0.33]:
+		_block(st, Vector3(0, y, 0.021), Vector3(0.026, 0.026, 0.012), Color(0.7, 0.7, 0.7))
+	st.generate_normals()
+	st.commit(out)
+	out.surface_set_material(out.get_surface_count() - 1, out.surface_get_material(0))
 	return out
 
 
@@ -168,25 +196,92 @@ static func _block(st: SurfaceTool, at: Vector3, size: Vector3, c: Color) -> voi
 				st.add_vertex(q)
 
 
-## Small things: the hook in the wall, a square for the shine; flags, bulbs and the wooden post are models.
+## Something turned: rows = [height, how wide], colour by row.
+static func _turned(st: SurfaceTool, rows: Array, n: int, cols: Array, lean := 0.0) -> void:
+	for r in rows.size() - 1:
+		for i in n:
+			var q := []
+			for c in [[r, i], [r + 1, i], [r + 1, i + 1], [r, i + 1]]:
+				var a := TAU * float(c[1]) / n
+				var R: Array = rows[c[0]]
+				var flat := Vector2(rows[mini(c[0] + 1, rows.size() - 1)][0] - rows[maxi(c[0] - 1, 0)][0], rows[maxi(c[0] - 1, 0)][1] - rows[mini(c[0] + 1, rows.size() - 1)][1]).normalized()
+				q.append([Vector3(cos(a) * R[1] + sin(R[0] * 1.3) * lean, R[0], sin(a) * R[1]), Vector3(cos(a) * absf(flat.x), flat.y * signf(flat.x if flat.x != 0.0 else 1.0), sin(a) * absf(flat.x)).normalized(), cols[c[0]], Vector2(float(c[1]) / n, R[0])])
+			for k in [0, 1, 2, 0, 2, 3]:
+				st.set_normal(q[k][1])
+				st.set_color(q[k][2])
+				st.set_uv(q[k][3])
+				st.add_vertex(q[k][0])
+
+
+## Small things made here, once: a flag, a bulb in its socket, the hook in the wall, the wooden post, a square for the shine.
 static func small(which: String) -> Mesh:
-	if OWN.has(which):
-		return own(OWN[which])
 	if _parts.has("small " + which):
 		return _parts["small " + which]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var made: Mesh
 	match which:
+		"flag":                                                  # a pennant folded over the rope: 27 cm wide, 36 long; COLOR.a = how freely it swings
+			var rows := 5
+			for r in rows:
+				var a := float(r) / rows
+				var b := float(r + 1) / rows
+				var wa := 0.135 * (1.0 - a)
+				var wb := 0.135 * (1.0 - b)
+				var ya := 0.012 - a * 0.37
+				var yb := 0.012 - b * 0.37
+				var cells := 3 if r < rows - 1 else 1
+				for i in cells:
+					var u0 := -1.0 + 2.0 * i / cells
+					var u1 := -1.0 + 2.0 * (i + 1) / cells
+					var Q := [[u0 * wa, ya, a], [u1 * wa, ya, a], [u1 * wb, yb, b], [u0 * wb, yb, b]]
+					for k in ([0, 1, 2, 0, 2, 3] if r < rows - 1 else [0, 1, 2]):
+						st.set_normal(Vector3(0, 0, 1))
+						st.set_uv(Vector2(Q[k][0] * 3.0 + 0.5, Q[k][2]))
+						st.set_color(Color(1, 1, 1, Q[k][2]))
+						st.add_vertex(Vector3(Q[k][0], Q[k][1], 0.012 * sin(Q[k][2] * 3.0)))
+			st.generate_tangents()
+			made = st.commit()
+			made.surface_set_material(0, mat("flag"))
+		"bulb":                                                  # COLOR.a = 1: glass
+			var dark := Color(0.09, 0.075, 0.06, 0.0)
+			var brass := Color(0.36, 0.27, 0.13, 0.0)
+			var glass := Color(1, 1, 1, 1)
+			_turned(st, [[0.018, 0.001], [0.018, 0.016], [-0.012, 0.021], [-0.038, 0.021]], 8, [dark, dark, dark, dark])
+			_turned(st, [[-0.036, 0.018], [-0.054, 0.018]], 8, [brass, brass])
+			_turned(st, [[-0.052, 0.016], [-0.075, 0.030], [-0.102, 0.045], [-0.128, 0.046], [-0.150, 0.032], [-0.160, 0.001]], 10, [glass, glass, glass, glass, glass, glass])
+			made = st.commit()
+			made.surface_set_material(0, mat("bulb"))
 		"hook":                                                  # +Z out of the wall
-			var c := Color(0.9, 0.5, 0.0, 0.0)
+			var c := Color(0.8, 0.8, 0.8)
 			_block(st, Vector3(0, 0, 0.006), Vector3(0.05, 0.05, 0.012), c)
 			_block(st, Vector3(0, 0.0, 0.045), Vector3(0.014, 0.014, 0.08), c)
 			_block(st, Vector3(0, 0.02, 0.082), Vector3(0.014, 0.05, 0.014), c)
 			st.generate_normals()
-			st.generate_tangents()
 			made = st.commit()
 			made.surface_set_material(0, mat("iron"))
+		"pole":                                                  # a peeled chestnut post, a little bent, an iron band and a hook at the top
+			var H: float = Decor.cfg.line.pole.high
+			var w := Color(0.95, 0.93, 0.9)
+			var foot := Color(0.55, 0.5, 0.46)
+			_turned(st, [[-0.5, 0.075], [0.0, 0.074], [0.12, 0.070], [H * 0.35, 0.064], [H * 0.7, 0.056], [H - 0.03, 0.048], [H, 0.040], [H + 0.012, 0.001]], 9, [foot, foot, Color(0.8, 0.77, 0.73), w, w, w, w, foot], 0.022)
+			st.generate_tangents()
+			made = st.commit()
+			PropKit.ready()
+			var S := StandardMaterial3D.new()
+			S.resource_name = "Wood"
+			S.albedo_color = Color(0.5, 0.37, 0.25)
+			var wood := PropKit._surface("Wood", S, {}).duplicate() as StandardMaterial3D
+			wood.uv1_scale = Vector3(1.0, 0.5, 1.0)
+			made.surface_set_material(0, wood)
+			var it := SurfaceTool.new()
+			it.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var b := Color(0.8, 0.8, 0.8)
+			var x := sin((H - 0.2) * 1.3) * 0.022
+			_turned(it, [[H - 0.225, 0.0525], [H - 0.215, 0.056], [H - 0.18, 0.056], [H - 0.17, 0.0525]], 9, [b, b, b, b], 0.022)
+			it.commit(made)
+			made.surface_set_material(1, mat("iron"))
+			assert(absf(x) < 1.0)
 		"square":
 			for u: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 0), Vector2(1, 1), Vector2(0, 1)]:
 				st.set_uv(u)
@@ -196,34 +291,6 @@ static func small(which: String) -> Mesh:
 			made.surface_set_material(0, mat("glow"))
 	_parts["small " + which] = made
 	return made
-
-
-const OWN := {"flag": "Flag", "flaglace": "FlagLace", "bulb": "BulbIn", "bulbglass": "BulbGlass", "pole": "Pole", "TiePole": "TiePole", "TiePost": "TiePost", "TieHook": "TieHook", "WirePole": "WirePole", "WirePost": "WirePost"}
-
-
-## DECO2: when the tool is opened, every kind is fetched and shown to the card once, deep under the ground, one each picture: so the first of a kind does not stop the game when it is put.
-var _to_fetch := []
-var _fetched := Node3D.new()
-
-func get_ready() -> void:
-	if _fetched.get_parent() == null and not _fetched.is_queued_for_deletion():
-		add_child(_fetched)
-		_to_fetch = (Decor.cfg.order as Array) + ["flag", "flaglace", "bulb", "bulbglass", "pole", "hook", "TiePole", "TieHook", "rope", "pool", "glow"]
-
-
-func _fetch_one() -> void:
-	var what := str(_to_fetch.pop_front())
-	if what == "end":
-		_fetched.visible = false
-		return
-	var cam := get_viewport().get_camera_3d()
-	_fetched.position = (cam.global_position if cam != null else Vector3.ZERO) + Vector3(0, -400, 0)
-	if what in ["rope", "pool"]:
-		mat(what)
-	elif str(Decor.kind(what).get("how", "")) != "line":
-		_many(what + "|0|0", [[Transform3D.IDENTITY, Color.WHITE, Color(0, 0, 0, 0)]], _fetched)
-	if _to_fetch.is_empty():
-		_to_fetch = ["end"]
 
 
 # ------------------------------------------------------------------ one piece
@@ -267,21 +334,13 @@ func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: A
 	var a: Vector3 = tie(m.a, m.b)
 	var b: Vector3 = tie(m.b, m.a)
 	var lights: bool = K.has("light")
-	var stuff := rope_colour(K)
-	ropes.append([a, b, lights, stuff])
+	ropes.append([a, b, lights])
 	for e in [m.a, m.b]:
 		if e.on == "pole":
 			put.call("pole|0", e.p, Transform3D(Basis(Vector3.UP, _chance(e.p) * TAU), Vector3(e.p.x, f.walk_y(Vector2(e.p.x, e.p.z)) if f != null else e.p.y - float(Decor.cfg.line.pole.high), e.p.z)))
 		elif e.on == "wall":
 			var o: Vector2 = e.o
 			put.call("hook|0", e.p, Transform3D(Basis(Vector3.UP, atan2(o.x, o.y)), e.p))
-		var tied := ("Wire" if lights else "Tie") + str({"pole": "Pole", "post": "Post"}.get(str(e.on), "Hook"))      # (how it is made fast: wound round, a knot, two loose ends)
-		if tied != "WireHook":
-			var p := a if is_same(e, m.a) else b
-			var to := ((b - a) if is_same(e, m.a) else (a - b)) * Vector3(1, 0, 1)
-			if to.length() > 0.01:
-				to = to.normalized()
-				put.call(tied + "|0", p, Transform3D(Basis(to, Vector3.UP, to.cross(Vector3.UP)), p), stuff)
 	var i := 0
 	var S := Decor.along(a, b, float(K.every))
 	var mid := (a + b) * 0.5
@@ -290,31 +349,22 @@ func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: A
 		var c := _chance([m.id, i])
 		if lights:
 			var up := Basis(Vector3.UP, c * TAU).rotated(Vector3(way.x, 0, way.z).normalized(), (c - 0.5) * 0.3)
-			for part in ["bulb|0", "bulbglass|0"]:
-				put.call(part, mid, Transform3D(up, (q[0] as Vector3) - Vector3(0, 0.012, 0)), Color.WHITE, Color(0, c, 0, 0))
+			put.call("bulb|0", mid, Transform3D(up, (q[0] as Vector3) - Vector3(0, 0.012, 0)), Color.WHITE, Color(0, c, 0, 0))
 			glows.append([(q[0] as Vector3) - Vector3(0, 0.12, 0), float(L.bulb_glow), float(L.bulb_glow_strength), c])
 		else:
 			var side := Vector3(way.x, 0, way.z).normalized()
 			var lean := (_chance([m.id, i, "lean"]) - 0.5) * 0.35
 			var B := Basis(way, way.cross(Vector3.UP).normalized().cross(way) * 1.0, way.cross(Vector3.UP).normalized()).rotated(side, lean)
-			var which := (i + int(m.get("look", 0))) % (K.cloth as Array).size()
-			var from := dye_of(m.k)
-			var tuft := int(K.tassel[which])
-			put.call(str(K.flag).to_lower() + "|0", mid, Transform3D(B.scaled_local(Vector3.ONE * float(K.size) * (0.94 + 0.12 * c)), q[0]), Color.WHITE, Color(c, _chance([m.id, i, "b"]), from + which, from + tuft if tuft >= 0 else 31))
+			var cols: Array = K.cloth
+			var cc: Array = cols[(i + int(m.get("look", 0))) % cols.size()]
+			var fade := 0.86 + 0.2 * c
+			put.call("flag|0", mid, Transform3D(B.scaled_local(Vector3.ONE * float(K.size) * (0.94 + 0.12 * c)), q[0]), Color(cc[0] * fade, cc[1] * fade, cc[2] * fade).srgb_to_linear(), Color(c, _chance([m.id, i, "b"]), 0, 0))
 		i += 1
 	if lights:
 		var n := maxi(1, roundi(a.distance_to(b) / 4.5))
 		var cu := Decor.curve(a, b, n * 2)
 		for j in n:
 			flames.append([cu[j * 2 + 1] - Vector3(0, 0.15, 0), float(K.light)])
-
-
-## The colour of a line (linear light); a = 1: laid rope, 0: smooth wire.
-static func rope_colour(K: Dictionary) -> Color:
-	var r: Array = K.get("rope", [0.10, 0.09, 0.08])
-	var c := Color(r[0], r[1], r[2]).srgb_to_linear()
-	c.a = 1.0 if K.has("rope") else 0.0
-	return c
 
 
 ## Where the rope of a line is tied at this end.
@@ -332,30 +382,18 @@ static func _chance(of: Variant) -> float:
 
 # ------------------------------------------------------------------ all of them
 
-var _of := {}                                # what each piece adds, by its number: [the piece's hash, "what|look|cell" -> its places there, its flames, a number of its own]
-var _stamp := 0
+var _of := {}                                # what each piece adds, by its number: [the piece's hash, groups, ropes, flames, shines]
 
 func _one(m: Dictionary) -> Array:
-	var G := {}
-	var ropes := []
-	var flames := []
-	var glows := []
-	_gather(m, G, ropes, flames, glows)
-	# DECO2: the ropes, the pools of light and the shines of one part of the town are one mesh each as well: a new piece makes only those near it anew
-	for r in ropes:
-		_into(G, "rope|0", ((r[0] as Vector3) + r[1]) * 0.5, r)
-	for q in flames:
-		_into(G, "pool|0", q[0], q)
-	for g in glows:
-		_into(G, "glow|0", g[0], [Transform3D(Basis.IDENTITY, g[0]), Color.WHITE, Color(g[2], g[3], g[1], 0)])
-	_stamp += 1
-	return [hash(m), G, flames, _stamp]
+	var one := [hash(m), {}, [], [], []]
+	_gather(m, one[1], one[2], one[3], one[4])
+	return one
 
 
 ## The ground under this piece, or what is round it, may be another now: its places and its pools of light are worked out again. (Shown with the next draw.)
 func again(m: Dictionary) -> void:
 	_of[m.id] = _one(m)
-	for q in _of[m.id][2]:
+	for q in _of[m.id][3]:
 		_pool_of[_pool_key(q)] = _pool(q)
 
 
@@ -363,65 +401,43 @@ func draw(afresh := false) -> void:
 	if _seen == Decor.version and not afresh:
 		return
 	_seen = Decor.version
+	var G := {}
+	var ropes := []
 	lamps = []
+	var glows := []
 	var of := {}
-	var as_ := {}                                             # "what|look|cell" -> which pieces have something there (their own numbers)
 	for m in Decor.made:
 		var one: Array = _of.get(m.id, [])
 		if one.is_empty() or int(one[0]) != hash(m):
 			one = _one(m)
 		of[m.id] = one
 		for key in one[1]:
-			if as_.has(key):
-				(as_[key] as Array).append(one[3])
+			if G.has(key):
+				(G[key] as Array).append_array(one[1][key])
 			else:
-				as_[key] = [one[3]]
-		lamps.append_array(one[2])
+				G[key] = (one[1][key] as Array).duplicate()
+		ropes.append_array(one[2])
+		lamps.append_array(one[3])
+		glows.append_array(one[4])
 	_of = of
 	for key in _groups.keys():
-		if not as_.has(key):
+		if not G.has(key):
 			for n in _groups[key][0]:
 				(n as Node).queue_free()
 			_groups.erase(key)
-	var anew := {}
-	for key: String in as_:
-		if not _groups.has(key) or _groups[key][1] != as_[key]:
-			anew[key] = []
-	if not anew.is_empty():
-		for m in Decor.made:
-			var G: Dictionary = of[m.id][1]
-			for key in G:
-				if anew.has(key):
-					(anew[key] as Array).append_array(G[key])
-	for key: String in anew:
+	if not glows.is_empty():
+		G["glow|0|all"] = glows.map(func(g): return [Transform3D(Basis.IDENTITY, g[0]), Color.WHITE, Color(g[2], g[3], g[1], 0)])
+	for key: String in G:
+		var is_as := hash(G[key])
+		if _groups.has(key) and int(_groups[key][1]) == is_as:
+			continue
 		for n in _groups.get(key, [[]])[0]:
 			(n as Node).queue_free()
-		var mesh := key.begins_with("rope") or key.begins_with("pool")
-		_groups[key] = [_one_mesh(key.get_slice("|", 0), anew[key]) if mesh else _many(key, anew[key]), as_[key]]
-	if _pool_of.size() > 2 * lamps.size() + 50:
-		_pool_of = {}
+		_groups[key] = [_many(key, G[key]), is_as]
+	_ropes.mesh = rope_mesh(ropes)
+	_draw_pools()
 	_held = {}
 	_t = 0.0
-
-
-static func _into(G: Dictionary, what: String, mid: Vector3, q: Variant) -> void:
-	var cell := float(Decor.cfg.draw.cell_line)
-	var key := "%s|%d|%d" % [what, floori(mid.x / cell), floori(mid.z / cell)]
-	if not G.has(key):
-		G[key] = []
-	G[key].append(q)
-
-
-func _one_mesh(what: String, list: Array) -> Array:
-	var n := MeshInstance3D.new()
-	n.name = what
-	n.mesh = rope_mesh(list) if what == "rope" else _pool_mesh(list)
-	n.material_override = mat(what)
-	if what == "pool":
-		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.visible = _now() > 0.01
-	add_child(n)
-	return [n]
 
 
 ## The nodes of one group.
@@ -430,7 +446,7 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 	var look := int(key.get_slice("|", 1))
 	var K := Decor.kind(what)
 	var R: Dictionary = Decor.cfg.draw.range
-	var P: Array = parts(what) if not K.is_empty() else [{"mesh": small("square" if what == "glow" else what), "at": Transform3D.IDENTITY}]
+	var P: Array = parts(what, f.mats if f != null else {}) if not K.is_empty() else [{"mesh": small("square" if what == "glow" else what), "at": Transform3D.IDENTITY}]
 	var out := []
 	var mid := Vector3.ZERO
 	for q in list:
@@ -438,8 +454,8 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 	for p in P:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = what in ["flag", "flaglace", "bulb", "bulbglass", "glow"]
-		mm.use_colors = p.has("tree") or what.begins_with("Tie") or what.begins_with("Wire") or mm.use_custom_data
+		mm.use_colors = what == "flag" or p.has("tree")
+		mm.use_custom_data = what in ["flag", "bulb", "glow"]
 		mm.mesh = p.mesh
 		mm.instance_count = list.size()
 		for i in list.size():
@@ -473,13 +489,11 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 				Quality.reach(n, &"trees", float(IslandTrees.cfg().range))
 		elif what in ["pot_lemon", "pot_bay"]:
 			n.visibility_range_end = float(R.pot)
-		elif what in ["flag", "flaglace", "hook", "bulbglass"]:
-			n.visibility_range_end = float(R[what.trim_suffix("lace")])
+		elif what in ["flag", "hook"]:
+			n.visibility_range_end = float(R[what])
 		elif what in ["lamp_post", "lamp_arm", "pole"]:
 			n.visibility_range_end = float(R.post)
-		elif what.begins_with("Tie") or what.begins_with("Wire"):
-			n.visibility_range_end = float(R.tie)
-		if what in ["bulb", "bulbglass", "glow", "hook"] or what.begins_with("Wire") or str(K.get("how", "")) == "wall":
+		if what in ["bulb", "glow", "hook"] or K.has("part") or K.has("kit"):
 			n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if what == "glow":
 			n.visible = _now() > 0.01
@@ -489,49 +503,38 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 	return out
 
 
-## The ropes and wires, all in one mesh: hemp for flags, a thin dark wire for lights.
+## The ropes and wires, all in one mesh: four-sided, a hemp line for flags, a dark wire for lights.
 static func rope_mesh(ropes: Array) -> ArrayMesh:
 	if ropes.is_empty():
 		return null
+	var V := PackedVector3Array()
+	var N := PackedVector3Array()
+	var C := PackedColorArray()
+	var I := PackedInt32Array()
+	for R in ropes:
+		var c := Color(0.09, 0.08, 0.07) if R[2] else Color(0.46, 0.38, 0.26)
+		var w := 0.007 if R[2] else 0.0085
+		var pts := Decor.curve(R[0], R[1])
+		var side := Vector3(R[1].x - R[0].x, 0, R[1].z - R[0].z).normalized().cross(Vector3.UP)
+		for i in pts.size():
+			var o := V.size()
+			for u: Vector3 in [side, Vector3.UP, -side, Vector3.DOWN]:
+				V.append(pts[i] + u * w)
+				N.append(u)
+				C.append(c)
+			if i > 0:
+				for k in 4:
+					var n := (k + 1) % 4
+					I.append_array([o - 4 + k, o + k, o + n, o - 4 + k, o + n, o - 4 + n])
 	var A := []
 	A.resize(Mesh.ARRAY_MAX)
-	A[Mesh.ARRAY_VERTEX] = PackedVector3Array()
-	A[Mesh.ARRAY_NORMAL] = PackedVector3Array()
-	A[Mesh.ARRAY_COLOR] = PackedColorArray()
-	A[Mesh.ARRAY_TEX_UV] = PackedVector2Array()
-	A[Mesh.ARRAY_INDEX] = PackedInt32Array()
-	for R in ropes:
-		var lights: bool = R[2]
-		var c: Color = R[3]
-		var w := 0.0055 if lights else 0.0085
-		var long := (R[0] as Vector3).distance_to(R[1])
-		_tube(A, Decor.curve(R[0], R[1], maxi(6, ceili(long / 0.3))), w, 4 if lights else 5, c)
+	A[Mesh.ARRAY_VERTEX] = V
+	A[Mesh.ARRAY_NORMAL] = N
+	A[Mesh.ARRAY_COLOR] = C
+	A[Mesh.ARRAY_INDEX] = I
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
 	return out
-
-
-## A round line through these points.
-static func _tube(A: Array, pts: PackedVector3Array, w: float, n: int, c: Color) -> void:
-	var gone := 0.0
-	for i in pts.size():
-		var way := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
-		var x := way.cross(Vector3.UP if absf(way.y) < 0.95 else Vector3.RIGHT).normalized()
-		var y := x.cross(way)
-		var o := (A[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
-		if i > 0:
-			gone += pts[i].distance_to(pts[i - 1])
-		for k in n + 1:
-			var a := TAU * k / n
-			var u := x * cos(a) + y * sin(a)
-			A[Mesh.ARRAY_VERTEX].append(pts[i] + u * w)
-			A[Mesh.ARRAY_NORMAL].append(u)
-			A[Mesh.ARRAY_COLOR].append(c)
-			A[Mesh.ARRAY_TEX_UV].append(Vector2(float(k) / n, gone))
-		if i > 0:
-			for k in n:
-				var q := o - n - 1 + k
-				A[Mesh.ARRAY_INDEX].append_array([q, q + n + 1, q + n + 2, q, q + n + 2, q + 1])
 
 
 # ------------------------------------------------------------------ the light
@@ -557,18 +560,19 @@ func _pool(q: Array) -> PackedVector3Array:
 	return pts
 
 
-## The soft pools on the ground under these lamps, in one mesh.
-func _pool_mesh(list: Array) -> ArrayMesh:
+## The soft pools on the ground under the lamps; one mesh for all.
+func _draw_pools() -> void:
+	var kept := {}
 	var V := PackedVector3Array()
 	var C := PackedColorArray()
 	var U := PackedVector2Array()
 	var I := PackedInt32Array()
-	for q in list:
+	for q in lamps:
 		var key := _pool_key(q)
 		var pts: PackedVector3Array = _pool_of.get(key, PackedVector3Array())
 		if pts.is_empty():
 			pts = _pool(q)
-			_pool_of[key] = pts
+		kept[key] = pts
 		var from := V.size()
 		var high := clampf((q[0].y - pts[0].y) / 3.0, 0.6, 2.0)
 		for i in pts.size():
@@ -587,6 +591,10 @@ func _pool_mesh(list: Array) -> ArrayMesh:
 			for r in RINGS - 1:
 				var a := from + 1 + r * TURNS
 				I.append_array([a + k, a + TURNS + k, a + TURNS + n, a + k, a + TURNS + n, a + n])
+	_pool_of = kept
+	if V.is_empty():
+		_pools.mesh = null
+		return
 	var A := []
 	A.resize(Mesh.ARRAY_MAX)
 	A[Mesh.ARRAY_VERTEX] = V
@@ -595,7 +603,7 @@ func _pool_mesh(list: Array) -> ArrayMesh:
 	A[Mesh.ARRAY_INDEX] = I
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, A)
-	return m
+	_pools.mesh = m
 
 
 func _now() -> float:
@@ -603,8 +611,6 @@ func _now() -> float:
 
 
 func _process(delta: float) -> void:
-	if f != null and not _to_fetch.is_empty():
-		_fetch_one()
 	if f == null or Decor.made.is_empty() and ghost.get_child_count() == 0:
 		return
 	f.decor().look_again(float(Decor.cfg.draw.again_ms))
@@ -612,9 +618,11 @@ func _process(delta: float) -> void:
 	var lit := _now()
 	if lit != _lit:
 		_lit = lit
-		burn(lit)
+		for w in ["bulb", "glow", "pool"]:
+			(mat(w) as ShaderMaterial).set_shader_parameter("lit", lit)
+		_pools.visible = lit > 0.01
 		for key: String in _groups:
-			if key.begins_with("glow") or key.begins_with("pool"):
+			if key.begins_with("glow"):
 				for n in _groups[key][0]:
 					(n as Node3D).visible = lit > 0.01
 		_t = 0.0
