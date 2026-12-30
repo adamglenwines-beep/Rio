@@ -27,6 +27,7 @@ static func forget() -> void:
 	Routes.reset()
 	Voyages.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
+	UnknownSea.reset()                                        # FOG1: nothing of the sea has been seen yet
 	preload("res://scripts/news.gd").reset()                   # AHOY1: the good news at the edge of the screen
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
