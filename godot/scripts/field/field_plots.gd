@@ -1766,6 +1766,9 @@ func zd_approve(list: Array) -> String:
 	var t := ""
 	if n > 0:
 		t = PlotDraw.say("approved") % PlotDraw.houses_n(n)
+		var P := GoalBox.price(self, true)                            # GOAL1: and how many of the homes without a family wait for stone or wood
+		if int(P.get("wait", 0)) > 0:
+			t += " " + str(GoalBox.cfg.price.told) % [int(P.wait), WhyGo.names(P.need.keys().filter(func(g): return int(P.need[g][0]) < int(P.need[g][1])))]
 	if skipped > 0:
 		t += (" " if t != "" else "") + PlotDraw.say("skipped") % PlotDraw.houses_n(skipped)
 	_zd_say(t)
