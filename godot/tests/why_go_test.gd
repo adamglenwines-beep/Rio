@@ -9,6 +9,9 @@ var fails := 0
 class Town extends RefCounted:
 	var services := []
 	var plots := {"houses": []}
+	var post := false                                          # TRADE1
+	func has_trade_post(_tid: int) -> bool:
+		return post
 	func service_order() -> Array:
 		return ["fountain", "cistern", "fish_stall", "wood_store", "shrine", "store_house", "olive_press", "lime_kiln", "mill", "bread_stall", "dock"]
 
@@ -35,10 +38,10 @@ func _init() -> void:
 	Works.ready()
 	var f := Town.new()
 	var causes: Dictionary = WhyGo.cfg.causes
-	ok(FirstCause.cfg.causes.keys().all(func(k): return causes.has(k)) and causes.size() == (FirstCause.cfg.causes as Dictionary).size(), "every cause of the finder has its words, and no other: %d" % causes.size())
+	ok(FirstCause.cfg.causes.keys().all(func(k): return causes.has(k)) and causes.size() == (FirstCause.cfg.causes as Dictionary).size() + 1 and causes.has("buy_it"), "every cause of the finder has its words, and no other (but buy_it, TRADE1): %d" % causes.size())
 	var long := causes.keys().filter(func(k): return str(causes[k].words).split(" ").size() > 8 or str(causes[k].words).length() > 40)
 	ok(long.is_empty(), "each fits on the card's small line: %s" % str(long))
-	var odd := causes.keys().filter(func(k): return not str(causes[k].get("go", "")) in ["", "at", "place", "work", "good", "food", "coin", "lane", "well", "market", "dock"])
+	var odd := causes.keys().filter(func(k): return not str(causes[k].get("go", "")) in ["", "at", "place", "work", "good", "food", "coin", "lane", "well", "market", "dock", "trade"])
 	ok(odd.is_empty(), "each click is one the game knows: %s" % str(odd))
 	var gone := causes.keys().filter(func(k): return causes[k].has("place") and not Households.cfg.services.has(causes[k].place))
 	ok(gone.is_empty() and (WhyGo.cfg.food_trades as Array).all(func(t): return Trades.cfg.trades.has(t)), "every building and work it names exists: %s" % str(gone))
@@ -62,6 +65,19 @@ func _init() -> void:
 	ok(WhyGo.material(f, 0, "lime") == {"do": "place", "kind": "lime_kiln", "at": null}, "no lime: a kiln")
 	f.plots.houses = [{"use": "quarry", "kind": "house", "town": 0, "m": Vector2(1, 2)}]
 	ok(WhyGo.material(f, 0, "stone") == {"do": "at", "at": Vector2(1, 2)} and WhyGo.material(f, 1, "stone").do == "work", "no stone: the quarry family of this town, or a new one")
+	# TRADE1: nobody makes it and no home is free for it, but the ship sells it
+	TradePost.ready()
+	Towns.ready()
+	Towns.reset_books()
+	Towns.books = {0: {"id": 0, "purse": 10, "stock": {}}}
+	f.plots.houses = []
+	ok(say(f, "no_maker", "wine", "osteria").go.do == "work", "no trading post: a winemaker is what is missing")
+	f.post = true
+	ok(say(f, "no_maker", "wine", "osteria") == {"cause": "buy_it", "words": "Buy wine from the ship", "go": {"do": "trade", "tid": 0}} or str(say(f, "no_maker", "wine", "osteria").words) == "Buy wine from the ship", "a trading post and no home for a winemaker: %s" % str(say(f, "no_maker", "wine", "osteria")))
+	ok(say(f, "no_maker", "fish", "food").go.do == "work", "the ship sells no fish")
+	TradePost.of(Towns.book(0)).import["wine"] = 5
+	ok(say(f, "no_maker", "wine", "osteria").go.do == "work", "asked for already: a winemaker again")
+	f.post = false
 	# the list at the top
 	var S := TownBar.stuck([{"words": "a", "at": Vector2.ONE, "reason": "no_workers"}, {"words": "a", "at": Vector2.ZERO}, {"words": "b", "go": {"do": "good", "good": "stone"}}, {"words": "c", "soft": true}])
 	ok(S.size() == 2 and S[0].has("of") and S[1].go.good == "stone", "the list keeps what each line is about, each line once")

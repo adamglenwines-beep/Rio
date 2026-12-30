@@ -49,24 +49,6 @@
     0.45
    ]
   },
-  "manarola": {
-   "name": "Manarola sandstone",
-   "words": "grey-brown sandstone, the stone of the vineyard walls",
-   "colour": [
-    0.55,
-    0.52,
-    0.46
-   ]
-  },
-  "riomaggiore": {
-   "name": "Riomaggiore sandstone",
-   "words": "dark grey sandstone with thin beds",
-   "colour": [
-    0.50,
-    0.48,
-    0.44
-   ]
-  },
   "portoro": {
    "name": "Portoro",
    "words": "black marble veined with gold, rare",
@@ -102,9 +84,7 @@
   "giannutri": "giannutri",
   "palmaria": "palmaria",
   "gorgona": "gorgona",
-  "vernazza": "vernazza",
-  "manarola": "manarola",
-  "riomaggiore": "riomaggiore"
+  "vernazza": "vernazza"
  },
  "looks": {
   "trim_mix": 0.85,
