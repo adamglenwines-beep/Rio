@@ -28,7 +28,7 @@ static func ahead(f, P: Dictionary, F: Dictionary) -> float:
 	var s := 0.0
 	while s + 0.1 <= most:
 		var p: Vector2 = F.at + (F.out as Vector2) * (s + 0.1)
-		if not F.quay and float(f.height(p.x, p.y)) < 0.05:
+		if not F.quay and float(f.height(p.x, p.y)) < 0.05 or F.quay and absf(float(f.walk_y(p)) - float(F.y)) > 0.3:   # (here and there the stones end sooner than the quay's line)
 			break
 		var free := true
 		for q in P.taken:
@@ -135,6 +135,8 @@ static func _sitters(f, P: Dictionary, all: Array) -> void:
 			q.what = "sit"
 			q.ahead = step
 			q.y = f.walk_y(p)
+			if absf(float(q.y) - float(F.y)) > 0.3:
+				continue
 		F["sits"] = q
 		all[i][3].append([a - before(q.ahead) - 1.0, a + num("sit_s") + 1.0])
 		all[i][3].append([b - num("sit_s") - 1.0, b + before(q.ahead) + 1.0])

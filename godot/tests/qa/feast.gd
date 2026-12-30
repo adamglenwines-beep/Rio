@@ -123,6 +123,11 @@ func _look_at(tid: int, P: Dictionary) -> int:
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	_lives(P)
 	_go_free(P)
+	for G in P.groups:
+		for F in G.folk:
+			for k in ["sets", "sits"]:
+				if F.quay and F.has(k):
+					ok(absf(float(F[k].y) - float(F.y)) < 0.35, "nobody stands or sits below the quay's edge: %s %s %.2f under %.2f" % [k, F.at, F[k].y, F.y])
 	for q in P.lights:
 		for t: float in [0.0, 5.0, 11.0, 20.0, 33.0, 47.0, 60.0, 80.0, 100.0]:
 			if float(q.t) + t > float(q.out):                      # (burnt down)

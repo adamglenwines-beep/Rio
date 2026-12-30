@@ -19,7 +19,7 @@ var _today := false
 var _sig := 0                          # what the plans were made from
 var _asked := false                    # and has it been asked who comes?
 var _next := {}                        # town -> the plan being made
-var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights, does it move quickly just now]
+var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights, does it move quickly just now, how much of the small lights falls on them]
 var _boats: Array = []                 # [boat, foot, from which second, chance]
 var _boats_at := -1.0
 var _paper: MultiMeshInstance3D = null
@@ -232,7 +232,7 @@ func _ready_now() -> void:
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
 				G.folk[i]["no"] = _folk.size()
-				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true])
+				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true, 0.0])
 		var by := {}                                            # (the real lights go where most people stand)
 		for G in P.groups:
 			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
@@ -315,7 +315,9 @@ func _walk(M: MoversView, near_sq: float) -> int:
 		if w.hidden or Quality.too_far(w.off2):
 			continue
 		if e[5] >= 0:
-			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq)
+			if (w.no + _turn) % 12 == 0:
+				_warm(e, t)
+			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq, e[10])
 			continue
 		var look := Color(w.look, w.on_ + (2.0 * hang if F.lamp else 0.0))
 		if w.off2 > near_sq:
@@ -418,6 +420,25 @@ func _trip(w: Walker) -> void:
 			_past_jobs.append(_go_on.bind(J, func() -> void:
 				w.set("round_back" if back else "round_out", J.out)
 				_they_too(J, start, v)))
+
+
+## What the lights near them leave on their face and clothes (a very little): those on the water, and the lantern in the hand of somebody beside them.
+func _warm(e: Array, t: float) -> void:
+	var p := Vector2(e[0].where.origin.x, e[0].where.origin.z)
+	var how := 0.0
+	var far := float(Feast.cfg.look.face_m)
+	if t > Feast.first_light() - 2.0:
+		_float(t)
+		for a in _on_water:
+			var d: float = (a[0] as Vector2).distance_to(p)
+			if d < far and float(a[2]) > 0.0:
+				how += float(a[2]) * pow(1.0 - d / far, 2.0)
+	for o in _folk:
+		if o[2].lamp and o[4]:
+			var d := Vector2(o[3].x, o[3].z).distance_to(p)
+			if d < far * 0.5:
+				how += 0.8 * pow(1.0 - d / (far * 0.5), 2.0)
+	e[10] = lerpf(e[10], (1.0 - exp(-how)) * float(Feast.cfg.look.face), 0.3)
 
 
 const SLOW := {"stand": 1, "left": 1, "right": 1, "clasp": 1, "clasp_left": 1, "clasp_right": 1, "lamp": 1, "lamp_left": 1, "lamp_right": 1, "sit": 1, "sit_left": 1, "sit_right": 1, "sit_low": 1, "rest": 1, "rest_left": 1, "rest_right": 1}
