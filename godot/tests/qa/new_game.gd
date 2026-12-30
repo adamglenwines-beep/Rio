@@ -14,7 +14,6 @@ const KEPT := {
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
-		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"Sea: _w_dir", "Sea: _w_off", "Sea: _w_high", "Sea: _w_long", "Sea: _w_pace", "Sea: _w_from", "Sea: _w_sets", "Sea: _w_of", "Sea: _waves_told", "Sea: _calm_now",    # (FPS2: the waves of data/water.json written out for quick sums)
