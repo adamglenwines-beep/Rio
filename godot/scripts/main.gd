@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.573 · The goal box leads the way"
+const VERSION := "v1.576 · No long stop after a load"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -87,9 +87,6 @@ func _ready() -> void:
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
 	var draw_test := p1_args.any(func(a): return str(a).get_slice("=", 0) == "--drawtest")   # C1: that starts the stories (tests/qa/stories.gd), which play that way too
-	Hints.by_itself = (p1_args.is_empty() or p1_args.has("--hints")) and not p1_args.has("--nohints")   # HELP1: a note on the screen would take a click that a scripted game means for the ground
-	if not _opened:
-		Hints.reset()
 	if not p1_args.is_empty() and not his_way and not draw_test and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
@@ -219,6 +216,8 @@ func _ready() -> void:
 			views.append({"name": c[0], "target": Vector3(float(c[1]), float(c[2]), float(c[3])), "yaw": float(c[4]),
 				"pitch": float(c[5]), "dist": float(c[6]), "fov": float(c[7])})
 	SeaChartView.start(self, field)                            # CHART1: the old sea chart far out (before the two below, which hear the keys first)
+	if field != null and field.game_ui != null:
+		preload("res://scripts/news_buttons.gd").start(field.game_ui)   # AHOY1: good news at the edge of the screen
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	FaultReport.start(self, field)                             # FR1: the last child of all

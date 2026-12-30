@@ -38,9 +38,6 @@ var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
 var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
-var hint: HintView                       # HELP1: where it is done, once, when he has not got on
-var hints_btn: Button                    # HELP1: Menu, hints on/off
-var hints_again: Button
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -205,11 +202,6 @@ func _ready() -> void:
 		move_child(fv, 0)
 	book.setup(self)                                        # BOOK1
 	add_child(book)
-	hint = HintView.new()                                   # HELP1
-	hint.ui = self
-	add_child(hint)
-	move_child(hint, 0)                                     # (under every card and button)
-	add_child(hint.ring)
 	update()
 
 
@@ -333,18 +325,6 @@ func _top_bar() -> void:
 		Upgrades.show_marks = not Upgrades.show_marks
 		update())
 	marks_btn.name = "UpgradeMarks"
-	Hints.ready()                                          # HELP1
-	var hint_row := HBoxContainer.new()
-	mb.add_child(hint_row)
-	hints_btn = _button(hint_row, "", str(Hints.cfg.menu.tip), func():
-		Hints.switch_to(not Hints.on)
-		update())
-	hints_btn.name = "Hints"
-	hints_again = _button(hint_row, str(Hints.cfg.menu.again), str(Hints.cfg.menu.again_tip), func():
-		Hints.again()
-		hint.forget()
-		update())
-	hints_again.name = "HintsAgain"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
@@ -877,7 +857,6 @@ func toast(text: String) -> void:
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
 	goal_rows.asked = {}
-	hint.forget()                                              # HELP1
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -1051,9 +1030,6 @@ func _update() -> void:
 	Coin.ready()
 	if marks_btn:
 		marks_btn.text = str(Upgrades.cfg.words.menu) % str(Upgrades.cfg.words.shown if Upgrades.show_marks else Upgrades.cfg.words.hidden)
-	if hints_btn:                                              # HELP1
-		hints_btn.text = str(Hints.cfg.menu.on if Hints.on else Hints.cfg.menu.off)
-		hints_again.visible = Hints.on and not Hints.done.is_empty()
 	if movers_btn:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on
@@ -1149,7 +1125,7 @@ func _fill_goal() -> void:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.own_plots().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1364,7 +1340,8 @@ func _fill_strip() -> void:
 			DecorBar.tab(self)                                       # DECO1
 			if t == "decor":
 				DecorBar.cards(self)
-			elif not cards_open:                                     # PL1
+			elif not cards_open:                                     # YARD1, PL1
+				field.own_plots().buttons(strip_cards)
 				field.place_help.level_row(strip_cards)
 	strip_cards.visible = strip_cards.get_child_count() > 0
 	strip_hint.text = field.tool_hint().replace(" Enter, a double-click or a right-click finishes; Esc gives it up.", "")   # B5: the key hints say it

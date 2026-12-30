@@ -264,6 +264,7 @@ var _ways_wanted := []
 @abstract func water_marks_now() -> Array
 @abstract func cistern_houses(s: Dictionary) -> Array
 @abstract func house_capped(id: String, level: int) -> bool
+@abstract func capped_words(id: String) -> String
 @abstract func town_cobble(s: Dictionary) -> Material
 @abstract func _draw_slip(root: Node3D, s: Dictionary, SL: Dictionary) -> void
 @abstract func _carry_place(key: String, _tid: int) -> String
@@ -348,6 +349,7 @@ var _ways_wanted := []
 @abstract func wall_calm(s: Dictionary) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
+@abstract func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
 @abstract func when_known(id: String, who: Callable, then: Callable) -> void
@@ -416,7 +418,7 @@ var _ways_wanted := []
 @abstract func _f2_key_buildings() -> String
 @abstract func old_town() -> bool
 @abstract func finish_steps() -> void
-@abstract func town_on_map(at: Vector2, with_sites := false) -> int
+@abstract func town_on_map(at: Vector2, with_sites := false, hks = null) -> int
 @abstract func _drop_plots(list: Array, gone: Dictionary, count: bool) -> Array
 @abstract func pad_of(at: Vector2, y: float, sh := PackedVector2Array()) -> Dictionary
 @abstract func _drop_cottages(s: Dictionary) -> void
@@ -563,6 +565,8 @@ static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
+	if s.has("own_plot"):                                     # YARD1: with all its plot
+		return [service_shape(s, extra)] + Geometry2D.decompose_polygon_in_convex(s.own_plot.poly).map(func(q): return Array(q))
 	return [service_shape(s, extra)]
 
 

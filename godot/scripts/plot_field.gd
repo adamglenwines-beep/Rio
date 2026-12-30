@@ -487,6 +487,7 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			if give_way.is_valid() and not Pace.old and give_way.call():   # V3: no bush stands in a new lane until the plants are done
 				_f2_keys.erase("ground"), "lanes"],
 		[func(): stairs().draw(), "lanes", "own stairs"],                # N5
+		[func(): await gaps().view.ahead(), "lanes", "plots of buildings"],      # YARD1
 		[func(): gaps().view.draw(), "lanes", "filled gaps"],            # N14, N15
 		[func():
 			if not _f2_skip("yards", _f2_key_yards()):
@@ -648,7 +649,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false) -> int:
+func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -661,7 +662,7 @@ func town_on_map(at: Vector2, with_sites := false) -> int:
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -914,7 +915,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
-			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or decor().closes() or piazzetta_again() or pier_again()):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (own_plots().undo() or gaps().closes() or decor().closes() or piazzetta_again() or pier_again()):      # (YARD1: the last corner back)
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -928,12 +929,12 @@ func _unhandled_input(e: InputEvent) -> void:
 				if not wall_finish() and not quays().finish() and not terraces().finish():      # L4, Q1, K7
 					finish_path()
 			KEY_BACKSPACE:
-				if not wall_undo() and not quays().undo() and not terraces().undo():          # L4, Q1, K7
+				if not own_plots().undo() and not wall_undo() and not quays().undo() and not terraces().undo():          # YARD1, L4, Q1, K7
 					undo_point()
 			KEY_ESCAPE:
 				if one_day.let_go():                                  # DAY1: the camera stays, they go their way
 					return
-				if gaps().closes() or decor().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if own_plots().again() or gaps().closes() or decor().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -970,7 +971,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_R, KEY_T:
 				if not (e.ctrl_pressed or e.meta_pressed) and decor().turned(1 if e.keycode == KEY_R else -1):      # DECO1
 					return
-				if tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+				if own_plots().on() and not (e.ctrl_pressed or e.meta_pressed):      # YARD1: another side in front
+					own_plots().turn_by(1 if e.keycode == KEY_R else 3)
+				elif tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
 					if _hover_ok:
@@ -980,7 +983,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back() and not decor().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not own_plots().take_back() and not terraces().take_back() and not stairs().take_back() and not gaps().take_back() and not decor().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -1035,6 +1038,9 @@ func _click() -> void:
 		return
 	if tool == "place" and PressYard.as_use(place_kind) != "":   # O2
 		press_click(house_under(_click_pos))
+		return
+	if own_plots().on():                                       # YARD1: drawn with four clicks
+		own_plots().click()
 		return
 	if tool == "place":
 		var spot := place_spot(place_kind, _hover)              # issue 14: against the nearest lane, as the ghost showed
@@ -1507,7 +1513,7 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var S: Dictionary = Households.cfg.services.get(kind, {})
 			if Towns.has_piazza(kind) or Towns.is_stall(kind) or bool(S.get("shore", false)):
 				continue                                            # a piazza and its stalls are R4's; a lane may run up to a dock
-			shapes.append_array(service_shapes(s) if s.has("pools") else [service_shape(s)])
+			shapes.append_array(service_shapes(s) if s.has("pools") or s.has("own_plot") else [service_shape(s)])      # (YARD1: round the whole plot)
 		shapes.append_array(terrace_works())                    # N17: a lane goes round a terrace that is still being built
 		var lanes := []
 		for ln in plots.lines:
@@ -1583,6 +1589,7 @@ func drop_half_done() -> void:
 	quays().drop()                                            # Q1
 	terraces().drop()                                         # K7
 	gaps().closes()                                           # N14, N15
+	own_plots().drop()                                        # YARD1
 	stairs().plan.close()                                     # ST2: (one plan at a time: a terrace's and that of his stairs are never open together)
 	wall_pts = []
 	wall_bent = []
@@ -1625,6 +1632,7 @@ func set_tool(t: String) -> void:
 	press_house = null                                        # O2
 	stairs().on = false                                       # N5
 	gaps().last = []                                          # N14, N15
+	own_plots().last = []                                     # YARD1
 	decor().picked(t)                                         # DECO1
 	if tool == "gaps":
 		gaps().ground.know_doors()
@@ -1634,6 +1642,9 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
+	if well_view == null and well_shown() != "" and game_ui:   # COT2
+		well_view = WellGroundView.new()
+		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "
