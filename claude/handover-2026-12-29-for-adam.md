@@ -143,6 +143,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The evening of lights again (v1.588):** Menu, Test tools, Look, "Lights on the water: this evening", before 18:24. Watch a carrier or a mule come by the people at the water.
 - **Trees that take years (v1.589):** lay a terrace with lemons, vines or olives and click it: the green bar. In your own towns the terraces that stand are full grown.
 - **The camera button (v1.590):** click the small camera beside the date, or press F3. Move the slider, save a picture, open the folder, put one in the book, then Esc.
+- **Up to the sea (v1.591):** place a store house at the edge of a beach; then "Fill a gap" (U) on bare ground between a lane or a house and the water.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -214,7 +215,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **KA9, on a quay:** 2.2 m along the water stays free. A building goes at most 6 m from where you point. Its door faces the wider paving. Stalls and the osteria need no piazza there. Half on a quay is refused. A quay with a building on it cannot be deleted before the building is. Numbers: `godot/data/on_quay.json`.
 - **N5b, mules still climb steps** (the game's rule since v1.358); only carts do not. I had told you in the chat that mules do not either: that was my mistake. Keeping them off steps would cut off stores on the hill. Say so if you want it otherwise.
 - **Graphics settings, decided for you:** the page takes the Menu's place, because the Menu covered the town. Low draws at half size with hard shadows, a plain sea floor and fewer small things; Medium at 67% without dark corners; High at 100% with everything finest. ("As now" is 77%, which it has been since 19 December.) The most pictures a second, waiting for the screen and the counter do not change with a level.
-- **Fill a gap, decided for you:** nothing is filled in within 6 m of the water, or on low ground by the shore (within 15 m and under 1.6 m high); this holds for all six, after what you said about the garden in the sea. When you draw plots over a filled gap, the filling gives way.
+- **Fill a gap, decided for you:** (until v1.590; changed in v1.591) nothing is filled in within 6 m of the water, or on low ground by the shore (within 15 m and under 1.6 m high); this holds for all six, after what you said about the garden in the sea. When you draw plots over a filled gap, the filling gives way.
 - **O11, decided for you:** food goes first, then firewood and building materials, then the rest. Whoever keeps a stall fetches for it too, so that a town without spare people still eats. More families are cold in our test games (38 to 40% of family-days against 36 to 37%), because the town grows faster with the same woodcutters: accepted, one more woodcutter helps. When the last store house is deleted, what fits nowhere is lost.
 - **The dock card (UI1), decided for you:** minus and plus add or take a boat on a route, and several boats count as one route. Pause is new: the boat stays at home, takes nothing and costs nothing; a trip already begun is finished. The number in a row is what is aboard now, else the last trip. The tools and the small sea map hide while the card is open. The dock's own details and Delete open from the picture of the berths.
 - **The production screen, decided for you:** "wanted" is what was taken that week and what families went without, one count for every good. "Stop at", "Keep back" and "Copy to" were not in your picture; they stand under the good, so that nothing is lost.
@@ -305,6 +306,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FEAST2 (my own project):** who comes first finds a place, and the last to come goes home first, so families with a child no longer leave first. Nobody stands within 0.9 m of a lane while there is room. A step aside is 1.4 m at most. Sitting down takes 3.4 seconds. A faint warm light on the faces by a lantern (`look.face`, 0 is off). All in `data/feast.json`.
 - **GROW1:** lemons after 16 sunrises, olives after 32, vines nothing, a third, two thirds, all. A wall made longer: the new piece starts from nothing. Another height keeps the trees; another crop starts again, unless put back before the next sunrise; Ctrl+Z brings old trees back. Numbers: `data/terraces.json`, `crops`. **One rule of the scripted game was loosened for it:** days with more than 300 coin are no longer counted once the scripted player has waited more than 8 days for olives alone (25 such days, 4 counted, 12 allowed), and it now plants olives as soon as the second town stands.
 - **PHOTO1:** F3 opens it. Pictures are 3840 dots wide. A picture goes in the book of the nearest town, and not in the printed copy. The strip fades after 3 seconds. All in `data/photo.json`.
+- **Up to the sea:** you said "fill in", which I took as the tool "Fill a gap". It replaces "nothing is filled in within 6 m of the water". On the shore only seaside fillings are offered. A store house can no longer stand over the water; the osteria and the trade post still can.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -479,6 +481,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **FEAST2:** two people can still brush in a narrow lane. In the town of 270 families 184 people find a place, 195 before. Not timed on your PC. A mule seems to walk under or through a market stall in that town, before this work too: not looked into.
 - **GROW1:** in the scripted game about 10% of the families in the big town are short of food around days 60 to 72, olive oil is first sold on day 107, and salted fish reaches the ship only on the last day. The text on the terrace card is long now that the bar says it too. Not timed on your PC.
 - **PHOTO1:** saving a picture draws the town once at four times the usual size. Not timed on your PC. If it stops the game too long, set `wide` in `data/photo.json` to 2880.
+- **Up to the sea:** a wide open beach with nothing near is still "Not shut in here". Waves may wash over the lowest ground. Not tried on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -637,6 +640,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.588 | FEAST2 | Opus 5.6, high | 23 / 173 | 4.3 | 2 | **366,000** |
 | v1.589 | GROW1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.590 | PHOTO1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
+| v1.591 | up to the sea | Opus 5.6 | not recorded | not recorded | 1 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

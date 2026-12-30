@@ -425,7 +425,7 @@ func _do(s: Dictionary) -> String:
 			_say("%s is charted" % str(s.island))
 			_mark("charted")
 			return ""
-		"place_over_water":                                 # X4: a building partly over the water, on a footing
+		"place_by_the_sea":                                 # Adam, 30 Dec 2026: a store house right by the water, on dry ground
 			field.show_town(tid)
 			var poor_w := Coin.cannot_afford(str(s.kind), tid)
 			if poor_w != "":
@@ -438,9 +438,12 @@ func _do(s: Dictionary) -> String:
 					var w: String = field.place_service(str(s.kind), q)
 					if w == "":
 						var sv: Dictionary = field.services[-1]
-						if sv.has("over_water") and int(sv.get("town", tid)) == tid:
-							_say("%s builds a %s out over %.1f m of water at %s (footing %d stone); purse now %d" % [str(b.name), str(s.kind), float(sv.over_water.depth), sv.at, int(sv.over_water.stone), int(b.purse)])
-							_mark("over_water")
+						var low := INF
+						for c in PlotField.service_shape(sv):
+							low = minf(low, PlotField.height_raw(c.x, c.y))
+						if low < float(Households.cfg.services.building_min_y) and low > 0.0 and not sv.has("over_water") and int(sv.get("town", tid)) == tid:
+							_say("%s builds a %s by the water at %s, %.2f m above it; purse now %d" % [str(b.name), str(s.kind), sv.at, low, int(b.purse)])
+							_mark("by_the_sea")
 							return ""
 						field.remove_service(sv.at)
 					elif w.contains("stone more"):

@@ -19,7 +19,8 @@ func _init() -> void:
 	Fills.ready()
 	Suits.ready()
 	for size in ["small", "large"]:
-		ok("three to choose from: " + size, Fills.cfg.fills.values().filter(func(F): return F.size == size).size() == 3)
+		ok("three to choose from: " + size, Fills.cfg.fills.values().filter(func(F): return F.size == size and str(F.get("where", "inland")) != "shore").size() == 3)
+		ok("by the sea two to choose from: " + size, Fills.cfg.fills.values().filter(func(F): return F.size == size and str(F.get("where", "inland")) in ["shore", "both"]).size() == 2)
 	for k in ["hint", "none", "steep", "sea", "can", "own", "built", "gone", "way", "coin", "stone", "bin"]:
 		ok("a word for " + k, Fills.words(k).length() > 2)
 	# every thing it asks for is in the game, every tag is known
@@ -137,7 +138,30 @@ func shore() -> void:
 	g._w = {"mid": Vector2.ZERO, "n": n, "from": Vector2(-10, -10), "map": map, "solid": []}
 	for part in 16:
 		g._shut_in(part)
-	ok("beside the water: too close to the sea", g._find(Vector2(0, 4)).has("sea"))
+	ok("in the water: nothing", g._find(Vector2(0, 4)).has("sea"))
 	ok("no look goes across the water", int(g._w.hits[19 * n + 20]) < int(g._w.hits[10 * n + 20]) and int(g._w.hits[19 * n + 20]) <= 5, "%d, %d" % [g._w.hits[19 * n + 20], g._w.hits[10 * n + 20]])
+	# the shore: a gap of its own up to the water, and nothing of it belongs to the gap inland
+	for iz in range(12, 21):
+		for ix in range(15, 25):
+			map[iz * n + ix] = Ground.SHORE
+	g._w = {"mid": Vector2.ZERO, "n": n, "from": Vector2(-10, -10), "map": map, "solid": []}
+	for part in 16:
+		g._shut_in(part)
+	for e in [["the shore", Vector2(0, -2), true, -4.0, 0.5], ["inland", Vector2(0, -6), false, -8.5, -4.0]]:
+		g._w.erase("half")
+		ok(e[0] + ": it is a gap", g._find(e[1]).has("wait") and g._w.has("half"))
+		if g._w.has("half"):
+			var B := Quay.box_of(g._w.half[1])
+			ok(e[0] + ": which kind", g._w.half[3] == e[2])
+			ok(e[0] + ": from where to where", B.position.y >= e[3] - 0.01 and B.end.y <= e[4] + 0.01, str(B))
+	# the water's edge itself is never shore
+	var E: Dictionary = Fills.cfg.water
+	var wet_ones := 0
+	for ix in range(-150, 150, 3):
+		for iz in range(-150, 150, 3):
+			var p := Vector2(ix, iz)
+			if PlotField.height_raw(p.x, p.y) < float(E.high) and Island.coast(p.x, p.y) < float(E.shore) and not Ground.by_the_sea(p, E, Callable(), float(E.wall)):
+				wet_ones += 1
+	ok("no spot in the water or lower than it may be is ground to fill", wet_ones == 0, str(wet_ones))
 	PlotField.land = "flat"
 	PlotField.hill = false

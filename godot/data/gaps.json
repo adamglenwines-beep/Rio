@@ -29,7 +29,15 @@
   "shore": 15.0,
   "wall": 1.0
  },
- "about_sea": "Adam, 28 Dec 2026: 'Nothing should appear there, it's too close to the ocean.' Ground nearer to the water than `off` metres is no part of a gap, nor, up to `shore` metres from the coast, ground lower than `high` metres over the sea (the waves wet it so high: water.json wet_height; sand ends at 1.3). At a quay the water begins at its edge. wall = so many metres more, for the thickness of the low walls and the corners of the outline.",
+ "water": {
+  "off": 1.0,
+  "high": 0.45,
+  "shore": 15.0,
+  "wall": 0.6,
+  "sides": 4
+ },
+ "about_water": "Adam, 30 Dec 2026: 'remove restriction of having [...] fill in too close to the sea. shouldn't be able to go into water though.' The same numbers for the water itself: here nothing is filled. What lies between this and `sea` is the shore: a gap of its own, which takes only the fillings with where = shore or both. sides = as in find, for the shore; the water's edge counts as one.",
+ "about_sea": "Where the shore begins; inland gaps end here (Adam, 28 Dec 2026, about a garden: 'it's too close to the ocean'). Ground nearer to the water than `off` metres is shore, and so is, up to `shore` metres from the coast, ground lower than `high` metres over the sea (the waves wet it so high: water.json wet_height; sand ends at 1.3). At a quay the water begins at its edge. wall = so many metres more, for the thickness of the low walls and the corners of the outline.",
  "small_most": 15.0,
  "about_small_most": "Up to so many m2 it is a small pocket, above that a larger gap.",
  "ground": {
@@ -168,6 +176,7 @@
   },
   "gear": {
    "name": "Fishing gear",
+   "where": "both",
    "size": "small",
    "floor": "cobbles",
    "coin": 8,
@@ -547,9 +556,183 @@
      "tag": "green"
     }
    ]
+  },
+  "nets": {
+   "name": "Net yard",
+   "where": "shore",
+   "size": "large",
+   "floor": "earth",
+   "coin": 14,
+   "coin_m2": 0.25,
+   "stone": 1,
+   "stone_m2": 0.04,
+   "speaks": {
+    "base": 0.5,
+    "sea": 1.0
+   },
+   "things": [
+    {
+     "p": "gozzo",
+     "at": "free",
+     "n": [
+      1,
+      2
+     ],
+     "per": 70,
+     "tries": 160
+    },
+    {
+     "p": "net_rack",
+     "at": "free",
+     "n": [
+      1,
+      3
+     ],
+     "per": 30
+    },
+    {
+     "p": "net_heap",
+     "at": "free",
+     "n": [
+      1,
+      2
+     ],
+     "per": 40
+    },
+    {
+     "p": "lobster_pot",
+     "at": "free",
+     "n": [
+      2,
+      5
+     ],
+     "per": 12
+    },
+    {
+     "p": "rope_coil",
+     "at": "free",
+     "n": [
+      1,
+      2
+     ],
+     "per": 40
+    },
+    {
+     "p": "fish_crate",
+     "v": "Empty",
+     "at": "free",
+     "n": [
+      1,
+      3
+     ],
+     "per": 25
+    },
+    {
+     "p": "oars_leaning",
+     "at": "wall",
+     "n": 1
+    },
+    {
+     "p": "barrel",
+     "at": "wall",
+     "n": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  "seats": {
+   "name": "Benches by the sea",
+   "where": "shore",
+   "size": "large",
+   "floor": "cobbles",
+   "coin": 15,
+   "coin_m2": 0.35,
+   "stone": 2,
+   "stone_m2": 0.12,
+   "speaks": {
+    "base": 0.45,
+    "social": 0.8,
+    "quiet": 0.5
+   },
+   "things": [
+    {
+     "p": "bench_stone",
+     "at": "free",
+     "n": [
+      1,
+      3
+     ],
+     "per": 30,
+     "room": 0.6
+    },
+    {
+     "p": "bollard_stone",
+     "at": "free",
+     "n": [
+      1,
+      3
+     ],
+     "per": 25
+    },
+    {
+     "p": "rope_coil",
+     "at": "free",
+     "n": 1
+    },
+    {
+     "p": "lobster_pot",
+     "at": "free",
+     "n": [
+      1,
+      2
+     ],
+     "per": 40
+    },
+    {
+     "p": "barrel",
+     "at": "wall",
+     "n": 1
+    }
+   ]
+  },
+  "perch": {
+   "name": "A bench by the sea",
+   "where": "shore",
+   "size": "small",
+   "floor": "cobbles",
+   "coin": 8,
+   "stone": 1,
+   "speaks": {
+    "base": 0.4,
+    "social": 0.6,
+    "quiet": 0.5
+   },
+   "things": [
+    {
+     "p": "bench_stone",
+     "at": "free",
+     "n": 1,
+     "room": 0.5
+    },
+    {
+     "p": "rope_coil",
+     "at": "free",
+     "n": 1
+    },
+    {
+     "p": "lobster_pot",
+     "at": "free",
+     "n": [
+      0,
+      1
+     ]
+    }
+   ]
   }
  },
- "about_fills": "What can fill a gap. size = small pocket or larger gap; floor = cobbles or trodden earth; coin, stone = the price, and _m2 more for each m2; speaks = what surroundings make it the first choice (data/suits.json tags); things = what stands on it (see scripts/suits.gd stand()); trees, rows = lemon trees in a garden, rows of vegetables. All of it is for looks only: nothing grows to be sold, nobody works there.",
+ "about_fills": "What can fill a gap. where = shore: only by the sea; both: there too; nothing said: inland only. size = small pocket or larger gap; floor = cobbles or trodden earth; coin, stone = the price, and _m2 more for each m2; speaks = what surroundings make it the first choice (data/suits.json tags); things = what stands on it (see scripts/suits.gd stand()); trees, rows = lemon trees in a garden, rows of vegetables. All of it is for looks only: nothing grows to be sold, nobody works there.",
  "back": 0.5,
  "about_back": "This share of the price comes back when it is taken away, or when it gives way to something else.",
  "show": {
@@ -585,7 +768,7 @@
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",
   "steep": "Too steep.",
-  "sea": "Too close to the sea.",
+  "sea": "In the water.",
   "can": "%d m²",
   "own": "%s. Click to change.",
   "built": "%s.",

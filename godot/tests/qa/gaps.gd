@@ -58,7 +58,7 @@ func find(most := 400) -> Array:
 						g = again
 						G.ground.plan(g)
 				g["seen"] = p
-				if not out.any(func(o): return Suits.meet(o.poly, g.poly)):
+				if not out.any(func(o): return bool(o.get("shore", false)) == bool(g.get("shore", false)) and Suits.meet(o.poly, g.poly)):
 					out.append(g.duplicate())
 			else:
 				none += 1
@@ -242,7 +242,7 @@ func dry(list: Array, word: String) -> void:
 	say(wet == 0, "%s: %d of %d within %.0f m of the coast, nearest %.1f m from it, lowest ground %.1f m over the sea; %d spots too close" % [word, near, list.size(), S.shore, worst, low, wet])
 
 
-## The pointer and a click on such ground: the bar says why not, and no pictures open.
+## The pointer and a click on such ground: only the seaside pictures open (since 30 Dec 2026; before that none did).
 func at_the_shore() -> void:
 	var S: Dictionary = G.Fills.cfg.sea
 	var tried := 0
@@ -256,7 +256,8 @@ func at_the_shore() -> void:
 			if d < 1.0 or d > 4.5 or not f.quays().at(p, 8.0).is_empty():
 				continue
 			G.ground.forget()
-			if not G.ground.look(p, 1.0e6).has("sea"):              # (a house, a lane or a deck is there)
+			var there: Dictionary = G.ground.look(p, 1.0e6)
+			if not there.get("shore", false) or not Geometry2D.is_point_in_polygon(p, there.poly):      # (a house, a lane or a deck is there)
 				continue
 			await P._in_look(p, 24.0)
 			await P._in_move(P._in_at(p))
@@ -267,12 +268,15 @@ func at_the_shore() -> void:
 			var said: String = f.note
 			await P._in_click(P._in_at(p))
 			await frames(3)
-			if said == G.Fills.words("sea") and f.note == said and f.game_ui.get_node_or_null("GapPanel") == null:
+			var panel: Node = f.game_ui.get_node_or_null("GapPanel")
+			var pics: Array = panel.find_children("Fill_*", "Button", true, false).map(func(b): return str(b.name).trim_prefix("Fill_")) if panel != null else []
+			G.close()
+			if pics.size() == 2 and pics.all(func(k2): return str(G.Fills.cfg.fills[k2].get("where", "inland")) in ["shore", "both"]) or str(G.ground.look(p, 1.0e6).get("why", "")) == "steep":
 				right_ += 1
 			else:
 				print("Gaps: at the shore: '%s', then '%s'" % [said, f.note])
 			break
-	say(tried > 0 and right_ == tried, "%d of %d clicks beside the sea: '%s'" % [right_, tried, G.Fills.words("sea")])
+	say(tried > 0 and right_ == tried, "%d of %d clicks beside the sea open the seaside pictures, and only those" % [right_, tried])
 
 
 var reach := []
@@ -295,15 +299,17 @@ func run(m_) -> void:
 	if QA.has("list"):
 		for w in parts:
 			spread_of("  part " + w, parts[w])
-	var small := all.filter(func(g): return str(g.why) == "" and float(g.area) <= 15.0)
-	var large := all.filter(func(g): return str(g.why) == "" and float(g.area) > 15.0)
+	var small := all.filter(func(g): return not g.get("shore", false) and str(g.why) == "" and float(g.area) <= 15.0)
+	var large := all.filter(func(g): return not g.get("shore", false) and str(g.why) == "" and float(g.area) > 15.0)
 	print("Gaps: %d small, %d larger, %d too steep; floors of the larger ones: %s; without a way in: %d" % [small.size(), large.size(), all.filter(func(g): return str(g.why) == "steep").size(),
 		str(large.map(func(g): return g.floors.size())), all.filter(func(g): return str(g.why) == "" and g.open.is_empty()).size()])
 	print("Gaps: m2: ", all.map(func(g): return roundi(g.area)))
 	if QA.has("list"):
 		for g in all:
 			print("Gap at %.1f,%.1f %d m2, floors %s, steps %d, open %d %s" % [spot(g).x if str(g.why) == "" else g.seen.x, spot(g).y if str(g.why) == "" else g.seen.y, g.area, str(g.floors.map(func(F): return F.y)), g.steps.size(), g.get("open", []).size(), g.why])
-	dry(all, "found")
+	var by_sea := all.filter(func(g): return g.get("shore", false))      # (a gap of its own on the shore: tests/qa/shore_fill.gd plays those)
+	print("Gaps: %d of them on the shore" % by_sea.size())
+	dry(all.filter(func(g): return not g.get("shore", false)), "found")
 	if QA.has("count"):
 		m.get_tree().quit()
 		return

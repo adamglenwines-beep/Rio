@@ -76,7 +76,7 @@
   "level4": "a house at level 4 (H1)",
   "dockhouse": "a dockhouse raised a level, so the dock loads faster (X1)",
   "charted": "an island charted by an exploring boat (X3)",
-  "over_water": "a building put up partly over the water (X4)"
+  "by_the_sea": "a store house close by the water, on dry ground"
  },
  "coin": {
   "pile_about": "FOOD1 (29 Dec 2026): since families that make food eat other foods too, the town pays more tax: Adam accepted that (choice A: no higher upkeep, tax as it was). The limits below stayed as they were and the game still keeps them, but with little to spare: over pile_above on 10 days (before: 1), most coin 462 (339), gain at the end 26.6 a day (4.8), so the dearest building is saved for in 14 days (76; dear_days_least 8). A plan that takes some three days longer can say 'coin piles up' for this cause alone: look at the lines 'purse peaked' and 'late in the game' and at the end day before changing a limit.",
@@ -1172,7 +1172,7 @@
    "say": "X1: raise it to level 2, so boats load faster"
   },
   {
-   "do": "place_over_water",
+   "do": "place_by_the_sea",
    "town": 0,
    "kind": "store_house",
    "at": [
@@ -1181,7 +1181,7 @@
    ],
    "step": 2.0,
    "rings": 16,
-   "say": "X4: a store house out over the water by the cove"
+   "say": "a store house by the cove, close to the water (Adam, 30 Dec 2026; before that it stood out over the water)"
   },
   {
    "do": "brush",

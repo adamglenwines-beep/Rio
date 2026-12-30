@@ -511,6 +511,7 @@
    "box_name": "orange"
   },
   "store_house": {
+   "min_y": 0.3,
    "door": [
     0,
     1
