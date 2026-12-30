@@ -41,7 +41,7 @@
 },
 "glass": {
  "about": "DECO2 (30 Dec 2026): the glass of the lamps. at, low, high, tall: where it is in the model (printed by tools/kit/props/decor.py; change them there, not here). amber = its colour by day, burn = how bright it is at night, rust = how much rust lies in the corners of the iron.",
- "amber": [0.90, 0.77, 0.62], "burn": 5.0, "rust": 0.22,
+ "amber": [0.90, 0.77, 0.62], "burn": 7.5, "rust": 0.22,
  "LampPost": {"at": [0.0, 3.3822, 0.0], "low": 0.0965, "high": 0.1438, "tall": 0.325},
  "LampArm": {"at": [0.0, 2.836, 0.62], "low": 0.0946, "high": 0.1399, "tall": 0.315},
  "LampWallLong": {"at": [0.0, -0.279, 0.602], "low": 0.0946, "high": 0.1399, "tall": 0.315},
