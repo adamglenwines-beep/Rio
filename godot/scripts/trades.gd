@@ -83,7 +83,8 @@ static func can(trade: String, shore: float, near := {}) -> String:
 ## "leudo_sail": leudos crewed, "gozzo_crews": gozzos it wants from the town, "extra": {good: units a day
 ## beyond the trade's own good, from the crewed leudos}, "extra_crew": the families who eat of the extra
 ## themselves (the whole house: none of them buys it back)}. {} for a trade with no table, or the table off.
-static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
+## TUNA1: run = {good: what one tartana brings of it while it runs (TunaRun)}: never less than the everyday number.
+static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Dictionary:
 	ready()
 	if fleet_off or not cfg.trades.has(trade) or not (cfg.trades[trade] is Dictionary):
 		return {}
@@ -99,7 +100,7 @@ static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
 	var extra := {}
 	for g in F.catch.get("tartana", {}):
 		if g != str(cfg.trades[trade].good) and sail_l > 0:
-			extra[g] = sail_l * int(F.catch.tartana[g])
+			extra[g] = sail_l * maxi(int(F.catch.tartana[g]), int(run.get(g, 0)))
 	return {"boats": boats, "leudo_sail": sail_l, "gozzo_crews": gz, "extra": extra, "extra_crew": fam if not extra.is_empty() else 0}
 
 
@@ -495,7 +496,12 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
 		passes.append({"h": h0})
-		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)))
+		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)), town.get("run", {}))
+		if not (fl.get("extra", {}) as Dictionary).is_empty():   # TUNA1
+			(out.get_or_add("tartanas_out", {}) as Dictionary)[h0.id] = int(fl.leudo_sail)
+			for g2 in town.get("run", {}):
+				out["run"] = town.run
+				out.why.append({"good": str(g2), "reason": "tuna_run", "n": int(fl.extra_crew), "at": h0.at, "id": h0.id, "soft": true, "words": str(town.run_words)})
 		for g2 in fl.get("extra", {}):
 			var T0: Dictionary = cfg.trades[str(h0.function)]
 			passes.append({"h": h0, "n": int(fl.extra_crew), "f0": int(h0.get("home_floors", 1)) - int(fl.extra_crew), "total": int(fl.extra[g2]),
