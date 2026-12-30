@@ -270,6 +270,14 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		if y < float(Households.cfg.services[str(out.kind)].get("min_y", Households.cfg.services.building_min_y)):
 			out.why = "sea"
 			continue
+		# the goats must be able to get in before the door: a free spot in front of the floor's middle, no more than a hop away
+		var ways_in := 0
+		for u: float in [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5]:
+			var q := before - n * (float(C.apron) * 0.5 + 0.75) + t * u
+			ways_in += int(Geometry2D.is_point_in_polygon(q, P) and PiazzaShape.edge_dist(P, q) < -0.6 and absf((land.call(q) as float) - y) < float(C.hop_most)
+				and not Terraces.on_rock(q) and not range(4).any(func(k): return Terraces.on_rock(q + Vector2.from_angle(k * PI * 0.5) * 1.0)))
+		if ways_in < 3:
+			continue
 		# the gate: in the side at the lane, where the way in is free
 		var G := {}
 		for u: float in [0.5, 0.35, 0.65, 0.2, 0.8]:

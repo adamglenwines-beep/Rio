@@ -287,7 +287,8 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 				var outer := PackedVector2Array()
 				for k in line.size():
 					outer.append(line[k] + (edges[mini(i + k, j)][6] as Vector2) * thick)
-				if m.has("ring"):                                     # GOAT1: on a slope the outer stones end in steps: the cap stones reach out over them
+				if m.has("ring"):                                     # GOAT1: each face looks away from the other, so that the cap stones lie over both (with `side` as it is above both look at each other and a gap stays open between them)
+					side = -side
 					var C: Dictionary = StoneWall.w()
 					var under := PackedFloat32Array(Array(top).map(func(t): return t - float(C.cap.height)))
 					sw.wall(line, bot, top, side, tint, true, thick + 2.0 * (float(C.proud) + float(C.cap.overhang)), Callable(), 0.0)

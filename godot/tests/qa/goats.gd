@@ -33,6 +33,11 @@ func run(m_) -> void:
 		return
 	if QA.has("land"):                                          # (empty country with lanes along the hill: steeper than any town)
 		await country()
+	if QA.has("many"):
+		many()
+		print("Goats done, %d wrong" % bad)
+		m.get_tree().quit(1 if bad > 0 else 0)
+		return
 	rich()
 	var tries := int(QA.arg("tries", "700"))
 	var built := []
@@ -85,6 +90,57 @@ func run(m_) -> void:
 				break
 	print("Goats done, %d wrong" % bad)
 	m.get_tree().quit(1 if bad > 0 else 0)
+
+
+## Many plans, none of them built: can the goats of each get in at the gate and home to the shed, and is nobody in a wall during a day?
+func many() -> void:
+	var n := 0
+	var no := []
+	var out := 0
+	var never := 0
+	for S: Array in [[11.0, 11.0], [12.0, 16.0], [17.0, 20.0], [22.0, 23.0], [14.0, 26.0]]:
+		var L := find("goat_pen", S[0], S[1], 900, 40 + int(S[1]))
+		for k in range(0, L.size(), maxi(1, L.size() / 30)):
+			var G: Dictionary = L[k]
+			var pen := GoatsView.laid_out(G, PackedVector2Array(G.poly), G.at, float(G.yaw), [G.gate.at, G.gate.out, float(G.gate.half)])
+			var H := GoatHerd.new(pen, int(G.goats), 3 + k, func(p: Vector2) -> float: return PlotField.height(p.x, p.y))
+			n += 1
+			if H.hop.is_empty() or H._way(H.gate_in(), H.hop[0]).is_empty():
+				var by := {}
+				for z in 40:
+					for x in 40:
+						var q := H._box.position + H._box.size * Vector2(x + 0.5, z + 0.5) / 40.0
+						if not Geometry2D.is_point_in_polygon(q, H.poly):
+							continue
+						var a := maxf(absf(H.height(q) - H.height(q + Vector2(0.4, 0))), absf(H.height(q) - H.height(q + Vector2(0, 0.4)))) / 0.4
+						var w := "rock" if Terraces.on_rock(q) else ("steep" if a > 1.7 and not H.on_floor(q) else ("open" if H.open_at(q, 0.34) else "shut"))
+						by[w] = int(by.get(w, 0)) + 1
+				print("Goats: ", by, " gate open ", H.open_at(H.gate_in(), 0.34), " net ", H._net.size(), " links ", H._links.values().count(true), " of ", H._links.size())
+				var a0 := H.gate_in()
+				print("Goats: from: again %d pieces, round %d pieces, links now %d, reach %.2f, hops tried %s" % [H._way(a0, H.hop[0]).size() if not H.hop.is_empty() else -1, H._round(a0, H.hop[0]).size() if not H.hop.is_empty() else -1, H._links.size(), minf(2.4, maxf(1.1, H._box.size.length() / 12.0)) * 1.7, str(H._net.size())])
+				var row := []
+				for q in H._net:
+					if a0.distance_to(q) < 4.0:
+						var t := []
+						for i in range(1, 11):
+							var p := a0.lerp(q, i / 10.0)
+							t.append("%.2f%s" % [H.height(p), "" if H.open_at(p, 0.34) else "x"])
+						row.append("%.2f %s" % [a0.distance_to(q), H.clear(a0, q)])
+				print("Goats: from %.2f, on the floor %s, floor %.2f: %s" % [H.height(a0), H.on_floor(a0), H.floor_.y, str(row) + (" to the hop %.2f m; clear out there %s; near it %s" % [a0.distance_to(H.hop[0]), H.open_at(H.hop[0], 0.34), str(Array(H._net).filter(func(q): return q.distance_to(H.hop[0]) < 2.5).map(func(q): return [snappedf(q.distance_to(H.hop[0]), 0.01), H.clear(q, H.hop[0])]))] if not H.hop.is_empty() else "")])
+				no.append("%d m2 at %s, goats %d, hop %s" % [G.area, str((G.at as Vector2).round()), G.goats, str(H.hop)])
+			H.settle(15.0)
+			var hour := 15.0
+			for i in 2600:                                           # until ten in the evening
+				H.step(0.1, hour, 1.0)
+				hour += 0.0027
+				if i % 20 == 0:
+					out += H.faults().size()
+			never += H.goats.filter(func(g): return not g.has("in")).size()
+	say(no.size() * 50 <= n, "%d plans: the goats find no way from the gate to the shed in %d" % [n, no.size()])
+	for w in no.slice(0, 8):
+		print("Goats: no way: ", w)
+	say(out == 0, "nobody in a wall or outside in any of them (%d)" % out)
+	print("Goats: %d goats are not in the shed at ten in the evening" % never)
 
 
 func build(L: Array, from: int, name: String, out: String) -> Dictionary:
