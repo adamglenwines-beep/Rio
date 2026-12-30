@@ -23,11 +23,11 @@ Textures, models and other assets are listed in `ASSETS.md`.
   source in his repository. The sky picture there is named like a Poly Haven sky; Borgo does
   not need either.
 
-## The ground of Vernazza (godot/data/islands/vernazza*.bin)
+## The ground of Vernazza, Manarola and Riomaggiore (godot/data/islands/vernazza*, manarola*, riomaggiore*)
 - Made from **Regione Liguria, "DTM - Modello Digitale del Terreno - Liguria ed. 2023"** (r_liguri:D.2056, heights every 5 m).
   https://geoportal.regione.liguria.it Licence: Creative Commons Attribution 4.0 (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ .
   It allows use in a game that is sold; it asks that the source and the licence are named and that changes are said.
-- Changed: a piece of about 380 m cut out, the 5 m squares smoothed, the shore of the harbour and the springs levelled a little, the back of the land and
+- Changed: pieces of about 380 m cut out (Riomaggiore: about 540 m, shrunk to 70%), the 5 m squares smoothed, the shore of the harbours and the springs levelled a little, the back of the land and
   the sea floor invented. How: `tools/island/VERNAZZA.md`.
 
 ## Letters (godot/ui/seachart/font/)
