@@ -119,7 +119,7 @@ func _process(delta: float) -> void:
 func _boats() -> void:
 	var before := UnknownSea.cover.duplicate()
 	var field = main.field
-	var sea_: Sea = main.sea
+	var sea_: Sea = main.valley_sea
 	if sea_ != null and field != null:
 		var traders: Array = field._trade_ships.values()
 		for f in sea_.floats:

@@ -19,6 +19,9 @@ var tag := ""
 
 
 func shot(nm: String, n := 5) -> void:
+	if DisplayServer.get_name() == "headless":                 # (only to see that it all runs)
+		print("QA fog: ", nm, " no picture")
+		return
 	await QA.snap(m, "%s/%s%s.jpg" % [out, tag, nm], n)
 	print("QA fog: ", nm)
 

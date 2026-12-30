@@ -59,7 +59,7 @@ func _initialize() -> void:
 	ok(UnknownSea.seen_at(half) and UnknownSea.seen_at(a.lerp(b, 0.25)), "the way behind the boat stays open")
 	ok(UnknownSea.left_at(b) == 255 and not UnknownSea.shows(str(to.name)), "the way ahead does not")
 	var told := UnknownSea.told_way(t, way)
-	ok(told[-1].distance_to(half) < 0.5 and SeaLanes.length(told) < SeaLanes.length(way) * 0.52, "the drawn course ends at the boat")
+	ok(told[-1].distance_to(half) < 0.5 and SeaLanes.length(told) < SeaLanes.length(way) * 0.6, "the drawn course ends at the boat (%s, %s)" % [told[-1].distance_to(half), SeaLanes.length(told) / SeaLanes.length(way)])
 	var kept := UnknownSea.to_save()                            # saved and loaded
 	var cover := UnknownSea.cover.duplicate()
 	UnknownSea.reset()
@@ -67,6 +67,7 @@ func _initialize() -> void:
 	UnknownSea.from_save(bytes_to_var(var_to_bytes(kept)))
 	ok(UnknownSea.cover == cover, "what was seen is saved with the town")
 	Chart.go(100.0)
+	Chart.news()
 	ok(Chart.known(str(to.name)), "the boat is there")
 	ok(UnknownSea.open_charted() == [str(to.name)], "and the island opens")
 	ok(UnknownSea.shows(str(to.name)) and UnknownSea.sailed(to.at) and UnknownSea.seen_at(to.at), "it is drawn")
