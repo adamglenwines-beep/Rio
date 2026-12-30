@@ -51,11 +51,11 @@ Pictures: `godot/screenshots/shrines/` (Blender, and `godot-*.jpg` from Godot's 
   From the side, the gable shrine's tiles read a little as separate rods. The roadside shrine is the heaviest piece, at about
   20,000 triangles (a church is 19,000); Godot's automatic detail levels cut that by distance.
 
-# The placed shrines, three to choose from (SHR1, 30 Dec 2026). First version, not in the game yet
+# The placed shrines, three to choose from (SHR1, 30 Dec 2026). Approved by Adam the same day and built into the game
 
 | Node | What it is | Triangles | Draw pieces |
 |---|---|---|---|
-| `ShrineRoadside` (in the game today) | stone and brick | 20,584 | 18 |
+| `ShrineRoadside` (in the game until then; no longer used) | stone and brick | 20,584 | 18 |
 | `ShrineStone` | the same shrine, lighter | 1,066 | 1 |
 | `ShrineTiles` | lime plaster, round stone roof, blue and white tile picture | 702 | 1 |
 | `ShrineGate` | ochre plaster, curved shoulders, iron gate, slate roof | 1,354 | 1 |
@@ -69,7 +69,8 @@ its contact shading and one normal map, 1024 dots each, inside each `.glb`. List
 - Gate, worn plaster over rubble, roof and flowers: https://commons.wikimedia.org/wiki/File:Stràdda_a-a_Certôza_(Moìn,_Toiràn)_-_madonétta_(3).jpg (N.Longo)
 - The rest: https://commons.wikimedia.org/wiki/Category:Wayside_shrines_in_Liguria
 
-**State:** seen in a small Godot 4.8 test scene beside today's shrine, close by and from about 55 m. Not timed on Adam's PC, not placed in a town.
-**Still to do, after Gemini's sheet is back:** surfaces after that sheet; the choice of three while placing (see PLACE on the next run sheet) and its save; the game's
-clear space for the wider gate shrine (1.92 m); `LampGlow` candles at night (the old shrine had none either).
+**In the game:** with a shrine in hand three small pictures stand where other buildings have their levels (click one, or keys 1 to 3); one price for all. The list is
+`godot/data/place_help.json`, `looks`: another look, or looks for another kind, is an entry there and a piece in `kit.json`. A placed one keeps `look` (never `level`).
+Shrines without a `look` are drawn as the first, so old towns get the lighter stone one. Test: `tests/qa/place_help.gd`, part LOOKS.
+**Not done:** the look of one that stands cannot be changed (take it away and place another). Not timed on Adam's PC. Gemini's sheet may still come back for better surfaces.
 **Weak:** the faces are plain close by; the round roof shows its flat pieces; thin lines where parts meet.

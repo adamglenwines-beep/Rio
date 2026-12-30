@@ -473,7 +473,7 @@ def make(name, fn):
 ALL = {"ShrineStone": stone, "ShrineTiles": tiles, "ShrineGate": gate}
 if __name__ == "__main__":
     paint(); only = next((a[7:] for a in sys.argv if a.startswith("--only=")), None); mf = os.path.join(C.GODOT, "data", "kit_shrines_placed.json")
-    data = json.load(open(mf)) if os.path.exists(mf) else {"about": "SHR1: the shrines a player can place, one material each (tools/kit/props/shrines_placed.py). Not in the game yet.", "pieces": {}}
+    data = json.load(open(mf)) if os.path.exists(mf) else {"about": "SHR1: the shrines a player can place, one material each (tools/kit/props/shrines_placed.py). Which one: place_help.json, looks.", "pieces": {}}
     for k, f in ALL.items():
         if only in (None, k): data["pieces"][k] = make(k, f)
     json.dump(data, open(mf, "w"), indent=1)

@@ -1,5 +1,5 @@
 {
- "about": "SHR1: the shrines a player can place, one material each (tools/kit/props/shrines_placed.py). Not in the game yet.",
+ "about": "SHR1: the shrines a player can place, one material each (tools/kit/props/shrines_placed.py). Which one: place_help.json, looks.",
  "pieces": {
   "ShrineStone": {
    "file": "kit/props/shrines/ShrineStone.glb",
