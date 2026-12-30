@@ -254,6 +254,8 @@ func _HOME() -> void:
 		await _secs(3.0)
 	check(not out_.is_empty(), "a boat of a route is at sea: %s" % said(out_) if not out_.is_empty() else "a boat of a route is at sea")
 	await _secs(4.0)
+	for i in 2:                                                # (START1: with the wood the load is 52 spaces, three gozzi: two are free, the third comes home)
+		Boatyard.add(f.boat_book(a), "gozzo")
 	await _to_page(a)
 	await set_take({"settlers": 1, "food": 0})
 	var use0 := int(new_page()._O.use.gozzo)
