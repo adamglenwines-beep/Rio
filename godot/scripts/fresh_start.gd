@@ -766,6 +766,8 @@ func _reflex() -> void:
 					continue
 				plain.reverse()                                     # the houses furthest out first (the middle keeps its sellers)
 				for h in plain:
+					if not Trades.growing(str(tr), h.get("near", {})).is_empty():
+						continue                                     # GROW1: his trees bear nothing yet: that helps nobody today
 					field.picked = h.m
 					if field.choose_function(str(tr)) == "":
 						_say("%d families in %s are short of %s: the house at %s becomes a %s" % [int(needs[need][1]) - int(needs[need][0]), str(Towns.book(tid).name), need, h.m, str(Trades.cfg.trades[tr].name)])
