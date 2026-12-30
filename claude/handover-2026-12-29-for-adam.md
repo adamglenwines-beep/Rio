@@ -153,6 +153,15 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Riomaggiore and Manarola (v1.598):** Menu, New game on.
 - **The new game screen (v1.599):** it stands there when you open the game. Pick a land and Calm, Normal or Hard; "Change" shows the store and the wells.
 - **Vegetable gardens (v1.600):** fill a gap with a vegetable plot near a home, then click it: its crates and who tends it. Put a lemon stall in reach, and what is left over is sold there.
+- **Goats and cheese (v1.601):** Build menu, goat pen: four corners on a hillside. Click it for its card, then make a house near it a cheesemaker's.
+- **One single plot (v1.601):** the Plots tool, the second small picture left of Undo. Click two corners, move the pointer: the house stands there.
+- **Winter evenings (v1.601):** Test tools, Look, "Dusk": as in winter, as in summer.
+- **Boats and their sails (v1.601):** watch a boat push off, and come in.
+- **Logistics (v1.601):** press J: everybody who carries, and why somebody stands still.
+- **Production (v1.601):** open Production, then "Change work": how many more the town could use.
+- **The next town level (v1.601):** in a town with every goal reached, look at the box at the top left.
+- **HEATHENS! (v1.601):** New game, "Change", Faith.
+- **Panels (v1.601):** turn the wheel over an open panel; click the town's name and the boats' numbers in the top bar.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -678,6 +687,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.598 | CT2 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.599 | START1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 | v1.600 | VEG1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
+| v1.601 | GOAL2, HEATHEN1, WINTER1, FIT1, SAIL1, IDLE1, PLOT1, NUM1, GOAT1 | not recorded | not recorded | not recorded | 1 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

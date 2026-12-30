@@ -295,7 +295,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
   - **Added, 30 Dec, about 9:20 am, for round 2** (his notes: "Shipwrecks for decoration", "Add in statue maker"): an old gozzo rotting on a beach, and the bare ribs of a bigger ship in shallow water (`boat_frame` is a start). They may lie on a beach, on rocks and in water down to about 1.5 m: the only decorations that may. And two or three statues on a plinth for a piazza. The statue maker himself is not a go yet.
   - **What comes back from Gemini** goes into the private repo `Rio-reference`, `briefs/decorations-2026-12-30/`: the look to aim for, not to be copied into the public repo. Working from it is a new job, once he says so; it is not one of these rounds.
 - **Adam's notes of 28 and 29 December, gone through with him on 30 Dec, about 9:20 am, in the project chat.** He sent a page of ideas and then said: "Things you have enough info for can start now". The seven below were clear enough and are **go**, one version each. His other ideas, with Claude's suggestions, stand in `claude/next-run-sheet.md` under IDEAS: those are **not a go**. What is not in his words here is a pick made for him: list it in the handover.
-- [ ] **SAIL1 · go · Slow until the sail is up.** "Change sailing: ships are slow until sail unfurled." Today the sail is set in about 10 seconds once a boat is 9 m clear, while it gathers way over 12, so one hardly sees that the one brings the other.
+- [x] v1.601 **SAIL1 · go · Slow until the sail is up.** "Change sailing: ships are slow until sail unfurled." Today the sail is set in about 10 seconds once a boat is 9 m clear, while it gathers way over 12, so one hardly sees that the one brings the other.
   - Pushed off or under oars she makes about a quarter of her speed (pick); as the sail opens she gathers way; near the harbour the sail comes in and she slows.
   - **The whole trip takes as long as it does now** (`sea_speeds.json`): no route, hour or price changes. Every kind that has a sail, the trading ship too.
 - [x] v1.598 **CT2 · go · Riomaggiore and Manarola.** Adam, 30 Dec: he circled the parts he likes on a picture of the real heights; "you can use that as a rough guide. If that would split a cliff in two, I'll let you decide what would look natural, whether or not it just ends in a complete vertiginous drop into the sea, or you step it off, is up to you. Shrink to 70% sounds great" (Riomaggiore; Manarola at its real size). "Can you have that so it's a varying shore length? So for example, one port might have space for 1 or 2 boats, the other one might have space for 2 or 3." He wants small towns where the ground is the limit, so that players choose their buildings with care. How Vernazza was made: `tools/island/VERNAZZA.md`.
@@ -394,7 +394,7 @@ He ticked all seven on a card in the project chat, and "Next, before looks jobs"
     - On Hard a new town must still be possible: it can sell its own goods from the first day, buy from the trading ship, and the gap in coin holds. If the scripted game cannot get one going, say what is missing and do not quietly add help.
   - The choice is fixed for the whole game (pick).
   - *Done when* free sharing with all towns runs exactly as before; under fair trade no route gives away more than it gets, apart from the new town rule; a town kept at 11 families loses its help after 16 sunrises on Normal and never has any on Hard; a town founded under fair trade reaches 12 families in the scripted game on all three; land routes follow the same rule.
-- [ ] **WINTER1 · go, small · Dark earlier in winter, later in summer.** "MAYBE change day length based on seasons". **Only the light:** dark about an hour and a half earlier in winter and later in summer, spring and autumn between. Working hours, spoiling time and every number stay as they are. LH1's "after dark" follows the real light. LIGHT2 and the light sliders have their own times of day: look at both first. A switch in Test tools.
+- [x] v1.601 **WINTER1 · go, small · Dark earlier in winter, later in summer.** "MAYBE change day length based on seasons". **Only the light:** dark about an hour and a half earlier in winter and later in summer, spring and autumn between. Working hours, spoiling time and every number stay as they are. LH1's "after dark" follows the real light. LIGHT2 and the light sliders have their own times of day: look at both first. A switch in Test tools.
 - [ ] **MASON1 · go, after HARB1 · A stonemason, and upkeep in stone and wood.** "Stone wood upkeep of piers harboursv quays etc, keep stonemasons relevant".
   - Once a year, after winter: a twentieth of the stone in piers, quays and breakwalls, a tenth of the wood (picks). A new trade, the stonemason, fetches it and mends: one family for about 200 stone built.
   - Not mended: gaps and weeds, and unloading a quarter slower. **Nothing ever falls down,** and mending puts it right.
@@ -470,7 +470,7 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
   - **Pesto (pick, small):** an osteria in a town with a garden, olive oil and cheese (GOAT1) serves it, and homes of level 3 and up that eat there pay a little more rent. No new good to carry. Is GOAT1 not out yet, leave it for later and say so.
   - The card shows a picture, the crates a sunrise and who tends it. The production screen counts it.
   - *Done when* a cottage lives on its garden and sells the rest, vegetables can be a town's second kind of food, the production records add up, and the fresh start passes.
-- [ ] **GOAT1 · go, after YARD1 is out (the same tool) · Goats and cheese.** "CHEESE!!!"
+- [x] v1.601 **GOAT1 · go, after YARD1 is out (the same tool) · Goats and cheese.** "CHEESE!!!"
   - **A goat pen, the fourth building on a plot of four corners** (`own_plots.json`). Its ground is **not** levelled: goats like it steep, so it may lie where the others are refused (pick: up to about 1 m a metre). A dry-stone wall, a gate, a low shed on a small level floor, a trough, hay.
   - **Goats:** one for about every 40 m², three to twelve (picks). They graze, walk about, climb on a rock, lie down at noon and stand in the shed at night. One model with few movements, made as the mule was. Time twelve of them on his PC.
   - **Who works it:** a family with a new house function, the cheesemaker, within reach of the pen, as a lemon grower needs his trees. One family to a pen (picks).
@@ -505,12 +505,12 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
   - *Done when* a town of 40 families serves its level 5 homes without the ship, and the game says why when the wood runs out.
 
 ## Added by Adam, 30 Dec 2026, 3:00 pm: for the NEW chat, not for the one that is finishing up
-- [ ] **PLOT1 · go · Draw one single plot, and see its house while drawing.** "ability to draw single plot. This would calculate the house that would fit the area as player draws or resizes, rather than waiting for final click to then draw houses like the current plot builder".
+- [x] v1.601 **PLOT1 · go · Draw one single plot, and see its house while drawing.** "ability to draw single plot. This would calculate the house that would fit the area as player draws or resizes, rather than waiting for final click to then draw houses like the current plot builder".
   - A second way beside today's "Plots", which stays as it is. One plot, one house.
   - From the moment there is a shape, the house that would stand there is shown and follows the pointer, also when a corner of the finished plot is pulled later. Too small, too steep or in the way: red, with the reason as a picture or a few words.
   - The outline follows at once, the house a moment later: YARD1's tool works this way already (`own_plot_tool.gd`, `own_plots.json` `step_m`, `each_ms`). What is shown must be the house that gets built (pick: the same planner for both).
   - *Done when* ten odd shapes, flat and sloping, each get exactly the house that was shown, and pulling a corner causes no stop he can feel in a late town.
-- [ ] **HEATHEN1 · go, after START1 (its settings screen) · "HEATHENS!": a game without Faith.** "Add option to game HEATHENS! It removes the need for Faith".
+- [x] v1.601 **HEATHEN1 · go, after START1 (its settings screen) · "HEATHENS!": a game without Faith.** "Add option to game HEATHENS! It removes the need for Faith".
   - A row in the settings of a new game, named **HEATHENS!**. Off unless chosen (pick).
   - On: no family at any level asks for a shrine, chapel or church; Faith leaves the top bar, cards, goals and hints, and neither adds to nor takes from approval.
   - **Do not miss:** town levels 2, 3 and 4 ask for a shrine, a chapel and a church as their landmark (`towns.json` `town_levels`). With it on, these three landmarks fall away and the other demands stay (pick).
@@ -527,17 +527,17 @@ On 30 December six agents played, each sure that Borgo is one kind of game: a ci
 **His own words are in quotes; the rest is Claude's proposal that he agreed to, and "pick" marks what was chosen for him.** What they wrote, their pictures (called "logistics 017" and so on) and what was checked: private repo `Rio-reference`, `briefs/players-2026-12-30/README.md`. New cards and rows: pictures first, hardly a word. **Prices, and what money is for, stay parked: he balances them later.**
 **The four jobs from Claude Duet are joined (Adam, 30 Dec 2026):** PHOTO1 v1.590, COMING1 v1.592, RINGS1 v1.593, NEIGH1 v1.594. NEIGH1 is the look only, on by default with a switch in Menu, Graphics; its trade and growth are still to do.
 
-- [ ] **FIT1 · go, small, the first of these · Panels fit and scroll, and the best screens have a door.** Four of six met it.
+- [x] v1.601 **FIT1 · go, small, the first of these · Panels fit and scroll, and the best screens have a door.** Four of six met it.
   - The wheel over an open panel scrolls that panel and never zooms the world (Menu, trading post, production list). Seen in v1.565 and still in v1.574.
   - Nothing runs off the screen or lies under the tool bar at 1600 x 900 and in his window (1920 x 1061): the list of keys in the Menu, the list "Cannot go on", and a single long warning. Let a script open every panel and look for text outside the window or under another panel.
   - The tool bar keeps its place when a line of help comes: the buttons moved up by about 45 dots, and the next clicks missed.
   - **The town's name opens the town's own panel** (levels, needs, perks, "Upgrade every ready house"). Today only the tiny well does, and the name goes to the next town: that moves to the small arrow beside it; Tab stays (pick).
   - **The boats' number in the top bar opens the dock window.** Today it only moves the camera. More than one dock: the nearest to the view (pick). No dock yet: as today.
   - *Done when* the script finds nothing outside, and both screens open with one click from the top bar.
-- [ ] **GOAL2 · go, small · After the last goal comes the next town level.** Today the box says "every goal reached. The village is yours to grow", while the town's own panel wants three more things for the next level.
+- [x] v1.601 **GOAL2 · go, small · After the last goal comes the next town level.** Today the box says "every goal reached. The village is yours to grow", while the town's own panel wants three more things for the next level.
   - The box names the next level and shows what it still wants, as pictures with have / need, from the same numbers as the town's panel. A click opens that panel. What holds the families up (GOAL1) stays under it.
   - At the top level (Città) it says so once, and then only what holds the families up.
-- [ ] **IDLE1 · go · Why a carrier stands still, and what a route has brought.** "Mules say why they stand still, but not on main page as text popup. It might be in logistics view or similar".
+- [x] v1.601 **IDLE1 · go · Why a carrier stands still, and what a route has brought.** "Mules say why they stand still, but not on main page as text popup. It might be in logistics view or similar".
   - **In Logistics (pick):** a row for each porter, mule, cart and boat: its picture, its load, from where to where; or why it stands: waits for a full load, kept for one building, nothing to fetch, no way there, night, no room. While this view is open, a small picture over each one that stands, in the town too. **Never text over the town, and nothing outside this view.**
   - The words are there (`real_carry.json` `words`), and the rule behind most of it: who fills a store waits up to 72 hours for a full load (`store_house.json` `loads`). The player saw 54 crates wait beside 3 free mules and never met that reason.
   - "Carriers busy" only when really none that may take it is free: it was said with 3 of 7 mules free. Two of those may have been kept for the dock: then say that.
@@ -545,7 +545,7 @@ On 30 December six agents played, each sure that Borgo is one kind of game: a ci
   - **Each route in the dock window:** trips made and crates delivered in the last four weeks. "New route" shows how much of a good lies here and what the other town is short of.
   - "Supplied by" and "Deliver to": the pictures keep their places while one chooses. They changed places at each click, and two links went to the wrong house.
   - Who carries what does not change.
-- [ ] **NUM1 · go · Production says one thing.**
+- [x] v1.601 **NUM1 · go · Production says one thing.**
   - **"Wanted" is one number everywhere.** For the same good in the same week the list said 51 and the chain 11.
   - **Red means one thing: families go without.** Clothing stood red with 40 made and 23 wanted. When enough is made and it does not arrive (no seller, no carrier), that gets a mark of its own.
   - A day that is not over does not count as "nothing made": every food showed 0 from morning to evening.

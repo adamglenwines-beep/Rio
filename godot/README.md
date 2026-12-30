@@ -572,3 +572,18 @@ A new game now begins with a screen of its own, mostly pictures.
 - The pot of basil in the icon is terracotta, no longer grey.
 - What a town with gardens will do the next day is worked out during the night, as for every other town.
 
+## v1.601 · Goats and cheese, single plots, winter evenings
+(GOAL2, HEATHEN1, WINTER1, FIT1, SAIL1, IDLE1, PLOT1, NUM1, GOAT1)
+
+Nine jobs in one version. What each does in full, what was checked, and what got a little worse: `claude/api-jobs-notes.md`.
+
+- **Goats and cheese (GOAT1).** The goat pen is the fourth building on four corners. It may lie on hills too steep for the other three. One goat for about every 40 m2, 3 to 12. A house within 70 m can be a cheesemaker's: a crate each sunrise for every four goats, sold at the bread stall. A click in the pen opens its card. Numbers: `data/goats.json`.
+- **One single plot (PLOT1).** The Plots tool has two small pictures, left of Undo: several houses, or one house. Four clicks; from the second corner on the house that will be built stands there. Red, with a few words, when none fits. Pulling a corner of a finished plot shows the same. Sizes: `data/single_plot.json`.
+- **Dark earlier in winter, later in summer (WINTER1).** The sun sets at 16:30 in winter and 19:30 in summer. Only the light: working hours and every other number stay with the clock. Test tools, Look, "Dusk". Numbers: `data/day_length.json`.
+- **Slow until the sail is up (SAIL1).** A boat creeps until its sail is open, and slows before its harbour. Every trip takes as long as before. Numbers: `data/sea_speeds.json`, "sail".
+- **The next town level (GOAL2).** After the last goal the box at the top left shows what the next level still needs, in pictures.
+- **HEATHENS! (HEATHEN1).** New game, "Change", Faith: a game in which nobody asks for a shrine, chapel or church. For scripts: `--begin=faith:none`.
+- **Panels fit and scroll (FIT1).** The wheel over a panel stays with it, and nothing runs off the screen. The town's name in the top bar opens the town's panel, the boats' numbers open the dock window.
+- **Why a carrier stands still (IDLE1).** Logistics (J) lists everybody who carries, with the load or the reason. The dock window shows what each route brought in four weeks.
+- **Production says one thing (NUM1).** "Wanted" is the same number in the list, the chain and the top bar. Red means that families go without. "Change work" shows how many work at each thing and how many more the town could use.
+- **Mended in the join:** cheese is stowed on a board of its own shape when a hoist lifts it (it was stowed like a plain crate); the cheesemaker's walls are a pale straw yellow (the grey brown was too near the oil press's mauve); the test of the map's marks knows the goat pens; a new game forgets the ground heights kept for drawn outlines (PLOT1: on another land they could have been the old land's) and the legs of the old town's boats (SAIL1).

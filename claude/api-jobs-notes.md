@@ -1,8 +1,7 @@
 # Notes of the jobs on branch `claude/api-jobs`
 
-Jobs from `claude/plots-checks-and-cliffs-plan.md`, done one at a time without Adam. Nothing here is published: `godot-v1`, `main` and
-the `VERSION` label are untouched. Whoever publishes joins this branch, gives the version its number, writes its section in
-`godot/README.md`, ticks the job in the plan and moves it to the archive.
+Jobs from `claude/plots-checks-and-cliffs-plan.md`, done one at a time without Adam. **All nine are out as v1.601 (31 Dec 2026)**, ticked in the plan.
+Where a job below says "not published" or "the plan not ticked", that was so when it was written. The whole check of the nine together: `claude/handoff-2026-12-30-to-the-new-chat.md`.
 
 **For the next job on this PC**
 - Godot is in `C:\Adam\Games\Godot` (use the `..._console.exe` of 4.8). `godot/.godot` is filled now, so nothing has to be imported first.
