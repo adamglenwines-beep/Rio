@@ -27,7 +27,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
 - **PLAYERS:** the six agents who each believe that Borgo is one kind of game play again, set up better. Added at Adam's word, 30 Dec, 3:17 pm. To talk over.
 - **GREAT:** one big project for several towns, such as a great church. Adam agreed to it for later, 30 Dec, 3:17 pm. To talk over.
-- **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, or Merchants. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
+- **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, Merchants, or Generalist. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
 - **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
 - **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
 
@@ -72,7 +72,7 @@ something went wrong, and a late game with little left to do.
 | - | **START** · Game settings for a new game | Presets, a few settings, and free or fair trade between own towns | 3 to 5 rounds |
 | - | **PLAYERS** · The six play again | A fresh town, two sittings, tasks that can be measured, a checker | About an hour a player |
 | - | **GREAT** · One big project for several towns | A great church or breakwater that takes goods from all of them | Not known yet |
-| low | **SPEC** · Towns that specialise | Four paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
+| low | **SPEC** · Towns that specialise | Five paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
 | - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
 | - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
 
@@ -790,26 +790,30 @@ Everything below is Claude's suggestion.
 ---
 
 ## SPEC · Towns that specialise
-**Design approved by Adam, 30 Dec, 3:25 pm ("Rest approved. Wrap up, add to next run sheet, low priority").** Low priority: after the jobs of function. Placeholder graphics are fine. It takes the place of the six perks in `towns.json` `perks`.
+**Design approved by Adam, 30 Dec, 3:25 pm ("Rest approved. Wrap up, add to next run sheet, low priority").** Low priority: after the jobs of function. Placeholder graphics are fine. It takes the place of the six perks in `towns.json` `perks`; three of them live on in the Generalist.
 
 **What he wants:** perks that give a town its own flavour and shut each other out a little: a quarry town that sends its stone to his main town. Each works only once its decoration stands, and that costs materials.
 
 ### The rules
-1. **Town level decides how many:** the first specialisation at Hamlet, a second at Parish. Then the other two are closed for good. A closed one only means no bonus: the town may still fish, plant, cut and trade.
+1. **Town level decides how many:** the first specialisation at Hamlet, a second at Parish. Then the others are closed for good. A closed one only means no bonus: the town may still fish, plant, cut and trade.
 2. **Work decides how deep.** Step 1 comes with the choice. Steps 2 and 3 are earned by doing the work, **never by town level**: his level 2 quarry town full of workers (14 Dec) can reach step 3 as a Hamlet.
 3. **A second specialisation stops at step 2.** Only a town's first one reaches step 3.
 4. **No drawbacks.** The closed ones are the price.
 5. **Everything is for that town only. No step ever helps another town** (Adam, 3:27 pm: "All specialisations are town specific"). An earlier version of step 3 helped all his towns; he turned it down, because it breaks the specialisation.
 
-### The four
+### The five
 Bold = his own words or numbers. The rest is Claude's, approved by him.
 
 | | Step 1 | Step 2: pick one | Step 3 |
 |---|---|---|---|
 | **Fishing** | Seafood keeps one day longer, so it can go by boat (`real_carry.json` `fish.spoil_days` 1 to 2) | Half the salt for salting (1 for 4 fish, now 1 for 2), or more tuna (a tartana brings 8, now 5) | A fishing family catches 6 fish, not 5 |
 | **Terraces** | Yellow ground gives a full harvest (`fertility.json` `half`), whatever grows there | Terrace walls take half the stone, or growers may live 100 m from their terrace, now 70 | New trees bear in half the time (needs GROW1) |
-| **Quarry and carry** | **"Bred Tough": an adult carries 2 stone, a child 1** (now 1 and none: stone takes 2 spaces) | **A quarry family cuts 3 stone, not 2**, or every porter has a hand cart (5 a trip, not up stairs: HC1's, today only for the dockhouse's men) | This town's harbour works go twice as fast (needs HARB1) |
+| **Quarry and carry** | **"Bred Tough": an adult carries 2 stone, a child 1** (now 1 and none: stone takes 2 spaces) | **A quarry family cuts 3 stone, not 2**, or every porter has a hand cart (5 a trip, not up stairs: HC1's, today only for the dockhouse's men) | **Everything built here takes 25% less stone** |
 | **Merchants** | **Imports cost less**: 20% | **A ship every 3 days, or exports sell for more**: 20% | **Pick one: imports 40% off, or exports 40% up, or a ship every day.** |
+| **Generalist** | Word abroad: new families arrive a fifth sooner | Pick one: Seasoned timber (a new home, or a home moving up, takes 1 wood less) or Thrifty council (the town costs a quarter less to run) | The one of the two that he did not pick |
+
+- **Generalist** is Adam's answer (3:29 pm) to what happens to the three old perks: "Keep them somewhere, as a generalist". The effects are today's; their order is Claude's pick. It suits a main town that does a bit of everything.
+- **The 25% less stone is Adam's own** (3:29 pm): "25% less stone needed for all building costs, which I expect would favour building a large and impressive harbour or quay or breakwall". So it counts for all of it: placed buildings, homes and their next levels, piers, quays, breakwalls, terrace walls, stairs, piazzas. Not for upkeep (MASON1), and not for stone that is sold or sent away. Show the lower price while he draws. Reckoned: once HARB1 makes a breakwall take three times today's stone, one of 100 m takes about 190 in place of 250. Deleting gives back a share of what was really paid.
 
 - **The perk must never choose the crop.** What grows is the island's business (Adam).
 - **No extra mules** (Adam: "remove mules rule").
@@ -825,30 +829,31 @@ Bold = his own words or numbers. The rest is Claude's, approved by him.
 | Terraces | 200 crates harvested | 300 sent away |
 | Quarry and carry | 150 stone cut | 300 stone sent away |
 | Merchants | 100 crates bought or sold by ship | 300 crates |
+| Generalist | 4 kinds of goods made in the town in one season | 7 kinds |
 
 Sent away = by boat, by land to another of his towns, or with the trading ship. Counted from the day of the choice, in the town's own book.
 
 ### The decoration
 - **One for each specialisation, and it grows with every step:** small, larger, grand. Paid each time. The step sleeps until it is built (its picture is grey), and again if it is deleted.
-- **Saints in a game with Faith, gods in HEATHENS! (HEATHEN1).** Never both in one game. Fishing: St Peter or Glaucus. Terraces: St Vincent or Bacchus. Quarry and carry: St Barbara or Hercules. Merchants: St Nicholas or Mercury.
+- **Saints in a game with Faith, gods in HEATHENS! (HEATHEN1).** Never both in one game. Fishing: St Peter or Glaucus. Terraces: St Vincent or Bacchus. Quarry and carry: St Barbara or Hercules. Merchants: St Nicholas or Mercury. Generalist: St John the Baptist, patron of Genoa, or Janus (pick).
 - **Price:** the first about 5 stone and 20 coin, each later one dearer, and part of it in the town's own good (fish for St Peter, wine for Bacchus).
 - **Placeholder:** one plain shrine and one plain statue in three sizes, each with a small picture of the specialisation. The figures come later.
 
 ### What the player sees
-- Pictures first, few words. Four paths side by side in the town's panel, three steps each, with a bar for how far the next one is. Closed paths are grey.
+- Pictures first, few words. Five paths side by side in the town's panel, three steps each, with a bar for how far the next one is. Closed paths are grey.
 - Before he chooses, show what this place is good for: quarry spots, fishing grounds, what grows. **Terraces at Cala Martina: nothing grows there, so say so before he picks it.**
 
 ### Done when
 - A quarry town of level 2 reaches step 3 without ever becoming a Village.
-- Each of the four is the best choice somewhere. If one never is, change it.
+- Each of the five is the best choice somewhere. If one never is, change it.
 - Nobody can earn by buying and selling in a circle (`tests/trade_test.gd`).
 - **The fresh start passes with a ship every 4 days.** If it does not, say so and do not quietly change the number.
 - It works with Faith and with HEATHENS!, and is all there after loading.
 
 ### For Code
-- After GROW1, HARB1, SHIP1 and HEATHEN1, which it leans on.
+- After GROW1, SHIP1 and HEATHEN1, which it leans on.
 - `Towns.effect()` and `Towns.yields()` already pass a town's perks on. Carrying, spoiling, fertility and the ship's days are one number for all towns today: they have to be asked for each town.
-- **Open:** the six old perks. Pick: they go, since Stonemasons, Good nets and Tended terraces are covered. Seasoned timber, Word abroad and Thrifty council have no home then. Ask him before they are dropped.
+- **The six old perks:** Stonemasons, Good nets and Tended terraces go, since the paths cover them. The other three are the Generalist's.
 - Not tested, only reckoned. Expect two or three rounds with Adam playing in between.
 
 ---
@@ -975,4 +980,4 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
 - 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
-- 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific".
+- 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
