@@ -2,9 +2,11 @@ extends SceneTree
 ## START1: what is chosen when a new game begins (scripts/game_start.gd, data/game_start.json).
 
 var bad := 0
+var n := 0
 
 
 func ok(v: bool, what: String) -> void:
+	n += 1
 	if not v:
 		bad += 1
 		print("FAILED: ", what)
@@ -37,7 +39,7 @@ func _init() -> void:
 		eq(GameStart.card_of(GameStart.now), "normal", "after %s the next game is Normal again" % k)
 		eq(Towns.book(0).stock, Founding.store(), "and has its store")
 	# his own mix
-	var own := {"supplies": "double", "wells": "anywhere"}
+	var own := {"supplies": "double", "wells": "any"}
 	eq(GameStart.card_of(own), "", "a changed row: no card")
 	eq(GameStart.name_of(own), "My own", "but My own")
 	GameStart.next = own
@@ -49,8 +51,8 @@ func _init() -> void:
 	eq(GameStart.now, own, "saved and loaded")
 	GameStart.from_save(null)
 	eq(GameStart.card_of(GameStart.now), "normal", "a save that knows nothing of it is Normal")
-	GameStart.from_save({"supplies": "a mountain", "wells": "anywhere"})
-	eq(GameStart.now, {"supplies": "normal", "wells": "anywhere"}, "a choice that is not there any more is as on Normal")
+	GameStart.from_save({"supplies": "a mountain", "wells": "any"})
+	eq(GameStart.now, {"supplies": "normal", "wells": "any"}, "a choice that is not there any more is as on Normal")
 	# the program's start
 	for w in [own, GameStart.card("calm"), GameStart.card("normal"), GameStart.card("hard")]:
 		eq(GameStart.read(GameStart.flag_of(w).trim_prefix("--begin=")), w, "said with a flag and read again")
@@ -69,5 +71,5 @@ func _init() -> void:
 	ok(not Households.place_check(well, Vector2(55, 50), sp, [{"kind": well, "at": sp[0]}]).ok, "not beside another well")
 	ok(Households.place_check(well, Vector2(90, 50), sp, [{"kind": well, "at": sp[0]}]).ok, "40 m from it")
 	GameStart.now = {}
-	print("Game start: %s" % ("PASS" if bad == 0 else "%d FAILED" % bad))
+	print("Game start test: %d checks, %d failed" % [n, bad])
 	quit(0 if bad == 0 else 1)

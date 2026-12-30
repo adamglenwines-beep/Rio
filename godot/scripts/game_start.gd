@@ -90,7 +90,7 @@ static func from_save(d) -> void:
 	now = whole(d)
 
 
-# ---- the program's start: --begin=calm, or --begin=supplies:double,wells:anywhere ----
+# ---- the program's start: --begin=calm, or --begin=supplies:double,wells:any ----
 
 static func mine(arg: String) -> bool:
 	return arg.begins_with("--begin=")
@@ -131,4 +131,4 @@ static func store(what := {}) -> Dictionary:
 ## May a well stand on other ground than a spring?
 static func anywhere() -> bool:
 	ready()
-	return str(now.wells) == "anywhere"
+	return str(now.wells) == "any"

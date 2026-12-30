@@ -1429,7 +1429,7 @@ static func place_check(kind: String, at: Vector2, springs: Array, services: Arr
 		var bd := float(cfg.springs.snap)
 		var free := GameStart.anywhere()                         # START1: wells anywhere: near a free spring it still goes to the spring, else it stands where the click was
 		if free:
-			at = at.snapped(Vector2.ONE * float(GameStart.cfg.anywhere.grid))
+			at = at.snapped(Vector2.ONE * float(GameStart.cfg.wells_any.grid))
 		for i in springs.size():
 			if free and services.any(func(s): return (s.at as Vector2).distance_to(springs[i]) < 0.5):
 				continue
@@ -1439,8 +1439,8 @@ static func place_check(kind: String, at: Vector2, springs: Array, services: Arr
 				best = i
 		if best < 0 and free:
 			for s in services:
-				if (Towns.is_well(str(s.kind)) or Towns.is_second(str(s.kind))) and (s.at as Vector2).distance_to(at) < float(GameStart.cfg.anywhere.apart):
-					return {"ok": false, "at": at, "why": str(GameStart.cfg.anywhere.near)}
+				if (Towns.is_well(str(s.kind)) or Towns.is_second(str(s.kind))) and (s.at as Vector2).distance_to(at) < float(GameStart.cfg.wells_any.apart):
+					return {"ok": false, "at": at, "why": str(GameStart.cfg.wells_any.near)}
 		elif best < 0:
 			return {"ok": false, "at": at, "why": "A %s needs a spring: click on or near one of the blue rings." % S.name}
 		if best >= 0:

@@ -21,10 +21,10 @@
    "about": "springs = only on the blue rings. anywhere = on any dry, fairly level ground too (`anywhere` below).",
    "choices": [
     {"key": "springs", "name": "On springs", "tip": "A well stands on a spring: a blue ring"},
-    {"key": "anywhere", "name": "Anywhere", "tip": "A well also stands on other dry, fairly level ground"}
+    {"key": "any", "name": "Anywhere", "tip": "A well also stands on other dry, fairly level ground"}
    ]}
  ],
- "anywhere": {
+ "wells_any": {
   "about": "The ground for a well that stands on no spring. grid = its place goes to the nearest step of so many metres (the piazza's outline is worked out for each place once). above_sea = the lowest ground under its piazza, metres over the sea. drop = the most the ground may fall across the piazza, metres (the springs' own sites fall 1 to 5). apart = metres it keeps from another well.",
   "grid": 1.0, "above_sea": 1.0, "drop": 6.0, "apart": 30.0,
   "wet": "Too close to the water for a well.",

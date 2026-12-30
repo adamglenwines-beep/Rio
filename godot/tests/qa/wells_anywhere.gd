@@ -1,7 +1,7 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## START1: wells anywhere (scripts/game_start.gd): how much of the ground takes a first well, what the springs' own sites are like, what one place costs to ask about, and a town begun off a spring.
-##   godot --headless --path godot -- --play --plotdraw --askplots --begin=supplies:normal,wells:anywhere --qa=res://tests/qa/wells_anywhere.gd
+##   godot --headless --path godot -- --play --plotdraw --askplots --begin=supplies:normal,wells:any --qa=res://tests/qa/wells_anywhere.gd
 
 func run(m) -> void:
 	var f: PlotField = m.field

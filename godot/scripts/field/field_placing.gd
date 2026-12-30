@@ -501,7 +501,7 @@ func springs() -> Array:
 func _well_ground(at: Vector2) -> String:
 	if springs().any(func(q): return at.distance_to(q) < 0.5):
 		return ""
-	var A: Dictionary = GameStart.cfg.anywhere
+	var A: Dictionary = GameStart.cfg.wells_any
 	var hs := level_heights(at)
 	if hs.is_empty() or float(hs.min()) < float(A.above_sea):
 		return str(A.wet)

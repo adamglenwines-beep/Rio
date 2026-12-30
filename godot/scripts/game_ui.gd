@@ -1015,7 +1015,7 @@ func detail(id: String) -> String:
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
-	t2 += "\n" + (str(GameStart.cfg.anywhere.hint) if id == "water" and GameStart.anywhere() else str(cfg.need_help[id]))
+	t2 += "\n" + (str(GameStart.cfg.wells_any.hint) if id == "water" and GameStart.anywhere() else str(cfg.need_help[id]))
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
 		if field.other_food_lines() != "":
