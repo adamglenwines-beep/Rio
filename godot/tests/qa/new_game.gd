@@ -89,6 +89,8 @@ var full := false                         # was there enough of a town to prove 
 func run(main) -> void:
 	m = main
 	f = m.field
+	HarbourSite.ready()
+	HarbourSite.cfg.masons.on = true                          # HARB1 (tests/play/flags.gd turns it off for check scripts)
 	Growth.speed = "paused"                                   # (the speed is a setting: New game leaves it as it is)
 	f.new_game()
 	await _settle()
