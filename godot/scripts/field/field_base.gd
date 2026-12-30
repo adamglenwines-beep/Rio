@@ -349,7 +349,6 @@ var _ways_wanted := []
 @abstract func wall_calm(s: Dictionary) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
-@abstract func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
 @abstract func when_known(id: String, who: Callable, then: Callable) -> void

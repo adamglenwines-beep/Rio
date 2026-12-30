@@ -15,7 +15,7 @@ static func look() -> void:
 		elif sighted(t):
 			t["ahoy"] = true
 			var S: Dictionary = Island.isles[Island.index_of(str(t.isle))]
-			News.tell("land", key(str(t.isle)), (t.b as Vector2).move_toward(S.at, float(News.cfg.land.inland)), _seen_from_afar(str(t.isle)))
+			News.tell("land", key(str(t.isle)), (t.b as Vector2).move_toward(S.at, float(News.cfg.land.inland)), name_of(str(t.isle)))
 
 
 static func sighted(t: Dictionary) -> bool:
@@ -37,12 +37,6 @@ static func told(isle: String) -> bool:
 
 static func key(isle: String) -> String:
 	return "land:" + isle
-
-
-## FOG1: nobody knows its name before the boat is there: "The north-east". With the cover switched off, its name.
-static func _seen_from_afar(isle: String) -> String:
-	var w := UnknownSea.called(isle)
-	return w.left(1).to_upper() + w.substr(1)
 
 
 static func name_of(isle: String) -> String:

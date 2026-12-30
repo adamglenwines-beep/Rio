@@ -36,11 +36,11 @@ Cattaneo-Vietti and others, *Marine Ecology*, on the fixed net at Camogli in Lig
 - **April to June brought 80 to 98% of the year's catch** in ten of the eleven years listed, 65.5% in 2011, about 87% on average.
 - *How far to trust it:* one net, and it stands in the sea from April to September only. It says nothing about winter or about other ways of fishing.
 
-## Part 2. Found, compared with the game, not a go yet: Adam decides
+## Part 2. Speed, graphics and the sea: compared with the game
 
-Looked for on 30 December, because he asked for "similar data" on "performance, graphics, and the ocean, in both performance and graphics for the ocean". None of these is a job until he says so. "Here" is measured in v1.568 unless it says otherwise.
+Looked for on 30 December, because he asked for "similar data" on "performance, graphics, and the ocean, in both performance and graphics for the ocean". **Four are jobs since 30 December, 11:24 am, and a go: BRUSH1 and MIRROR1 (his priorities), SMOOTH1 and COLOUR1.** They are marked below. The others are not a job until he says so. "Here" is measured in v1.568 unless it says otherwise.
 
-### The sea: what people look at in water
+### The sea: what people look at in water (job MIRROR1)
 Bojrab, Abdul-Massih, Benes: *Perceptual Importance of Lighting Phenomena in Rendering of Animated Water*, ACM Transactions on Applied Perception, 2013. https://www.cs.purdue.edu/homes/bbenes/papers/Bojrab13TaP.pdf
 - 100 people put eight versions of the same water in order, 1 the best. Average place:
 
@@ -76,7 +76,7 @@ Bruneton, Neyret, Holzschuch: *Real-time Realistic Ocean Lighting using Seamless
 - With distance a wave goes from shape (triangles) to tilt (light) to roughness (how blurred the mirror is). So nothing far off flickers, and little of it has to be worked out.
 - **Here:** the first half is in since SEA5 (right out, a picture went from 54 to 26 ms). The second is not: the mirror is equally blurred everywhere. It belongs into a job about the mirror.
 
-### Graphics: what makes a picture look real
+### Graphics: what makes a picture look real (job BRUSH1)
 Rademacher: *Measuring the Perceived Visual Realism of Images*, 2002. https://techreports.cs.unc.edu/papers/03-031.pdf
 - People saw pictures of simple blocks and said "photograph" or "not". Computer pictures were taken for real:
   - **with a rough, brushed surface 77% of the time, with a smooth one 27%.** With real photographs it was 71% against 39%;
@@ -96,9 +96,10 @@ McDonnell and others: *Eye-catching Crowds*, SIGGRAPH 2009. https://edepositirel
 - Eyes go to the **head and the upper body**. New colours there alone hide that people are copies as well as new colours all over. Things on the head, patterns on tops and other faces help about equally; other face shapes help less.
 - **Here:** two figures, with their own set of colours for tops and for caps and kerchiefs. That is the right place already. If he ever wants more variety: other hats, shawls and patterns, not other bodies.
 
-### Speed: what feels smooth
+### Speed: what feels smooth (job SMOOTH1)
 - Liu and others: *The Effects of Frame Rate Variation on Game Player Quality of Experience*, CHI 2023. https://web.cs.wpi.edu/~claypool/papers/frame-variation-chi-23/paper.pdf 33 people, three games: the average number of pictures a second says little about how good a game feels; **the slowest 5% of them says nearly all.**
 - *Impact of Graphical Fidelity and Frame-Time Stutter*, I3D 2026. https://research.nvidia.com/index.php/publication/2026-05_impact-graphical-fidelity-and-frame-time-stutter-first-person-shooter-game.md 21 people: better graphics change how good a game looks, stops of 0.2 and 0.7 seconds change how smooth it feels.
+- People were content (4 of 5 points) when the slowest 5% ran at about 80% of the pace aimed at, and still put up with it at about 42%.
 - *How far to trust it:* fast games, and from 60 pictures a second up. No study of a slow town builder at 25 was found.
 - **Here:** steer by the slowest 5% on his PC, not by the usual picture. And a stop (after a load, or in the middle of a day at 1x) is worth more work than a few ms off the usual picture.
 
@@ -112,5 +113,5 @@ Andersen and others, two studies of 2011, the same group as HELP1's. https://gra
 ### Hills, from the first search: waiting for his word
 *Walking speed from 88,000 km of walks*: https://arxiv.org/abs/2303.16065. At a slope of 10 degrees people take about 1.4 to 1.5 times as long going up and 1.2 times coming down. **Here** it is 2.4 times, up and down alike.
 
-### House colours, from the first search: a mock-up is with Adam
-Grandin and Centauro, 2010: https://flore.unifi.it/retrieve/e398c378-b2c5-179a-e053-3705fe0a4cff/Arkos_23_centauro.pdf The colours measured on the houses of the Cinque Terre: 8 of the oldest and 16 of today. Measured from the printed pictures, with the light of the photographs taken out: `house-colours.json` beside this page, with one colour for each trade, ready for `godot/data/trades.json`. **Not a go yet.**
+### House colours, from the first search (job COLOUR1)
+Grandin and Centauro, 2010: https://flore.unifi.it/retrieve/e398c378-b2c5-179a-e053-3705fe0a4cff/Arkos_23_centauro.pdf The colours measured on the houses of the Cinque Terre: 8 of the oldest and 16 of today. Measured from the printed pictures, with the light of the photographs taken out: `house-colours.json` beside this page, with one colour for each trade, ready for `godot/data/trades.json`.
