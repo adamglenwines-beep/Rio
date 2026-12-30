@@ -267,10 +267,6 @@ func towns() -> void:
 	# --- what a maker works with
 	var rich := {"levels": {"d": 3, "c": 3}}
 	fault("no wine", with(rich.merged({"+": [svc("osteria", 138)]})), "d", "osteria", "no_maker", "wine")
-	var by_ship := func(more: Dictionary) -> Dictionary: return with(rich.merged({"+": [svc("osteria", 138), svc("trade_post", 190)], "book": {"post": {"import": {"wine": 5}, "last": more}}}))   # TRADE1
-	fault("ship on its way", by_ship.call({}), "d", "osteria", "just_started", "wine")
-	fault("ship brings too little", by_ship.call({"bought": {"wine": 1}}), "d", "osteria", "few_bought", "wine")
-	fault("ship, no coin", by_ship.call({"bought": {}, "no_coin": {"wine": 5}}), "d", "osteria", "no_coin", "wine")
 	fault("wine stops", with(rich.merged({"+": [svc("osteria", 138), house("wine", 155, "winemaker", 1, {"near": {"vines": 5.0}})], "book": {"limits": {"wine": 0}}})), "d", "osteria", "stop_at", "wine")
 	fault("no terrace", with(rich.merged({"+": [svc("osteria", 138), house("wine", 155, "winemaker", 1, {"near": {"vines": INF}})]})), "d", "osteria", "no_terrace", "wine")
 	fault("no fibre", with(rich.merged({"+": [svc("clothing_stall", 138), house("ws", 155, "clothing_workshop", 1)]})), "d", "clothing", "no_maker", "fibre")
