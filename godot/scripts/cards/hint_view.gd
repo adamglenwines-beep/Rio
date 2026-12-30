@@ -124,6 +124,8 @@ func _look(d: float) -> void:
 		if not Hints.done.has(str(H.id)) and str(H.id) != now and Hints.did(f, str(H.id)):
 			Hints.done[str(H.id)] = true
 	_rects()
+	if now == "hover" and Hints.cfg.hints.any(func(H): return str(H.id) != now and not Hints.done.has(str(H.id)) and needs.has(str(H.id)) and str(needs[str(H.id)].step) != "busy" and still >= float(H.still)):
+		_drop(0.0)                                             # (that one can wait: it comes again)
 	if now != "":
 		if needs.has(now):
 			_gone = 0.0
@@ -191,6 +193,8 @@ func _button() -> Control:
 		return ui.field.picker_box.find_child(str(A.card), true, false)
 	if A.has("tool"):
 		return ui.tool_buttons.get(str(A.tool))
+	if A.has("square"):
+		return ui.function_menu.squares.get(str(A.square))
 	if A.has("round"):
 		var g: Array = ui._zone_group.get(str(A.round), [])
 		return g[0] if not g.is_empty() else null

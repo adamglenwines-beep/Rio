@@ -136,7 +136,9 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 			out["approve"] = {"step": "spot", "at": {"map": _middle(PlotDraw.zones[GoalBox._zone(f)].poly), "up": 1.0}}
 	elif ids.has("off") and (ids.off.go as Dictionary).get("at") is Vector2 and f.drawing.is_empty():
 		out["approve"] = {"step": "off", "at": {"map": _gap(f, ids.off.go.at), "up": 0.3}, "pic": "res://ui/tools/roads.svg"}
-	if _homes(tid) > 0 and f.tool == "zone":                       # the first homes stand, and he is after room for more: a shape in which no home fits, or every home is taken and he has not begun
+	if _homes(tid) > 0 and f.tool == "draw" and ids.has("full"):
+		out["room"] = {"step": "busy"}
+	elif _homes(tid) > 0 and f.tool == "zone":                       # the first homes stand, and he is after room for more: a shape in which no home fits, or every home is taken and he has not begun
 		var empty := PlotDraw.zones.values().any(func(z): return (z.houses as Dictionary).is_empty() and str(z.get("why", "")) != "")
 		if not PlotDraw.drawing.is_empty() or ids.has("hammer"):
 			out["room"] = {"step": "busy"}
@@ -146,6 +148,11 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 	var picked: bool = f.picker != null and f.picker.visible
 	var card = f.picker_box.get_node_or_null("HomeCard") if picked and f.tool == "select" else null
 	var at_it := {"step": "card", "at": {"card": "Work"}} if card != null and str(card.side_id) == "" else {"step": "busy"}   # (a card is open: on a house's own the work is chosen; else he is at something)
+	if picked and f.tool == "use" and f.game_ui != null and f.game_ui.function_menu.asked == "":   # (with the tool in hand the works lie below as squares; the box's own line marks the square by itself)
+		for q in rows:
+			if str((q.go as Dictionary).get("do", "")) == "work":
+				at_it = {"step": "square", "at": {"square": str(q.go.use)}, "what": WhyGo.family_name(str(q.go.use))}
+				break
 	if Play.families(tid) > 0 and not did(f, "work"):
 		var h = _home_for(f, tid, rows)
 		if h != null:
@@ -193,7 +200,7 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 			out["stall"] = {"step": "busy"}
 		elif f.tool == "place" and str(f.place_kind) == str(st.kind):
 			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {}
-		elif free:
+		elif free and bool(st.get("lies", false)):
 			out["stall"] = {"step": "house", "at": {"map": st.at, "up": st.up}, "pic": st.kind}
 		else:
 			out["stall"] = {"step": "tool", "at": {"tool": "place"}, "pic": st.kind}
@@ -298,22 +305,20 @@ static func _home_for(f, tid: int, rows: Array):
 	return L[0] if not L.is_empty() else null
 
 
-## A catch that lies at its fisher's, and no stall in the town takes it: {"kind", "at", "up", "ground"}.
+## A family brings in food, and no stall in the town takes it: {"kind", "at", "up", "ground", "lies": its first catch lies there already}.
 static func _stall(f, tid: int) -> Dictionary:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
-	if T.is_empty():
-		return {}
 	for h in _homes_of(f, tid):
 		var use := str(h.get("use", "home"))
 		if use == "home" or not (WhyGo.cfg.get("food_trades", []) as Array).has(use):
 			continue
 		var good := str(Trades.cfg.trades[use].get("good", ""))
 		var kinds := HomeFacts.kinds_for("", good)
-		if good == "" or kinds.is_empty() or f.services.any(func(s): return kinds.has(str(s.kind)) and int(s.get("town", 0)) == tid) or not _lies(T, good):
+		if good == "" or kinds.is_empty() or f.services.any(func(s): return kinds.has(str(s.kind)) and int(s.get("town", 0)) == tid):
 			continue
 		var kind := WhyGo.seller(f, "", good)
 		if f.service_order().has(kind):
-			return {"kind": kind, "at": h.m, "up": _half_up(h), "ground": _near_piazza(f, tid, kind)}
+			return {"kind": kind, "at": h.m, "up": _half_up(h), "ground": _near_piazza(f, tid, kind), "lies": _lies(T, good)}
 	return {}
 
 
