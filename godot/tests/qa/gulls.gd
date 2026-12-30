@@ -52,6 +52,16 @@ func boat():
 	return null
 
 
+## The one farthest out, for a picture over open water.
+func far_boat():
+	var best = null
+	for k in G._flock:
+		var n = G._flock[k].get("node")
+		if n != null and is_instance_valid(n) and (best == null or n.position.distance_to(Vector3(78, 0, -70)) > best.position.distance_to(Vector3(78, 0, -70))):
+			best = n
+	return best
+
+
 func _check() -> void:
 	var R = Roofs.new(f)
 	var bad := {"house": 0, "ground": 0, "boat": 0, "night": 0, "nofish": 0, "jump": 0}
@@ -267,7 +277,7 @@ func _pictures() -> void:
 	QA.look(m, Vector3(78, 1, -86), 25.0, -38.0, 100.0)
 	await _wait(120)
 	await QA.snap(m, "%s/town.jpg" % QA.arg("gullpics"))
-	b = boat()
+	b = far_boat()
 	if b != null:
 		var at: Vector3 = b.position
 		QA.look(m, at, 25.0, -36.0, 70.0)
@@ -278,19 +288,22 @@ func _pictures() -> void:
 		await _snap("boat70_before")
 		G.mi.visible = true
 		G.set_process(true)
-		QA.look(m, at + Vector3(0, 2, 0), 175.0, -20.0, 32.0)
+		QA.look(m, at + Vector3(0, 2, 0), 25.0, -24.0, 32.0)
 		await _wait(20)
 		for i in 12:                                                # the film sheet: four pictures a second
-			b = boat() if not is_instance_valid(b) else b
-			QA.look(m, b.position + Vector3(0, 3, 0), 175.0, -18.0, 34.0)
+			b = far_boat() if not is_instance_valid(b) else b
+			QA.look(m, b.position + Vector3(0, 3, 0), 25.0, -24.0, 32.0)
 			await _wait(5)
 			await _snap("film%02d" % i)
 	for want in ["hang", "touch"]:
+		hour_to(8.6)
+		await _wait(200)
 		var q = await _until(func(x): return x.mode == want and (want != "hang" or x.vel.length() < 0.8 and x.amp < 0.1))
 		if q != null:
 			var h: Vector3 = q.pos
 			QA.look(m, h, 60.0, -8.0, 9.0)
 			await _snap(want)
+	hour_to(11.5)
 	var kinds := {}
 	for k in G.rules.perches:
 		var P: Dictionary = G.rules.perches[k]
