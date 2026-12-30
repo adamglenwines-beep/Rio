@@ -23,7 +23,12 @@ func _all() -> void:
 	PlotField.land = "island"
 	R.ready()
 	ok(R.most("dockhouse") == 5 and R.most("store_house") == 2 and R.most("boatyard") == 2 and R.most("lighthouse") == 2, "five, two, two and two levels")
-	ok(R.most("shrine") == 1 and R.most("fountain") == 1 and R.most("quay") == 1, "the others have none to choose")
+	ok(R.most("chapel") == 1 and R.most("fountain") == 1 and R.most("quay") == 1, "the others have none to choose")
+	ok(R.most("shrine") == 3 and R.looks("shrine").size() == 3 and R.looks("dockhouse").is_empty(), "SHR1: a shrine has three looks, not levels")
+	ok(R.price("shrine", 3) == R.price("shrine", 1) and R.steps("shrine", 3).is_empty(), "at one price")
+	ok(R.look_of({"kind": "shrine"}).node == "ShrineStone" and R.look_of({"kind": "shrine", "look": 3}).node == "ShrineGate" and R.look_of({"kind": "shrine", "look": 9}).node == "ShrineGate" and R.look_of({"kind": "chapel"}).is_empty(), "one without a look is the first; an unknown one is still drawn")
+	for l in R.looks("shrine"):
+		ok(Kit.mesh(str(l.kit), str(l.node)) != null and ResourceLoader.exists(str(l.pic)), "and there is a model and a picture of: " + str(l.name))
 	ok((PlotField.harbour_cfg().dockhouse.size as Array).size() == R.most("dockhouse") and (R.cfg.size.dockhouse.high as Array).size() == R.most("dockhouse"), "each level of the dockhouse has a size and a height")
 	for k in ["store_house", "lighthouse", "boatyard"]:
 		ok((R.cfg.size[k].high as Array).size() == R.most(k), "and each of the " + k)
@@ -33,7 +38,7 @@ func _all() -> void:
 	ok(R.price("store_house", 1, 6) == {"coin": 60, "stone": 6}, "with a footing in the water")
 	ok(R.price("lighthouse", 2).is_empty(), "the tall lighthouse is free")
 	ok(R.picked("dockhouse") == 1 and R.pick("dockhouse", 4) and R.picked("dockhouse") == 4 and not R.pick("dockhouse", 4), "a level is picked and remembered")
-	ok(not R.pick("dockhouse", 6) and not R.pick("dockhouse", 0) and not R.pick("shrine", 2) and R.picked("dockhouse") == 4 and R.picked("store_house") == 1, "one that is not there cannot be picked, and each kind has its own")
+	ok(not R.pick("dockhouse", 6) and not R.pick("dockhouse", 0) and not R.pick("chapel", 2) and R.picked("dockhouse") == 4 and R.picked("store_house") == 1, "one that is not there cannot be picked, and each kind has its own")
 	R.reset()
 	ok(R.picked("dockhouse") == 1, "a new game begins at 1")
 	var book := {"purse": 200, "stock": {"stone": 9, "wood": 0}}
