@@ -242,7 +242,9 @@ static func night(T: Dictionary) -> void:
 ## Why the fish at this place was not saved tonight: "salt" (none left), "full" (the town has enough), "far" (nobody who carries here gets there in time), "busy" (each house near enough has
 ## had all it can do in a day) or "hands" (too few carriers).
 static func _why(T: Dictionary, place: String, note: Dictionary) -> String:
-	if houses(T).all(func(H): return _salt_at(T, H) <= 0):
+	var most := int(rule().takes_live.most)
+	var done := func(H: Dictionary) -> bool: return int(note.saved.get(str(H.at), 0)) >= most   # (TUNA1: only so much salt is brought to it as it can use in a day: a house that has salted its 20 has none left, but that is not why)
+	if houses(T).all(func(H): return done.call(H) or _salt_at(T, H) <= 0) and not houses(T).all(done):
 		return "salt"
 	if _room_for(T) <= 0:
 		return "full"

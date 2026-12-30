@@ -1,16 +1,16 @@
 {
 "about": "DECO1 (30 Dec 2026, Adam: 'Decorations button. Can add bunting, string lights, standing lamposts, lamps on buildings, lots of decorations around town, trees, trees in pots'): what the Decorations tab of the Build menu puts round the town. Free, no upkeep, no rule of the game reads any of it. The list and what is saved: scripts/decor.gd; where a piece may go: scripts/decor_tool.gd; drawing and light: scripts/decor_view.gd.",
-"about_kinds": "order = the pictures in the menu from left to right; gaps = where a small space stands before one. For each: name; how: line (from one spot to another), wall (hangs on a wall), ground (stands). piece = a model of the decorations' own (kit/props/decor/decor.glb, made by tools/kit/props/decor.py), model = a piece of the prop kit (var = which of its variants), tree = a kind of tree (data/trees.json). Bunting: flag = which pennant, cloth = its colours one after the other, tassel = for each of them the number of the colour its tassel has (-1: white), rope = the colour of its line. r = the room its foot takes, in metres; house / lane = how far it keeps from walls and from the edge of a lane (less than 0: it may stand so far in, at the very edge); slope = the most the ground may rise under it over a metre; size = smallest and largest; turn = degrees for one press of R; looks = how many colour sets R goes through; lamp = where its flame is (metres from its foot, or from the wall).",
+"about_kinds": "order = the pictures in the menu from left to right; gaps = where a small space stands before one. For each: name; how: line (from one spot to another), wall (hangs on a wall), ground (stands). model = a piece of the prop kit (var = which of its variants), kit = a piece of the building kit, tree = a kind of tree (data/trees.json). r = the room its foot takes, in metres; house / lane = how far it keeps from walls and from the edge of a lane (less than 0: it may stand so far in, at the very edge); slope = the most the ground may rise under it over a metre; size = smallest and largest; turn = degrees for one press of R; looks = how many colour sets R goes through; lamp = where its flame is (metres from its foot, or from the wall).",
 "order": ["bunting", "bunting_pale", "bulbs", "lamp_post", "lamp_arm", "lamp_wall", "lamp_wall_long", "pot_lemon", "pot_bay", "tree_lemon", "tree_olive", "tree_pine", "tree_cypress", "tree_oleander", "tree_palm", "tree_fig", "tree_carob"],
 "gaps": ["lamp_post", "pot_lemon", "tree_lemon"],
 "kinds": {
- "bunting": {"name": "Bunting", "how": "line", "every": 0.37, "flag": "Flag", "rope": [0.78, 0.67, 0.49], "cloth": [[0.62, 0.13, 0.10], [0.80, 0.68, 0.44], [0.13, 0.34, 0.20], [0.87, 0.60, 0.13], [0.15, 0.32, 0.54]], "tassel": [0, 1, 2, 3, 4], "size": 1.0},
- "bunting_pale": {"name": "Pale bunting", "how": "line", "every": 0.37, "flag": "FlagLace", "rope": [0.92, 0.88, 0.80], "cloth": [[0.90, 0.84, 0.73], [0.88, 0.63, 0.55], [0.90, 0.84, 0.73], [0.66, 0.80, 0.84]], "tassel": [-1, -1, -1, 3], "size": 1.0},
+ "bunting": {"name": "Bunting", "how": "line", "every": 0.37, "cloth": [[0.60, 0.17, 0.12], [0.84, 0.79, 0.67], [0.19, 0.36, 0.24], [0.79, 0.55, 0.18], [0.22, 0.36, 0.50]], "size": 1.0},
+ "bunting_pale": {"name": "Pale bunting", "how": "line", "every": 0.37, "cloth": [[0.86, 0.82, 0.72], [0.80, 0.60, 0.54], [0.86, 0.82, 0.72], [0.62, 0.70, 0.74]], "size": 1.0},
  "bulbs": {"name": "String of lights", "how": "line", "every": 0.52, "light": 0.55},
- "lamp_post": {"name": "Lamp post", "how": "ground", "piece": "LampPost", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "lamp": [0, 3.55, 0], "light": 1.0, "hold": 3.2},
- "lamp_arm": {"name": "Lamp on an arm", "how": "ground", "piece": "LampArm", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "faces": true, "lamp": [0, 3.0, 0.64], "light": 1.0, "hold": 3.1},
- "lamp_wall": {"name": "Wall lamp", "how": "wall", "piece": "LampWall", "high": 2.75, "least": 2.5, "half": [0.16, 0.24], "lamp": [0, -0.06, 0.46], "light": 0.8},
- "lamp_wall_long": {"name": "Wall lamp on an arm", "how": "wall", "piece": "LampWallLong", "high": 3.2, "least": 2.8, "half": [0.12, 0.42], "lamp": [0, -0.115, 0.59], "light": 1.0},
+ "lamp_post": {"name": "Lamp post", "how": "ground", "model": "lamp_post", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "lamp": [0, 3.55, 0], "light": 1.0, "hold": 3.2},
+ "lamp_arm": {"name": "Lamp on an arm", "how": "ground", "model": "lamp_post_arm", "r": 0.22, "house": 0.12, "lane": -0.42, "slope": 0.45, "turn": 45, "faces": true, "lamp": [0, 3.0, 0.64], "light": 1.0, "hold": 3.1},
+ "lamp_wall": {"name": "Wall lamp", "how": "wall", "kit": "walllamp", "node": "Lamp", "scale": 1.35, "high": 2.75, "least": 2.5, "half": [0.16, 0.24], "lamp": [0, -0.06, 0.46], "light": 0.8},
+ "lamp_wall_long": {"name": "Wall lamp on an arm", "how": "wall", "part": "arm", "high": 3.2, "least": 2.8, "half": [0.12, 0.42], "lamp": [0, -0.115, 0.59], "light": 1.0},
  "pot_lemon": {"name": "Lemon in a pot", "how": "ground", "model": "pot_tree", "var": "Lemon", "r": 0.36, "house": 0.1, "lane": -0.12, "slope": 0.4, "turn": 45, "looks": 3, "size": [0.98, 1.15]},
  "pot_bay": {"name": "Bay in a pot", "how": "ground", "model": "pot_tree", "var": "Bay", "r": 0.28, "house": 0.1, "lane": -0.12, "slope": 0.4, "turn": 45, "looks": 3, "size": [0.98, 1.15]},
  "tree_lemon": {"name": "Lemon tree", "how": "ground", "tree": "lemon", "r": 0.35, "house": 1.5, "lane": 0.5, "slope": 0.8, "turn": 50, "size": [0.62, 0.8]},
@@ -39,15 +39,7 @@
  "flame": [1.0, 0.66, 0.32], "real": 10, "reach": 8.0, "energy": 1.1, "soft": 0.3, "attenuation": 1.2, "far_m": 120.0,
  "pool": 3.6, "pool_strength": 0.17, "glow": 0.75, "glow_strength": 0.5, "bulb_glow": 0.3, "bulb_glow_strength": 0.3, "glow_far": 0.004, "bulb": 5.0
 },
-"glass": {
- "about": "DECO2 (30 Dec 2026): the glass of the lamps. at, low, high, tall: where it is in the model (printed by tools/kit/props/decor.py; change them there, not here). amber = its colour by day, burn = how bright it is at night, rust = how much rust lies in the corners of the iron.",
- "amber": [0.90, 0.77, 0.62], "burn": 5.0, "rust": 0.22,
- "LampPost": {"at": [0.0, 3.3822, 0.0], "low": 0.0965, "high": 0.1438, "tall": 0.325},
- "LampArm": {"at": [0.0, 2.836, 0.62], "low": 0.0946, "high": 0.1399, "tall": 0.315},
- "LampWallLong": {"at": [0.0, -0.279, 0.602], "low": 0.0946, "high": 0.1399, "tall": 0.315},
- "LampWall": {"at": [0.0, -0.1788, 0.46], "low": 0.0473, "high": 0.066, "tall": 0.205}
-},
-"draw": {"about": "again_ms: so many ms of a picture may go on looking whether decorations near a changed house or lane still fit. cell: pieces of one kind within so many metres are drawn as one; cell_line: the same for lines, pools of light and shines, which are worked out anew when a piece is added there. range: metres from which small pieces are not drawn.", "again_ms": 2.5, "cell": 48.0, "cell_line": 24.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "bulbglass": 150.0, "tie": 90.0, "post": 420.0}},
+"draw": {"about": "again_ms: so many ms of a picture may go on looking whether decorations near a changed house or lane still fit. cell: pieces of one kind within so many metres are drawn as one. range: metres from which small pieces are not drawn.", "again_ms": 2.5, "cell": 48.0, "range": {"pot": 170.0, "flag": 260.0, "hook": 60.0, "post": 420.0}},
 "words": {
  "tab": "Decorations", "tab_tip": "Lamps, lights, bunting, trees and pots. Free.",
  "hint": "", "second": "Now the other end.",

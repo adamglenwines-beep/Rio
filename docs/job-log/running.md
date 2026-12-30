@@ -3,7 +3,6 @@
 |---|---|---|---|
 | LIGHT2, step 2: the map of light for real, behind a switch (`wt-light2`). His PC, 30 Dec (tests 071, 072): with the map and without the dark corners High is 2.4 to 3.5 ms a picture faster, in both views of both towns: go | 23:15 | Opus 5.6 | high |
 | Taking a picture is not felt on his PC (073, 074). But at 1x one picture stood still for 1.1 s in `late`, one for 0.45 s in town270, with nothing being taken: requests 077 and 078 look for what it is (suspect: the boats' ways) | 22:50 | | |
-| GOAL1: the goal box, the wood of newcomers (`wt-goalbox`) | 22:00 | Opus 5.6 | high |
 | COT2: cottages stop at 2, two views of the water (`wt-waterview`) | 22:00 | Opus 5.6 | high |
 | LH1: the lighthouse (`wt-light-house`) | 23:00 | Opus 5.6 | high |
 | YARD1: built in the project chat on `chat/four-corners`: join it when its line in the plan says "ready to join" | | | |
@@ -16,3 +15,7 @@
 | DECO2, step 1: lamps, bunting, lights, pots and post as on his sheet (`wt-deco2`) | 0:10 | Opus 5.6 | high |
 | FEAST2, round 3: workers go round the people who stand (`wt-feast3`) | 0:10 | Opus 5.6 | high |
 | DECO1, round 2 (the wider choice, shipwrecks, statues) follows DECO2 step 1: the same files | | | |
+| TOP20: the twenty dearest things we draw, measuring only (`wt-top20`) | 0:15 | Opus 5.6 | high |
+| HELP1: help at the moment it is needed (`wt-help1`) | 0:20 | Opus 5.6 | high |
+| TUNA1: the tuna run (`wt-tuna1`) | 0:20 | Opus 5.6 | medium |
+| Next: PICK1 when LIGHT2 is back (the same light files), SQUARE1 when FEAST2 round 3 is back (the same people) | | | |

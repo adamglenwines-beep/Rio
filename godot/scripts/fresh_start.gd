@@ -891,12 +891,14 @@ func _stall_for(tid: int, trade: String) -> bool:
 ## FOOD1: what the player keeps back for the step he waits for (the step's "keep", {good: n}): {} = nothing.
 var _kept := {}
 var _kept_days := 0
+var _keep_wait := 0
 
 ## A boat that he waits for costs wood, and houses and workshops take every log as it comes. So he keeps that much back, with what the game gives
 ## him for it: the town's reserve (the workshops leave it alone), and no click on a house whose upgrade would take of it. Only until the boat is ordered.
 func _keep_back(plan: Array) -> void:
 	var want: Dictionary = plan[step_i].get("keep", {}) if step_i < plan.size() and blocked.begins_with("cannot order") else {}
-	if not OS.get_cmdline_user_args().has("--freshkeep"):
+	_keep_wait = 0 if want.is_empty() else _keep_wait + 1         # TUNA1: he does it by himself when he has waited so many days in a row (data: keep_after); --freshkeep: from the first
+	if _keep_wait <= int(cfg.keep_after) and not OS.get_cmdline_user_args().has("--freshkeep"):
 		want = {}
 	_kept_days += 0 if want.is_empty() else 1
 	if want == _kept:
