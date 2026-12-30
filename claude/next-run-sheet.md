@@ -34,6 +34,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **DECOPLUS:** existing models as decorations, bunting and lights that go on click after click, and 12 new pieces from his Gemini sheet. Added at his word, 30 Dec, 6:16 pm. **Discuss first.**
 - **Path and steps, blank walls:** a fault and an idea of Adam's, 30 Dec, 5:16 and 5:27 pm, for the next run.
 - **SPLIT:** shorten the running list, and split code files again where it helps. Adam, 30 Dec, 6:18 pm. At the start of the next run.
+- **SOUND2:** a listening test: about five new short sounds made with Susuki Foley, kept outside the game. Added at Adam's word, 30 Dec, 8:40 pm. For the next run.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -969,6 +970,25 @@ Adam, 30 Dec, 5:27 pm, on a picture of a bare stone side wall: "Need more decora
 
 ---
 
+## SOUND2 · New short sounds, made in layers: a listening test
+**For the next run.** Adam, 30 Dec, 8:40 pm, of Claude's proposal for about five short sounds as a listening test outside the game: "Let's add that to the next repo run." SOUND1 is taken (v1.549, `claude/sound-of-the-place.md`), so this is SOUND2.
+
+**The tool:** Susuki Foley, https://github.com/Baylel-Games/susuki/tree/main/tools/foley (read at 0.3.1, not tried). A command-line tool in Rust, MIT, that installs apart from its engine. It layers made-up sounds, WAV recordings and takes from TinyAudio (MIT, about 356 MB, runs on the processor). Borgo stays in Godot, and nothing of the tool goes into the game: only finished sound files would.
+
+**What is there already:** sea, wind, cicadas, crickets, murmur, mallet on stone, wood, saw, hooves, gulls and bells, all CC0 recordings. Do not make these again.
+
+**The test**
+1. Five short sounds the game lacks. Adam has not chosen them. Claude's picks, if he names no others: a boat's hull running up on pebbles; oars and a creaking rope; a full crate set down; wooden shutters; footsteps on stone.
+2. Up to three takes of each, numbered, as WAV files he can open and play. If a CC0 recording of the same thing is easy to find, put it beside them without saying which is which.
+3. Try the tool without TinyAudio first. Its takes are about ten seconds and may hold stray noise, so they need cutting.
+4. Nobody but Adam can judge them: Claude cannot listen. Measure loudness, length and clipping, and say no more than that.
+5. **Nothing goes into the game until he has listened and said yes.** Then SOUND1's rules hold: its slider and switch, sounds only where the thing really happens, no work sounds at 5x and 10x.
+6. Keep the recipes, so that one layer can be changed. The downloaded model does not go into this repo.
+
+**Done when** he has the files and knows how to play them. One round, then he judges. If the tool will not build or the sounds are plainly broken, say so and stop.
+
+---
+
 ## SPLIT · Files that have grown too large
 Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files again (like before) if of benefit / gotten too large". Read as: measure when the run starts, and split only where it helps.
 
@@ -1101,3 +1121,4 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
 - 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
 - 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
+- 30 Dec, 8:40 pm. SOUND2: "Let's add that to the next repo run. Call it sound1 if that's not already taken, or something else of your choosing."
