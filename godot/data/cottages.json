@@ -24,7 +24,8 @@
   "stair": {"yard": [-7.5, 6.4, -3.1, 6.1], "walls": [-3.3, 3.3, -2.4, 2.4], "tight": [-7.4, 6.1, -2.9, 4.9], "floors": [2, 3], "steps_at": -2.5}
  },
  "words": {
-  "house": "A country cottage on rainwater.",
+  "house": "A country cottage.",
+  "capped": "a country cottage goes no higher than level {n}",
   "card": "{n} country cottages round it ({free} still waiting for a family).",
   "how": "Cottages appear by themselves, near a lane on fairly level ground. To remove an empty one: Approve plots, hold Shift and drag over it.",
   "none": "No room for a cottage yet: they need fairly level ground within {m} m of a lane, near this cistern."

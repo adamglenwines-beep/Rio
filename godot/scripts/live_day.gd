@@ -45,6 +45,7 @@ class Way extends RefCounted:
 	var limited := false                   # SH1: it ends at a store house with a space and ranges of its own
 	var late := false                      # step 7: he who needs it comes when it has lain on the quay for so long
 	var fill := -1
+	var spill := ""                        # TRADE1: only while this store house has no room (what the trading ship sold, straight from the quay to a stall)
 	var fresh := -1                        # only crates landed on this day or later, the freshest first (seafood for a boat: BoatsLive)
 	var why := ""
 	var groups: Array
@@ -473,6 +474,7 @@ func _link(li: Dictionary, caps: Dictionary, had := {}) -> Way:
 	e.may = li.get("may", {})
 	e.keep_back = int(li.get("keep_back", 0))
 	e.fill = int(li.get("fill", -1))
+	e.spill = str(li.get("spill", ""))
 	e.why = str(li.get("why", "bought"))
 	e.groups = _crew(had, "%s>%s|%s" % [e.from, e.to, e.good], [e.goods, li.get("mules", 0), li.get("cart", false), li.get("of", ""), li.get("own", []), li.get("dock", false), li.get("hand_cart", INF), e.eff if li.has("hand_cart") else 0.0, li.get("late", ""), li.get("beasts", false), li.get("keep", []), li.get("may", {}), li.get("given", {})], li, false)
 	e.cls = int(li.get("cls", GoodsLive.class_of(e.good)))
