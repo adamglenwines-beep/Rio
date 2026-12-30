@@ -35,8 +35,8 @@
 },
 "wall": {"about": "Hanging on a wall. flat: the wall may be so uneven behind it, in metres (more: a door, a window or a shutter). seek: how far along the wall, and up and down, a clear piece of wall is looked for. apart: metres between two lamps.", "flat": 0.05, "seek": [1.5, 0.6], "apart": 0.9},
 "light": {
- "about": "At night. flame = the colour. real = so many real lights (without shadows) at the lamps nearest to the eye, each reach metres wide and energy strong; they come up over the last part of the way (soft), so none jumps on. pool = the soft light on the ground under every lamp: metres across from the middle, how strong. glow = the shine round a flame: metres, how strong, and never smaller than far of the distance. bulb = how bright a bulb is.",
- "flame": [1.0, 0.66, 0.32], "real": 10, "reach": 8.0, "energy": 1.1, "soft": 0.3, "attenuation": 1.2, "far_m": 120.0,
+ "about": "At night. flame = the colour. real = so many real lights (without shadows) at the lamps nearest to the eye, each reach metres wide and energy strong (attenuation: how fast it falls off; reach was 8 until DECO2: every metre costs the graphics card on all it falls on, and under 7 one sees the streets darker); they come up over the last part of the way (soft), so none jumps on. pool = the soft light on the ground under every lamp: metres across from the middle, how strong. glow = the shine round a flame: metres, how strong, and never smaller than far of the distance. bulb = how bright a bulb is.",
+ "flame": [1.0, 0.66, 0.32], "real": 10, "reach": 7.0, "energy": 1.01, "soft": 0.3, "attenuation": 1.06, "far_m": 120.0,
  "pool": 3.6, "pool_strength": 0.17, "glow": 0.75, "glow_strength": 0.5, "bulb_glow": 0.3, "bulb_glow_strength": 0.3, "glow_far": 0.004, "bulb": 5.0
 },
 "glass": {
