@@ -1200,6 +1200,7 @@ func _households_after() -> void:
 	# goals (v1.60); each town has its own list (F1)
 	for tid in Towns.ids():
 		var reached := Coin.check_goals(fams_by.get(tid, []), tid)
+		Towns.note_top(Towns.book(tid), Coin.goals_of(tid).size(), Records.today)   # GOAL2
 		if not reached.is_empty():
 			note = "Goal reached%s: %s" % [(" in " + str(Towns.book(tid).name)) if Towns.ids().size() > 1 else "", reached[-1]]
 			if game_ui:

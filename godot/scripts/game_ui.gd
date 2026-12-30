@@ -1123,9 +1123,12 @@ func _tool_style(id: String) -> void:
 func _fill_goal() -> void:
 	var goals: Array = Coin.goals_of()
 	var whose := (str(Towns.book().name) + ": ") if Towns.books.size() > 1 else ""
-	if Coin.goal >= goals.size():
-		goal_head.text = whose + "every goal reached"
-		goal_body.text = "The village is yours to grow."
+	if Coin.goal >= goals.size():                              # GOAL2: the town's next level; at the highest only the town's name
+		GoalBox.ready()
+		var here := str(Towns.book().name)
+		var next := "" if GoalBox.at_top() else Towns.level_name(int(Towns.book().get("level", 1)) + 1)
+		goal_head.text = whose + str(GoalBox.cfg.level.next) % next if next != "" else here if here != "" else Towns.level_name(99)
+		goal_body.text = ""
 	else:
 		var g: Dictionary = goals[Coin.goal]
 		var st := Coin.goal_state(g, field.shown_fams())
@@ -1136,6 +1139,7 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
+	goal_body.visible = goal_body.text != ""
 	goal_rows.tell()
 
 
@@ -1451,7 +1455,7 @@ func _each_picture(delta: float) -> void:
 	_place_popup()
 	var pk: PanelContainer = field.picker                  # G8: the goal card steps aside while a pop-up lies over it
 	if goal_card != null:
-		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
+		goal_card.visible = goal_rows.any() and not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
 
 
 ## UI1: a big card covers the foot of the screen: the tools, their line of words and the small sea map step aside while it is open.

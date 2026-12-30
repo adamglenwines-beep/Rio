@@ -555,8 +555,9 @@ func bar_facts(tid: int) -> Dictionary:
 	# the town
 	var lv := int(b.get("level", 1))
 	var n_levels: int = (Towns.cfg.town_levels.levels as Array).size()
+	var wants := Towns.level_wants(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else []
 	out["level"] = {"level": lv, "name": Towns.level_name(lv), "of": n_levels, "next": Towns.level_name(lv + 1) if lv < n_levels else "",
-		"missing": Towns.level_missing(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else [], "points": int(b.get("points", 0))}
+		"wants": wants, "missing": wants.map(func(w): return w.words), "points": int(b.get("points", 0))}
 	return out
 
 

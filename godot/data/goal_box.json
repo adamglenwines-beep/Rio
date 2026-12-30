@@ -24,6 +24,18 @@
   "growing": {"words": "All well. {what}: first harvest in {n}", "pic": "lemons"},
   "well_off": {"words": "Nothing is missing", "pic": "approval"}
  },
+ "level": {
+  "about": "GOAL2: when every goal is reached the box shows the town's next level and what it still wants, from the same numbers as the town's own panel (towns.json town_levels). next = the line at the top; all = nothing is missing any more; top = said on the day the town comes to its highest level, and never again; tip = when one points at it. pics = a thing it wants -> pic (a picture of cards.json), unit, sign = in the corner of the picture (houses at this level or more), corner = a small picture there, tint = the picture's colour (Portoro is a black stone). A building that is asked for has its own picture. pic, sign, corner, gap = sizes in pixels.",
+  "next": "Next level: %s", "all": "Everything is there", "top": "The highest level", "tip": "The town's own panel",
+  "pic": 34, "sign": 15, "corner": 18, "gap": 14,
+  "pics": {
+   "families": {"pic": "families"},
+   "l2": {"pic": "home", "sign": "2+"}, "l3": {"pic": "home", "sign": "3+"}, "l4": {"pic": "home", "sign": "4+"}, "l5": {"pic": "home", "sign": "5"},
+   "piazza": {"pic": "piazzetta", "unit": " m²"},
+   "front": {"pic": "piazzetta", "unit": "%", "corner": "home"},
+   "portoro": {"pic": "stone", "tint": "#6b6470"}
+  }
+ },
  "tips": {
   "no_woods": "A woodcutter must live within %d m of the woods, and every home here is farther away. The six free homes of a second town can stand near the woods: put its well on another spring.",
   "buy_wood": "A woodcutter must live within %d m of the woods, and every home here is farther away. The trading ship sells wood: build a dock and a trade post, and ask for wood there. A second town near other woods takes %d wood from here.",
