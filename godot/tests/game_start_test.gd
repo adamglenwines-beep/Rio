@@ -31,6 +31,7 @@ func _init() -> void:
 		eq(GameStart.card_of(GameStart.now), k, "the game asked for")
 		eq(int(Towns.book(0).stock.stone), int(round(Founding.store().stone * t)), k + ": stone")
 		eq(int(Towns.book(0).stock.wood), int(round(Founding.store().wood * t)), k + ": wood")
+		eq([Founding.store_homes(0), Founding.store_homes(1)], [int(Founding.store_homes() * t), Founding.store_homes()], k + ": homes the store pays for, in the first town and in a later one")
 		eq(Founding.needs(), {"stone": int(Founding.cfg().stone) + int(Founding.store().stone), "wood": int(Founding.store().wood), "coin": int(Founding.cfg().coin)}, k + ": a later town is sent what it always was")
 		NewGame.forget()
 		eq(GameStart.card_of(GameStart.now), "normal", "after %s the next game is Normal again" % k)

@@ -1972,7 +1972,7 @@ func speed_show(afresh := false) -> void:
 			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(k, col("panel"))
 		b.queue_redraw()
-	paused_lbl.visible = GameClock.paused()
+	paused_lbl.visible = GameClock.paused() and not has_node("StartScreen")   # (START1: under that screen the clock stands still by itself)
 	if paused_lbl.visible:
 		paused_lbl.reset_size()
 		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, _under_track())

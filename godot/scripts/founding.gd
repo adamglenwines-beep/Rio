@@ -34,10 +34,10 @@ static func store() -> Dictionary:
 	return {"stone": maxi(0, int(S.get("stone", 0))), "wood": maxi(0, int(S.get("wood", 0)))}
 
 
-## START1: how many homes that store pays for, after the free ones.
-static func store_homes() -> int:
+## START1: how many homes that store pays for, after the free ones. (`tid`: the first town's own is little, normal or double: GameStart.)
+static func store_homes(tid := -1) -> int:
 	Play.ready()
-	var S := store()
+	var S := GameStart.store() if tid == 0 else store()
 	var cost: Dictionary = Play.home_cost(int(Play.cfg.home_cost.free_families))
 	var n := 1 << 30
 	for g in cost:
