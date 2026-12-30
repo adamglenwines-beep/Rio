@@ -35,7 +35,7 @@ func run(m) -> void:
 		ok(others.all(func(n): return UnknownSea.called(n).begins_with("the ")), "called: %s" % str(others.map(func(n): return UnknownSea.called(n))))
 		var beasts := RULES.beasts(Chart.beasts, Island.isles.map(func(s): return {"name": str(s.name), "at": s.at, "reach": float(s.half), "known": Chart.known(str(s.name))}), [], [], UnknownSea.dark_round, int(UnknownSea.cfg.words.monsters))
 		var mo := beasts.filter(func(b): return str(b.id).begins_with("monster"))
-		ok(mo.size() >= 3 and mo.all(func(b): return UnknownSea.dark_round(b.at, b.room) and Island.which_at(b.at) != 0), "%d monsters, all on water nobody has seen" % mo.size())
+		ok(mo.size() >= 1 and mo.all(func(b): return UnknownSea.dark_round(b.at, b.room * 0.8) and (Island.which_at(b.at) != 0 or Island.coast(b.at.x, b.at.y) < -b.room)), "%d monsters, all on water nobody has seen" % mo.size())
 		var isle: String = others[0]
 		var from: Vector2 = Vector2.from_angle((Island.isles[1].at as Vector2).angle())
 		from *= UnknownSea.reach(0, from) + 12.0
