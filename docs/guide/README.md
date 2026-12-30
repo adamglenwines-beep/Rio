@@ -17,6 +17,8 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
 
+**Hints.** A new game shows small notes with an arrow when you do not get on. A click takes one away for good. **Menu**, **Hints** switches them on or off, **Show them all again** starts them anew. A town saved before has none. Their words and times are in `godot/data/hints.json`.
+
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
@@ -87,6 +89,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
+| **What a new town has in store on its first day** | `towns.json` | `"store": {"stone": 8, "wood": 12},` | Up: an easier beginning, but a later town costs the old one as much more. A home takes 1 stone and 2 wood; the first six are free | 0 to 12 stone, 0 to 20 wood |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
 | **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |

@@ -50,8 +50,8 @@ func _init() -> void:
 	TP.toggle_export(post, "stone")
 	var r: Dictionary = TP.visit(book)
 	ok(int(r.sold.get("wine", 0)) == 6 and int(post.waiting.wine) == 0, "the ship buys the wine that waited")
-	ok(int(r.sold.get("stone", 0)) == 20 - int(C.keep.stone) and int(book.stock.stone) == int(C.keep.stone), "it buys stone down to what the town keeps")
-	ok(int(r.earned) == int(floor(6 * float(C.goods.wine.sell) + (20 - int(C.keep.stone)) * float(C.goods.stone.sell) + 0.0001)), "the coin earned is units times price, in whole coin (K1: a price may be part of a coin)")
+	ok(int(r.sold.get("stone", 0)) == 20 - TradePost.keeps("stone") and int(book.stock.stone) == TradePost.keeps("stone"), "it buys stone down to what the town keeps")
+	ok(int(r.earned) == int(floor(6 * float(C.goods.wine.sell) + (20 - TradePost.keeps("stone")) * float(C.goods.stone.sell) + 0.0001)), "the coin earned is units times price, in whole coin (K1: a price may be part of a coin)")
 	ok(int(book.purse) == int(r.earned), "the coin goes into that town's purse")
 	ok(int(post.days) == 0, "the count of days starts again")
 	# a visit: buys while the purse lasts
