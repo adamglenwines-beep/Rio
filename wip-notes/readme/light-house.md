@@ -5,4 +5,4 @@
 - At night the lantern is warm, with one slow, faint beam. A waiting boat has a lamp at its stern.
 - On the dock card a boat that waits has a small moon at its picture: "Waits for daylight".
 - Nothing is lost by waiting: every trip still sails, and the boat ties up a little after first light. Where it lies is part of the day's plan for all boats: clear of rocks, of the other boats' ways and of one another.
-- To change it: `data/lie_off.json` (`on`, where they lie), `data/lighthouse.json` (light, beam, words), `data/coin.json` (price). For the code: a second reason to wait, such as rough water, is one more function in `scripts/lie_off.gd` and its name in `reasons`.
+- To change it: `data/lie_off.json` (`on`, where they lie), `data/lighthouse.json` (light, beam, words), `data/coin.json` (price). For the code: a second reason to wait, such as rough water, is one more small function in `scripts/lie_off.gd`: a boat then waits until both are over.

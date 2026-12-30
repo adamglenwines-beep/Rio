@@ -1,0 +1,10 @@
+- **Gulls follow the fishing boats.** Three to seven fly behind a boat that has fish aboard, more the fuller it is. They come one after the other, go with it to the quay, and when the fish is ashore they break off one by one and fly out over the sea.
+- They fly as gulls do: long glides and a few beats, leaning into the turn. Now and then one hangs in the wind beside the mast, and now and then one drops to the water and is up again.
+- Only the three boats nearest to what you look at have them. A boat that comes home with nothing has none. A man who lands fish on the beach has two.
+- **A few sit about the harbour:** on the rail posts of docks and piers, on the outer edge of breakwalls, and on two or three ridges near the fish stall. They look round, take a turn in the air now and then, and fly up when somebody comes too close or a boat passes. If their house is changed, they are up and look for another place.
+- None at night: the first are there soon after six in the morning, the last leave around six in the evening.
+- They fly round sails, masts, houses and hills. In a pause they stand still with the water.
+- **One old fault went with it:** gulls cried when bread, lemons or wine came ashore too. Now they cry only for fish, so where you hear them over a landing, there are gulls to see.
+- All gulls are one drawing and their wings are moved on the graphics card. From high above there are none and nothing is worked out.
+- Numbers: `data/gulls.json` (how many, how large, how fast, where they sit; "on": false takes them all away). `--nogulls` starts the game without them.
+- Checks: `tests/gulls_test.gd`; in a saved town `tests/qa/gulls.gd` with `--check`, `--cost` or `--gullpics=<folder>`; the bird alone `tests/qa/gulls_bench.gd`.
