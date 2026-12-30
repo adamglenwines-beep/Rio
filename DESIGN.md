@@ -608,6 +608,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   The look is Adam's sheet of 31 Dec 2026: four coats mixed in every herd (brown with dark legs and back, grey, cream, brown with white patches), a shed of rough honey stone with a
   slate roof, a trough of one worn stone block, one plain heap of hay, pale round cheeses. Goats leave no bush and no tree in their pen, only short grass. No kids yet. The pen's
   card says how many goats, whose they are and how much cheese.
+  A gate needs free ground behind it and never stands on a short jog of the plot's edge ("No room for a gate."); where a pen is cut in two by rock or a bank, the goats keep to the part that leads to the shed.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road

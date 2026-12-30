@@ -361,3 +361,54 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - `docs/code-index.md` was not made again, as in the jobs above.
 
 **Left:** nothing of NUM1 itself. Not published, `VERSION` not changed, the plan not ticked.
+
+## GOAT1 · done, 31 Dec 2026 (built on NUM1 above, with `claude/parked-goat1` merged in; `godot-v1` had nothing newer)
+
+**What it does**
+- **A goat pen is the fourth building on four corners.** The hill stays as it is: a pen may lie where the chapel, the store house and the cottage say "Too steep". A dry-stone wall follows the slope. Inside: a gate, a low shed on a small level floor, a trough, hay, rocks.
+- **One goat for about every 40 m², 3 to 12.** They graze, walk, climb a rock or put only their front feet on it, lie down at noon and spend the night in the shed. In a pause they stand still.
+- **A house within 70 m can be a cheesemaker's.** One family to a pen, a crate each sunrise for every four goats. Cheese is sold at the bread stall, never spoils, does as the delicacy of level 4, and the trading ship pays 1 coin.
+- **The look, nearer to Adam's sheet:** four coats mixed in every herd (brown with dark legs and back, grey, cream, brown with white patches); a shed of rough honey stone with a slate roof; a gate of upright slats; a trough of one worn stone; one plain heap of hay; a crate of six pale round cheeses. No kids.
+- **The gate swings open** when the cheesemaker walks through, and shuts again.
+- **No bush or tree in a pen,** only short grass.
+- **A click anywhere in a pen opens its card:** how many goats, who works it, how much cheese a week.
+- When every pen near has its family, the reason says "The cheesemaker has no free goat pen near".
+
+**Where:** rules `godot/scripts/goats.gd`, `goat_herd.gd`, `own_plot.gd` (`_pen`); drawing `goats_view.gd`, `shaders/goat.gdshader`; card `field/field_cards.gd` (`goat_lines`), the click `plot_field.gd`; plants `ground_cover.gd`, `island_trees.gd`, `gap_plants.gd`. Numbers `data/goats.json`, `own_plots.json` (`goat_pen`), `trades.json` (`cheesemaker`). Models `tools/kit/props/buildings11.py`. `DESIGN.md` says it too. The guide names none of it.
+
+**Checked in Godot 4.8 on this PC**
+- *A pen on ground the other three refuse:* yes, 3 of 200 steep places looked at were too steep for the others, and a pen was built there.
+- *A family makes cheese and the town eats it:* yes, in `faith` (128 families) 7 goats gave 2 crates a day for the stall, eaten 6 times in 3 days by 6 families.
+- *No goat leaves the pen or stands in a wall:* none in 224 plans over an afternoon and evening, nor in the built pens over 18 hours. The first try had faults here; see "Mended" below.
+- *All is there after loading:* yes, three pens with walls, gates, goats, cards and the cheesemaker.
+- *The fresh start passes:* yes (117 days). It builds no pen itself.
+- All 14 plot stories pass. `redraw_check` on a town with three pens: 36 changes, 0 faults.
+- 57 rule tests pass. Three were brought up to date: nine foods, the map's cheese icon, and the cheesemaker as a "quiet" maker beside the fisher. `pictures_test` fails only while the `.import` files are as Godot rewrote them here.
+- **Twelve goats on this PC (GTX 1050 Ti, 1600 x 900):** 0.4 ms a picture more on the graphics card from near (16.5 to 16.9), 0.2 from 60 m, and 0.5 ms of movement.
+- Picture: `docs/progress/goat1-2026-12-31/pen.jpg`. There is none of the parked version to compare with.
+
+**Mended on the way (faults of the parked version)**
+- On a plot whose edge has a short jog the gate could stand sideways, with its inside outside the pen. Now such a place is passed over, or the tool says "No room for a gate."
+- A gate could stand at a drop of more than a metre.
+- A pen cut in two by a bank or rock could leave goats on the wrong side at night. They now live on the side that leads to the shed. In 4 of 224 plans the hill is cut up so much that some goats (11 of 1,495) were still outside at ten in the evening.
+- Setting up a herd could take 313 ms at once, a visible stop. It takes 10 to 65 now.
+
+**Claude's picks, easy to change**
+- Shares of the coats: 45, 20, 15 and 20 of a hundred (`goats.json`, `look.often`).
+- The gate opens at 1.9 m, for walkers only.
+
+**What got a little worse**
+- Setting up a herd still takes up to 65 ms, once for each pen after loading or building.
+- Some plots that were taken before are refused for want of a place for the gate.
+
+**What I would tune next**
+- A small pen feeds little more than its own family. If cheese should matter sooner, give a crate for every three goats (`goats_a_crate`).
+- The cheesemaker's icon still shows the older tray, not the new crate.
+
+**Found on the way**
+- `own_plots.gd --tries=150 --lanes=2`: one chapel plot has a step of 0.53 m on the way in from its gate. The chapel's plan was not touched by this job.
+- Pesto (a part of VEG1) waited for GOAT1. It can be built now; it was not asked for here.
+
+**For the next job on this PC:** `BorgoApiRuns\temp\goat1` has `g.sh`, `t.sh` (rule tests, some at a time) and saves: `goatfaith` (128 families, three pens, cheesemakers) and `pens` (empty country, three steep pens). Adam's sheet is in the private repo only; do not copy it here. `claude/parked-2026-12-30/readme-goat1.md` can serve for the README, but it still says six coats and a tiled roof.
+
+**Left:** nothing of GOAT1 itself. Not published, `VERSION` not changed, the plan not ticked.
