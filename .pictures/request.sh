@@ -1,7 +1,5 @@
-AT='/home/user/wt/smooth1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-smooth1'
+AT='/home/user/wt/veg1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-veg1'
 LIMIT=3000
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/smooth1/place-late.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/smooth1/turns.sh' '3' 'Place stop' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=/tmp/claude-0/s/694582732614/scratchpad/smooth1/place_stop.gd')
-export OLD='4dec2a4e'
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/logs/veg1/a2.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/veg1/a.sh')
