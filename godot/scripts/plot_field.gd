@@ -172,13 +172,7 @@ func _town_ahead() -> void:
 		if await breathe.call():
 			return
 	await feet().lanes_ahead(_hh_lanes(false), breathe)
-	if await breathe.call():
-		return
-	var W := walk_facts()
-	if await breathe.call():
-		return
-	await Households.lanes_ahead(W.lanes, W.piazzas, int(W.walk_key), breathe)     # SMOOTH1
-	for c: Callable in [walk_map, meets]:
+	for c: Callable in [walk_facts, walk_map, meets]:
 		if await breathe.call():
 			return
 		c.call()
@@ -407,6 +401,7 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	Goats.know(services)                                       # GOAT1
 	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	_fn = FreezeLog.fine("terraces measured", _fn)
@@ -718,27 +713,6 @@ var _picture_from := 0
 func crowded(waited := 0) -> bool:
 	var S: Dictionary = Play.cfg.get("spread", {})
 	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
-
-
-## SMOOTH1 (30 Dec 2026): after a load, and after a change to the lanes, three look for ways at once: the day's plan, the carriers, and the people of the streets. Each kept to its own 20 to 24 ms a picture,
-## and together they held up picture after picture for ten seconds (0.14 to 0.2 s each on Adam's PC in a town of 271 families). Now they share one purse (play.json spread.purse_ms):
-## who has ways to look for says so, and gets an even part of it, or all he asks for when he is alone. The same ways are found, a little later.
-var _hungry := {}                          # who -> the last picture in which he had ways to look for
-
-
-func hungry(who: String) -> void:
-	_hungry[who] = Engine.get_process_frames()
-
-
-## How many ms of this picture one of them may take, who would take `want`.
-func purse(want: float) -> float:
-	if not spread or Pace.old:
-		return want
-	var n := 0
-	for who in _hungry:
-		if Engine.get_process_frames() - int(_hungry[who]) <= 2:
-			n += 1
-	return minf(want, float(Play.cfg.get("spread", {}).get("purse_ms", 26.0)) / maxi(1, n))
 
 
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
@@ -1082,7 +1056,7 @@ func _click() -> void:
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
-			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
+			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 and PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed_look) % [Households.cfg.services[place_kind].name, PlaceRules.looks(place_kind)[PlaceRules.picked(place_kind) - 1].name] if not PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
 		_status()
 		return
 	if tool == "spring":                                       # UI6

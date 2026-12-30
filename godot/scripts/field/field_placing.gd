@@ -813,8 +813,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	placed.merge(extra)
 	if not own_plots().giving.is_empty():                     # YARD1: with its plot of four corners
 		placed["own_plot"] = own_plots().giving
-	if level > 1:                                             # PL1
-		placed["level"] = level
+	if level > 1:                                             # PL1 (SHR1: a look is not a level)
+		placed["level" if PlaceRules.looks(kind).is_empty() else "look"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
@@ -1006,6 +1006,7 @@ func _named_places() -> Array:
 func _save_services() -> void:
 	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
 		terrace_view.main.terrace_icons()
+	Goats.know(services)                                       # GOAT1
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}
