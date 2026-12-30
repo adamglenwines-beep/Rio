@@ -1,6 +1,6 @@
-AT='/home/user/wt/feast3'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
-LIMIT=1740
+AT='/home/user/wt/light2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-light2'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast3/q15-town270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/feast.gd' '--set=town270')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/light2/c1.log' 'xvfb-run' '-a' '-s' '-screen 0 320x180x24' 'godot' '--path' 'godot' '--audio-driver' 'Dummy' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '320x180' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/shade_map_first.gd' '--shot=/tmp/claude-0/s/694582732614/scratchpad/light2/c1/x.jpg' '--bare' '--most=1600' '--rounds=first,again')
+export QUIET='1500'

@@ -34,7 +34,7 @@ const KEPT := {
 		"stands cfg", "on_quay cfg", "on_quay _offs", "house_floor _cfg", "site_ground _mat",
 		"fault_report cfg", "fault_report delivered", "last_acts list",    # (FR1: its numbers, the switches as delivered, and what he did in the last ten minutes, a new game too)
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
-		"shade_map cfg", "shade_map wanted", "shade_map _left", "shade_map _globals", "shade_map _copies", "shade_map _none",    # (LIGHT2: numbers from the file, the button, the shaders' second copies)
+		"shade_map cfg", "shade_map wanted", "shade_map _left", "shade_map _globals", "shade_map _copies", "shade_map _none", "shade_map _pot", "shade_map _made", "shade_map salt",    # (LIGHT2: numbers from the file, the button, the shaders' second copies)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
@@ -74,7 +74,7 @@ const KEPT := {
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
-		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
+		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "GroundCover: use_ms", "GroundCover: use_ways", "GroundCover: use_squares",    # (LOOK2: the last two)
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],

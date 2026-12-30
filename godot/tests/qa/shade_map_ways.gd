@@ -1,6 +1,6 @@
 extends RefCounted
 ## LIGHT2: what the map of light does when something is built, when another town is looked at, over night, after a load and a new game, and when the game is closed in the middle of it. Needs the PC renderer; paints nothing.
-##   --qa=res://tests/qa/shade_map_ways.gd [--close=land|look|work] (only: close it there)
+##   --qa=res://tests/qa/shade_map_ways.gd [--close=ahead|land|look|work] (only: close it there)
 const QA := preload("res://tests/qa/qa.gd")
 static var stage := 0
 var m
@@ -33,6 +33,7 @@ func run(m_) -> void:
 	Play.cfg["autosave"] = false
 	ShadeMap.ready()
 	ShadeMap.cfg.work.points = 60000
+	ShadeMap.cfg.ahead.merge({"apart": [0.0, 0.0], "words": [1.0, 0.0], "programs": [0.0, 0.0]}, true)      # (stops do not matter here)
 	map = m.get_node("ShadeMap")
 	for i in 20: await tree.process_frame
 	while not m.field._steps.is_empty(): await tree.process_frame
@@ -61,7 +62,7 @@ func run(m_) -> void:
 	map.switch(true)
 	var stop := QA.arg("close")
 	if stop != "":
-		ok(await _until(func(): return map.step == stop, 6000), "closed at '%s'" % stop)
+		ok(await _until(func(): return map.step == stop or stop == "ahead" and ShadeMap._pot.values().any(func(P): return P.at == 2), 6000), "closed at '%s'" % stop)
 		m.get_tree().root.close_requested.emit()
 		return
 	ok(await _until(func(): return map.step == "ready", 6000), "ready: %d squares, %d passes, %d materials" % [map.looks, map.passes, map._mats.size() + map._twins.size()])
@@ -100,6 +101,22 @@ func run(m_) -> void:
 	ok(absf(_high(spot) - 20.0) < 0.5, "something new stands there: the height there was %.1f, now %.1f" % [was, _high(spot)])
 	ok(map.looks - looks <= 8, "only the squares round it were looked at anew (%d of %d)" % [map.looks - looks, map._tiles.x * map._tiles.y])
 	ok(map._mats.has(mat.get_instance_id()), "its material reads the map")
+	# a kind of material that was not there before: it keeps its own light until its copy has been made
+	var odd := StandardMaterial3D.new()
+	odd.clearcoat_enabled = true
+	odd.cull_mode = BaseMaterial3D.CULL_FRONT
+	odd.vertex_color_use_as_albedo = true
+	odd.metallic_texture = GradientTexture2D.new()
+	odd.roughness_texture = odd.metallic_texture
+	var other_box: MeshInstance3D = box.duplicate()
+	other_box.material_override = odd
+	other_box.position.x += 9.0
+	var had: int = ShadeMap._copies.size()
+	m.add_child(other_box)
+	for i in 3: await tree.process_frame
+	ok(not map._twins.has(odd) and ShadeMap._pot.size() == 1, "a new kind of material: its copy is being made")
+	ok(await _until(func(): return map._twins.has(odd), 4000) and ShadeMap._copies.size() == had + 1 and ShadeMap._pot.is_empty(), "and then it is given out")
+	other_box.queue_free()
 	box.queue_free()
 	for i in map._tiles.x * map._tiles.y: map._due[Vector2i(i % map._tiles.x, i / map._tiles.x)] = 0
 	await _until(func(): return map._due.is_empty() and map._eye_busy == 0, 600)
