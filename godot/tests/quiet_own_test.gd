@@ -91,7 +91,7 @@ func _initialize() -> void:
 
 	# 5. the other food trades are as they were: their own share comes out of what they make
 	for tr in T.cfg.trades:
-		if tr != "fishing" and T.cfg.trades[tr] is Dictionary:
+		if not tr in ["fishing", "cheesemaker"] and T.cfg.trades[tr] is Dictionary:     # (GOAT1: a pen's family too: all that the goats give is on its way to the stall)
 			ok(not bool(T.cfg.trades[tr].get("own_quiet", false)), "%s is not marked own_quiet" % tr)
 
 	# 6. the off switch: the family's share comes out of the 5 again

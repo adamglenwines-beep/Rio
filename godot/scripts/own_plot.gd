@@ -277,7 +277,9 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 			var q := before - n * (float(C.apron) * 0.5 + 0.75) + t * u
 			ways_in += int(Geometry2D.is_point_in_polygon(q, P) and PiazzaShape.edge_dist(P, q) < -0.6 and absf((land.call(q) as float) - y) < float(C.hop_most)
 				and not Terraces.on_rock(q) and not range(4).any(func(k): return Terraces.on_rock(q + Vector2.from_angle(k * PI * 0.5) * 1.0)))
-		if ways_in < 3:
+		Goats.ready()
+		var door: Vector2 = (S.at as Vector2) - n * (float(h[1]) + float(Goats.cfg.beds.front))
+		if ways_in < 3 or range(8).any(func(k): return Terraces.on_rock(door + Vector2.from_angle(k * PI * 0.25) * 0.75)):      # (no cliff's rock before the door)
 			continue
 		# the gate: in the side at the lane, where the way in is free
 		var G := {}
