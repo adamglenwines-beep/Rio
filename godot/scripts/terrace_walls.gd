@@ -262,11 +262,12 @@ func own_vines_up(id: int, keys: Dictionary) -> void:
 
 ## GROW1: a day has gone by: the leaves of what still grows are as big as they are now.
 func own_vines_grow(w: Dictionary, keys: Dictionary) -> void:
+	var all := Terraces.size_at(w, Vector2.ZERO) if (w.get("older", []) as Array).is_empty() else -1.0      # (one age: worked out once)
 	for key in own.get(w.id, {}).get("vines", {}):
 		var m: Dictionary = own[w.id].vines[key]
 		for i in m.at.size():
 			var c: Color = m.col[i]
-			var s := Terraces.size_at(w, m.at[i])
+			var s := all if all >= 0.0 else Terraces.size_at(w, m.at[i])
 			if absf(c.a - s) > 0.001:
 				c.a = s
 				m.col[i] = c
