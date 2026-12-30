@@ -15,9 +15,9 @@ func run(m) -> void:
 			print("NEIGH switch: the click took %d ms" % (Time.get_ticks_msec() - t0))
 		for i in 4:
 			await m.get_tree().process_frame
-		var there := m.find_children("NeighbourTown*", "", false, false).size()
+		var there: int = m.find_children("NeighbourTown*", "", false, false).size()
 		var foam: Image = m.valley_water.get_shader_parameter("shore_tex").get_image()
-		var sum := hash(foam.get_data())
+		var sum: int = hash(foam.get_data())
 		if step[0] == "on":
 			had = sum
 		var right: bool = there == (1 if step[1] else 0) and is_instance_valid(NeighbourTown.now) == step[1] and (sum == had) == step[1]
