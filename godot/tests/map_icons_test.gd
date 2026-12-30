@@ -70,6 +70,7 @@ func _init() -> void:
 		if k != "":
 			kinds[k] = true
 	kinds["salt"] = true                         # O14: and the salt pans, beside the crops (the badge at the pointer)
+	kinds["goats"] = true                        # GOAT1: and his goat pens
 	ok(kinds.size() >= 11, "all the kinds are found (%d)" % kinds.size())
 	var used := {}
 	for k: String in kinds:
