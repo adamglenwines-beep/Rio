@@ -95,7 +95,6 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **Weeks in a season** (one sunrise is a week) | `real_carry.json` | `"per_season": 4,` | Up: longer summers and winters. The date in a running town jumps | 2 to 8 |
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
-| **How strongly calm water mirrors the town** when you look low over it | `sea_mirror.json` | `"strength": 1.0,` | Up: more like a mirror. 1 is what real water does | 0.7 to 1.6 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
@@ -141,7 +140,6 @@ Do not change or commit anything while it says Detached HEAD: it would be lost. 
 - **The game hangs.** Wait a minute. Then press **F8** in Godot, or **Ctrl+Shift+Esc**, click the game, **End task**. Start again and load the Autosave: you lose one day of the town at most.
 - **It broke after an update.** Go back one version (part 3).
 - **It is slow.** **Menu**, **Graphics**, **Medium** or **Low**.
-- **It is not smooth.** **Menu**, **Graphics**, **Counter**, **On**. In the corner stands, for example, `24 a second · slowest 5%: 18`. The second number is the one you feel. It is good when it is at least four fifths of the first. When you close the game, the newest file in `freeze_logs` (part 6) ends with a line `SUM`: how smooth that evening was, and what made it stop. Give that file to whoever helps you.
 
 ## 5. Starting a new Claude, or another helper
 

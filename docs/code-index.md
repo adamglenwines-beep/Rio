@@ -3500,31 +3500,23 @@ godot/scripts/founding.gd:94 static func eat(b: Dictionary, hungry: int) -> int
 ```
 
 ## godot/scripts/freeze_log.gd
-17.6 KB, 395 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
+10.9 KB, 253 lines. Plan Q1 (v1.216): a log of every freeze, written while the game is played. Measuring only: nothing here
 ```
-godot/scripts/freeze_log.gd:60 static func ready() -> void
-godot/scripts/freeze_log.gd:68 static func _on_pre_draw() -> void
-godot/scripts/freeze_log.gd:72 static func _on_post_draw() -> void
-godot/scripts/freeze_log.gd:76 static func _on_begin() -> void
-godot/scripts/freeze_log.gd:84 static func start(version: String) -> void
-godot/scripts/freeze_log.gd:114 static func under(boxes: PackedInt32Array, n: int, share: float) -> float
-godot/scripts/freeze_log.gd:124 static func how_smooth(boxes: PackedInt32Array, n: int, stops: int) -> String
-godot/scripts/freeze_log.gd:131 static func slowest_now() -> int
-godot/scripts/freeze_log.gd:140 static func sum(version: String) -> void
-godot/scripts/freeze_log.gd:160 static func _since_lately() -> bool
-godot/scripts/freeze_log.gd:165 static func _count(ms: float, speed: String) -> void
-godot/scripts/freeze_log.gd:197 static func cause(what: String) -> void
-godot/scripts/freeze_log.gd:206 static func part(name: String, since: int) -> int
-godot/scripts/freeze_log.gd:229 static func now() -> int
-godot/scripts/freeze_log.gd:236 static func fine(name: String, since: int) -> int
-godot/scripts/freeze_log.gd:245 static func redraw(replanned: bool) -> void
-godot/scripts/freeze_log.gd:252 static func loaded() -> void
-godot/scripts/freeze_log.gd:258 static func _new_minute() -> void
-godot/scripts/freeze_log.gd:269 static func _counts() -> String
-godot/scripts/freeze_log.gd:278 static func frame(day: int, speed: String, version: String, delta: float) -> void
-godot/scripts/freeze_log.gd:375 static func flush() -> void
-godot/scripts/freeze_log.gd:389 static func folder_path() -> String
-godot/scripts/freeze_log.gd:394 static func file_path() -> String
+godot/scripts/freeze_log.gd:41 static func ready() -> void
+godot/scripts/freeze_log.gd:47 static func _on_pre_draw() -> void
+godot/scripts/freeze_log.gd:51 static func _on_post_draw() -> void
+godot/scripts/freeze_log.gd:56 static func start(version: String) -> void
+godot/scripts/freeze_log.gd:83 static func cause(what: String) -> void
+godot/scripts/freeze_log.gd:90 static func part(name: String, since: int) -> int
+godot/scripts/freeze_log.gd:113 static func now() -> int
+godot/scripts/freeze_log.gd:120 static func fine(name: String, since: int) -> int
+godot/scripts/freeze_log.gd:129 static func redraw(replanned: bool) -> void
+godot/scripts/freeze_log.gd:136 static func loaded() -> void
+godot/scripts/freeze_log.gd:140 static func _counts() -> String
+godot/scripts/freeze_log.gd:149 static func frame(day: int, speed: String, version: String, delta: float) -> void
+godot/scripts/freeze_log.gd:233 static func flush() -> void
+godot/scripts/freeze_log.gd:247 static func folder_path() -> String
+godot/scripts/freeze_log.gd:252 static func file_path() -> String
 ```
 
 ## godot/scripts/fresh_plots.gd
@@ -5265,7 +5257,7 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-73.8 KB, 1489 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+73.5 KB, 1483 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:240 func play(file: String) -> Object
@@ -5299,8 +5291,7 @@ godot/scripts/main.gd:1412 func _palette_env() -> void
 godot/scripts/main.gd:1433 func _stone_tone(c: Color) -> Color
 godot/scripts/main.gd:1441 func _palette_sky() -> void
 godot/scripts/main.gd:1459 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1474 func _notification(what: int) -> void
-godot/scripts/main.gd:1479 func _exit_tree() -> void
+godot/scripts/main.gd:1474 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
@@ -6458,7 +6449,7 @@ godot/scripts/plot_edit.gd:551 static func from_save(d: Dictionary) -> void
 ```
 
 ## godot/scripts/plot_field.gd
-71.4 KB, 1670 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+71.3 KB, 1668 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
 ```
 godot/scripts/plot_field.gd:23 func _ready() -> void
 godot/scripts/plot_field.gd:111 func refresh_soon(replan := false) -> void
@@ -6498,35 +6489,35 @@ godot/scripts/plot_field.gd:778 func save_game(slot: String) -> void
 godot/scripts/plot_field.gd:788 func _save_said(what: String) -> void
 godot/scripts/plot_field.gd:797 func load_game(slot: String) -> void
 godot/scripts/plot_field.gd:817 func new_game() -> void
-godot/scripts/plot_field.gd:825 func set_view(v: String) -> void
-godot/scripts/plot_field.gd:836 func show_again() -> void
-godot/scripts/plot_field.gd:844 func _ground_under(pos: Vector2) -> bool
-godot/scripts/plot_field.gd:865 func _unhandled_input(e: InputEvent) -> void
-godot/scripts/plot_field.gd:999 func _click() -> void
-godot/scripts/plot_field.gd:1132 func _click_use() -> void
-godot/scripts/plot_field.gd:1213 func _back_words(s: Dictionary) -> String
-godot/scripts/plot_field.gd:1236 func service_under(pos: Vector2)
-godot/scripts/plot_field.gd:1273 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
-godot/scripts/plot_field.gd:1291 func house_between(to: Vector3) -> bool
-godot/scripts/plot_field.gd:1309 func house_under(pos: Vector2)
-godot/scripts/plot_field.gd:1333 func roads() -> RoadTool
-godot/scripts/plot_field.gd:1339 func finish_path() -> void
-godot/scripts/plot_field.gd:1369 func route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1377 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1395 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1410 func is_cliff(q: Vector2) -> bool
-godot/scripts/plot_field.gd:1417 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1442 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1457 func _path_len(pts: Array) -> float
-godot/scripts/plot_field.gd:1465 func cart_refusal(so_far: Array, to: Vector2) -> String
-godot/scripts/plot_field.gd:1475 func set_cart_mode(v: bool) -> void
-godot/scripts/plot_field.gd:1482 func _route_why(r: Dictionary) -> String
-godot/scripts/plot_field.gd:1498 func _route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1569 func undo_point() -> void
-godot/scripts/plot_field.gd:1576 func cancel_path() -> void
-godot/scripts/plot_field.gd:1589 func drop_half_done() -> void
-godot/scripts/plot_field.gd:1615 func set_tool(t: String) -> void
-godot/scripts/plot_field.gd:1667 func load_example(name: String) -> void
+godot/scripts/plot_field.gd:823 func set_view(v: String) -> void
+godot/scripts/plot_field.gd:834 func show_again() -> void
+godot/scripts/plot_field.gd:842 func _ground_under(pos: Vector2) -> bool
+godot/scripts/plot_field.gd:863 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/plot_field.gd:997 func _click() -> void
+godot/scripts/plot_field.gd:1130 func _click_use() -> void
+godot/scripts/plot_field.gd:1211 func _back_words(s: Dictionary) -> String
+godot/scripts/plot_field.gd:1234 func service_under(pos: Vector2)
+godot/scripts/plot_field.gd:1271 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
+godot/scripts/plot_field.gd:1289 func house_between(to: Vector3) -> bool
+godot/scripts/plot_field.gd:1307 func house_under(pos: Vector2)
+godot/scripts/plot_field.gd:1331 func roads() -> RoadTool
+godot/scripts/plot_field.gd:1337 func finish_path() -> void
+godot/scripts/plot_field.gd:1367 func route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1375 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1393 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1408 func is_cliff(q: Vector2) -> bool
+godot/scripts/plot_field.gd:1415 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1440 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1455 func _path_len(pts: Array) -> float
+godot/scripts/plot_field.gd:1463 func cart_refusal(so_far: Array, to: Vector2) -> String
+godot/scripts/plot_field.gd:1473 func set_cart_mode(v: bool) -> void
+godot/scripts/plot_field.gd:1480 func _route_why(r: Dictionary) -> String
+godot/scripts/plot_field.gd:1496 func _route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1567 func undo_point() -> void
+godot/scripts/plot_field.gd:1574 func cancel_path() -> void
+godot/scripts/plot_field.gd:1587 func drop_half_done() -> void
+godot/scripts/plot_field.gd:1613 func set_tool(t: String) -> void
+godot/scripts/plot_field.gd:1665 func load_example(name: String) -> void
 ```
 
 ## godot/scripts/plot_rows.gd
