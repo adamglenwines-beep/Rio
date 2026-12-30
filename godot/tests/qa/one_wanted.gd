@@ -130,5 +130,87 @@ func _WHEN() -> void:
 		print("N day %d hour %.1f:%s" % [Records.today, f.day_hour(), s])
 
 
+func card() -> HomeCard:
+	return f.picker_box.get_node_or_null("HomeCard") as HomeCard
+
+
+func in_card(nm: String) -> Control:
+	return f.picker_box.find_child(nm, true, false) as Control
+
+
+func words_of(c: Control) -> String:
+	return "" if c == null else str(c.get("text")) if c is Label else " ".join(c.find_children("*", "Label", true, false).map(func(l): return l.text))
+
+
+## "Change work" with real clicks: what every work says, whether it all fits; then a change, and its small signs on the card, in the list and in the chain.
+func _WORK() -> void:
+	var t: int = Towns.ids()[0]
+	var h := {}
+	for id in f.jobless_homes(t):
+		for q in f.plots.houses:
+			if h.is_empty() and Play.plot_id(q) == id and str(q.get("use", "home")) == "home" and Uses.can(q, "woodcutter") == "" and not (f.fam_by_house.get(f.house_id(q), []) as Array).is_empty():
+				h = q
+	if h.is_empty():
+		check(false, "a plain home with a family")
+		return
+	var id: String = f.house_id(h)
+	f.picked = h.m
+	f._fill_picker()
+	await _frames(3)
+	var t0 := Time.get_ticks_usec()
+	card().open_side("pick", true)
+	print("N the box opens in %.1f ms" % [(Time.get_ticks_usec() - t0) / 1000.0])
+	await _frames(4)
+	var view: Rect2 = m.get_viewport().get_visible_rect()
+	var tall := {}
+	var said := {}
+	for u in f.function_list():
+		var use := str(u)
+		var b := in_card("Fn_" + use) as Button
+		if b == null:
+			check(false, "a picture for " + use)
+			continue
+		var c := b.get_global_rect().get_center()
+		await pt._in_move(c + Vector2(2, 0))
+		await pt._in_move(c)
+		await _frames(3)
+		var tell := in_card("Tell") as Label
+		var s := tell.text
+		said[use] = s
+		tall[roundi((in_card("Side") as Control).size.y)] = use
+		check(view.encloses(tell.get_global_rect()), "%s: its words are on the screen (%s)" % [use, tell.get_global_rect()])
+		if b.disabled:
+			check(s.contains(str(b.get_meta(&"why"))), "%s is grey and says why: %s" % [use, s])
+		if ProdWork.makes(use).is_empty():
+			continue
+		check(s.contains("One family: ") and s.contains("Here: %d" % ProdWork.here(t, use)), "%s says what a family makes and how many are at it: %s" % [use, s])
+		var more: int = int(b.get_meta(&"more"))
+		check((more > 0) == s.contains("could use %d more" % more), "%s: +%d in the corner and in the words: %s" % [use, more, s])
+	for k in said:
+		print("N says %-18s %s" % [k, str(said[k]).replace("\n", " | ")])
+	check(tall.size() == 1, "the box keeps its height from one work to the next: %s" % str(tall))
+	if QA_arg("out", "") != "":
+		await _panel("change_work")
+	var was: int = ProdWork.here(t, "woodcutter")
+	(in_card("Fn_woodcutter") as Button).pressed.emit()
+	f.finish_steps()
+	await _frames(6)
+	check(ProdWork.here(t, "woodcutter") > was, "it is taken up: %d woodcutters, before %d" % [ProdWork.here(t, "woodcutter"), was])
+	card().open_side("work", true)
+	await _frames(3)
+	check(words_of(in_card("Fact_New")).contains("next sunrise"), "its card says when it shows: '%s'" % words_of(in_card("Fact_New")))
+	if QA_arg("out", "") != "":
+		await _panel("work_new")
+	f.picker.hide()
+	await opened()
+	await pick("fuel")
+	await _frames(6)
+	var soon := texts("Soon")
+	check(soon.contains("new famil") and soon.contains("next sunrise"), "so does the Production screen: '%s'" % soon)
+	print("N soon: ", soon, " | ", ProdWork.begun([t], "fuel", id))
+	if QA_arg("out", "") != "":
+		await _panel("soon")
+
+
 static func QA_arg(name: String, other: String) -> String:
 	return (load("res://tests/qa/qa.gd")).arg(name, other)

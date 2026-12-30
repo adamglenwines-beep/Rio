@@ -834,7 +834,7 @@ func work_facts(use: String) -> Dictionary:
 	var M := ProdWork.more(tid, use, near)
 	out.more = int(M.n)
 	var one := say("work_makes") % made if U.is_empty() else say("work_from") % [made, " and ".join(PackedStringArray(U.map(named)))]
-	var town := say("work_more") % [int(out.here), int(M.n)] if int(M.n) > 0 else say("work_idle") % [int(out.here), str(M.words)] if str(M.why) == "idle" and int(out.here) > 0 else say("work_barred") % int(out.here) if str(M.why) == "barred" else say("work_enough") % int(out.here)
+	var town := say("work_more") % [int(out.here), int(M.n)] if int(M.n) > 0 else say("work_idle") % [int(out.here), str(M.words)] if str(M.why) == "idle" and int(out.here) > 0 else say("work_barred") % int(out.here) if str(M.why) == "barred" else say("work_none") if int(out.here) == 0 else say("work_enough") % int(out.here)
 	out["words"] = NewTime.weekly(one) + "\n" + town
 	return out
 
@@ -868,6 +868,10 @@ func _pick_box(v: VBoxContainer) -> void:
 	tell.custom_minimum_size.y = 116                              # (NUM1: up to five lines, so that the box does not jump from one work to the next)
 	tell.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var now := str(h.get("use", "home"))
+	var facts := {}                                              # NUM1
+	ProdWork.together(func() -> void:
+		for u in f.function_list():
+			facts[str(u)] = work_facts(str(u)))
 	for u in f.function_list():
 		var use := str(u)
 		var why := Uses.can(h, use)
@@ -883,7 +887,7 @@ func _pick_box(v: VBoxContainer) -> void:
 		l.add_theme_constant_override("line_spacing", -2)
 		if why != "":
 			b.set_meta(&"why", why)
-		var W := work_facts(use)                                   # NUM1
+		var W: Dictionary = facts[use]                             # NUM1
 		_count(b, W)
 		b.mouse_entered.connect(func() -> void:
 			tell.text = say("wrong") % [short, why] if why != "" else HomeFacts.plain(str(Uses.cfg.uses[use].pick))

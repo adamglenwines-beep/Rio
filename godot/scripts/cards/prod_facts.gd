@@ -318,8 +318,7 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 			amount += int(m.amount)
 	var trade := trade_of(key)
 	var B := ProdWork.begun(ids, key)                           # NUM1: who has only just begun does not show in the numbers yet
-	if int(B.get("left", 0)) == 1 and Records.is_stored(key):   # (they stand among last week's makers, but had made nothing)
-		fams -= int(B.n)
+	fams -= int(B.get("among", 0))                               # (they stand among last week's makers, but had made nothing)
 	if fams <= 0 or amount <= 0:
 		if not B.is_empty():
 			return _begun(B, key)

@@ -1651,7 +1651,7 @@ static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary:
 		for p in i[0].line:
 			d = minf(d, at.distance_to(p))
 		if not out.has(i[0].crop) or d < float(out[i[0].crop].d):
-			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what), "best": best_words(i[0]) if i[1] == "soil" else ""}
+			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what), "best": best_words(i[0], true) if i[1] == "soil" else ""}
 	return out
 
 
@@ -1670,9 +1670,9 @@ static func best_crop(w: Dictionary) -> String:
 
 
 ## The same in words: which crop would grow there.
-static func best_words(w: Dictionary) -> String:
+static func best_words(w: Dictionary, away := false) -> String:      # away: said at a house, not on the terrace's own card
 	var k := best_crop(w)
-	return str(cfg.say.soil_none) if k == "" else str(cfg.say.soil_best) % HouseFacts.cap(str(crop_of(k).what))
+	return str(cfg.say.soil_none) if k == "" else str(cfg.say.soil_there if away else cfg.say.soil_best) % HouseFacts.cap(str(crop_of(k).what))
 
 
 ## The planted walls no family can work: [[the wall, why (lack), square metres]].

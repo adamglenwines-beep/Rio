@@ -118,7 +118,7 @@ func _initialize() -> void:
 	T.quiet_own_off = true
 	ok(str(Chain.build(null, [home], "fish").sources[0].also).contains("own homes"), "with --noquietown the 'kept at the makers' own homes' line is back")
 	T.quiet_own_off = false
-	ok(int(m.market[0].supply) == 5 and int(m.market[0].demand) == 5, "the market line: 5 supplied, 5 wanted there (the fishing family is not at the market)")
+	ok(int(m.market[0].supply) == 6 and int(m.market[0].demand) == 6, "taken 6, wanted 6: the same number as the Production screen's, the fishing family's own meal with it (NUM1)")
 
 	print("Quiet own tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
