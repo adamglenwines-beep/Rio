@@ -25,7 +25,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. **All of it is a go since 30 Dec, about 1 pm, and on the running list.**
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
 - **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
-- **PLAYERS:** the six agents who each believe that Borgo is one kind of game play again, set up better. Added at Adam's word, 30 Dec, 3:17 pm. To talk over.
+- **PLAYERS:** the six agents who each believe that Borgo is one kind of game play again, set up better. Added at Adam's word, 30 Dec, 3:17 pm; with their feedback notes, 3:34 pm. **Low priority.** To talk over.
 - **GREAT:** one big project for several towns, such as a great church. Adam agreed to it for later, 30 Dec, 3:17 pm. To talk over.
 - **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, Merchants, or Generalist. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
 - **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
@@ -70,7 +70,7 @@ something went wrong, and a late game with little left to do.
 | - | **CLOTHES** · Extra villagers in local clothes | Pictures are saved; nothing designed yet | Not known yet |
 | - | **NEWCOMER** · Agents play as a first-time player | One agent, the first 15 minutes, screen only, as a trial | Not known yet; may use a lot of usage |
 | - | **START** · Game settings for a new game | Presets, a few settings, and free or fair trade between own towns | 3 to 5 rounds |
-| - | **PLAYERS** · The six play again | A fresh town, two sittings, tasks that can be measured, a checker | About an hour a player |
+| low | **PLAYERS** · The six play again | A fresh town, two sittings, tasks that can be measured, a checker | About an hour a player |
 | - | **GREAT** · One big project for several towns | A great church or breakwater that takes goods from all of them | Not known yet |
 | low | **SPEC** · Towns that specialise | Five paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
 | - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
@@ -738,8 +738,31 @@ Everything below is Claude's suggestion.
 
 ---
 
-## To talk over: PLAYERS · The six play again
-**Not a go to run.** Adam, 30 Dec, 3:17 pm: "Add to NEXT repo run considering personas playing again. If we did, how would we tweak their prompt or setup to maximise output". Below is Claude's answer, from having run the first six.
+## To talk over, low priority: PLAYERS · The six play again
+**Not a go to run. Low priority (Adam, 30 Dec, 3:34 pm: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority"): after everything else on this sheet that he says yes to.** Adam, 30 Dec, 3:17 pm: "Add to NEXT repo run considering personas playing again. If we did, how would we tweak their prompt or setup to maximise output". Below is Claude's answer, from having run the first six.
+
+### The feedback notes of the first time (30 Dec 2026, v1.565 and v1.574)
+| Player | Score | In one line | Would build next |
+|---|---|---|---|
+| Builder | 8 | "The best town-drawing on a slope I have played; the game just hides its own town hall under a well." | Quarters: draw round a part of town, name it, see its own needs |
+| Pretty | 8 | "A Riviera painting you can hang fairy lights in. Now let me take its picture without the furniture in front." | A camera button, then a paintbrush |
+| Logistics | 7 | "A proper little haulage game hiding inside a beautiful town. It never tells you why your mules stand idle." | A page for all carriers |
+| Ocean | 7 | "I came to stare at the water, built one sea wall, and watched the surf behind it go to sleep." | Water that mirrors |
+| Supply chain | 6 | "I found the blocked link and fixed it. Then the numbers stopped adding up." | Numbers on "Change work" |
+| Trading | 4 | "The loveliest harbour I have ever run at a loss: a superb dock screen, but nobody out there to bargain with." | Foreign ports with wants of their own |
+
+- All six ended by calling it a town builder with their own game inside it.
+- **Already jobs on the running list:** FIT1, RINGS1, GOAL2, IDLE1, NUM1, PHOTO1, COMING1, NEIGH1, CITY1 and SEA6. Prices and what money is for: parked, Adam balances later.
+- **Not a job anywhere yet, small, to look at again on the newest version first:**
+  - Quarters, the builder's idea: a part of town with a name, its own needs, warnings and "upgrade all here".
+  - Lamp light falls as sharp orange shapes on a quay's sea face and stops dead at the seam of two houses (v1.583 has other lamps since).
+  - Seen from eye level, string lights over plain paving answer "Not in the water", and the message stands there three times.
+  - "(placeholder)" still shows beside fibre and clothing.
+  - A lighthouse on a breakwall is refused as "too close to the water".
+  - A click on the big ship at the dock says "No house or building there".
+  - "Enlarge the piazza" names a price although houses stand in the way, and the reason is gone in seconds.
+  - Water never splashes or runs back: no drop at a wall (ROUGH1 brings spray), and the wash on the pebbles fades where it lies. Boats leave foam but no V behind them.
+- Everything they wrote, their pictures and what was checked: private repo `Rio-reference`, `briefs/players-2026-12-30/`.
 
 ### What the first time taught
 - **The save was older than the rules.** His slot 8 of 28 December brought complaints that a new town cannot have: nine idle families, "2912/100" in the dockhouse, wine that fell to nothing. Finding that out took much of the checking.
@@ -981,3 +1004,4 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
 - 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
+- 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
