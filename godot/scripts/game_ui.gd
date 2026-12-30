@@ -710,7 +710,8 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
 	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
-	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	var site := Founding.needs()                               # (START1: with the new town's first store)
+	var bits := [["stone", int(site.stone), int(held.get("stone", 0))], ["wood", int(site.wood), int(held.get("wood", 0))], ["coin", int(site.coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
 	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
@@ -1074,6 +1075,9 @@ func _words_update() -> void:
 func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
+		if tuna_pic.visible:
+			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1865,6 +1869,7 @@ func _bar_row(row: HBoxContainer) -> void:
 ## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
+var tuna_pic: TextureRect
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1889,6 +1894,16 @@ func _clock_plate() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
+	tuna_pic = TextureRect.new()                             # TUNA1: a small tuna beside the season while they run
+	tuna_pic.name = "TunaRun"
+	tuna_pic.texture = icon("tuna")
+	tuna_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tuna_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tuna_pic.custom_minimum_size = Vector2.ONE * float(cfg.speed.tuna)
+	tuna_pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
+	tuna_pic.visible = false
+	row.add_child(tuna_pic)
 	_speed_row(row)
 
 
