@@ -37,9 +37,9 @@ func _initialize() -> void:
 	var got := []
 	for d in range(1, 17):
 		got.append(TunaRun.each(d))
-	ok(got == [0, 10, 15, 15, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "spring weeks 2, 3, 4 and summer week 1: %s" % str(got))
+	ok(got == [0, 7, 10, 10, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "spring weeks 2, 3, 4 and summer week 1: %s" % str(got))
 	ok(TunaRun.each(0) == 0 and range(1, 17).all(func(d): return TunaRun.each(d + 16) == got[d - 1]), "the same every year")
-	ok(TunaRun.usual() == 5 and TunaRun.words("tip", 3) == "The tuna are here: a tartana brings 15 a day, not 5.", "what is said: " + TunaRun.words("tip", 3))
+	ok(TunaRun.usual() == 5 and TunaRun.words("tip", 3) == "The tuna are here: a tartana brings 10 a day, not 5.", "what is said: " + TunaRun.words("tip", 3))
 	# 2. the day's sum
 	var hh := H.new()
 	for n in [1, 2]:
@@ -48,20 +48,20 @@ func _initialize() -> void:
 		var boats: int = n - 2
 		var a: Dictionary = T.work(town_of(n), hh)
 		var b: Dictionary = T.work(town_of(n).merged(TunaRun.for_day(3)), hh)
-		ok(int(a.goods.tuna.caught) - int(a.goods.tuna.own) == 5 * boats and int(b.goods.tuna.caught) - int(b.goods.tuna.own) == 15 * boats, "%d tartanas: %d a day, %d in the best week" % [boats, int(a.goods.tuna.caught) - n, int(b.goods.tuna.caught) - n])
+		ok(int(a.goods.tuna.caught) - int(a.goods.tuna.own) == 5 * boats and int(b.goods.tuna.caught) - int(b.goods.tuna.own) == 10 * boats, "%d tartanas: %d a day, %d in the best week" % [boats, int(a.goods.tuna.caught) - n, int(b.goods.tuna.caught) - n])
 		ok(a.goods.fish == b.goods.fish and a.had.fish.size() == b.had.fish.size() and b.had.tuna.size() > a.had.tuna.size(), "the fish are as they were")
 		ok(T.work(town_of(n).merged(TunaRun.for_day(6)), hh) == a, "out of the weeks: all as before")
 		var why: Array = b.why.filter(func(y): return y.reason == "tuna_run")
-		ok(why.size() == 1 and bool(why[0].soft) and str(why[0].words) == "The tuna are here: 15 a tartana, not 5" and a.why.all(func(y): return y.reason != "tuna_run"), "Production says why, in those weeks only")
+		ok(why.size() == 1 and bool(why[0].soft) and str(why[0].words) == "The tuna are here: 10 a tartana, not 5" and a.why.all(func(y): return y.reason != "tuna_run"), "Production says why, in those weeks only")
 		# the plan at dawn is made from the sum of the evening before
-		ok(TunaRun.more(a, "fish", 6) == 0 and TunaRun.more(a, "fish", 2) == 5 * boats and TunaRun.more(b, "fish", 3) == 0 and TunaRun.more(b, "fish", 5) == -5 * boats and TunaRun.more(b, "fish", 6) == -10 * boats and TunaRun.more(b, "h1", 6) == 0, "from one week to the next")
+		ok(TunaRun.more(a, "fish", 6) == 0 and TunaRun.more(a, "fish", 2) == 2 * boats and TunaRun.more(b, "fish", 3) == 0 and TunaRun.more(b, "fish", 5) == -3 * boats and TunaRun.more(b, "fish", 6) == -5 * boats and TunaRun.more(b, "h1", 6) == 0, "from one week to the next")
 	# 3. never less, and the switches
 	var W: Dictionary = TunaRun.C().weeks
 	W.Spring["2"] = 3
 	ok(TunaRun.each(2) == 0 and TunaRun.for_day(2).is_empty() and int(T.fleet_of("fishing", 4, 4, {"tuna": 3}).extra.tuna) == 10, "a smaller number than the everyday one changes nothing")
-	W.Spring["2"] = 10
+	W.Spring["2"] = 7
 	TunaRun.next_mode()
-	ok(TunaRun.mode == "always" and range(1, 17).all(func(d): return TunaRun.each(d) == 15), "every week")
+	ok(TunaRun.mode == "always" and range(1, 17).all(func(d): return TunaRun.each(d) == 10), "every week")
 	TunaRun.next_mode()
 	ok(TunaRun.mode == "off" and range(1, 17).all(func(d): return TunaRun.each(d) == 0), "off")
 	TunaRun.next_mode()

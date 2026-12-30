@@ -39,7 +39,7 @@
      "about": "TUNA1 (30 Dec 2026): the tuna run. weeks: what ONE tartana brings of `good` a day in these weeks of the year, instead of the number in catch above; a week that is not named, or a number below the everyday one, changes nothing: a gift, never a loss. Where from: at the fixed net of Camogli in Liguria April to June brought 80 to 98% of a year's tuna in ten of the eleven years listed, about 87% on average (Cattaneo-Vietti and others 2014, Marine Ecology; docs/research/README.md, 4). WHEN they come is measured; HOW MANY a tartana brings, and which of the game's weeks, is picked. on: false, or the flag --notunarun, = 5 all year. words: tip = at the small tuna beside the season, why = the line in Production, button = in Test tools.",
      "on": true,
      "good": "tuna",
-     "weeks": {"Spring": {"2": 10, "3": 15, "4": 15}, "Summer": {"1": 10}},
+     "weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}},
      "words": {"tip": "The tuna are here: a tartana brings {n} a day, not {usual}.", "why": "The tuna are here: {n} a tartana, not {usual}",
       "button": {"year": "Tuna run: in spring", "always": "Tuna run: every week", "off": "Tuna run: off"},
       "button_tip": "In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings more tuna. Every week: the best week all year, to look at it. Off: 5 a day all year. Boats that have landed today bring no more; the rest follow at once."}
