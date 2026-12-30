@@ -16,3 +16,4 @@
 | DECO2, step 1: lamps, bunting, lights, pots and post as on his sheet (`wt-deco2`) | 0:10 | Opus 5.6 | high |
 | FEAST2, round 3: workers go round the people who stand (`wt-feast3`) | 0:10 | Opus 5.6 | high |
 | DECO1, round 2 (the wider choice, shipwrecks, statues) follows DECO2 step 1: the same files | | | |
+| TOP20: the twenty dearest things we draw, measuring only (`wt-top20`) | 0:15 | Opus 5.6 | high |
