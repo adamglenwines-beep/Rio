@@ -30,6 +30,14 @@ static func find(f: PlotField, s: Dictionary) -> Array:
 				and not yards.any(func(y): return Geometry2D.is_point_in_polygon(q, y)) \
 				and not others.any(func(o): return (o.at as Vector2).distance_to(q) < (Towns.radius_at(o.at) + 0.6 if Towns.has_piazza(str(o.kind)) else float(C.off_building)))
 		return known[q]
+	for plots_too: bool in [false, true]:                      # (a house may be built on a plot any day: there only where nothing else is free)
+		var y := _look(C, from, on, func(q: Vector2) -> bool: return (plots_too or PlotDraw.zone_at(q) < 0) and free.call(q))
+		if not y.is_empty():
+			return y
+	return []
+
+
+static func _look(C: Dictionary, from: Vector2, on: Vector2, free: Callable) -> Array:
 	for group: Array in C.steep:                               # (near and a little steep before far and flat)
 		for far: float in C.off:
 			for one: Array in group.map(func(x): return C.sizes.map(func(z): return [x, z])).reduce(func(a, x): return a + x, []):
