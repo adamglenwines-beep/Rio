@@ -205,8 +205,9 @@ static func halo(across: float, alpha: float) -> Sprite3D:
 		var gr := Gradient.new()
 		gr.set_color(0, Color(c.r, c.g, c.b, 1.0))
 		gr.set_color(1, Color(c.r, c.g * 0.8, c.b * 0.6, 0.0))
-		gr.add_point(0.14, Color(c.r, c.g, c.b, 0.5))
-		gr.add_point(0.45, Color(c.r, c.g * 0.9, c.b * 0.7, 0.12))
+		gr.add_point(0.1, Color(c.r, c.g, c.b, 0.5))
+		gr.add_point(0.28, Color(c.r, c.g * 0.92, c.b * 0.75, 0.17))
+		gr.add_point(0.6, Color(c.r, c.g * 0.85, c.b * 0.65, 0.035))
 		_halo = GradientTexture2D.new()
 		_halo.fill = GradientTexture2D.FILL_RADIAL
 		_halo.fill_from = Vector2(0.5, 0.5)

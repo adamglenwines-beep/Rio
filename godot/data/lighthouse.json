@@ -9,7 +9,7 @@
  "beam": {"about": "one slow, faint beam: a single see-through strip, no real light. turn = seconds for one turn; length; wide = its width at the far end; alpha = how strong at its foot (0.1 is faint); down = metres it sinks over its length", "on": true, "turn": 18.0, "length": 120.0, "wide": 13.0, "alpha": 0.13, "down": 3.0},
  "boat": {
   "about": "the lamp of a boat that lies off the harbour: the same lamp as on an anchovy boat, at its stern. at = where its foot stands (across, up, along: minus = astern); halo = metres across; no real light",
-  "at": {"gozzo": [0.0, 0.55, -1.9], "tartana": [0.0, 1.25, -4.6], "leudo": [0.0, 1.35, -5.2]},
+  "at": {"gozzo": [0.0, 0.55, -1.9], "tartana": [0.0, 1.25, -4.6], "leudo": [0.0, 1.9, -5.4]},
   "halo": 4.2, "glow": 0.13, "energy": 4.0
  },
  "card": {"about": "the words on the lighthouse's own card", "lit": "Boats come in at night too.", "out": "Dark: boats wait for daylight.", "keeper": "Kept by the %s family", "nobody": "Needs a family without a trade"},

@@ -9,7 +9,12 @@ var out := ""
 func shot(nm: String, at: Vector3, yaw: float, pitch: float, dist: float, ui := false) -> void:
 	if QA.arg("only") != "" and not nm in QA.arg("only").split(","):
 		return
-	QA.look(m, at, yaw, pitch, dist)
+	QA.look(m, at, yaw, -pitch, dist)
+	if m.get_node_or_null("UI") != null:
+		m.get_node("UI").visible = ui
+	if m.sea_map:
+		m.sea_map.visible = ui
+	f.get_node("PlotUI").visible = ui
 	if m.field.game_ui != null:
 		m.field.game_ui.visible = ui
 	await QA.snap(m, "%s/%s.png" % [out, nm], 5)
@@ -101,9 +106,9 @@ func run(m_) -> void:
 		m.field.game_ui.visible = false
 		RenderingServer.viewport_set_measure_render_time(m.get_viewport().get_viewport_rid(), true)
 		for view in [["near", 60.0, 18.0], ["far", 190.0, 40.0]]:
-			QA.look(m, g, yaw + 180.0, view[2], view[1])
+			QA.look(m, g, yaw + 180.0, -view[2], view[1])
 			var was := {}
-			for turn in 6:
+			for turn in 3:
 				for what in ["none", "lamp", "beam", "light", "all"]:
 					for key in V._lamps:
 						V._lamps[key].get_child(0).visible = what != "none"
@@ -121,5 +126,5 @@ func run(m_) -> void:
 					was.get_or_add(what, []).append(t / 4.0)
 			for what in was:
 				was[what].sort()
-				print("COST %s %s: %.1f ms (%.1f to %.1f)" % [view[0], what, was[what][3], was[what][0], was[what][-1]])
+				print("COST %s %s: %.1f ms (%.1f to %.1f)" % [view[0], what, was[what][1], was[what][0], was[what][-1]])
 	m.get_tree().quit()
