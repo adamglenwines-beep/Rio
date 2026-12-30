@@ -189,6 +189,7 @@ func _ready() -> void:
 	production.field = field
 	add_child(production)
 	ProdFacts.held = _held_now                             # WHY2
+	FixFacts.grows = func(tid: int, g: String) -> Dictionary: return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}      # GROW1
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -1190,7 +1191,7 @@ func _fill_strip() -> void:
 		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
 			for kind in Terraces.cfg.crops.order:
 				var C := Terraces.crop_of(str(kind))
-				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
+				var cb := _button(strip_box, str(C.name), wrap_tip(TerraceTool.tip(str(kind))), func():
 					field.terraces().choose(str(kind))
 					update())
 				cb.name = "Terrace_" + str(C.name)
