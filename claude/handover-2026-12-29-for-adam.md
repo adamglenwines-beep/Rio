@@ -666,5 +666,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.573 | The goal box | [before and now](../docs/progress/adam-feedback-2026-12-30/goal-box.jpg) | The message away from the big hammer |
 | v1.574 | Where the wells reach, and where a cistern goes | [plots](../docs/progress/adam-feedback-2026-12-30/cot2-plots-no-well.jpg), [cistern](../docs/progress/adam-feedback-2026-12-30/cot2-cistern.jpg) | The grey softer far from any lane |
 | v1.575 | Land ahoy! | [the button](../docs/progress/adam-feedback-2026-12-30/ahoy1.jpg) | A small sway in its first second |
-| v1.577 | Gulls behind the boats | [close by](../docs/progress/adam-feedback-2026-12-30/gull1-2-close-by.jpg), [from high up, before and after](../docs/progress/adam-feedback-2026-12-30/gull1-1-usual-height-before-after.jpg) | A faint shadow on the water under the low ones |
 <!-- looks rows end -->
