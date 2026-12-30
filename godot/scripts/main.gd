@@ -1457,7 +1457,7 @@ func _freeze_counts() -> Dictionary:
 	if field.boats_node != null:
 		boats = field.boats_node.get_child_count()
 	return {"towns": Towns.ids().size() if Towns.on else 1, "families": Play.families(), "houses": Play.homes.size(), "building sites": field.sites.size(),
-		"lanes": field.plots.paths.size(), "fishing boats": boats, "routes": Routes.list.size(), "voyages": Voyages.list.size(),
+		"picture": Quality.level(), "lanes": field.plots.paths.size(), "fishing boats": boats, "routes": Routes.list.size(), "voyages": Voyages.list.size(),
 		"scene nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)), "draw calls": int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
 		"memory MB": snappedf(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, 0.1), "movers": "on" if field.movers != null and field.movers.visible else "off"}
 
@@ -1465,7 +1465,13 @@ func _freeze_counts() -> Dictionary:
 static var _qa_now = null              # A4: the running check script (--qa). Not kept on Engine, which goes after the scripts: the game then crashed while it closed
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		FreezeLog.away = what == NOTIFICATION_APPLICATION_FOCUS_OUT      # SMOOTH1: with another window in front the pictures say nothing about how the game feels
+
+
 func _exit_tree() -> void:
+	FreezeLog.sum(VERSION)                                    # SMOOTH1
 	FreezeLog.flush()
 	# Nothing may still stand in line for another processor when the game closes, or Godot 4.8 waits for ever (29 Dec 2026: v1.552 hung when it was closed soon after a town had opened; the reason: claude/engine-facts.md).
 	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
