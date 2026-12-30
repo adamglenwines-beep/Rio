@@ -17,7 +17,6 @@
 | TUNA1: the tuna run (`wt-tuna1`) | 0:20 | Opus 5.6 | medium |
 | Next: PICK1 when LIGHT2 is back (the same light files), SQUARE1 when FEAST2 round 3 is back (the same people) | | | |
 | STORE1: a new town begins with 8 stone and 12 wood (`wt-start1`) | 0:50 | Opus 5.6 | high |
-| BOAT1 is built; it waits for its timing on his PC (080, 081) and its whole check | 0:50 | | |
 | BRUSH1 (a priority): brush marks on painted walls (`wt-brush1`) | 1:10 | Opus 5.6 | high |
 | MIRROR1 (a priority): the harbour mirrors houses and boats (`wt-mirror1`) | 1:10 | Opus 5.6 | high |
 | GULL1 is built, in its whole check; its helper looks for why some cliff plants are drawn white | 1:10 | Opus 5.6 | medium |
