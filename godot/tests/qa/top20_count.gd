@@ -10,6 +10,8 @@ const SEEN := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE
 const SHADE := RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW
 var rid: RID
 var tree: SceneTree
+var drawn := 0
+var said2 := 0
 var kept := {}                                                 # mesh -> what is known of it
 
 
@@ -55,11 +57,16 @@ func run(m) -> void:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = 0.1
 		vp.msaa_3d = Viewport.MSAA_DISABLED
+		RenderingServer.directional_shadow_atlas_set_size(1024, true)
+		m.env.ssao_enabled = false; m.env.glow_enabled = false
+		for u in m.find_children("*", "CanvasLayer", true, false): u.visible = false
 		for i in 2: await tree.process_frame
 		await RenderingServer.frame_post_draw
 		all_out[ds] = _count(m, ds, save, big_totals)
+		RenderingServer.directional_shadow_atlas_set_size(8192, true)
+		m.env.ssao_enabled = true; m.env.glow_enabled = true
 		vp.scaling_3d_mode = was[0]; vp.scaling_3d_scale = was[1]; vp.msaa_3d = was[2]
-		var f := FileAccess.open(out + "/count-%s.json" % save, FileAccess.WRITE)
+		var f := FileAccess.open(out + "/count-%s-%s.json" % [save, ds], FileAccess.WRITE)
 		f.store_string(JSON.stringify(all_out, " "))
 		f.close()
 	print("COUNT done")
@@ -79,18 +86,23 @@ func _count(m, ds: String, save: String, big_totals: Dictionary) -> Dictionary:
 		var a: Array = N.name_of(g)
 		(parts.get_or_add("|".join(a), []) as Array).append(g)
 		n_all += 1
-	RenderingServer.force_draw(false)
+	_draw()
 	var whole := _totals()
 	for k in parts: _show(parts[k], false)
-	RenderingServer.force_draw(false)
+	_draw()
 	var rest := _totals()
 	var rows := []
 	var sum := {"seen": [0, 0, 0], "shade": [0, 0, 0]}
 	var not_fitting := 0
+	var said := Time.get_ticks_msec()
+	var done := 0
 	for k in parts:
 		var L: Array = parts[k]
+		done += 1
+		if Time.get_ticks_msec() - said > 15000:
+			said = Time.get_ticks_msec(); print("COUNT ... %d of %d parts, %d pictures, %.0f s" % [done, parts.size(), drawn, (said - t0) / 1000.0])
 		_show(L, true)
-		RenderingServer.force_draw(false)
+		_draw()
 		var T := _totals()
 		var more_seen := 0
 		var more_shade := 0
@@ -133,7 +145,7 @@ func _count(m, ds: String, save: String, big_totals: Dictionary) -> Dictionary:
 			"tris_seen_engine": T.seen[2], "tris_shade_engine": T.shade[2], "full_tris": full, "biggest_shape": full_all, "surfaces_seen": T.seen[0], "surfaces_shade": T.shade[0], "calls_seen": T.seen[1], "calls_shade": T.shade[1],
 			"mesh_bytes": bytes, "meshes": mem.size()})
 	for k in parts: _show(parts[k], true)
-	RenderingServer.force_draw(false)
+	_draw()
 	var after := _totals()
 	rows.sort_custom(func(x, y): return x.tris_seen * 2 + x.tris_shade > y.tris_seen * 2 + y.tris_shade)
 	print("COUNT %s %s: %d things in %d parts; whole %s; everything hidden %s; the parts added up %s; shown again %s; batches whose shape did not fit the sum: %d; %.0f s" % [save, ds, n_all, parts.size(), str(whole), str(rest), str(sum), str(after), not_fitting,
@@ -150,6 +162,13 @@ func _totals() -> Dictionary:
 	return o
 
 
+func _draw() -> void:
+	drawn += 1
+	RenderingServer.force_draw(false)
+	if Time.get_ticks_msec() - said2 > 60000:
+		said2 = Time.get_ticks_msec(); print("COUNT ... picture %d at %d s" % [drawn, said2 / 1000])
+
+
 func _show(L: Array, yes: bool) -> void:
 	for g in L: RenderingServer.instance_set_visible(g.get_instance(), yes)
 
@@ -161,7 +180,7 @@ func _drawn_ones(L: Array) -> Array:
 	while not todo.is_empty():
 		var X: Array = todo.pop_back()
 		_show(X, true)
-		RenderingServer.force_draw(false)
+		_draw()
 		var T := _totals()
 		_show(X, false)
 		if T.seen[2] + T.shade[2] == 0: continue
