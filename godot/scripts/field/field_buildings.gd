@@ -216,11 +216,15 @@ func _draw_town_site(root: Node3D, s: Dictionary) -> void:
 			rope.scale = Vector3(q0.distance_to(q1) / 3.7, 1.0, 1.0)
 			rope.rotation.z = atan2(y1s - y0s, q0.distance_to(q1))
 	PropKit.add(root, "townsite_shaft", Vector3.ZERO, 0.0)
-	var want := maxi(1, int(Founding.cfg().stone))
+	var want := maxi(1, int(Founding.needs().stone))
 	var have_s := int(s.site.stone)
 	if have_s > 0:
 		var hp := Vector2(4.6, 2.4)
 		PropKit.add(root, "townsite_stone", Vector3(hp.x, (height(s.at.x + hp.x, s.at.y + hp.y) if hill else 0.0) - root.position.y, hp.y), 20.0, "Heap1" if have_s * 3 <= want else ("Heap2" if have_s * 3 <= want * 2 else "Heap3"))
+	var L: Dictionary = Founding.cfg().timber                  # START1: the wood of its first store, piled beside the stone
+	for i in ceili(int(s.site.get("wood", 0)) / float(L.each)):
+		var tp := Vector2(L.at[0], L.at[1]) + Vector2(L.step[0], L.step[1]) * i
+		PropKit.add(root, str(L.prop), Vector3(tp.x, (height(s.at.x + tp.x, s.at.y + tp.y) if hill else 0.0) - root.position.y, tp.y), float(L.turn), str(L.piece))
 	if int(s.site.coin) > 0:
 		var cp := Vector2(-3.2, 3.4)
 		PropKit.add(root, "townsite_coin", Vector3(cp.x, (height(s.at.x + cp.x, s.at.y + cp.y) if hill else 0.0) - root.position.y, cp.y), -25.0)
