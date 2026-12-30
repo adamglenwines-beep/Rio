@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and from IDEAS 1, 3, 6 and 12 (SHIP1, HARB1, MASON1, WINTER1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1) and NEWCOMER (NEW1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -24,7 +24,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. Not a go; what was clear enough is on the running list.
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
-- **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
+- **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. To talk over.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -422,7 +422,6 @@ which would be worse. So point 3 is the heart of it.
 ---
 
 ## GROVES · Olives two ways, and trees that take years
-**The growing years are a go (30 Dec): GROW1 on the running list. Salted olives are still to talk over.**
 **For the next run; the details are to talk over.** Adam, 28 Dec, about 6:10 pm: "Add to next repo, olive trees produce olive with salt and olive oil. Lemon trees take 1 year to grow, vineyards takes 3".
 
 1. **What he wants:**
@@ -622,7 +621,7 @@ Everything below is Claude's view. Nothing has been tried.
 ---
 
 ## IDEAS · Adam's notes of 28 and 29 December
-**Go since 30 Dec, about 11:20 am: 1 (SHIP1), 2 (GROW1), 3 (HARB1), 6 (MASON1) and 12 (WINTER1), on the running list. THE REST IS NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
+**NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
 
 1. **Which ship calls at which town.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods [...] Eg if its a tiny town, a large leudo with furniture and salt and wine isn't going to stop there".
    - Count **families**, not the town's level: his stone island with a level 2 town and a crowd of quarry workers (14 Dec) then still gets the big ship.
@@ -649,22 +648,22 @@ Everything below is Claude's view. Nothing has been tried.
    - Not mended: gaps and weeds, and unloading a quarter slower. Nothing ever falls down, and mending puts it right.
 7. **Statue maker.** After the stonemason: a trade for a level 3 house. 4 stone, or 1 piece of Portoro, for a statue each season; it stands on a piazza or goes to the leudo for about 12 coin.
 8. **Glassmaker.** "Maybe add in glassmaker, ala murano glass". Bought from the leudo first (the "luxuries" of today stand for glass, lace and spices). A furnace later, for a town of 40 families: hungry for firewood, dear to sell. Liguria's own glass town is Altare.
-9. **Cheese.** "CHEESE!!!" A goat pen on a plot of four corners (a fourth beside YARD1's three, which are built: `claude/yard1-notes.md`): poor steep ground that nothing else wants, more goats on a bigger plot. Goat cheese keeps through the winter and is one more kind of food.
+9. **Cheese.** "CHEESE!!!" A goat pen on a plot of four corners (YARD1's fourth): poor steep ground that nothing else wants, more goats on a bigger plot. Goat cheese keeps through the winter and is one more kind of food.
 10. **Vegetables and basil** (30 Dec: "Oh where did we get up to with vege plots and herb gardens. Basil surely is an essential ingredient").
     - Today: the vegetable plot of "Fill a gap" has a row of basil among its six plants, and basil stands in pots. All of it is for looks (27 Dec: "just visuals for now"). Nobody eats any of it.
-    - Suggested: the kitchen garden of the cottage on a plot (YARD1: built, with basil always in the row nearest the house, for looks so far) is the first that feeds people. One new food, "vegetables", more of it from a bigger garden. The family eats first and sells the rest.
+    - Suggested: the kitchen garden of the cottage on a plot (YARD1) is the first that feeds people. One new food, "vegetables", more of it from a bigger garden. The family eats first and sells the rest.
     - Basil is no meal by itself. Basil, olive oil, goat cheese and pine nuts from the stone pines make **pesto**: the treat of level 3 homes and of the osteria. So vegetables first, then cheese, then pesto.
 11. **Sailing round an island himself.** "Explore islands by moving ship yourself only see small part of island (and blocked by high mountains) until whole mountain has been circumnavigated"; "Shift click to set up waypoints, clicking on mini map too".
     - Suggested: not steering by hand, but on the old sea chart: click the boat, Shift-click its way. The coast is inked in where she has passed, up to the ridge; the far side stays blank until she has been round.
     - There are only three islands to find, so it wants more to find: eight to ten small things along the coasts (a wreck with some crates, a rich fishing ground, a spring in a cove).
-    - About 4 rounds. After trade and rough seas. (FOG1, a go since 30 Dec, does a part of this: ground nobody has been to is covered. What is left: the way clicked on the chart, the coast that comes out as she passes, the small finds.)
+    - About 4 rounds. After trade and rough seas.
 12. **Day length by season.** "MAYBE change day length based on seasons". Only the light: dark about an hour and a half earlier in winter and later in summer. Working hours stay as they are, or winter would punish twice. With LH1 it makes the lighthouse count more in winter.
 13. **A building that takes the drawn shape itself.** "Place 4 corners like manor lords and it puts a building that matches the footprint formed". YARD1 fits the ground to the building. The building itself can only follow the shape where it is made like a house (osteria, store house, workshop). After he has judged YARD1.
 
 ---
 
-## START · Game settings when a new game begins
-**Go (Adam, 30 Dec, about 11:20 am): START1 and FAIR1 on the running list, without a mock-up. Where they differ, the running list counts.** Adam, 30 Dec, about 11:05 am: "Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options."
+## To talk over: START · Game settings when a new game begins
+**Not a go to build.** Adam, 30 Dec, about 11:05 am: "Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options."
 
 ### His points
 1. A settings screen at the start of a new game, in the way of Manor Lords.
@@ -823,7 +822,3 @@ Everything below is Claude's suggestion.
 - 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.
 - 30 Dec, 9:18 am. IDEAS: "Add in hard mode, where ships can sink". "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". "Things you have enough info for can start now".
 - 30 Dec, about 11:05 am. START: "Add to repo run sheet to do: Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options." His points on fair and free trade are in that part.
-- 30 Dec, about 11:20 am. He ticked on a card what moves to the running list: START with free and fair trade, trees that take years, bigger ships for bigger towns, darker winters, harbours that take long, stonemason and upkeep. Their place: "Next, before looks jobs".
-- 30 Dec, 11:19 am. START: free help for a new town under fair trade must not last forever on harder settings: none, or for about a year. Now in FAIR1 on the running list (Calm: until 12 families; Normal: that or one year; Hard: none). This replaces the rule in the START part above.
-- 30 Dec, 11:21 am. START: under fair trade coin may fill the gap, up to half of the load's worth. In FAIR1 on the running list.
-- 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.

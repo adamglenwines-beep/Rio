@@ -179,7 +179,7 @@ func _sign(i: int) -> Button:
 	CardKit.label(t, CardKit.say("found.sites") if int(s.site) >= 0 else (DockFacts.isle_words(str(s.isle)) if str(s.isle) != "" else ""), 17, "500", "wait" if int(s.site) >= 0 else "ink")
 	var n := CardKit.row(v, 8)
 	CardKit.label(n, CardKit.say("found.needs"), 18, "500", "quiet")
-	for g in Founding.GOODS:
+	for g in ["stone", "coin"]:
 		if int(s.need[g]) > 0:
 			CardKit.picture(n, g, 40)
 			CardKit.label(n, str(int(s.need[g])), 22, "800").name = "Needs_" + g
@@ -201,15 +201,6 @@ func near(at: Vector2) -> void:
 	var s := _nearest(at)
 	if not s.is_empty() and (s.at as Vector2).distance_to(at) <= float(Voyages.cfg.fleet.spring_near):
 		choose(s)
-	elif GameStart.anywhere():                                  # START1: wells anywhere: any good ground of an island somebody has been to
-		var chk := Households.place_check(str(Towns.cfg.well), at, f.springs(), f.services)
-		var one := FoundFleet.spot(f, tid, chk.at) if bool(chk.ok) else {}
-		if one.is_empty():
-			var why: String = str(chk.why) if not bool(chk.ok) else FoundFleet._may(f, tid, chk.at, true)
-			if why != "" and f.game_ui != null:
-				f.game_ui.toast(why)
-		else:
-			choose(one)
 
 
 func _process(_delta: float) -> void:

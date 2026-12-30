@@ -14,7 +14,6 @@ extends RefCounted
 
 ## 1. What the rules scripts remember.
 static func forget() -> void:
-	GameStart.reset()                                         # START1: as this game was asked for, never as the last one (first: the first town's store hangs on it)
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
@@ -143,6 +142,8 @@ static func strip(f: PlotField) -> void:
 	if f.is_inside_tree():
 		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
 			(wk as Wakes).clear()
+		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
+			(g as GullsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
