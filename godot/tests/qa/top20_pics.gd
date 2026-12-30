@@ -29,11 +29,16 @@ func run(m) -> void:
 		if QA.arg("only") != "" and not a.contains(QA.arg("only")): continue
 		(by.get_or_add(a, []) as Array).append(g)
 	var rng := RandomNumberGenerator.new()
-	var said := FileAccess.open(out + "/list.txt", FileAccess.WRITE)
+	var half := int(QA.arg("half", "-1"))                   # (two runs beside each other)
+	var at := 0
+	var said := FileAccess.open(out + "/list%d.txt" % half, FileAccess.WRITE)
 	for a in by:
+		at += 1
+		if half >= 0 and at % 2 != half or a in ["The ground", "The sea", "Boulders", "Other small things made in code", "Terrace walls of the tool", "Rubble on earth banks", "Rubble at the foot of houses", "Plants at the foot of walls", "Lime kiln", "Oil press", "Dockhouse", "House stairs", "Plain walls of houses", "Plain roofs and chimneys", "Lemon trees", "Palms", "Fig trees", "Lamps and washing at houses", "Wells and cisterns", "Boatyard", "Mules and carts", "Cut earth faces", "Window boxes (the box itself)", "Big boats"]: continue
 		rng.seed = hash(a)
 		var spots := []                                        # [distance to the well, middle, size, which way it looks (yaw), node's name]
 		for g in by[a]:
+			if not is_instance_valid(g): continue
 			var me := N.mesh_of(g)
 			if me == null: continue
 			var n: int = g.multimesh.instance_count if g is MultiMeshInstance3D else 1

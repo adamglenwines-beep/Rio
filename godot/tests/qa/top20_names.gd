@@ -25,7 +25,7 @@ const FILES := [
 	["boatyard_", "Boatyard", "buildings"], ["boat_frame", "Boatyard", "buildings"], ["dock_", "Wooden dock", "buildings"], ["awning", "Market stalls and their goods", "stalls and goods"],
 	["stone_pine", "Stone pines", "trees"], ["carob", "Carob trees", "trees"], ["fig.", "Fig trees", "trees"], ["cypress", "Cypresses", "trees"], ["oleander", "Oleanders", "trees"],
 	["palm", "Palms", "trees"], ["lemon.", "Lemon trees", "trees"],
-	["sea_rock_", "Rocks in the sea", "rocks and cliffs"], ["capraia.res", "Cliff faces", "rocks and cliffs"], ["palmaria.res", "Cliff faces", "rocks and cliffs"], ["gorgona.res", "Cliff faces", "rocks and cliffs"],
+	["sea_rock_", "Rocks on the hills and in the sea", "rocks and cliffs"], ["capraia.res", "Cliff faces", "rocks and cliffs"], ["palmaria.res", "Cliff faces", "rocks and cliffs"], ["gorgona.res", "Cliff faces", "rocks and cliffs"],
 	["giannutri.res", "Cliff faces", "rocks and cliffs"],
 	["sail_gozzo", "Gozzi under sail and moored", "boats"], ["tartana", "Big boats", "boats"], ["leudo", "Big boats", "boats"], ["bigboats", "Big boats", "boats"],
 	["net.res", "Fishing gozzi with net and crew", "boats"], ["haul", "Fishing gozzi with net and crew", "boats"], ["row_bones", "Fishing gozzi with net and crew", "boats"], ["row", "Fishing gozzi with net and crew", "boats"],
@@ -87,7 +87,7 @@ static func name_of(g: GeometryInstance3D) -> Array:
 		var w := "Stairs" if way.contains("StepKit") else "Stones of quays and breakwalls" if way.contains("quay") or way.contains("Breakwall") else "Stones of terrace and garden walls"
 		return ["House stairs", "small parts of houses", "made in code"] if w == "Stairs" else [w, "laid stones", "made in code"]
 	if way.contains("PlayerWalls") or way.contains("PlayerTerraces"):
-		return ["Terrace walls he builds himself", "laid stones", "made in code"]
+		return ["Terrace walls of the tool", "laid stones", "made in code"]
 	if way.contains("HouseFeet"):
 		return ["Plants at the foot of walls", "plants", "made in code"] if sh == "ground_plant" else ["Rubble at the foot of houses", "laid stones", "made in code"]
 	if sh == "ground_plant" or sh == "wall_foot":
