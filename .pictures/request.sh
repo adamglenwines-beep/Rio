@@ -1,6 +1,6 @@
-AT='/home/user/wt/gull1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/top20'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-top20'
+LIMIT=3300
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/gull-577-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/gull-577-redraw-out.log'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/top20/pics1.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '480x360' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/top20_pics.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/top20/pics' '--half=1')
+export QUIET='900'
