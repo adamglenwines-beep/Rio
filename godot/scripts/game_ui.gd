@@ -8,7 +8,6 @@ static var cfg := {}
 const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
-var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -2078,12 +2077,6 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
-	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
-		light_sign = LightSign.new()
-		light_sign.ui = self
-		add_child(light_sign)
-		move_child(light_sign, 0)
-	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
 	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]

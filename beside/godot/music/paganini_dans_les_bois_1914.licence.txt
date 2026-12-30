@@ -1,0 +1,11 @@
+File: paganini_dans_les_bois_1914.mp3
+Work: Niccolo Paganini (1782-1840), Caprice No. 9, as "Dans les bois" for violin and piano by Max Vogrich (1852-1916), published 1912
+Players: Mischa Elman, violin; Percy B. Kahn, piano. Recorded 8 April 1914 (Victor matrix C-14685; this copy: His Master's Voice)
+Licence: Public domain by age: a record published before 1926, a work published before 1931.
+         The page names no licence of its own; the age is what counts.
+Licence read on (29 December 2026): https://archive.org/details/78_dans-le-bois_mischa-elman-paganini-vogrich_gbia7004596a
+Changed: A gentle clean-up: the pops bridged, the hiss above the music and the rumble below it taken off, then made an mp3 (128 kbit/s) from the lossless file published there.
+Original file: Dans le bois - MISCHA ELMAN - PAGANINI - VOGRICH.flac
+SHA-1 of the original: 013fdaad9cce0d3e4b34c1b57b6f542981131fbc
+SHA-1 of this file: 6c4c0da7daeac8e1c40c45b5d02874e71234ad00
+In the game it is only played: faded in and out and turned down or up.
