@@ -601,8 +601,9 @@ func _play_test(stage: String) -> void:
 		while site.has("site") and days2 < (1 if site_only else 12):
 			days2 += 1
 			var w2 := Founding.wants(site.site)
-			if int(Trades.stock.get("stone", 0)) < mini(int(w2.stone), int(Founding.cfg().stone_per_day)) or Coin.purse < mini(int(w2.coin), int(Founding.cfg().coin_per_day)):
-				print("Town 2: (the script tops up the old town's stone and coin: it does not wait for the quarry or for rent)")
+			if int(Trades.stock.get("stone", 0)) < mini(int(w2.stone), int(Founding.cfg().stone_per_day)) or int(Trades.stock.get("wood", 0)) < mini(int(w2.wood), int(Founding.cfg().wood_per_day)) or Coin.purse < mini(int(w2.coin), int(Founding.cfg().coin_per_day)):
+				print("Town 2: (the script tops up the old town's stone, wood and coin: it does not wait for the quarry, the woodcutters or for rent)")
+				Trades.stock["wood"] = int(Trades.stock.get("wood", 0)) + int(Founding.cfg().wood_per_day)
 				Trades.stock["stone"] = int(Trades.stock.get("stone", 0)) + int(Founding.cfg().stone_per_day)
 				Coin.purse += int(Founding.cfg().coin_per_day)
 			print("Town 2: day %d -> %s" % [days2, game.field.sites_day()])
