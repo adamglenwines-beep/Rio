@@ -87,11 +87,11 @@ func _mouse(d: float) -> void:
 	if press and not _pressed and get_viewport().gui_get_hovered_control() == null:
 		still += float(Hints.cfg.click_s)                      # a click on the ground: if it does something, `still` begins anew at the next look; if not, he is stuck the sooner
 	_pressed = press
-	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not visible_at(at):   # (he clicks on something else, perhaps at once on the next spot: the note is not in his way meanwhile, and is looked at sooner)
+	if press and get_viewport().gui_get_hovered_control() != plate:   # (he clicks on something else, perhaps at once on the next spot: the note is not in his way meanwhile, and is looked at sooner)
 		_off = 0.5
 	_off = maxf(0.0, _off - d)
 	if plate != null:
-		plate.mouse_filter = MOUSE_FILTER_IGNORE if _off > 0.0 else MOUSE_FILTER_STOP
+		plate.mouse_filter = MOUSE_FILTER_IGNORE if _off > 0.0 else MOUSE_FILTER_PASS
 	_clicked = _clicked or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)   # (after a click Godot shows no tip until the mouse moves: that it lies there says nothing)
 	_rest = 0.0 if _clicked else _rest + d
 	if _rest >= float(Hints.cfg.rest_s) and not knows:
@@ -99,10 +99,6 @@ func _mouse(d: float) -> void:
 		knows = ui.hover_panel.visible or c != null and c != plate and c.tooltip_text != ""
 	var over := get_viewport().gui_get_hovered_control() if _rest > 0.4 else null
 	_tipped = over != null and over != plate and over.tooltip_text != ""   # (its own words stand there now, perhaps where the hint does)
-
-
-func visible_at(at: Vector2) -> bool:
-	return visible and plate != null and plate.get_global_rect().has_point(at)
 
 
 # ---------------------------------------------------------------- which one
@@ -193,6 +189,9 @@ func _button() -> Control:
 		return ui.field.picker_box.find_child(str(A.card), true, false)
 	if A.has("tool"):
 		return ui.tool_buttons.get(str(A.tool))
+	if A.has("strip"):
+		var c: Node = ui.strip_box.find_child(str(A.strip), true, false)
+		return c if c != null else ui.strip_cards.find_child(str(A.strip), true, false)
 	if A.has("square"):
 		return ui.function_menu.squares.get(str(A.square))
 	if A.has("round"):

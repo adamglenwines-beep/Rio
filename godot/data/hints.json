@@ -11,7 +11,7 @@
   {"id": "plots", "still": 12, "then": 6, "pic": "res://ui/tools/plots.svg", "words": {"tool": "Plots are drawn with this", "spot": "Good ground: click round it", "tick": "Here is the tick"}},
   {"id": "approve", "still": 8, "then": 5, "pic": "res://ui/plot_draw/hammer.svg", "words": {"tool": "Your planned homes wait in here", "spot": "Only planned. Click them", "button": "Here is the red hammer", "off": "They must touch the road, here"}},
   {"id": "work", "still": 7, "then": 4, "pic": "families", "words": {"tool": "Here families get their work", "spot": "No work yet: click their house", "card": "Choose their work here", "square": "The {what} square: click it"}},
-  {"id": "stall", "still": 8, "then": 6, "pic": "fish_stall", "words": {"house": "The catch lies here: nobody sells it", "tool": "Stalls are in here", "spot": "Good ground for the stall"}},
+  {"id": "stall", "still": 8, "then": 6, "pic": "fish_stall", "words": {"house": "The catch lies here: nobody sells it", "tool": "Stalls are in here", "tab": "The stalls are behind this one", "take": "This is the one: click it", "spot": "Good ground for the stall"}},
   {"id": "room", "still": 5, "then": 2, "pic": "res://ui/tools/plots.svg", "words": {"spot": "No home fits there: try here", "more": "Room for more homes here", "road": "No room left here: draw another road"}},
   {"id": "homes", "still": 10, "then": 6, "pic": "{good}", "words": {"tool": "Here families get their work", "spot": "This family could bring {what}", "card": "Choose their work here"}},
   {"id": "far", "still": 5, "then": 5, "pic": "stuck", "words": {"spot": "Too far to walk: the {what}"}},

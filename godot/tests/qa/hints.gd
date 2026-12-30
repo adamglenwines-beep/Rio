@@ -232,7 +232,7 @@ func one() -> void:
 		await P._in_key(KEY_ESCAPE)
 	ui.update()
 	await frames(4)
-	if f.tool == "place" and Towns.is_well(str(f.place_kind)) and not Towns.wells(f.services).is_empty():
+	if id != "stall" and f.tool == "place" and Towns.is_well(str(f.place_kind)) and not Towns.wells(f.services).is_empty():
 		await P._in_key(KEY_ESCAPE)
 	await m.get_tree().create_timer(0.3).timeout
 	ok(not (hv.visible and hv.now == id and hv.step == step), "%s, %s: done, and it is gone at once" % [id, step])

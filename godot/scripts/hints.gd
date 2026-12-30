@@ -170,7 +170,7 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 				if WhyGo.maker_of(str(g)) == use:
 					good = str(g)
 			if good != "":
-				out["homes"] = at_it.merged({"pic": good}) if picked and f.picked is Vector2 and (f.picked as Vector2).distance_to(at) < 0.5 else {"step": "busy"} if picked else {"step": "spot", "at": {"map": at, "up": 8.0}, "what": Records.name_of(good), "pic": good} if free else {"step": "tool", "at": {"tool": "use"}, "pic": good}
+				out["homes"] = at_it.merged({"pic": good}) if picked and f.picked is Vector2 and (f.picked as Vector2).distance_to(at) < 0.5 else {"step": "busy"} if picked else {"step": "spot", "at": {"map": at, "up": 3.0}, "what": Records.name_of(good), "pic": good} if free else {"step": "tool", "at": {"tool": "use"}, "pic": good}
 	_later(f, tid, rows, picked, free, out)
 	return out
 
@@ -200,6 +200,14 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 			out["stall"] = {"step": "busy"}
 		elif f.tool == "place" and str(f.place_kind) == str(st.kind):
 			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {}
+		elif f.tool == "place" and f.game_ui != null:              # the drawer is open: which tab, which card
+			for g in f.game_ui.build_groups():
+				if (g.kinds as Array).has(str(st.kind)):
+					var open: bool = f.game_ui.cards_open and f.game_ui.build_group == str(g.id)
+					out["stall"] = {"step": "take" if open else "tab", "at": {"strip": "Card_" + str(st.kind) if open else "Group_" + str(g.id)}, "pic": st.kind}
+					break
+			if not out.has("stall"):
+				out["stall"] = {"step": "busy"}
 		elif free and bool(st.get("lies", false)):
 			out["stall"] = {"step": "house", "at": {"map": st.at, "up": st.up}, "pic": st.kind}
 		else:
