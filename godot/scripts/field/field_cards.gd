@@ -267,12 +267,15 @@ func mule_lock_lines(tid: int) -> String:
 	return "Locked: " + ", ".join(parts) + ". The rest roam."
 
 
-## TB1: how much of this good (records key; "food" = all food) the town's families need in a day: the number the production screen calls wanted, from the day last written down; before there is one, what that number is made from.
+## TB1: how much of this good (records key; "food" = all food) the town needs in a day: the number the production screen calls wanted (NUM1: ProdFacts.want, in crates as it is counted there), from the day last written down;
+## before there is one, what the families that need it would take.
 func needed_a_day(tid: int, key: String) -> int:
-	var v: Array = Records.series([tid], key, "wanted", 1).values
-	if not v.is_empty() and float(v[-1]) > 0.0:
-		return int(v[-1])
-	return int(need_tally([tid], key).get("wanted", 0))
+	var days: Array = Records.days.get(tid, [])
+	if not days.is_empty():
+		var n := roundi(ProdFacts.want(days[-1], key))
+		if n > 0:
+			return n
+	return ceili(int(need_tally([tid], key).get("wanted", 0)) / ProdFacts.serves(key))
 
 
 func _place_name(at: Vector2) -> String:

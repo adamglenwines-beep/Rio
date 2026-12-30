@@ -11,10 +11,10 @@ extends RefCounted
 ##               "stock": {} or {"held"},                              # a stored good waits in the town's stock
 ##               "store": {} or {"n", "in", "in_ok", "held"},          # store houses on a day good's way to the market
 ##               "side": {} or {"carried", "ok"},                      # families want it too: its own way to the market
-##               "also": words, "to": "works" / "market"}],
+##               "also": words, "idle": words (NUM1: its makers stand idle, and why), "to": "works" / "market"}],
 ##  "works": {} or {"name", "n", "recipe", "can", "why", "good_name", "made", "made_ok", "also"},
 ##  "out": {} or {"carried", "ok"},                                    # from the works' good to the market
-##  "market": [{"name", "supply", "demand", "short"}],                 # short = families went without what the good gives
+##  "market": [{"name", "supply", "demand", "short"}],                 # NUM1: demand = "wanted" as on the Production screen (ProdFacts.want), supply = what of it was taken; short = families went without what the good gives
 ##  "carriers": {} or {"porters": [busy, all], "mules": [..], "carts": [..], "cart_note", "lost": {name: n}, "waiting": n}}
 
 
@@ -101,12 +101,30 @@ static func need_met(ids: Array, key: String, days: int) -> bool:
 	return avg(ids, key, "got", days) + 0.001 >= avg(ids, key, "wanted", days)
 
 
+## NUM1: a good's line in the market box: the numbers of the Production screen, the average per day over the span.
+static func market_line(ids: Array, key: String, days: int) -> Dictionary:
+	var O := ProdFacts.over(ids, key, days)
+	var n := maxf(1.0, float(O.n))
+	var sum := func(l: Array) -> float: return l.reduce(func(a, b): return a + b, 0.0) / n
+	var want: float = sum.call(O.want)
+	return {"name": title(key), "supply": want - float(sum.call(O.missed)), "demand": want, "short": not need_met(ids, key, days)}
+
+
+## NUM1: do families go without because too little of it is made? (Only then its number is red.)
+static func too_little(ids: Array, key: String, days: int) -> bool:
+	if need_met(ids, key, days):
+		return false
+	var E := ProdFacts.last(ids).filter(func(e): return ProdFacts.without(e, key) > 0.0)
+	return E.is_empty() or not E.all(func(e): return ProdFacts.barred(e, key))
+
+
 ## Who makes a good (on the last day) and how much came a day over the span.
 static func source(ids: Array, key: String, days: int) -> Dictionary:
 	var W: Dictionary = GameUI.cfg.chain.words
 	var made := maxf(0.0, avg(ids, key, "made", days) - avg(ids, key, "eaten", days))   # F1 (v1.211): only what is left over once the makers' own families have had theirs
 	var came := avg(ids, key, "in", days) - avg(ids, key, "kept_in", days)
 	var fams := 0
+	var idles := ""
 	var who := ""
 	for m in Records.latest_who(ids, key, "makers"):
 		if int(m.n) > 0:
@@ -118,12 +136,22 @@ static func source(ids: Array, key: String, days: int) -> Dictionary:
 	if who == "" and came > 0.0:
 		who = str(W.ship) if avg(ids, key, "ship_in", days) > 0.0 else str(W.boats)
 		n = 1
+	elif who == "" and ProdWork.works(ids, key) > 0:          # NUM1: a mill, a kiln: "Nobody makes it here" stood over flour that came from the mill
+		who = title(ProdFacts.trade_of(key).replace("_", " "))
+		n = ProdWork.works(ids, key)
 	elif who == "":
-		who = str(W.nobody)
+		var S := ProdWork.idle(ids, key)                          # NUM1: not "Nobody makes it here" while its makers stand idle, or have just begun
+		var B := ProdWork.begun(ids, key) if S.is_empty() else {}
+		if not (S.is_empty() and B.is_empty()):
+			n = int(S.n if B.is_empty() else B.n)
+			who = str(W.families) % title(ProdFacts.job_of(ProdFacts.trade_of(key))) if Trades.cfg.trades.has(ProdFacts.trade_of(key)) else str(W.its_makers)
+			idles = str(W.idle) % str(S.why) if B.is_empty() else ProdWork.begun_words(B)
+		else:
+			who = str(W.nobody)
 	elif fams == 0:
 		n = 1
 	return {"key": key, "name": title(key), "who": who, "n": n, "made": made + maxf(0.0, came), "made_ok": true, "stock": {}, "store": {}, "side": {}, "to": "market",
-		"label": str(W.transport), "carried": 0.0, "carried_ok": true, "also": ""}
+		"label": str(W.transport), "carried": 0.0, "carried_ok": true, "also": "", "idle": idles, "without": too_little(ids, key, days)}
 
 
 # ---- what each day keeps for the chain screen (v1.172) ----
@@ -265,7 +293,7 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 	var lost := {}
 	var R := recipe(good)
 	var last := source(ids, good, days)
-	var wanted := avg(ids, good, "wanted", days)
+	var asked := (ProdFacts.over(ids, good, days).asked as Array).any(func(x): return x > 0.0)      # (NUM1: timber is no firewood)
 	if R.is_empty():                                        # made from nothing: the makers, then the market
 		var gone := 0.0 if Records.is_stored(good) else avg(ids, good, "lost", days)
 		last.carried = sold(ids, good, days)
@@ -303,7 +331,7 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 		out.works = {"name": title(str(R.name)), "n": n,
 			"recipe": (str(W.recipe) % [" + ".join(parts), int(R.makes), nm]) if bool(R.works) else (str(W.recipe_families) % [" + ".join(parts), nm, int(R.makes)]),
 			"can": can, "why": why.left(1).to_upper() + why.substr(1), "good_name": last.name, "made": float(last.made),
-			"made_ok": need_met(ids, good, days) and (why == "" or float(last.made) > 0.0), "also": also(ids, good, days, ["bought"])}
+			"made_ok": need_met(ids, good, days) and (why == "" or float(last.made) > 0.0), "without": too_little(ids, good, days), "also": also(ids, good, days, ["bought"])}
 		var rows := []
 		for g in R.inputs:
 			var key := str(g) if Records.is_stored(str(g)) else Records.day_key(str(g))
@@ -326,7 +354,7 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 				var gone := avg(ids, key, "lost", days)
 				s.store = store(field, ids, key, days)
 				s.side = {"carried": sold(ids, key, days), "ok": (gone == 0.0 or need_met(ids, key, days)) and _waited(field, ids, key, days) == 0.0 and float(s.store.get("held", 0.0)) == 0.0}
-				out.market.append({"name": s.name, "supply": sold(ids, key, days), "demand": maxf(0.0, also_want - avg(ids, key, "eaten", days)), "short": not need_met(ids, key, days)})
+				out.market.append(market_line(ids, key, days))
 				drawn.append("bought")
 				if gone > 0.0:
 					lost[s.name] = gone
@@ -335,8 +363,8 @@ static func build(field, ids: Array, good: String, days := 1) -> Dictionary:
 		rows.sort_custom(func(a, b): return (a.side as Dictionary).is_empty() and not (b.side as Dictionary).is_empty())   # the row with its own way to the market goes last, so that line crosses nothing
 		out.sources = rows
 		out.out = {"carried": sold(ids, good, days), "ok": _waited(field, ids, good, days) == 0.0}
-	if wanted > 0.0:
-		out.market.append({"name": last.name, "supply": sold(ids, good, days), "demand": maxf(0.0, wanted - avg(ids, good, "eaten", days)), "short": not need_met(ids, good, days)})
+	if asked:
+		out.market.append(market_line(ids, good, days))
 	if not (out.carriers as Dictionary).is_empty():
 		out.carriers.lost = lost
 	return out

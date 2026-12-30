@@ -115,9 +115,9 @@ func _draw() -> void:
 		there[int(m.i)] = k + 1
 		var o := Vector2((23.0 if int(m.i) < n - 1 else -23.0) * k, 0.0)
 		if k == 0:
-			draw_dashed_line(Vector2(x, r.position.y + 22.0), Vector2(x, r.end.y), CardKit.col("bad"), 1.0, 5.0)
+			draw_dashed_line(Vector2(x, r.position.y + 22.0), Vector2(x, r.end.y), CardKit.col("wait"), 1.0, 5.0)
 		draw_circle(o + Vector2(x, r.position.y + 12.0), 10.0, CardKit.col("glass"))
-		draw_arc(o + Vector2(x, r.position.y + 12.0), 10.0, 0.0, TAU, 24, CardKit.col("bad"), 1.5, true)
+		draw_arc(o + Vector2(x, r.position.y + 12.0), 10.0, 0.0, TAU, 24, CardKit.col("wait"), 1.5, true)
 		draw_string(CardKit.font("800"), o + Vector2(x - 20.0, r.position.y + 17.5), str(int(m.n)), HORIZONTAL_ALIGNMENT_CENTER, 40.0, 16, CardKit.col("ink"))
 	var dots := n <= int(CardKit.cfg.production.dots_to)
 	for s in lines:

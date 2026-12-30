@@ -1633,12 +1633,12 @@ static func workable(w: Dictionary) -> bool:
 	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and free_area(w) >= float(cfg.crops.least_area) and trees_left(w)
 
 
-## Why no family can work a planted wall: "small" (too little flat ground), "built" (the town took too much of it), "no_tree" (too few trees are left); "" = one can.
+## Why no family can work a planted wall: "soil" (NUM1: this crop does not grow in its ground at all), "small" (too little flat ground), "built" (the town took too much of it), "no_tree" (too few trees are left); "" = one can.
 static func lack(w: Dictionary) -> String:
 	if not is_crop(str(w.crop)) or float(w.built) < 1.0 or workable(w):
 		return ""
 	var least := float(cfg.crops.least_area)
-	return "small" if sown_area(w) < least else "built" if free_area(w) < least else "no_tree"
+	return "soil" if sown_area(w) < 1.0 else "small" if sown_area(w) < least else "built" if free_area(w) < least else "no_tree"
 
 
 ## The same for a spot of the land: {kind: {d (metres to the nearest such wall), why, area (flat ground, or what is free of it), least, what}}, so that who asks for a
@@ -1651,8 +1651,28 @@ static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary:
 		for p in i[0].line:
 			d = minf(d, at.distance_to(p))
 		if not out.has(i[0].crop) or d < float(out[i[0].crop].d):
-			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what)}
+			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what), "best": best_words(i[0]) if i[1] == "soil" else ""}
 	return out
+
+
+## NUM1: the crop that grows on the most of a wall's flat, enough of it for a family; "" = none does.
+static func best_crop(w: Dictionary) -> String:
+	var best := ""
+	var most := 0.0
+	for k in Fertility.kinds():
+		if not is_crop(str(k)) or str(k) == str(w.crop):
+			continue
+		var F := Fertility.of_wall(w, str(k))
+		if int(F.level) != Fertility.NONE and float(F.sown) >= float(cfg.crops.least_area) and float(F.sown) + float(F.full) > most:      # (a square metre with a full harvest counts twice)
+			most = float(F.sown) + float(F.full)
+			best = str(k)
+	return best
+
+
+## The same in words: which crop would grow there.
+static func best_words(w: Dictionary) -> String:
+	var k := best_crop(w)
+	return str(cfg.say.soil_none) if k == "" else str(cfg.say.soil_best) % HouseFacts.cap(str(crop_of(k).what))
 
 
 ## The planted walls no family can work: [[the wall, why (lack), square metres]].
@@ -1663,7 +1683,7 @@ static func idle_walls() -> Array:
 			continue
 		var why := lack(w)
 		if why != "":
-			out.append([w, why, roundi(sown_area(w) if why == "small" else free_area(w))])
+			out.append([w, why, roundi(sown_area(w) if why in ["small", "soil"] else free_area(w))])
 	return out
 
 

@@ -234,8 +234,8 @@ func food_panel_lines(tid: int) -> Array:
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
 	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen, food_at_home(tid))
 	var feeds := 0
-	for d in foods:                                            # TB1: for how many families it is enough
-		feeds += int(d.n) * StockLive.serves(str(d.key))
+	for d in foods:                                            # TB1: is it enough for a day? (NUM1: crates beside crates)
+		feeds += int(d.n)
 	var wanted := needed_a_day(tid, "food")
 	if wanted > 0:
 		L[-1]["under"] = TownBar.needed_line(wanted, feeds)
@@ -290,7 +290,7 @@ func used_goods(tid: int, only_fuel := false) -> Array:
 		var n := int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else int(there.get(key, 0))
 		var wanted := needed_a_day(tid, key)
 		if n > 0 or wanted > 0:
-			out.append({"key": key, "n": n, "name": Records.name_of(key).capitalize(), "line": TownBar.needed_line(wanted, n * StockLive.serves(str(g))), "short": wanted > 0 and _short_yesterday(tid, key)})
+			out.append({"key": key, "n": n, "name": Records.name_of(key).capitalize(), "line": TownBar.needed_line(wanted, n), "short": wanted > 0 and _short_yesterday(tid, key)})
 	return out
 
 
@@ -1324,7 +1324,7 @@ func terraces_next() -> String:
 			var bad: Dictionary = planted[-1]
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
-			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area), "best": Terraces.best_words(bad) if why == "soil" else ""})
 		var G := terraces_growing()                                # GROW1: nothing to pick yet
 		if not G.is_empty():
 			return str(Terraces.cfg.say.next_growing).format(G)

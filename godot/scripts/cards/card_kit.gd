@@ -54,7 +54,7 @@ static func pic(name: String) -> Texture2D:
 	return _pics[f]
 
 
-## Small drawn marks (IDLE1: "half_load", "lock", "nothing", "no_room", "no_way", "steps", "clock" too): "tick", "cross", "close", "pause", "play", "bin", "plus", "minus", "down", "up_house".
+## Small drawn marks (IDLE1: "half_load", "lock", "nothing", "no_room", "no_way", "steps", "clock", NUM1: "alert", "not_there" too): "tick", "cross", "close", "pause", "play", "bin", "plus", "minus", "down", "up_house".
 static func mark(name: String, colour: String, px: int) -> Texture2D:
 	var key := "%s%s%d" % [name, colour, px]
 	if not _marks.has(key):
@@ -74,6 +74,8 @@ static func mark(name: String, colour: String, px: int) -> Texture2D:
 			"nothing": "<path d='M4.5 7.5h15v12h-15z' stroke-width='2.2' stroke-dasharray='3.2 3.4'/>",
 			"no_room": "<path d='M4 12v8.5h16V12' stroke-width='2.4'/><path d='M5 14h14v6H5z' fill='C' stroke-width='0'/><path d='M8 3.5l8 6M16 3.5l-8 6' stroke-width='2.4'/>",
 			"no_way": "<path d='M2.5 19c4 0 4-6 7-7M14.5 12c3-1 3-7 7-7' stroke-width='2.4'/><path d='M9.5 15.5l5 5M14.5 15.5l-5 5' stroke-width='2.4'/>",
+			"alert": "<path d='M12 3.2L22 20.5H2z' fill='C' stroke-width='1.6'/><path d='M12 9.2v5.4M12 17.6v.2' stroke='#23201b' stroke-width='2.4'/>",   # NUM1: families go without
+			"not_there": "<path d='M2.5 6.5h9v9h-9zM2.5 10.5h9' stroke-width='2'/><path d='M13.5 11h4M20.5 4v14' stroke-width='2.6'/><path d='M2 21h20' stroke-width='1.6'/>",   # NUM1: a crate that is stopped on its way
 			"steps": "<path d='M3 20h5v-5h5v-5h5V5h3.5' stroke-width='2.6'/>",
 			"clock": "<circle cx='12' cy='12' r='8.8' stroke-width='2.2'/><path d='M12 7v5.4l3.6 2.2' stroke-width='2.2'/>",
 			"up_house": "<path d='M3 11.5L12 3.5l9 8M5.8 10.5v10h12.4v-10M12 18v-6M9 14.5l3-3 3 3' stroke-width='2'/>"}

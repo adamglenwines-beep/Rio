@@ -65,6 +65,7 @@
     "off": "Terraces can be built on the island only.",
     "next_wall": "Next, the hill: vines and lemon trees grow only on terraces you build, and not everywhere. Choose Terraces (key I), then Lemons or Vines: green ground gives a full harvest, yellow half, red none. Click on the green where a wall begins, and again where it ends. A wall takes 1 stone for each 4 m. No stone? Choose Functions and make a house near the quarry rock a quarry family.",
     "next_lack": {
+      "soil": "Next: {what} do not grow in the ground of your terrace. {best} Click the terrace to plant something else.",
       "small": "Next: your terrace with {what} is too small for a {who}: {area} m² of flat ground, it needs {least} m². Choose Terraces (key I) and make the wall longer: click where it ends, then further along the hill.",
       "built": "Next: the town stands on your terrace with {what}: {area} m² are still free, a {who} needs {least} m². Choose Terraces (key I) and make the wall longer from its end, or build another on open ground.",
       "no_tree": "Next: too few {what} are left on your terrace for a {who}, because the town stands on it. Choose Terraces (key I) and build another on open ground."
@@ -80,6 +81,7 @@
     "next_works": "Next: your terrace is being built. It is planted by itself when the wall is finished.", "back": "Deleted the last wall: %d stone came back.", "gave": "Gave the wall up. ", "sea": "No boat has reached this island yet.",
     "title": "Terrace wall", "card": "%.0f m long and %s m high. Behind it %.0f m² of flat ground, %s m deep: enough for %s.", "bare": "Nothing is planted on it: wild grass grows there. Choose what to plant:",
     "grows": "Planted with %s.", "serves": "%s families within %d m of it can work here. Work here now: %d.", "card_over": "%s stand%s on %s it: %.0f m² are still free.", "most_of": "most of", "part_of": "part of", "houses": "houses",
+    "card_soil": "This ground is wrong for %s: nothing will come of it.", "soil_best": "%s would grow here.", "soil_none": "No crop grows here.",
     "card_built": "What is left is too small for a %s family: it needs %d m² of free ground.", "card_no_tree": "The trees had to give way: too few are left for a %s family.", "card_small": "Too small for a %s family: it needs %d m² of flat ground. Make the wall longer: draw on from its end.",
     "set": "Planted %s on the terrace.",
     "grow": {"about": "GROW1: how long what is planted still takes. {n} = one or many below, {part} = how much of a full harvest it bears now.", "one": "1 sunrise", "many": "%d sunrises", "first": "First harvest in {n}.", "piece": "The new piece bears in {n}.", "more": "Still young: {part}% of a harvest, more in {n}."},

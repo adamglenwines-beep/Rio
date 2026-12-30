@@ -865,7 +865,7 @@
      "well": "To well"
     },
     "walk_none": "no way",
-    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m", "lack_ground": {"growing": "what is planted still grows", "small": "the terrace near here is too small", "built": "the terrace near here is built over", "no_tree": "too few trees left on the terrace"},
+    "walk_home": "works at home", "walk_idle": "idle", "no_ground": "no %s within %d m", "lack_ground": {"growing": "what is planted still grows", "soil": "the crop does not grow on the terrace near here", "small": "the terrace near here is too small", "built": "the terrace near here is built over", "no_tree": "too few trees left on the terrace"},
     "pace": {
      "quick": "quick",
      "slow": "fair",
@@ -1000,7 +1000,7 @@
   "waited": "; %d more waited for a carrier"
  },
  "chain": {
-  "about": "v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",
+  "about": "NUM1 (31 Dec 2026): red (bad) means one thing here too: families go without; goods left behind, a works that stands still and what waits are amber (wait). The market box has the Production screen's own numbers (Taken, Wanted), and span = 0: it opens on the last week alone, as that screen's list does, so that both say the same. v1.170: the resource chain screen (scripts/chain_ui.gd draws it, scripts/chain.gd has the numbers), after Adam's template of 14 Dec 2026. Opened from the production screen's 'Open ... chain' button. It uses the production screen's width and height. colours: building = a maker, a works or the market; resource = the good under its maker; store = a storage stop and the town's carriers; line = an arrow on which everything waiting was carried; bad = an arrow, figure or line where goods were left behind (also marked by a thicker line and a '!', so it does not rest on colour alone); good = a figure that is enough. words = every line of the screen. v1.171: every place a good goes is drawn: a row per good (the inputs first), each with its maker, the place it waits (store houses for fresh food, the town's stock for stored goods) and an arrow to every place it went on the last day. ends = the places that are not a works or the market, by the records' reason: name = the box, label = the word above its arrow; a reason on the 'lost' side is drawn in red. row_gap, end_step = spacing in points. v1.172: back to Adam's locked template (the inputs meet in the works on the right, the market at the end), with store houses on a day good's way to the market, time spans (the production records' spans; span = the one it opens on, 1 = Week) and, as he chose, the other places a good went as one quiet line: also = the words for each records reason (the order here is the order in the line).",
   "colours": {
    "building": "#4a3d1c",
    "building_edge": "#dbad52",
@@ -1010,6 +1010,7 @@
    "store_edge": "#5aa9d0",
    "line": "#a8a294",
    "bad": "#ff8d80",
+   "wait": "#f0a944",
    "good": "#86d693",
    "lost": "#4a2320",
    "lost_edge": "#ff8d80"
@@ -1021,7 +1022,7 @@
    "families": "%s families",
    "ship": "Trading ship",
    "boats": "Boats from other towns",
-   "nobody": "Nobody makes it here",
+   "nobody": "Nobody makes it here", "its_makers": "Its makers", "idle": "Idle: %s",
    "transport": "Transport",
    "set_aside": "Left over",
    "from_stock": "From the town's stock",
@@ -1033,8 +1034,8 @@
    "store": "Town stock",
    "in_storage": "%s in storage",
    "market": "Market",
-   "supply": "Supply",
-   "demand": "Demand",
+   "supply": "Taken",
+   "demand": "Wanted",
    "no_market": "No family asks for it yet, so there is no market line.",
    "carriers": "Town carriers",
    "porters": "Porters",
@@ -1046,7 +1047,7 @@
    "waiting_carrier": "Waiting for a carrier",
    "carry_free": "Carrying is free (Test tools).",
    "key_ok": "Everything waiting was carried",
-   "key_bad": "Goods were left behind",
+   "key_bad": "Goods were left behind", "key_red": "Families go without",
    "store_house": "Store house",
    "waiting_here": "%s waiting for a carrier",
    "to_store": "Transport",
@@ -1055,7 +1056,7 @@
    "also_works": "%s to the %s",
    "days": "Average per day over the last %d days (to day %d)."
   },
-  "span": 1,
+  "span": 0,
   "also": {
    "about": "%s = the amount a day.",
    "eaten": "%s kept at the makers' own homes",

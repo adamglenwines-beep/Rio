@@ -61,7 +61,7 @@ static func lack(trade: String, near: Dictionary) -> Dictionary:
 ## The same in words (trades.json `lack`), "" = nothing planted in reach.
 static func lack_words(trade: String, near: Dictionary) -> String:
 	var L := lack(trade, near)
-	return "" if L.is_empty() else str(cfg.lack[L.why]).format({"what": L.what, "who": cfg.trades[trade].name, "area": L.area, "least": L.least})
+	return "" if L.is_empty() else str(cfg.lack[L.why]).format({"what": L.what, "who": cfg.trades[trade].name, "area": L.area, "least": L.least, "best": L.get("best", "")})
 
 
 ## Can a house `shore` metres from the sea (INF = no sea on this ground) take this trade?

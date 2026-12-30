@@ -2804,10 +2804,25 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})
 
 
-## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
-func _held_now(tid: int, key: String) -> int:
+## WHY2: what a town has at this moment, by the names of the Production screen: the stock, the purse, and (NUM1) the foods and the firewood that lie in its stores and on its stalls; "*live" = those are known.
+func _held_now(tid: int) -> Dictionary:
 	var b: Dictionary = Towns.book(tid) if Towns.on else {"stock": Trades.stock, "purse": Coin.purse}
-	return int(b.purse) if key == "coin" else int(b.stock.get(key, 0))
+	var out: Dictionary = (b.stock as Dictionary).duplicate()
+	out["coin"] = int(b.purse)
+	out["*live"] = LiveFish.on() and LiveFish.towns.has(tid)
+	if out["*live"]:
+		var there := LiveFish.there(LiveFish.towns[tid])
+		for g in there:
+			if not Records.is_stored(str(g)):
+				out[g] = int(there[g])
+	var all := 0
+	for g in out:
+		all += int(out[g]) if Records.is_food(str(g)) else 0
+	out["food"] = all
+	return out
+
+
+## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
 
 
 func _fix_grows(tid: int, g: String) -> Dictionary:             # GROW1
