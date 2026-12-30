@@ -29,6 +29,5 @@ static func material(id: String, slot: String, m: StandardMaterial3D) -> Materia
 	var B: Dictionary = P.buildings[id]
 	for k in ["eave", "rise", "half_w", "stain", "foot_k", "faint", "gone"]:
 		w.set_shader_parameter(k, float(B.get(k, P.usual[k])))
-	Brush.paint(w, hash(id), float(Brush.settings().placed.wear))      # BRUSH1
 	_mats[key] = w
 	return w
