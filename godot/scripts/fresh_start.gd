@@ -431,6 +431,7 @@ func _do(s: Dictionary) -> String:
 			if poor_w != "":
 				return poor_w
 			var why_w := "no spot by the water was found"
+			var noes := {}                                    # why not, and how often: for the last line, should it never be found
 			var at0 := _v(s.at, str(s.get("island", "")))
 			for ring in range(0, int(s.get("rings", 14)) + 1):
 				for k in (1 if ring == 0 else 16):
@@ -441,14 +442,17 @@ func _do(s: Dictionary) -> String:
 						var low := INF
 						for c in PlotField.service_shape(sv):
 							low = minf(low, PlotField.height_raw(c.x, c.y))
-						if low < float(Households.cfg.services.building_min_y) and low > 0.0 and not sv.has("over_water") and int(sv.get("town", tid)) == tid:
+						if low > 0.0 and Island.coast(sv.at.x, sv.at.y) < 9.0 and not sv.has("over_water") and int(sv.get("town", tid)) == tid:
 							_say("%s builds a %s by the water at %s, %.2f m above it; purse now %d" % [str(b.name), str(s.kind), sv.at, low, int(b.purse)])
 							_mark("by_the_sea")
 							return ""
 						field.remove_service(sv.at)
+						noes["not by the water"] = int(noes.get("not by the water", 0)) + 1
 					elif w.contains("stone more"):
 						why_w = w
-			return "waiting: %s" % why_w
+					else:
+						noes[w.left(60)] = int(noes.get(w.left(60), 0)) + 1
+			return "waiting: %s %s" % [why_w, noes]
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
 			var dh = null
