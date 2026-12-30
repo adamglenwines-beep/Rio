@@ -2006,7 +2006,12 @@ func _bar_row(row: HBoxContainer) -> void:
 			_hover_id = "town"
 			_hover_t = 0.0)
 	next_btn = _button(row, "›", str(TownBar.cfg.words.next_town), func():
-		field.show_town(Towns.next_active(), true))
+		var with_panel := field.picker.visible and _door != Vector2.INF
+		if with_panel:
+			field.close_picker()
+		field.show_town(Towns.next_active(), true)
+		if with_panel:                                       # (the town's own panel stays open and shows the next one)
+			town_door())
 	next_btn.name = "Bar_next_town"
 	next_btn.visible = false
 	_bar_style(next_btn)
@@ -2285,14 +2290,16 @@ func _bar_fit() -> void:
 	var row := town_btn.get_parent() as HBoxContainer
 	var sb := (row.get_parent() as Control).get_theme_stylebox("panel")
 	var room: float = get_viewport().get_visible_rect().size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT)
-	town_btn.custom_minimum_size.x = float(TownBar.cfg.plate_width)
+	var wide := maxf(float(TownBar.cfg.plate_width), ceilf(town_btn.get_theme_font("font").get_string_size(town_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, town_btn.get_theme_font_size("font_size")).x
+		+ town_btn.get_theme_stylebox("normal").get_minimum_size().x) + 4.0)      # FIT1: "+2" at its end, the points still to give away, was cut off
+	town_btn.custom_minimum_size.x = wide
 	for gap in range(int(TownBar.cfg.gap), -1, -1):
 		for box in [row, row.get_node("Left"), row.get_node("Right")]:
 			if (box as Control).get_theme_constant("separation") != gap:
 				(box as Control).add_theme_constant_override("separation", gap)
 		if row.get_combined_minimum_size().x <= room:
 			return
-	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), float(TownBar.cfg.plate_width) - (row.get_combined_minimum_size().x - room))
+	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), wide - (row.get_combined_minimum_size().x - room))
 
 
 ## A click on a number: the camera goes to the cause, or the production screen opens.

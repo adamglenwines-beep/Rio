@@ -19,6 +19,8 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **Another land.** **Vernazza**, **Manarola** and **Riomaggiore** have the real ground of those towns. The game closes and opens again by itself. Each saved town opens on its own land.
 
+**Short cuts in the top bar.** Click the **town's name**: its own panel, with its level, its needs and "Upgrade every ready house". Click the number beside a **boat**: the dock window. The small arrow beside the name goes to the next town.
+
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.

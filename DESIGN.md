@@ -710,6 +710,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   is spare (held less promised), a count of things that are stuck (hidden at zero), the clock, Menu and Map.
   Green = free; orange = short or missing. Each item has a short hover panel whose lines can be clicked to go
   to the cause. Test tools is in the Menu.
+  Two of them are doors (FIT1, 31 Dec 2026): the town's name opens the town's own panel, a boat's number opens the dock window at the nearest dock. The small arrow beside the name goes to the next town.
+- **Panels keep out of each other's way (FIT1, 31 Dec 2026).** No panel runs off the screen or lies under the tool bar; what is longer scrolls. The wheel over a panel is the panel's and never zooms the
+  world. Help stands above the buttons, so that no button moves when a line of it comes. `tests/qa/panels.gd` opens every panel and checks this: run it after any change to a panel.
 - **The coin explains itself (Y12, 26 Dec 2026).** Pointing at the coin shows what came in and what went out that day, line by line, town by town. What towns earn is unchanged.
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at

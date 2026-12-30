@@ -110,7 +110,7 @@ func seen(c: Control) -> Rect2:
 func said(c: Control) -> Array:
 	var out := []
 	for w in [c] + c.find_children("*", "Control", true, false):
-		if (w is Label or w is BaseButton or w is LineEdit or w is Range) and w.is_visible_in_tree():
+		if (w is Label or w is BaseButton or w is LineEdit or w is Range) and w.is_visible_in_tree() and w.get_viewport() == ui.get_viewport():      # (Godot's own hint under the mouse is a window of its own)
 			out.append(w)
 	return out
 
@@ -456,6 +456,12 @@ func _clicks() -> void:
 	var far: float = m.cam.dist
 	await press(still, MOUSE_BUTTON_WHEEL_DOWN)
 	ok(not is_equal_approx(far, m.cam.dist), "over the open world it still zooms")
+	var t0 := Time.get_ticks_usec()
+	for i in 200:
+		ui._fit_panels()
+		ui.covered(ui.goal_card)
+		ui.covered(ui.tool_bar)
+	print("Panels: what FIT1 looks after in each picture takes %.3f ms" % ((Time.get_ticks_usec() - t0) / 200000.0))
 	var b: Control = ui.town_btn
 	await move(b.get_global_rect().position + Vector2(40, 12))
 	await press(b.get_global_rect().position + Vector2(40, 12))
@@ -466,12 +472,20 @@ func _clicks() -> void:
 	await press(b.get_global_rect().position + Vector2(40, 12))
 	await frames(4)
 	ok(not f.picker.visible, "another click closes it")
+	ok(ui.town_btn.get_theme_font("font").get_string_size(ui.town_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ui.town_btn.get_theme_font_size("font_size")).x <= ui.town_btn.size.x, "all of '%s' can be read" % ui.town_btn.text)
 	if Towns.ids().size() > 1:
 		var here := Towns.active
 		ok(ui.next_btn.is_visible_in_tree() and view().encloses(ui.map_btn.get_global_rect()), "with more towns than one there is an arrow beside the name, and the bar still fits")
 		await press(ui.next_btn.get_global_rect().get_center())
 		await frames(20)
 		ok(Towns.active != here, "a click on the arrow goes to the next town")
+		await press(b.get_global_rect().position + Vector2(40, 12))
+		await frames(4)
+		await press(ui.next_btn.get_global_rect().get_center())
+		await frames(20)
+		var card = f.picker_box.find_child("WellCard", true, false)
+		ok(f.picker.visible and card != null and card.find_children("*", "Label", true, false).any(func(l): return str(l.text) == str(Towns.book().name)), "with the panel open the arrow shows the next town's panel: %s" % Towns.book().name)
+		f.close_picker()
 		f.show_town(here, true)
 		await frames(20)
 	else:
