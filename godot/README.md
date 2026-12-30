@@ -2110,6 +2110,63 @@ The box under the goal now says the next step in one short line with a picture. 
 - Numbers: `godot/data/news.json`. More good news can use the same button: a kind in that file, a white picture in `godot/ui/news/`, and one line where it happens: `News.tell("land", key, where, "second line")` (see `scripts/news.gd`).
 - No price, hour, stock or rule changes.
 
+## v1.576 · No long stop after a load
+After a load the picture stood still about four seconds into play: two seconds on Adam's PC, nearly all of it the boats' courses for the whole day. In a big town ten shorter stops followed, from the carriers.
+
+- **The boats.** Nothing is worked out in one go any more. In the first picture every boat takes the course it had when the town was saved. If the save has none, boats that share a course start side by side. The real courses follow a little in each picture, and no boat jumps: one that is at sea keeps to its course until it is home.
+- **Why it took so long.** The courses were worked out twice: once at the load, and once more as soon as the plan of the day was there (10 to 20 seconds later). The first time was thrown away. It is left out now.
+- **The carriers.** One long way round the terraces of a big town took up to a quarter of a second in one picture. Such a way is now looked for over several pictures. Until it is found, the carrier goes on along his old way, or comes into the picture a moment later. The same holds after a new lane or building.
+- Nothing counted changes: no catch, load, price or trip.
+- New checks: `tests/qa/after_load.gd` (the first minute after a load, picture by picture: no picture may do the boats' or the carriers' work in one go, and no boat may jump) and four in `tests/sea_traffic_test.gd` (one way at most in a picture, and the same answer as in one go).
+
+- **On Adam's PC (test 080, late town, High, 1x):** the longest stop after the load fell from 2.47 to 0.48 seconds; the boats' share of it from 2.0 to 0.04. After the first minute neither version stood still for over 140 ms in seven minutes; the usual picture was 40.1 ms before and 41.0 after, one run each.
+
+## v1.577 · Gulls behind the boats
+- **Gulls follow the fishing boats.** Three to seven fly behind a boat that has fish aboard, more the fuller it is. They come one after the other, go with it to the quay, and when the fish is ashore they break off one by one and fly out over the sea.
+- They fly as gulls do: long glides and a few beats, leaning into the turn. Now and then one hangs in the wind beside the mast, and now and then one drops to the water and is up again.
+- Only the three boats nearest to what you look at have them. A boat that comes home with nothing has none. A man who lands fish on the beach has two.
+- **A few sit about the harbour:** on the rail posts of docks and piers, on the outer edge of breakwalls, and on two or three ridges near the fish stall. They look round, take a turn in the air now and then, and fly up when somebody comes too close or a boat passes. If their house is changed, they are up and look for another place.
+- None at night: the first are there soon after six in the morning, the last leave around six in the evening.
+- They fly round sails, masts, houses and hills. In a pause they stand still with the water.
+- **One old fault went with it:** gulls cried when bread, lemons or wine came ashore too. Now they cry only for fish, so where you hear them over a landing, there are gulls to see.
+- All gulls are one drawing and their wings are moved on the graphics card. From high above there are none and nothing is worked out.
+- Numbers: `data/gulls.json` (how many, how large, how fast, where they sit; "on": false takes them all away). `--nogulls` starts the game without them.
+- Checks: `tests/gulls_test.gd`; in a saved town `tests/qa/gulls.gd` with `--check`, `--cost` or `--gullpics=<folder>`; the bird alone `tests/qa/gulls_bench.gd`.
+
+## v1.578 · The map of light, to try
+- **A map of light, to try: Test tools, Look, "Map of light".** It is off when the game opens; the light you know stays as it was.
+- With it on, shade knows where it is. For every metre round the town the game works out how much sky can be seen from there, and how much sunlight comes back from the ground and the walls.
+- Look for it in a lane at noon: the shaded wall across from a sunlit one gets warm light from it. Lanes the sun does not reach are a little darker than before, open shade a little lighter.
+- The grey seams round windows, corner stones and arches are gone, because the "dark corners" are not drawn meanwhile. The price: close by, there is less shade under a balcony or a cornice.
+- It comes with a slow fade, after a short wait. When something is built, only the part round it is worked out again; when the sun has moved, the sunlight part.
+- By day only: evening, night, lamps and the sea are as before.
+- It should be faster at High too, but that is still to be timed on your PC.
+- It is not kept: the next time the game opens it is off again.
+- For us: `scripts/shade_map.gd`, numbers in `data/shade_map.json`, rules in `tests/shade_map_test.gd`; `tests/qa/shade_map.gd` takes the pictures, `shade_map_ways.gd` goes through building, another town, a load and a new game, `shade_map_time.gd` measures.
+
+## v1.579 · Unknown sea lies under a cover
+**The unknown sea is covered (FOG1).** You no longer see where the islands are before a boat of yours has been there.
+
+- **In the world:** a plain, calm grey-blue cover with a soft edge lies over all the sea nobody has seen, as in other strategy games. The islands under it are not drawn at all, so nothing pokes out, from any height. Your island and about 110 metres of water round it are open. At night the cover is dark like the rest.
+- **Your boats open it.** Every boat of yours (exploring, on a route, fishing, founding) clears about 50 to 100 metres round it, so an exploring boat draws a track into the cover. When it gets there, the island and its waters open from the boat outward in about a quarter of a minute. What was seen once stays open and is saved with the town. The trading ship opens nothing: it comes out of the cover and goes back into it.
+- **When every island is known** the whole cover goes, and it costs nothing more.
+- **Nothing tells where they lie.** The old sea chart shows bare paper there, with "Terra incognita" written loosely and four sea monsters anywhere in the unknown (no longer beside the islands). The dock's map has the same cover. Until a boat arrives an island is called by its side of the sea: "the north-east". What grows there and when the boat will arrive are not told either; when it is home again is.
+- **The small map** has no buttons for unknown islands, the number keys do not fly there, no surf is heard, and no sign stands there.
+- A click on the cover says how to explore it. Prices, hours and what boats can do have not changed.
+- **Switch:** Test tools, Look, "Cover over the unknown sea". Off = as in v1.567. Numbers: `godot/data/unknown_sea.json`.
+- A town saved before this keeps its islands open, with a way to each.
+
+## v1.580 · Chapel, store house and cottage on a plot of four corners
+**Three placed buildings can lie on a plot of their own (YARD1, built in the project chat).** Adam: "id like a version of some placed buildings to test doing in 4 corner plot version".
+
+- **How:** Build, then the chapel, the store house or the cistern. Two pictures stand over the bar: the building only, as always, or on a plot of four corners. Four clicks draw the plot; before the fourth you see the building, the walls, the steps, all that gets in, the size and the whole price.
+- **The bigger the plot, the more gets in.** Chapel: a paved forecourt, benches, cypresses, urns, lemon trees. Store house: a wide gate, crates, barrels, logs, stacks. Cottage with its own cistern: rows of vegetables with basil next to the house, lemon, fig and olive trees.
+- **The cottage** only goes where no well reaches; its cistern is for that home alone, and it stops at level 2.
+- **On a slope** the plot is cut into terraces with steps between them. Very steep ground is refused, and it says so.
+- A plot costs a little coin and stone for each square metre; half comes back when it is deleted, all of it with Ctrl+Z.
+- **Mended:** a store house taken away while goods were on their way to it stopped the picture of the carriers.
+- Numbers: `data/own_plots.json`. Notes: `claude/yard1-notes.md`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

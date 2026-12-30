@@ -199,7 +199,7 @@ def spots():
     """CHART3: where on the open sea a picture may stand: spots 40 m apart, and how many metres round each are free of coasts, frame, rose, scroll, scale and winds."""
     c = json.load(open(os.path.join(ROOT, "data", "sea_chart.json")))
     r = c["sheet"]["rect"]
-    pts = []
+    pts, own = [], []
     isles = json.load(open(os.path.join(ROOT, "data", "sea.json")))["islands"]
     lands = json.load(open(os.path.join(ROOT, "data", "lands.json")))
     home = next(e["at"] for e in isles if e["name"] == lands["usual"])
@@ -207,7 +207,9 @@ def spots():
         i, _, sd = island(e["name"])
         z, x = np.nonzero((sd > 0) & (sd < 8))
         pts.append(np.stack([x, z], 1) * i["cell"] - i["half"] + np.array(e["at"]))
-    pts = np.concatenate(pts)
+        if e["at"] == home:
+            own.append(pts[-1])
+    pts, own = np.concatenate(pts), np.concatenate(own)
     k = c["scale"]
     boxes = [(c["rose"]["at"], [c["rose"]["size"]] * 2), (c["scroll"]["at"], c["scroll"]["size"]), (k["at"], [k["passi"] * k["metres"] + 30, 60])]
     boxes += [(a, [c["winds"]["size"] * 0.9] * 2) for a in c["winds"]["at"]]
@@ -215,14 +217,14 @@ def spots():
     for z in np.arange(r[1] + 60, r[1] + r[3] - 50, 40):
         row = []
         for x in np.arange(r[0] + 60, r[0] + r[2] - 50, 40):
-            d = min(x - r[0], r[0] + r[2] - x, z - r[1], r[1] + r[3] - z, float(np.hypot(pts[:, 0] - x, pts[:, 1] - z).min()))
+            d = min(x - r[0], r[0] + r[2] - x, z - r[1], r[1] + r[3] - z, float(np.hypot(own[:, 0] - x, own[:, 1] - z).min()))
             for a, s in boxes:
                 d = min(d, math.hypot(max(abs(x - a[0]) - s[0] / 2, 0), max(abs(z - a[1]) - s[1] / 2, 0)))
             if d >= 80:
-                row.append([int(x), int(z), int(d)])
+                row.append([int(x), int(z), int(min(d, float(np.hypot(pts[:, 0] - x, pts[:, 1] - z).min()))), int(d)])
         if row:
             rows.append(json.dumps(row))
-    about = "Made by tools/seachart/draw_chart.py spots; do not write in it. CHART3: free spots on the chart's sea for its monsters and pictures: x, z, and the metres round it without coast, frame, rose, scroll, scale or wind."
+    about = "Made by tools/seachart/draw_chart.py spots; do not write in it. CHART3: free spots on the chart's sea for its monsters and pictures: x, z, and the metres round it without coast, frame, rose, scroll, scale or wind; FOG1: and the same without heeding the islands other than the home one, whose places the chart may not give away."
     open(os.path.join(ROOT, "data", "sea_chart_spots.json"), "w").write('{\n "about": %s,\n "spots": [\n  %s\n ]\n}\n' % (json.dumps(about), ",\n  ".join(q[1:-1] for q in rows)))
     print("spots:", sum(q.count("[") - 1 for q in rows))
 
