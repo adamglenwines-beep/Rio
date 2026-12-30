@@ -114,10 +114,11 @@ func _bad_ground(P: PackedVector2Array, K: Dictionary) -> String:
 	var quay := ground._quay_here()
 	var S: Dictionary = Fills.cfg.sea.duplicate()
 	S["off"] = float(K.sea_off)
-	S["high"] = float(cfg.shape.above_sea)
+	var low := float(K.get("above_sea", cfg.shape.above_sea))
+	S["high"] = low
 	for e in Ground._edge_points(P, 2.5):
 		var p: Vector2 = e[0]
-		if PlotField.height(p.x, p.y) < float(cfg.shape.above_sea) or Ground.by_the_sea(p, S, quay):
+		if PlotField.height(p.x, p.y) < low or Ground.by_the_sea(p, S, quay):
 			return "sea"
 		if Terraces.some and Terraces.planted_at(p):
 			return "crop"

@@ -2291,6 +2291,17 @@ What you plant on a terrace now has to grow. A year is 16 sunrises.
 - To change it: `data/photo.json` (`key`, `wide`, `rest_s`, `on`).
 - **Not timed on Adam's PC.** Saving draws the town once at four times the usual size. If that stops the game too long: `wide` to 2880.
 
+## v1.591 · Up to the sea: store houses and Fill a gap
+Adam, 30 Dec 2026: "remove restriction of having storehouse too close to the sea, or fill in too close to the sea. shouldn't be able to go into water though."
+
+- **Store house:** it may stand right by the water: its lowest corner 0.3 m above the sea is enough (0.8 before). The one with a working yard keeps 0.6 m from the water (2.5 before).
+- **It no longer goes into the water:** building it out over the sea on a stone footing is switched off (`data/water_build.json`, `kinds`). The osteria and the trade post still can.
+- **Fill a gap, by the sea:** ground beside the water is a gap of its own now, up to about a metre from the water, and takes only what suits a shore: **net yard** (a gozzo on land, nets, pots, oars), **benches by the sea**, **a bench by the sea** and the fishing gear. All made of things the game had already.
+- Inland gaps end where they did, so no garden comes down to the beach.
+- To change it: `data/gaps.json`, `water` (how near) and `sea` (where the shore begins); `where` in each filling.
+- The paving round a placed building still keeps 6 m from the water, so a store house on the beach stands on bare ground.
+- The scripted game now builds its store house by the cove on dry ground instead of over the water.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

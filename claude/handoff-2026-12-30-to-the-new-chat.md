@@ -39,6 +39,7 @@ SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1
 ## What he said in this chat that counts from now on
 - The shortest suitable trip for everybody; stairs only when that makes the trip shorter. Carts do not go over steps, mules climb.
 - Nothing is filled in beside the sea. No pot plants on a piazza by itself.
+- **Changed the same evening (v1.591):** "remove restriction of having storehouse too close to the sea, or fill in too close to the sea. shouldn't be able to go into water though." Seaside fillings only.
 - Looks: version 1, then he judges. A question is only a question.
 - Helpers: the model and effort are Claude's choice, never max; both are written down.
 - Usage is counted for every version; "not recorded" where it is not known, never a guess.
