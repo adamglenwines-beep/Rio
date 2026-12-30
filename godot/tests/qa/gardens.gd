@@ -2,7 +2,7 @@ extends RefCounted
 ## VEG1 (30 Dec 2026): what vegetables do for a saved town that has filled every gap it can with a vegetable plot (and for the gardens of its cottages): how many there are, who tends them, what share of
 ## all food they are over some days, whether the records add up, what the cards say, and what the days cost the processor. Lines begin with "Veg"; the last one counts what was wrong.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/gardens.gd [--days=10] [--gaps=0: fill none] [--off: gardens feed nobody, to compare] [--season=3: begin in winter]
-##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--bycot: that stall beside a cottage] [--from=3: the days counted begin so late] [--save=<slot>]
+##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--bycot: that stall beside a cottage] [--from=3: the days counted begin so late] [--save=<slot>] [--out=<dir>: pictures]
 const QA := preload("res://tests/qa/qa.gd")
 const Fills := preload("res://scripts/gap_fills.gd")
 var f: PlotField
@@ -38,6 +38,8 @@ func run(m) -> void:
 	_who()
 	_cards()
 	await _days(m)
+	if QA.arg("out", "") != "":
+		await _pictures(m)
 	if QA.arg("save", "") != "":
 		SaveGame.save(f, QA.arg("save", ""))
 	if OS.get_cmdline_user_args().has("--why"):
@@ -204,3 +206,26 @@ func _days(m) -> void:
 
 static func _part(kinds: Dictionary, k: String) -> String:
 	return "%.0f%%" % (100.0 * kinds[k][0] / maxf(1.0, kinds[k][1])) if kinds.has(k) else "-"
+
+
+## --out=<dir>: the biggest garden with its card, and a lemon stall with vegetables on it (PC renderer).
+func _pictures(m) -> void:
+	m.sun_follows = false
+	m._set_time(10.5)
+	f.refresh(false)
+	var own := Gardens.list.filter(func(g): return str(g.home) != "")
+	own.sort_custom(func(a, b): return a.area > b.area)
+	for k in mini(2, own.size()):
+		var g: Dictionary = own[k]
+		for yaw in [30.0, 210.0]:
+			QA.look(m, Vector3(g.at.x, g.y + 0.5, g.at.y), yaw, -38.0, 26.0)
+			f.open_garden(g)
+			await QA.snap(m, "%s/garden%d-%d.png" % [QA.arg("out", "."), k, int(yaw)], 20)
+	f.close_picker()
+	for s in f.services:
+		if str(s.kind) == "lemon_stall" and int(s.get("town", 0)) == 0:
+			for yaw in [20.0, 110.0, 200.0, 290.0]:
+				QA.look(m, Vector3(s.at.x, f.walk_y(s.at) + 0.8, s.at.y), yaw, -22.0, 7.5)
+				await QA.snap(m, "%s/stall-%d.png" % [QA.arg("out", "."), int(yaw)], 12)
+			break
+	print("Veg: pictures done")
