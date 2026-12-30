@@ -263,6 +263,8 @@ static func waiting(T: Dictionary) -> Array:
 				n = mini(n, StockLive.wanted(T, e.to, g, e.fill))
 				if n > 0 and e.keep_back > 0:
 					n = mini(n, StockLive.spare(T, g, e.keep_back))
+			if e.spill != "" and StoreRules.room(T, D, e.spill, g, true) > 0:   # TRADE1: it goes to the store house first
+				continue
 			if n > 0 and e.limited:                               # SH1: from a quay or the heap into a store house
 				var open := StoreRules.room(T, D, e.to, g, true)
 				if open < n:
