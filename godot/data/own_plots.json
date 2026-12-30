@@ -255,6 +255,7 @@
   "crop": "A planted terrace lies there.",
   "steep": "Too steep. Try R, or gentler ground.",
   "rock_pen": "Nearly all rock: no grass for goats.",
+  "gate_pen": "No room for a gate.",
   "steep_pen": "Too steep even for goats.",
   "tag_goats": "%s  %d m²  %d goats",
   "well": "A well reaches this spot: build a town house here.",

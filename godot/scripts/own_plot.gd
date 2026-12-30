@@ -286,11 +286,17 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 			if not Geometry2D.is_point_in_polygon(q, P) or Terraces.on_rock(q) or Terraces.on_rock(q + gn * 1.5) or _edge_in(q - gn * 1.5, q + gn * 1.5, land):
 				continue
 			var g := _gate(P, q, -gn, float(K.gate))
-			if g.is_empty() or Suits.meet(Ground._strip(g.at, -(g.out as Vector2), float(C.gate_free), float(g.half) + 0.3), F):
+			if g.is_empty() or (g.out as Vector2).dot(-gn) < 0.8 or float(g.half) < float(K.gate) * 0.5 - 0.05:      # (a short jog of the plot's edge is no place for a gate)
+				continue
+			var inn: Vector2 = (g.at as Vector2) - (g.out as Vector2) * 1.2
+			if not Geometry2D.is_point_in_polygon(inn, P) or PiazzaShape.edge_dist(P, inn) > -0.6 or range(4).any(func(k): return Terraces.on_rock(inn + Vector2.from_angle(k * PI * 0.5 + 0.4) * 0.8)):
+				continue
+			if Suits.meet(Ground._strip(g.at, -(g.out as Vector2), float(C.gate_free), float(g.half) + 0.3), F):
 				continue
 			G = g
 			break
 		if G.is_empty():
+			out.why = "gate_pen"
 			continue
 		out.merge(S, true)
 		out.why = ""

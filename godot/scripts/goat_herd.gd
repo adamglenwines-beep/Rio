@@ -19,6 +19,8 @@ var hop := []                               # [the spot on the hill, the spot on
 var beds: Array = []                        # the places in the shed, the ones at the back first
 var _net := PackedVector2Array()            # open spots all over the hill of the pen (_round)
 var _links := {}                            # which two of them see each other
+var _homely := {}                             # the ones from which one can walk to the shed (their numbers)
+var _free := {}                             # how much room it wants -> the outlines within which it may stand, and those within which it may not (open_at)
 var _rng := RandomNumberGenerator.new()
 var _t: Vector2                             # along the shed, and out of its door
 var _o: Vector2
@@ -78,19 +80,39 @@ func height(p: Vector2) -> float:
 
 ## May a goat stand here? (with its whole body: `by` metres from the wall and all that stands there)
 func open_at(p: Vector2, by := -1.0) -> bool:
-	var G: Dictionary = cfg().go
-	var r := float(G.room) if by < 0.0 else by
-	if not Geometry2D.is_point_in_polygon(p, poly) or PiazzaShape.edge_dist(poly, p) > -r:
+	var r := float(cfg().go.room) if by < 0.0 else by
+	if not _free.has(r):
+		_free[r] = _outlines(r)
+	var O: Array = _free[r]
+	var within := false
+	for q: PackedVector2Array in O[0]:
+		within = within or Geometry2D.is_point_in_polygon(p, q)
+	if not within:
 		return false
-	if PiazzaShape.edge_dist(shed, p) < r * 0.9 or solid.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < r * 0.75):
-		return false
-	if rocks.any(func(R): return (R.at as Vector2).distance_to(p) < float(R.r) + r * 0.6):
-		return false
-	if rock.is_valid() and (rock.call(p) or range(4).any(func(k): return rock.call(p + Vector2.from_angle(k * PI * 0.5 + 0.4) * (r + 0.35)))):
-		return false
-	if absf(PiazzaShape.edge_dist(floor_.poly, p)) < r * 0.8:          # (not half on the floor)
-		return false
+	for q: PackedVector2Array in O[1]:
+		if Geometry2D.is_point_in_polygon(p, q):
+			return false
+	for R in rocks:
+		if (R.at as Vector2).distance_to(p) < float(R.r) + r * 0.6:
+			return false
+	for q: PackedVector2Array in O[2]:                                 # (not half on the floor)
+		if Geometry2D.is_point_in_polygon(p, q) and not O[3].any(func(w): return Geometry2D.is_point_in_polygon(p, w)):
+			return false
+	if rock.is_valid():
+		if rock.call(p):
+			return false
+		for k in 4:
+			if rock.call(p + Vector2.from_angle(k * PI * 0.5 + 0.4) * (r + 0.35)):
+				return false
 	return true
+
+
+## [the pen without a strip along its wall, the shed and what stands there with a strip round them, the floor with one, the floor without one]: worked out once for each width.
+func _outlines(r: float) -> Array:
+	var no := Geometry2D.offset_polygon(shed, r * 0.9, Geometry2D.JOIN_ROUND)
+	for q in solid:
+		no.append_array(Geometry2D.offset_polygon(PackedVector2Array(q), r * 0.75, Geometry2D.JOIN_ROUND))
+	return [Geometry2D.offset_polygon(poly, -r, Geometry2D.JOIN_ROUND), no, Geometry2D.offset_polygon(floor_.poly, r * 0.8, Geometry2D.JOIN_ROUND), Geometry2D.offset_polygon(floor_.poly, -r * 0.8, Geometry2D.JOIN_ROUND)]
 
 
 ## Is the straight way between two spots clear, on one and the same ground?
@@ -134,14 +156,94 @@ func _find_hop() -> void:
 	all.sort_custom(func(x, y): return x[0] < y[0])
 	if not all.is_empty():
 		hop = [all[0][1], all[0][2]]
+	# the lowest hop there is a way to from the gate; if there is none, the one that most of the pen can walk to
+	_lay_net()
 	var tried := []
-	for e in all:                                                 # the first one there is a way to from the gate
-		if tried.any(func(p): return (p as Vector2).distance_to(e[1]) < 0.8) or tried.size() > 13:
-			continue
-		tried.append(e[1])
-		if not _way(gate_in(), e[1]).is_empty():
+	for e in all:
+		if tried.size() < 14 and not tried.any(func(q): return (q[1] as Vector2).distance_to(e[1]) < 0.8):
+			tried.append(e)
+	var groups := [_all_from(_seen(gate_in()))]
+	for e in tried:
+		if _sees(groups[0], e[1]) or clear(gate_in(), e[1]):
 			hop = [e[1], e[2]]
-			break
+			_homely = groups[0] if _sees(groups[0], e[1]) else _all_from(_seen(e[1]))
+			return
+	var done := (groups[0] as Dictionary).duplicate()
+	groups = []
+	for i in _net.size():
+		if not done.has(i):
+			groups.append(_all_from([i]))
+			done.merge(groups[-1])
+	groups.sort_custom(func(x, y): return x.size() > y.size())
+	for g in groups:
+		for e in tried:
+			if _sees(g, e[1]):
+				hop = [e[1], e[2]]
+				_homely = g
+				return
+
+
+## Open spots all over the hill of the pen, closer in a small one.
+func _lay_net() -> void:
+	var by := _net_step()
+	var z := _box.position.y + by * 0.4
+	var row := 0
+	while z < _box.end.y:
+		var x := _box.position.x + by * (0.3 if row % 2 == 0 else 0.8)
+		while x < _box.end.x:
+			if open_at(Vector2(x, z), float(cfg().go.pass)) and not on_floor(Vector2(x, z)):
+				_net.append(Vector2(x, z))
+			x += by
+		z += by
+		row += 1
+
+
+func _net_step() -> float:
+	return minf(float(cfg().go.net), maxf(1.1, _box.size.length() / 12.0))
+
+
+## The spots of the net that can be walked to straight from here.
+func _seen(p: Vector2) -> Array:
+	var out := []
+	for i in _net.size():
+		if p.distance_to(_net[i]) < _net_step() * 1.7 and clear(p, _net[i]):
+			out.append(i)
+	return out
+
+
+## Is there one of these spots that can be walked to straight from here?
+func _sees(of: Dictionary, p: Vector2) -> bool:
+	for i: int in of:
+		if p.distance_to(_net[i]) < _net_step() * 1.7 and clear(p, _net[i]):
+			return true
+	return false
+
+
+## All the spots one gets to from these.
+func _all_from(first: Array) -> Dictionary:
+	var out := {}
+	for i in first:
+		out[i] = true
+	var next := first.duplicate()
+	while not next.is_empty():
+		var i: int = next.pop_back()
+		for j in _net.size():
+			if not out.has(j) and _net[i].distance_to(_net[j]) <= _net_step() * 1.7 and _linked(i, j):
+				out[j] = true
+				next.append(j)
+	return out
+
+
+func _linked(i: int, j: int) -> bool:
+	var key := Vector2i(mini(i, j), maxi(i, j))
+	if not _links.has(key):
+		_links[key] = clear(_net[i], _net[j])
+	return _links[key]
+
+
+## Can one walk to the shed from here?
+func can_go_home(p: Vector2) -> bool:
+	return hop.is_empty() or on_floor(p) or _sees(_homely, p) or clear(p, hop[0])
 
 
 ## Three side by side and four deep, looking along the shed: the ones at the back first.
@@ -179,8 +281,13 @@ func settle(hour: float) -> void:
 		if time_of(hour, float(g.early)) == "night" and i < beds.size():
 			_bed(g, i)
 		else:
-			var p = _spot(g, _rng.randf() < 0.3)
-			_put(g, p if p != null else gate_in())
+			var p = null
+			for k in 6:                                              # (from where it can walk home)
+				p = _spot(g, _rng.randf() < 0.3)
+				if p != null and can_go_home(p):
+					break
+				p = null
+			_put(g, p if p != null else (hop[0] if not hop.is_empty() else gate_in()))
 			g.yaw = _along(g.at)
 			if time_of(hour, float(g.early)) == "noon" and _rng.randf() < float(cfg().day.lying):
 				g.does = "lie"
@@ -289,19 +396,7 @@ func _way(a: Vector2, b: Vector2) -> Array:
 func _round(a: Vector2, b: Vector2) -> Array:
 	if on_floor(a):
 		return []
-	var by := minf(float(cfg().go.net), maxf(1.1, _box.size.length() / 12.0))      # (closer in a small pen)
-	if _net.is_empty():
-		var z := _box.position.y + by * 0.4
-		var row := 0
-		while z < _box.end.y:
-			var x := _box.position.x + by * (0.3 if row % 2 == 0 else 0.8)
-			while x < _box.end.x:
-				if open_at(Vector2(x, z), float(cfg().go.pass)) and not on_floor(Vector2(x, z)):
-					_net.append(Vector2(x, z))
-				x += by
-			z += by
-			row += 1
-	var reach := by * 1.7
+	var reach := _net_step() * 1.7
 	var from := {}                                                # spot -> the one before it
 	var cost := {}
 	var open := {}
@@ -331,10 +426,7 @@ func _round(a: Vector2, b: Vector2) -> Array:
 			var d: float = _net[i].distance_to(_net[j])
 			if j == i or d > reach or cost.get(j, INF) <= cost[i] + d:
 				continue
-			var key := Vector2i(mini(i, j), maxi(i, j))
-			if not _links.has(key):
-				_links[key] = clear(_net[i], _net[j])
-			if _links[key]:
+			if _linked(i, j):
 				cost[j] = cost[i] + d
 				open[j] = cost[j] + b.distance_to(_net[j])
 				from[j] = i
