@@ -30,7 +30,7 @@ v1.577 gulls · v1.578 the map of light (off at first) · v1.579 fog of war over
 These branch names live only on the machine of this chat. What is not published is saved on the side branch `claude/amazing-carson-6ziqxe`.
 
 ## Not begun: for the new chat
-SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, KILN1. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
+SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
 
 ## What he said in this chat that counts from now on
 - The shortest suitable trip for everybody; stairs only when that makes the trip shorter. Carts do not go over steps, mules climb.
