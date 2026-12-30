@@ -130,6 +130,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Land ahoy! (v1.575):** send a boat to an unknown island; listen for the bell, then click the green button.
 - **After a load (v1.576):** load a big town; the picture should not stand still for seconds any more.
 - **Gulls (v1.577):** follow a fishing boat home in the late morning.
+- **The map of light (v1.578):** Test tools, Look, "Map of light": switch it on at noon in a lane, then at 8 in the morning.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -279,6 +280,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **AHOY1:** the bell comes about 46 seconds before the boat arrives, at 1x; the words stand 9 seconds; the button waits up to two sunrises; the bell obeys the "Sound of the place" slider. Numbers: `godot/data/news.json`.
 - **BOAT1:** spreading was enough, no C++; carriers get at most 20 ms of a picture after a load, 8 ms when it is busy (`godot/data/live_view.json`), boats 1.5 ms (`sea_traffic.json`).
 - **GULL1:** yellow-legged gulls, 1.15 times life size so that they can be seen; only the nearest three boats have them; no shadows, to save the card; they cry only for fish now (they also cried for bread and wine before). Numbers: `godot/data/gulls.json`.
+- **LIGHT2:** off when the game opens and not remembered; the dark corners are not drawn while it is on. How dark narrow places are: `even` in `godot/data/shade_map.json` (lower = lighter).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -437,6 +439,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **BOAT1:** in a save without kept courses, trading boats on one course can overlap near their berth for the first seconds.
 - **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each. **Big town (081):** longest stop after the load 1.71 -> 0.53 s, the next ones 0.36 -> 0.21 s, but 19 short stops of 0.14 to 0.2 s in the first minute (16 before); usual picture 45.8 -> 46.1 ms, so no sign of a real loss. The short ones are SMOOTH1.
 - **GULL1:** from high up they are small and the foam looks like them; a few brush a sail in the big town (65 of 250,000 looks).
+- **LIGHT2:** in the long narrow lane the shade at 8:00 and 16:00 is about 18% darker; less shade under balconies close by.
+- **LIGHT2 on his PC (082 and 083, High):** 36.4 down to 33.6 ms at the usual height in `late`, 37.7 to 34.5 in town270; about 2.7 less close by. The first switch-on has a few stops of up to 2.9 s (1.9 in town270); that is being mended.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -580,6 +584,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.575 | AHOY1 | Opus 5.6, medium | 7 / 49 | 1.3 | 2 | **261,000** |
 | v1.576 | BOAT1 | Opus 5.6, medium | 7 / 60 | 1.5 | 1 | **284,000** |
 | v1.577 | GULL1 | Opus 5.6, medium | 22 / 133 | 3.4 | 1 | **366,000** |
+| v1.578 | LIGHT2 | Opus 5.6, high | 29 / 138 | 4.0 | 3 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
