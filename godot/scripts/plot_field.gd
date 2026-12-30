@@ -1055,7 +1055,7 @@ func _click() -> void:
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
-			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 and PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed_look) % [Households.cfg.services[place_kind].name, PlaceRules.looks(place_kind)[PlaceRules.picked(place_kind) - 1].name] if not PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
+			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
 		_status()
 		return
 	if tool == "spring":                                       # UI6

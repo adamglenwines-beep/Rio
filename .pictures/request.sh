@@ -1,7 +1,7 @@
-AT='/home/user/wt/shr1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
-LIMIT=1800
+AT='/home/user/wt/grow1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-grow1'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/shr-584-stories-out.log' 'bash' 'tools/run/stories.sh' '')
-export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/shr-584-stories-out.log'
-export T='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-four.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-four.log')
+export T='2600'
+export QUIET='1500'

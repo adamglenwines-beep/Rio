@@ -550,6 +550,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
+- **The tuna run (30 Dec 2026, TUNA1).** In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings 7, 10, 10 and
+  7 tuna a day, because off Liguria nearly all tuna come from April to June (a published count at the net of Camogli:
+  `docs/research/README.md`, 4). It is a gift, never a loss: in every other week it is 5 as before, and nothing else depends on the
+  season because of it. A small tuna stands beside the season in the top bar, and the town's book tells it once a year.
+  `fleet.run` in `data/trades.json`, rules in `scripts/tuna_run.gd`.
+  First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
   for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
@@ -968,6 +974,11 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
 - **What grows there** is chosen before drawing or on the wall's card: bare, vines, lemons or olives; planting is free. A lemon grower, winemaker or olive grower lives of any
   planted terrace of 40 m2 or more within 70 m; when it is cleared or pulled down the family keeps its trade and stands idle, and its card says why.
+- **What he plants takes years** (GROW1, 30 Dec 2026; a year is 16 sunrises): lemons bear after one year, olives after two, vines after one year a third, after two two thirds, after three all. It counts from the
+  sunrise on which the wall's last stone is laid. The plants are drawn small and grow in steps; the card of the terrace, and of the house that lives of it, show a bar with the years, the fruit at the end of each and a sun
+  with the sunrises still to go. Until then its family carries for the town like one without a trade, and what is missing can be bought from the trading ship; no screen promises a harvest that is years away.
+  The age goes with the ground: a wall made longer has old trees on its old piece and new ones on its new; another height keeps them; another crop, or pulled down and laid again, begins from nothing (put back
+  before the next sunrise, or with Ctrl+Z, the old trees are there again). All terraces of a save from before are full grown. Numbers: `godot/data/terraces.json`, `crops.grow` and `bears` of each crop.
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
