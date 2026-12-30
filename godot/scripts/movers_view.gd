@@ -335,7 +335,8 @@ func _build() -> void:
 			var since := [t0, 0]
 			for q in field.ways_missing(field.gatherers.bind(tid)):
 				await field.way_ahead(q[0], q[1], func() -> bool:
-					if Time.get_ticks_usec() - since[0] > 20000:
+					field.hungry("the people")
+					if Time.get_ticks_usec() - since[0] > int(field.purse(20.0) * 1000.0):   # SMOOTH1
 						since[1] += Time.get_ticks_usec() - since[0]
 						await get_tree().process_frame
 						since[0] = Time.get_ticks_usec()
@@ -384,7 +385,8 @@ func _build() -> void:
 				var asked := []
 				Movers.day(hh, houses, sellers, 7 + tid, gs, known, asked)
 				for q in asked:
-					if Time.get_ticks_usec() - t0 > WAYS_US:
+					field.hungry("the people")
+					if Time.get_ticks_usec() - t0 > int(field.purse(WAYS_US / 1000.0) * 1000.0):
 						spent += Time.get_ticks_usec() - t0
 						await get_tree().process_frame
 						t0 = Time.get_ticks_usec()

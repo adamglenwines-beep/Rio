@@ -148,6 +148,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Rings only when they are wanted (v1.593):** pick Functions, then a trade: only its own spot is ringed. Put the tool away: the rings go.
 - **A neighbour town across the water (v1.594):** start a new game on Capraia: the town stands across the water. Go close, by day and at night. Menu, Graphics, Neighbour town switches it off.
 - **The harbour mirrors (v1.595):** in the morning or at night, tilt the camera low over a calm harbour. Switch: Menu, Graphics, "Mirror on the water".
+- **Fewer stops (v1.596):** in your largest town, put down a building at normal speed: the game should hardly stand still.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -315,6 +316,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **RINGS1:** Functions does not show the springs, since no work needs one. Roads and Plots show the woods only while the goal box says that no home is near them.
 - **NEIGH1:** the switch leaves the ready-made levels alone, so Low does not take the town away. Boats go round the rock even when it is off, so their ways do not change with a click.
 - **MIRROR1:** as strong as real calm water, ripples 0.5, only within 110 m of land, all there up to 25° of tilt and gone at 36°; on at Medium, High and As now, off at Low. The town window and the pictures in the book are without it. Numbers: `data/sea_mirror.json`.
+- **SMOOTH1, step 2:** people, carriers and the plan of the day share 26 thousandths of a second a picture (`purse_ms` in `data/play.json`).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -494,6 +496,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **RINGS1:** the woods coming up from a real line of the goal box was only checked by a rule test.
 - **NEIGH1:** the look only: no trade and no growth yet, no people or chimney smoke, and the water round the rock is deep blue without a light shallow edge. Not timed on your PC: from close by it is heavy.
 - **MIRROR1:** softer than the picture you fell for: windows cannot be read in it by day, and at noon it is faint. It mirrors only what is in the picture. On your PC, before two savings: nothing from the usual height, 2.3 to 3.0 ms low over the harbour (the aim was 2). Not timed since. Still to do: the calmer the water, the clearer the mirror.
+- **SMOOTH1, step 2:** two mends of eleven causes are done. At 10x in a large town the stop after a building is still there about half the time. The rest, longest first, is at the end of `docs/reports/smooth.md`; the stop right after the load is the first.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -657,6 +660,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.593 | RINGS1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 | v1.594 | NEIGH1 | made in Claude Duet; joined by Opus 5.6 | not recorded | not recorded | not recorded | not recorded |
 | v1.595 | MIRROR1 | Opus 5.6, high | not recorded | not recorded | 3 | not recorded |
+| v1.596 | SMOOTH1 | Opus 5.6, high | not recorded | not recorded | 1 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

@@ -301,7 +301,8 @@ func _ways_go(list: Array, patient := false) -> bool:
 		_ways_at = Engine.get_process_frames()
 	if not _click_ways.is_empty() and not is_same(list, _click_ways):      # (somebody has clicked: that comes first)
 		return true
-	var until := Time.get_ticks_usec() + int(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0)) * 1000.0)
+	hungry("the plan")
+	var until := Time.get_ticks_usec() + int(purse(float(Play.cfg.get("spread", {}).get("ways_ms", 40.0))) * 1000.0)
 	if _ways_busy and is_same(_ways_on, list):
 		_ways_pace.share(until)
 	else:
