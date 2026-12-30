@@ -428,7 +428,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	var some := []
 	var many := 0
 	for q in fams:                                             # FEAST2: places are given in the order in which they come, so that nobody has to go through those who stand there already
-		if many >= int(float(cfg.folk.most) * 1.6):          # (not everybody finds a place)
+		if many >= int(float(cfg.folk.most) * float(cfg.folk.asked)):          # (not everybody finds a place)
 			break
 		q["kinds"] = _kinds([q.hid, q.fam])
 		many += (q.kinds as Array).size()
@@ -578,7 +578,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 	P["asked"] = 12
 	var speed := Movers.speed_of("people")
 	var G := {"hid": q.hid, "fam": q.fam, "way": W, "folk": [], "g": g, "there": q.there}
-	var near: Array = P.open.filter(func(sp): return (sp.at as Vector2).distance_to(best.at) < 2.0)
+	var near: Array = P.open.filter(func(sp): return (sp.at as Vector2).distance_to(best.at) < float(C.family_m))
 	near.sort_custom(func(a, b): return (a.at as Vector2).distance_squared_to(best.at) < (b.at as Vector2).distance_squared_to(best.at))
 	for sp in near:
 		var i := (G.folk as Array).size()
