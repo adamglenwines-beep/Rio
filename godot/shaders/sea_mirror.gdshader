@@ -11,6 +11,7 @@ uniform sampler2D far_off : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D shore_tex : repeat_disable, filter_linear;
 global uniform sampler2D shore_waves : repeat_disable, filter_linear;       // green: how much of the swell comes in (shore_waves.gdshaderinc)
+#include "res://shaders/sea_fog.gdshaderinc"
 #include "res://shaders/isles.gdshaderinc"
 #include "res://shaders/open_sea.gdshaderinc"
 uniform vec4 shore_rect = vec4(0.0, 0.0, 1.0, 1.0);
@@ -210,6 +211,9 @@ void fragment() {
 	vec4 around = vec4(textureLod(far_off, at + vec2(side, 0.0), 0.0).r, textureLod(far_off, at - vec2(side, 0.0), 0.0).r, textureLod(far_off, at + vec2(side * 0.5, 0.0), 0.0).r, textureLod(far_off, at - vec2(side * 0.5, 0.0), 0.0).r);
 	hit *= clamp(dot(step(vec4(sky_from), around), vec4(0.5)) - 1.0 + 0.25, 0.0, 1.0);
 	hit *= there;
+	if (fog_on > 0.5) {                            // FOG1: what stands under the cover over the unknown sea is not told by the water either
+		hit *= 1.0 - fog_at(wpos.xz + rw.xz * t_hit);
+	}
 	if (hit < 0.004) {
 		discard;
 	}

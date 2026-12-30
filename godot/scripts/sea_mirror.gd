@@ -116,6 +116,8 @@ func _process(_delta: float) -> void:
 	if visible:
 		mat.set_shader_parameter("roll_time", Sea.now())
 		mat.set_shader_parameter("sky_clear", sea_mat.get_shader_parameter("sky_clear"))
+		for n in ["fog_on", "fog_now", "fog_was", "fog_rect", "fog_open"]:                          # FOG1: the cover opens while one looks
+			mat.set_shader_parameter(n, sea_mat.get_shader_parameter(n))
 		var sun = sea_mat.get_shader_parameter("sea3_sun")
 		var lit := 1.0 if sun == null else maxf(sun.x, maxf(sun.y, sun.z))
 		mat.set_shader_parameter("mir_dark", 1.0 - smoothstep(0.0, 0.25, lit))
