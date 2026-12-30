@@ -133,6 +133,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The map of light (v1.578):** Test tools, Look, "Map of light": switch it on at noon in a lane, then at 8 in the morning.
 - **The fog of war (v1.579):** start a new game, zoom out, then send a boat to explore.
 - **Three buildings on a plot of four corners (v1.580):** Build, then chapel, store house or cistern, then the right one of the two pictures over the bar, then four clicks.
+- **How smooth it runs (v1.581):** Menu, Graphics: switch the counter on: pictures a second, and the slowest 5%.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -285,6 +286,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT2:** off when the game opens and not remembered; the dark corners are not drawn while it is on. How dark narrow places are: `even` in `godot/data/shade_map.json` (lower = lighter).
 - **FOG1:** every boat of the player opens the cover, the trading ship does not; one sees 110 m off the own coast, 46 m round a boat; an unknown island is called by its side of the sea ("the north-east"), by the bell of Land ahoy! too; four monsters lie anywhere on unknown water, no longer beside the islands. Switch: Test tools, Look, "Cover over the unknown sea". Numbers: `godot/data/unknown_sea.json`.
 - **YARD1 (built in the project chat):** "building only" is what is picked at first; a plot costs a little coin and stone for each m2, half of it comes back; the cottage only where no well reaches, its cistern for that home alone, level 2 at most; all in the plot is for looks. The other placed buildings follow, or not, when he has tried these. It also mends a fault of the game before: a store house taken away while goods were on their way to it stopped the carriers' picture.
+- **SMOOTH1:** "slowest 5%" = the time that one picture in twenty goes over, from the last 600; loads, new games and pictures with another window in front are not counted; the aim is no picture over 100 ms after loading in a late town at 1x, and the slowest 5% at 80% of the usual pace or better. Every stop over 100 ms is written down (before: 250).
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -447,6 +449,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **LIGHT2 on his PC (082 and 083, High):** 36.4 down to 33.6 ms at the usual height in `late`, 37.7 to 34.5 in town270; about 2.7 less close by. The first switch-on has a few stops of up to 2.9 s (1.9 in town270); that is being mended.
 - **FOG1:** not timed on his card yet; no picture of a trading ship coming out of the cover.
 - **YARD1:** very steep ground is refused; round a lane in the middle of a plot the ground looks torn; not tried on his PC yet.
+- **SMOOTH1:** step 1 only names the stops; step 2 mends them. The whole round on his PC (088, 089) is laid.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -595,6 +598,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.578 | LIGHT2 | Opus 5.6, high | 29 / 138 | 4.0 | 3 | **366,000** |
 | v1.579 | FOG1 | Opus 5.6, high | 21 / 104 | 2.7 | 3 | **364,000** |
 | v1.580 | YARD1 | in the project chat | not recorded | not recorded | not recorded | - |
+| v1.581 | SMOOTH1 | Opus 5.6, high | 13 / 52 | 2.0 | 1 | **364,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
