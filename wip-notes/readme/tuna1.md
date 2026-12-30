@@ -1,8 +1,10 @@
-- **The tuna run.** Off Liguria nearly all tuna come between April and June. So in spring weeks 2, 3 and 4 and in the first week of summer a tartana now brings 10, 15, 15 and 10 tuna a day. In every other week it brings 5, as before.
+- **The tuna run.** Off Liguria nearly all tuna come between April and June. So in spring weeks 2, 3 and 4 and in the first week of summer a tartana now brings 7, 10, 10 and 7 tuna a day. In every other week it brings 5, as before.
 - It is a gift: no week brings less than it did. A town without a tartana plays exactly as before, and nothing else about the seasons has changed.
 - **What you see:** a small tuna beside the season in the top bar in those weeks (the mouse on it says how many), more tuna aboard the tartanas and on the stall, a line in Production, and once a year a line in the town's book.
 - **To make the most of it:** a salting house with salt in it before spring. Without salt most of what is too much spoils. One salting house takes 20 fish a day.
 - To look at it without waiting for spring: Menu, Test tools, "Tuna run: in spring". One press: every week. The next: off.
 - For us: numbers in `data/trades.json` (`fleet.run`), rules in `scripts/tuna_run.gd` and `tests/tuna_run_test.gd`. `tests/qa/tuna_year.gd` counts a year with it and one without (`--notunarun`), `tests/qa/tuna_shots.gd` takes the pictures.
 - When they come is from a published count at the net of Camogli (`docs/research/README.md`, 4). How many a tartana brings is picked.
-- **Not passed yet:** the scripted game from a new town ends with "coin piles up" (over 300 coin on 36 days, 12 allowed; without the tuna 10). It has three tartana fisher houses in those weeks; better fed homes move up sooner and take the wood its founding boat needs. With the tuna switched off it is the same game as before, to the last coin.
+- A better fed town also gets richer. With 10, 15, 15 and 10 a day coin lay about in the scripted game for 36 days, where 12 are allowed; so the run was made smaller. Now it is 12 days, exactly the most that is allowed (10 without the tuna). With the tuna switched off it is the same game as before, to the last coin.
+- The boat upgrade of a fishing house says what a tartana brings today, so in those weeks it says more than 5.
+- A salting house that has salted its 20 fish says it was full, and no longer "no salt".

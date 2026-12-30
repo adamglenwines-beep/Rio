@@ -6,3 +6,4 @@
 - **Sitting down is softer:** the back stays up, and one hand goes to the ground first.
 - Still no message, no reward, and no rule, price or number has changed.
 - **To see it tonight:** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the evening bell at 18:24.
+- **In the dark ends** those who have the small lights before them are a little warmer in the face. Nothing else gets brighter.
