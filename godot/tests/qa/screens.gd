@@ -392,7 +392,7 @@ func _N37c() -> void:
 		await _frames(2)
 		if not f._ghost.is_empty() and f.well_spot:
 			said[str(f.note)] = f.level_cost(f.dry_at)
-			check(str(f.note).contains("%d stone" % int(Founding.needs(f.level_cost(f.dry_at)).stone)) and str(f.note).contains("%d wood" % int(Founding.needs().wood) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
+			check(str(f.note).contains("%d stone" % int(Founding.needs(f.level_cost(f.dry_at)).stone)) and str(f.note).contains("%d wood" % int(Founding.needs().wood)) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
 	for t in said.keys().slice(0, 6):
 		print("  %s" % t)
 	check(not said.is_empty(), "a spring for a second town was found")
