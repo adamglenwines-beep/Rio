@@ -43,7 +43,10 @@ func picked(t: String) -> void:
 	first = {}
 	now = {}
 	_near = {}
+	_all = {}
 	view.show_ghost({}, true)
+	if t == "decor":
+		view.get_ready()
 
 
 func pick(k: String) -> void:
@@ -80,10 +83,7 @@ func hint() -> String:
 
 ## Everything round a spot that a standing thing has to keep clear of: {"polys": [[outline, box, the word]], "ways": [[from, to]], "houses"}.
 func around(p: Vector2) -> Dictionary:
-	var key := hash([f.services.size(), f.plots.paths.size(), f.plots.houses.size(), Terraces.version, Ramps.version, Play.fixed.size(), f.movers.trips.size() if f.movers != null else 0])
-	if key != _near_for:
-		_near_for = key
-		_near = {}
+	_all_there()
 	var c := Vector2i((p / 6.0).floor())
 	if _near.has(c):
 		return _near[c]
@@ -91,24 +91,73 @@ func around(p: Vector2) -> Dictionary:
 	const FAR := 9.0
 	var box := Rect2(mid, Vector2.ZERO).grow(FAR)
 	var polys := []
+	for q in _all.polys:
+		if (q[1] as Rect2).intersects(box):
+			polys.append(q)
+	for g in f.ground_blocks(mid, FAR + 6.0):
+		if g.size() > 2:
+			var P := PackedVector2Array(g)
+			var B := Quay.box_of(P)
+			if B.intersects(box):
+				polys.append([P, B, "house"])
+	var ways := []
+	for w in _all.ways:
+		if box.intersects(w[2]):
+			ways.append(w)
+	for w in _trip_ways:
+		if box.intersects(w[2]):
+			ways.append(w)
+	var decks: Array = _all.decks
+	# DECO2: the houses whose door may be near
+	var fronts := []
+	for h in f.plots.houses:
+		if (h.poly[0] as Vector2).distance_squared_to(mid) < 1300.0:
+			var P := PackedVector2Array(h.poly)
+			fronts.append([h, P, Quay.box_of(P).grow(float(Decor.cfg.ground.door))])
+	_near[c] = {"polys": polys, "ways": ways, "decks": decks, "fronts": fronts}
+	return _near[c]
+
+
+## DECO2: all that may be in the way anywhere, gathered once while nothing changes (every new spot under the pointer gathered it anew before); the ways people go by themselves, as those change often.
+var _all := {}
+var _trip_ways := []
+var _trips_for := -1
+
+func _all_there() -> void:
+	var key := hash([f.services.size(), f.plots.paths.size(), f.plots.houses.size(), Terraces.version, Ramps.version, Play.fixed.size()])
+	var trips: int = f.movers.trips.size() if f.movers != null else 0
+	if key == _near_for and trips == _trips_for and not _all.is_empty():
+		return
+	_near = {}
+	if trips != _trips_for or key != _near_for:
+		_trips_for = trips
+		_trip_ways = []
+		var known := {}
+		for t in (f.movers.trips if f.movers != null else []):
+			var path: PackedVector2Array = t.path
+			var h := hash(path)
+			if known.has(h):
+				continue
+			known[h] = true
+			for i in path.size() - 1:
+				_trip_ways.append([path[i], path[i + 1], Rect2(path[i], Vector2.ZERO).expand(path[i + 1]).grow(0.1)])
+	if key == _near_for and not _all.is_empty():
+		return
+	_near_for = key
+	var polys := []
 	var add := func(q: Array, word: String) -> void:
 		if q.size() > 2:
 			var P := PackedVector2Array(q)
-			var B := Quay.box_of(P)
-			if B.intersects(box):
-				polys.append([P, B, word])
+			polys.append([P, Quay.box_of(P), word])
 	for h in f.plots.houses:
-		if (h.poly[0] as Vector2).distance_squared_to(mid) < 1600.0 and (h.has("pid") or h.has("of_pid") or Play.is_approved(h) or str(h.get("kind", "")) == "annex"):
+		if h.has("pid") or h.has("of_pid") or Play.is_approved(h) or str(h.get("kind", "")) == "annex":
 			add.call(h.poly, "house")
 	for id in Play.fixed:
 		if Play.fixed[id].has("poly"):
 			add.call(Play.fixed[id].poly, "house")
-	for q in f.ground_blocks(mid, FAR + 6.0):
-		add.call(q, "house")
 	var decks := []
+	var ways := []
 	for s in f.services:
-		if (s.at as Vector2).distance_to(mid) > 90.0:
-			continue
 		match str(s.kind):
 			"dock", "pier":
 				for q in Piers.shapes(Piers.line_of(s, PlotField.dock_length() - Piers.head()), 0.2):
@@ -126,6 +175,9 @@ func around(p: Vector2) -> Dictionary:
 			_:
 				if not Towns.has_piazza(str(s.kind)):             # (also one still being built)
 					add.call(PlotField.service_shape(s), "house")
+				elif not s.has("site"):                           # the worn tracks over a piazza
+					for g in f.piazza_gates(s):
+						ways.append([g, s.at, Rect2(g, Vector2.ZERO).expand(s.at).grow(0.1)])
 	for q in f.stairs().ground(0.0, 0.2):
 		add.call(Array(q), "steps")
 	for r in f.ramps().on_ground():
@@ -134,27 +186,7 @@ func around(p: Vector2) -> Dictionary:
 		add.call(Array(q), "way")
 	for q in f.gaps().solid():
 		add.call(Array(q), "near")
-	# the ways people, mules and carts go today, and the worn tracks over a piazza
-	var ways := []
-	var way := func(a: Vector2, b: Vector2) -> void:
-		if box.intersects(Rect2(a, Vector2.ZERO).expand(b).grow(0.1)):
-			ways.append([a, b])
-	if f.movers != null:
-		var known := {}
-		for t in f.movers.trips:
-			var path: PackedVector2Array = t.path
-			var h := hash(path)
-			if known.has(h):
-				continue
-			known[h] = true
-			for i in path.size() - 1:
-				way.call(path[i], path[i + 1])
-	for s in f.services:
-		if Towns.has_piazza(str(s.kind)) and not s.has("site") and (s.at as Vector2).distance_to(mid) < 60.0:
-			for g in f.piazza_gates(s):
-				way.call(g, s.at)
-	_near[c] = {"polys": polys, "ways": ways, "decks": decks}
-	return _near[c]
+	_all = {"polys": polys, "ways": ways, "decks": decks}
 
 
 ## May a thing of this kind stand here? "" or a word of decorations.json. `hard`: only what cannot be: in a wall, on a lane, in the water (for a piece that stands there already).
@@ -181,8 +213,8 @@ func stand_why(p: Vector2, K: Dictionary, but := {}, hard := false) -> String:
 	for q in N.ways:
 		if Geometry2D.get_closest_point_to_segment(p, q[0], q[1]).distance_to(p) < r + float(G.way):
 			return "way"
-	for h in f.plots.houses:
-		if (h.poly[0] as Vector2).distance_squared_to(p) < 900.0 and PiazzaShape.edge_dist(PackedVector2Array(h.poly), p) < float(G.door) and f._before_a_door(h, p):
+	for q in N.fronts:
+		if (q[2] as Rect2).has_point(p) and PiazzaShape.edge_dist(q[1], p) < float(G.door) and f._before_a_door(q[0], p):
 			return "door"
 	var most := float(K.slope)
 	for o: Vector2 in [Vector2(0.5, 0), Vector2(-0.5, 0), Vector2(0, 0.5), Vector2(0, -0.5)]:
@@ -199,6 +231,50 @@ func stand_why(p: Vector2, K: Dictionary, but := {}, hard := false) -> String:
 	return ""
 
 
+## DECO2: surely not here, by what costs next to nothing to ask (fewer heights than there: they are most of stand_why's time). Used where many spots are tried one after the other.
+func _sure_not(p: Vector2, K: Dictionary, but: Dictionary, hard: bool) -> bool:
+	var G: Dictionary = Decor.cfg.ground
+	var N := around(p)
+	var r := float(K.r)
+	if float(f.plots.nearest_sample(p)[2]) < f.plots.half_w + (float(K.lane) - 0.35 if hard else float(K.lane) + r):
+		return true
+	for q in N.polys:
+		var keep: float = -0.02 if hard else r + (float(K.house) if q[2] == "house" else 0.05)
+		if (q[1] as Rect2).grow(maxf(0.0, keep)).has_point(p) and PiazzaShape.edge_dist(q[0], p) < keep:
+			return true
+	if hard:
+		return false
+	for q in N.ways:
+		if Geometry2D.get_closest_point_to_segment(p, q[0], q[1]).distance_to(p) < r + float(G.way):
+			return true
+	if _feet_seen != Decor.version:
+		_feet_seen = Decor.version
+		_feet = {}
+		for m in Decor.made:
+			for q in feet_of(m):
+				var c := Vector2i(((q[0] as Vector2) / 4.0).floor())
+				if not _feet.has(c):
+					_feet[c] = []
+				_feet[c].append([q[0], float(q[1]), m])
+	var c := Vector2i((p / 4.0).floor())
+	for dx in [-1, 0, 1]:
+		for dy in [-1, 0, 1]:
+			for q in _feet.get(c + Vector2i(dx, dy), []):
+				if (q[0] as Vector2).distance_to(p) < float(q[1]) + r + float(G.apart) and not is_same(q[2], but):
+					return true
+	if f.walk_y(p) < float(G.sea):
+		return true
+	var most := 2.0 * (float(K.slope) * 0.5 + 0.03)             # (rising more from one side to the other than both halves may: one of them is too steep)
+	for o: Vector2 in [Vector2(0.5, 0), Vector2(0, 0.5)]:
+		if absf(f.walk_y(p + o) - f.walk_y(p - o)) > most:
+			return true
+	return false
+
+
+var _feet := {}                             # what stands on the ground, by squares of 4 m
+var _feet_seen := -1
+
+
 ## What of a piece stands on the ground: [[where, how much room], ...]
 static func feet_of(m: Dictionary) -> Array:
 	if m.has("at"):
@@ -210,14 +286,21 @@ static func feet_of(m: Dictionary) -> Array:
 
 ## The free spot nearest to this one, or INF. (The word why not: `now.why`.)
 func free_near(p: Vector2, K: Dictionary, far: float, but := {}, hard := false) -> Vector2:
-	if stand_why(p, K, but, hard) == "":
+	var why := stand_why(p, K, but, hard)
+	if why == "":
 		return p
+	if why == "sea":                                             # DECO2: water all round as well: there is no land to look for (a hundred spots were asked for their height)
+		var land := false
+		for i in 14:
+			land = land or f.walk_y(p + Vector2.from_angle(TAU * i / 14.0) * far) >= float(Decor.cfg.ground.sea)
+		if not land:
+			return Vector2.INF
 	var r := 0.2
 	while r <= far + 0.001:
 		var n := 8 if r < 0.7 else 14
 		for i in n:
 			var q := p + Vector2.from_angle(TAU * (i + 0.5 * (int(r * 5.0) % 2)) / n) * r
-			if stand_why(q, K, but, hard) == "":
+			if not _sure_not(q, K, but, hard) and stand_why(q, K, but, hard) == "":
 				return q
 		r += 0.2
 	return Vector2.INF
@@ -740,11 +823,12 @@ func after() -> void:
 	if key != _tidy_for:
 		_tidy_for = key
 		_near = {}
+		_all = {}
 		var there := {}
 		for k in f.house_nodes:
 			there[k] = Rect2(f.house_nodes[k].global_position.x, f.house_nodes[k].global_position.z, 0, 0).grow(3.0)
 		for s in f.services:
-			there[_mark(s)] = Rect2(s.at, Vector2.ZERO).grow(16.0)
+			there[_mark(s)] = Rect2(s.at, Vector2.ZERO).grow(16.0) if not s.has("own_plot") else Quay.box_of(s.own_plot.poly).grow(2.0)      # (YARD1: all its plot)
 		for L in f.plots.paths:
 			there[L.pts] = Quay.box_of(PackedVector2Array(L.pts)) if (L.pts as Array).size() > 0 else Rect2()
 		there["ramps, walls"] = [Terraces.version, Ramps.version]
@@ -878,6 +962,8 @@ func forget() -> void:
 	now = {}
 	bin = false
 	_near = {}
+	_all = {}
+	_feet_seen = -1
 	_near_for = 0
 	_tidy_for = 0
 	_known = {}
