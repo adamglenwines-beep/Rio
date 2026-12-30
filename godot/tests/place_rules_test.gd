@@ -36,7 +36,7 @@ func _all() -> void:
 	ok(R.price("dockhouse", 1) == {"coin": Coin.cost("dockhouse"), "stone": Coin.cost_stone("dockhouse")}, "level 1 costs what it did")
 	ok(R.price("store_house", 2) == {"coin": 100, "stone": 8, "wood": 8}, "a level 2 store house: %s" % R.price("store_house", 2))
 	ok(R.price("store_house", 1, 6) == {"coin": 60, "stone": 6}, "with a footing in the water")
-	ok(R.price("lighthouse", 2).is_empty(), "the tall lighthouse is free")
+	ok(R.steps("lighthouse", 2).is_empty() and R.price("lighthouse", 2) == R.price("lighthouse", 1) and R.price("lighthouse", 1) == {"coin": 60, "stone": 8}, "the tall lighthouse costs what the low one does (LH1)")
 	ok(R.picked("dockhouse") == 1 and R.pick("dockhouse", 4) and R.picked("dockhouse") == 4 and not R.pick("dockhouse", 4), "a level is picked and remembered")
 	ok(not R.pick("dockhouse", 6) and not R.pick("dockhouse", 0) and not R.pick("chapel", 2) and R.picked("dockhouse") == 4 and R.picked("store_house") == 1, "one that is not there cannot be picked, and each kind has its own")
 	R.reset()

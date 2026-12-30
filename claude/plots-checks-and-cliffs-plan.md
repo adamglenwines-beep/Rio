@@ -760,7 +760,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
   - The trade post's card: pictures and numbers, hardly a word.
   - Not part of it: which ship calls at a town of which size, and trees that need years (IDEAS and GROVES on the next run sheet).
   - *Done when* a town with an osteria and no winemaker gets its wine by ship alone, and card, graph and arrows say so; a town that imports nothing plays exactly as before; the fresh start passes.
-- [ ] **LH1 · go · The lighthouse does something.** "Lighthouse: if don't have Lighthouse, ship can't dock at night and must wait for daytime. Staffed by plain house people". Today it is for looks only.
+- [x] v1.587 **LH1 · go · The lighthouse does something.** "Lighthouse: if don't have Lighthouse, ship can't dock at night and must wait for daytime. Staffed by plain house people". Today it is for looks only.
   - **Without a lit lighthouse** a ship that would tie up after dark lies off the harbour, its lamp lit, until first light. **With one** it comes in at any hour. This holds for boats on routes, explorers coming home, boats that found a town, and the trading ship. Not for fishing boats: they know their own harbour (pick).
   - **It is lit when somebody keeps it:** one grown-up from a house without a trade. Is nobody free, it stays dark and a small sign over it says so.
   - Picks: one is enough for a town's whole harbour; 60 coin and 8 stone to build, 1 coin each rent day; the second height stays free and for looks.
