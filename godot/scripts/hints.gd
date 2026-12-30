@@ -11,6 +11,7 @@ static var cfg := {}
 static var by_itself := false                                  # a game opened as he opens it: hints come in a new game. Scripted games and tests get none, unless they say --hints (main.gd)
 static var on := false
 static var done := {}                                          # id -> true: seen and gone, clicked away, or never needed
+static var _good := {}                                         # where a home would fit, found once for each state of the roads and houses
 static var _slow := {}                                         # the needs that take a look at every family, kept for a few seconds
 
 
@@ -25,6 +26,7 @@ static func reset() -> void:
 	on = by_itself and wanted()
 	done = {}
 	_slow = {}
+	_good = {}
 
 
 static func live() -> bool:
@@ -134,8 +136,13 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 			out["approve"] = {"step": "spot", "at": {"map": _middle(PlotDraw.zones[GoalBox._zone(f)].poly), "up": 1.0}}
 	elif ids.has("off") and (ids.off.go as Dictionary).get("at") is Vector2 and f.drawing.is_empty():
 		out["approve"] = {"step": "off", "at": {"map": _gap(f, ids.off.go.at), "up": 0.3}, "pic": "res://ui/tools/roads.svg"}
-	if ids.has("woods") and (ids.woods.go as Dictionary).get("at") is Vector2:
-		out["woods"] = {"step": "spot", "at": {"map": ids.woods.go.at, "up": 1.0}}
+	if _homes(tid) > 0 and f.tool == "zone":                       # the first homes stand, and he is after room for more: a shape in which no home fits, or every home is taken and he has not begun
+		var empty := PlotDraw.zones.values().any(func(z): return (z.houses as Dictionary).is_empty() and str(z.get("why", "")) != "")
+		if not PlotDraw.drawing.is_empty() or ids.has("hammer"):
+			out["room"] = {"step": "busy"}
+		elif empty or ids.has("full"):
+			var g = _ground(f)
+			out["room"] = {"step": "spot" if empty else "more", "at": {"map": g, "up": 0.3}} if g != null else {"step": "road", "at": {"tool": "draw"}, "pic": "res://ui/tools/roads.svg"}
 	var picked: bool = f.picker != null and f.picker.visible
 	var card = f.picker_box.get_node_or_null("HomeCard") if picked and f.tool == "select" else null
 	var at_it := {"step": "card", "at": {"card": "Work"}} if card != null and str(card.side_id) == "" else {"step": "busy"}   # (a card is open: on a house's own the work is chosen; else he is at something)
@@ -217,25 +224,41 @@ static func _by_piazza(f, tid: int) -> Vector2:
 ## Free, dry, fairly level ground beside a road, the nearest to the well: null = there is none.
 static func _ground(f):
 	var C: Dictionary = cfg.grass
+	var sig := str([f.plots.version if "version" in f.plots else 0, f.plots.paths.size(), f.plots.houses.size(), f.services.size(), Towns.active, PlotDraw.zones.keys()])
+	if _good.get("sig", "") == sig:
+		return _good.at
 	var well: Vector2 = Towns.book().at
-	var best = null
-	var least := float(C.well_m)
+	var blocks := []
+	for q in f.zd_obstacles() + PlotDraw.zones.values().map(func(z): return z.poly):
+		if (q as PackedVector2Array).size() >= 3:
+			blocks.append([PlotDraw._bb(PackedVector2Array(q)), q])
+	var found := []
 	for ln in f.plots.lines:
 		var pts: PackedVector2Array = ln.pts
-		for i in range(4, pts.size() - 4, 6):
-			var d := pts[i].distance_to(well)
-			if d >= least or d < Towns.radius_at(well) + 12.0:
-				continue
-			var n := (pts[i + 1] - pts[i - 1]).normalized().orthogonal()
+		for i in range(4, pts.size() - 4, 4):
+			var t := (pts[i + 1] - pts[i - 1]).normalized()
 			for side in [1.0, -1.0]:
-				var q: Vector2 = pts[i] + n * side * float(C.out[0])
-				var far: Vector2 = pts[i] + n * side * float(C.out[1])
-				var y0 := PlotField.height(pts[i].x, pts[i].y)
-				var y1 := PlotField.height(far.x, far.y)
-				if y1 < float(C.dry) or absf(y1 - y0) > float(C.slope) * float(C.out[1]) or float(f.plots.nearest(far).dist) < float(C.out[1]) - 1.5 or Island.which(far.x, far.y) < 0:
-					continue
-				least = d
-				best = q
+				var n: Vector2 = t.orthogonal() * side
+				var ok := pts[i].distance_to(well) > Towns.radius_at(well) + float(C.clear)
+				for at in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, 0), Vector2(-1, 1), Vector2(1, 1)]:
+					if not ok:
+						break
+					var q: Vector2 = pts[i] + t * at.x * float(C.half) + n * lerpf(f.plots.half_w + 0.8, float(C.deep), at.y)
+					ok = PlotField.height(q.x, q.y) >= float(C.dry) and absf(PlotField.height(q.x, q.y) - PlotField.height(pts[i].x, pts[i].y)) <= float(C.slope) * float(C.deep) and Island.which(q.x, q.y) >= 0 \
+						and (at.y < 0.5 or float(f.plots.nearest(q).dist) >= float(C.deep) - 1.5) and not blocks.any(func(b): return (b[0] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, b[1]))
+				if ok:
+					found.append([pts[i].distance_to(well), pts[i], n])
+	found.sort_custom(func(a, b): return a[0] < b[0])
+	found = found.slice(0, int(C.look))
+	var best = null
+	if not found.is_empty():
+		f.walk_map()
+		var eff: Array = f.water_efforts(found.map(func(e): return {"at": e[1] + e[2] * 5.0, "y": f.lane_y_at(e[1]) if f.hill else 0.0, "town": Towns.active}), [], true)
+		for i in found.size():
+			if not WaterLine.on() or WaterLine.band(float(eff[i])) == 0:
+				best = found[i][1] + found[i][2] * float(C.deep) * 0.65
+				break
+	_good = {"sig": sig, "at": best}
 	return best
 
 

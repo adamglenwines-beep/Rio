@@ -3,7 +3,7 @@
  "file": "user://hints.json",
  "pause": 4.0, "gone": 1.2, "slow_s": 3.0, "rest_s": 0.7, "play_s": 150,
  "text": 18, "pic_px": 34, "wide": 250, "gap": 24, "far": [0, 40, 90], "tail": 9, "edge": 10, "see_m": 420,
- "grass": {"out": [8.0, 11.0], "slope": 0.22, "dry": 1.6, "well_m": 90.0},
+ "grass": {"half": 5.0, "deep": 11.0, "slope": 0.3, "dry": 1.6, "clear": 6.0, "look": 24},
  "menu": {"on": "Hints: on", "off": "Hints: off", "tip": "Small hints beside the thing itself, each once, when you have not got on for a while. Off stays off in new games too.", "again": "Show them all again", "again_tip": "Every hint may come once more.", "away": "Click: it goes and does not come back."},
  "hints": [
   {"id": "well", "still": 12, "then": 6, "pic": "well", "words": {"tool": "Wells are built with this", "spot": "Fresh water here: click it"}},
@@ -12,7 +12,7 @@
   {"id": "approve", "still": 8, "then": 5, "pic": "res://ui/plot_draw/hammer.svg", "words": {"tool": "Your planned homes wait in here", "spot": "Only planned. Click them", "button": "Here is the red hammer", "off": "They must touch the road, here"}},
   {"id": "work", "still": 7, "then": 4, "pic": "families", "words": {"tool": "Here families get their work", "spot": "No work yet: click their house", "card": "Choose their work here"}},
   {"id": "stall", "still": 8, "then": 6, "pic": "fish_stall", "words": {"house": "The catch lies here: nobody sells it", "tool": "Stalls are in here", "spot": "Good ground for the stall"}},
-  {"id": "woods", "still": 10, "then": 6, "pic": "wood", "words": {"spot": "A home here could cut wood"}},
+  {"id": "room", "still": 5, "then": 2, "pic": "res://ui/tools/plots.svg", "words": {"spot": "No home fits there: try here", "more": "Room for more homes here", "road": "No room left here: draw another road"}},
   {"id": "homes", "still": 10, "then": 6, "pic": "{good}", "words": {"tool": "Here families get their work", "spot": "This family could bring {what}", "card": "Choose their work here"}},
   {"id": "far", "still": 5, "then": 5, "pic": "stuck", "words": {"spot": "Too far to walk: the {what}"}},
   {"id": "steps", "still": 4, "then": 4, "pic": "cart", "words": {"spot": "Steps: a cart stops here"}},

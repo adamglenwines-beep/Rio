@@ -123,7 +123,7 @@ func run(m_) -> void:
 			break
 		await hours(2.0)
 		print("Hints: day %d %05.2f: %d families, %d free places, coin %d, stock %s | the box: %s" % [Records.today, f.day_hour(), Play.families(0), int(Play.room_by.get(0, 0)), int(Towns.book(0).purse), str(Towns.book(0).stock), str(ui.goal_rows.rows.map(func(r): return r.words))])
-		if int(Play.room_by.get(0, 0)) == 0 and GoalBox._planned(-1) == 0:     # (more plots: he can do that by now; the hint is not to come again)
+		if int(Play.room_by.get(0, 0)) == 0 and GoalBox._planned(-1) == 0 and (Hints.done.has("room") or f.tool == "zone"):     # (more plots: he can do that by now; the hint is not to come again)
 			await shape(4)
 			await P._in_press("Zone_hammer_all")
 			await P._in_key(KEY_ESCAPE)
@@ -140,7 +140,7 @@ func run(m_) -> void:
 	await P._in_key(KEY_ESCAPE)
 	f.close_picker()
 	await P._in_move(Vector2(800, 420))
-	Hints.done.merge({"grow": true, "far": true, "steps": true, "homes": true, "stall": true, "woods": true, "work": true}, true)
+	Hints.done.merge({"grow": true, "far": true, "steps": true, "homes": true, "stall": true, "room": true, "work": true}, true)
 	if await wait_for(12.0) and hv.now == "hover":
 		await judge()
 		await snap("hover")
@@ -186,18 +186,16 @@ func one() -> void:
 				await P._in_click(P._in_at(Vector2(q[0], q[1])))
 			await P._in_key(KEY_ENTER)
 		"plotsspot":
-			var g: Vector2 = hv.N.at.map
-			var near: Dictionary = f.plots.nearest(g)
-			var out := (g - (near.point as Vector2)).normalized()
-			var p0: Vector2 = near.point
-			await look(g, 60.0)
-			for q in [p0 + out * 3.0 - out.orthogonal() * 10.0, p0 + out * 3.0 + out.orthogonal() * 10.0, p0 + out * 15.0 + out.orthogonal() * 10.0, p0 + out * 15.0 - out.orthogonal() * 10.0]:
-				await P._in_click(P._in_at(q))
+			await round_it(hv.N.at.map)
 		"hoverspot":
 			await P._in_move(b.get_global_rect().get_center())
 			await m.get_tree().create_timer(1.5).timeout
-		"woodsspot":
-			await shape(2, hv.N.at.map)
+		"roomroad":
+			await P._in_key(KEY_ESCAPE)
+		"roommore", "roomspot":
+			await round_it(hv.N.at.map)
+			await P._in_press("Zone_tick")
+			ok(GoalBox._planned(-1) > 0, "homes fit where it showed: %d planned" % GoalBox._planned(-1))
 			await P._in_press("Zone_hammer_all")
 			await P._in_key(KEY_ESCAPE)
 			await P._in_key(KEY_ESCAPE)
@@ -239,7 +237,17 @@ func one() -> void:
 	ok(not (hv.visible and hv.now == id and hv.step == step), "%s, %s: done, and it is gone at once" % [id, step])
 
 
-func shape(n: int, by = null) -> void:
+## Click round the ground a hint shows, up to the road beside it.
+func round_it(g: Vector2) -> void:
+	var near: Dictionary = f.plots.nearest(g)
+	var out := (g - (near.point as Vector2)).normalized()
+	var p0: Vector2 = near.point
+	await look(g, 60.0)
+	for q in [p0 + out * 3.0 - out.orthogonal() * 9.0, p0 + out * 3.0 + out.orthogonal() * 9.0, p0 + out * 14.0 + out.orthogonal() * 9.0, p0 + out * 14.0 - out.orthogonal() * 9.0]:
+		await P._in_click(P._in_at(q))
+
+
+func shape(n: int) -> void:
 	var part: Dictionary = hand.next_part(0, n)
 	if part.is_empty() and f.plots.paths.size() < 2:
 		await P._wl_tool("draw")
