@@ -8,6 +8,13 @@ Live when this was written: **v1.339** (`10d8d9c`; the reports after it changed 
 **Adam is back and looks in often (25 Dec, 6:19 pm).** Show him first tries (see "Show Adam the first try" under the rules), but never stop and wait for him:
 go on with something else. He still wants as much of this done as possible.
 
+**FINISH UP. Adam, 30 Dec 2026, 3:00 pm (Sydney), in the project chat: "Ultimate Priority: ask code to finish up, don't rush but don't start any new jobs. I'm going to move to a new chat to reduce wastage and increase token efficiency". THIS GOES ABOVE EVERY OTHER LINE IN THIS FILE,** "UNATTENDED RUN", "Use up the usage that is left", "Do not leave a job waiting" and every "Next" in `docs/job-log/running.md` among them.
+- **Start nothing new:** no job without a helper at work on it, and no further round of a job whose round is done. Code already written still counts as in hand.
+- **Finish what is in hand, without rushing:** all its checks, one version at a time, as always. SHR1 is built and only has to be joined, so join it too (pick). What turns out to need much more work: leave it on a pushed side branch, and write down how far it is.
+- **Then close:** everything pushed, nothing only on this machine; the job log and `running.md` right; the handover up to date; a short handoff in `claude/` for the new chat (what is out, what is open and on which branch, what did not work, what he said in the run's chat that is not in this file).
+- **Cancel every booked "Carry on" message,** so that this chat does not start again beside the new one. Then tell Adam that it is time, with the one or two lines to paste into the new chat, and stop.
+- **For the new chat:** once this chat has closed and Adam has started the new one, take this block out and go on with the open boxes in "The order".
+
 **UNATTENDED RUN, from 28 Dec 2:09 am (Sydney) UNTIL ADAM SAYS STOP ("keep working until I tell it to stop. That time might be 6 hours, it might be 6 days", 2:16 am). THIS GOES ABOVE EVERY LINE IN THIS FILE THAT SAYS TO WAIT FOR ADAM, ASK HIM, OR SHOW HIM FIRST.**
 His words: "this is an unattended run. I won't be looking at the computer for 24 hours, and at the end of 24 hours, I'd like a completed job, or as best completed as possible on all the jobs. Where code needs to make decisions for me, I give it authority to, informing itself from the repo run and previous discussions or game files if needed, but then flagging for me in the handover notes where it's made assumptions on my behalf."
 - **Ask nothing and wait for nothing.** Where a job says "ask him", "his feedback" or "wait for his answer": decide it yourself from this file, `claude/`, `docs/`, the game and his earlier words; take the choice nearest to what he has said, and the one easiest to change later; write it down; go on.
@@ -1007,7 +1014,22 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
   - *Done when* a town of 40 families serves its level 5 homes without the ship, and the game says why when the wood runs out.
 
 
+## Added by Adam, 30 Dec 2026, 3:00 pm: for the NEW chat, not for the one that is finishing up
+- [ ] **PLOT1 · go · Draw one single plot, and see its house while drawing.** "ability to draw single plot. This would calculate the house that would fit the area as player draws or resizes, rather than waiting for final click to then draw houses like the current plot builder".
+  - A second way beside today's "Plots", which stays as it is. One plot, one house.
+  - From the moment there is a shape, the house that would stand there is shown and follows the pointer, also when a corner of the finished plot is pulled later. Too small, too steep or in the way: red, with the reason as a picture or a few words.
+  - The outline follows at once, the house a moment later: YARD1's tool works this way already (`own_plot_tool.gd`, `own_plots.json` `step_m`, `each_ms`). What is shown must be the house that gets built (pick: the same planner for both).
+  - *Done when* ten odd shapes, flat and sloping, each get exactly the house that was shown, and pulling a corner causes no stop he can feel in a late town.
+- [ ] **HEATHEN1 · go, after START1 (its settings screen) · "HEATHENS!": a game without Faith.** "Add option to game HEATHENS! It removes the need for Faith".
+  - A row in the settings of a new game, named **HEATHENS!**. Off unless chosen (pick).
+  - On: no family at any level asks for a shrine, chapel or church; Faith leaves the top bar, cards, goals and hints, and neither adds to nor takes from approval.
+  - **Do not miss:** town levels 2, 3 and 4 ask for a shrine, a chapel and a church as their landmark (`towns.json` `town_levels`). With it on, these three landmarks fall away and the other demands stay (pick).
+  - Shrines and churches can still be built, for looks. Nothing takes Faith's place for now; Paganism is only an idea of his.
+  - *Done when* a town without any of them reaches the Borgo level with it on, and a game with it off plays as before.
+- [ ] **KILN1 · go, very low priority: after everything else · Softer smoke at the lime kiln.** To the handover's question he said "Yes, as very low priority job". Softer edges, some shade, a little see-through (`smoke.json`, `kiln_smoke.gd`). If CHIM1 makes better smoke first, use that. One version.
+
 ## The order
+- **PLOT1, HEATHEN1, KILN1 (Adam, 30 Dec, 3:00 pm):** for the new chat. PLOT1 with the jobs of function, HEATHEN1 as soon as START1 is out, KILN1 last of all.
 - **His other eight ideas (Adam, 30 Dec, about 1 pm: "All eight, and nothing waits"):** after the seven of 11:20 am and before every looks job that has not started (pick). "Nothing waits" means: do not wait for his verdict on YARD1. What one needs from another stays: **ROUGH1** after LH1; **HARD1** after ROUGH1 and START1; **VEG1, GOAT1 and SHAPE1** as soon as YARD1 is out; **EXPLORE1** after LH1, SAIL1 and SHIP1; **STATUE1** after DECO1's round 2 and MASON1; **GLASS1** after SHIP1. Of those that can start, in this order: ROUGH1, HARD1, VEG1, GOAT1, EXPLORE1, STATUE1, SHAPE1, GLASS1. Beside others wherever the rule "Do not leave a job waiting" allows it. If the usage runs out, the last ones fall away; put nothing half done on `godot-v1`.
 - **WASH1 (Adam, 30 Dec, 12:32 pm)** is a looks job: after BRUSH1, MIRROR1 and the seven from the next run sheet, or beside them where the rule "Do not leave a job waiting" allows it. It never holds up a job of function.
 - **PLANT1 and HOUSE1 (Adam, 30 Dec, 12:46 pm)** stand in the same place in the order as WASH1: PLANT1 first (small), then WASH1, then HOUSE1. HOUSE1 waits for BRUSH1 and COLOUR1 if they hold the same shader files.
@@ -1044,6 +1066,7 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
 
 ## To talk over with Adam later: not jobs (added 26 Dec, 2:02 am)
 "I don't want you to act on those yet. These are things we'll just discuss later on." **Do not build, plan, mock up or look into these.** They are not open boxes.
+- **Four things of 30 Dec, 3:00 pm, being talked over in the project chat:** (1) **More town perks:** one with each town level, but it only works once its own decoration has been built, which costs materials (his examples: a roadside shrine to a sea god or nymph for fishing, a statue for carrying). Wanted for fishing, each terrace crop, carrying, quarries, trade; each should give the town a flavour. Six perks exist (`towns.json` `perks`). (2) **Woods as in Foundation:** mark areas to grow trees and areas to cut. (3) **Store house:** the plot's size sets how much stone and timber lies outside; the building's level sets the workers and the indoor space; a very small plot is only an open yard, without building or workers. (4) **Where the mirror water shows:** MIRROR1 goes on as written.
 - **Published studies, what is left to talk over** (`docs/research/README.md`; BRUSH1, MIRROR1, SMOOTH1 and COLOUR1 came out of it and are jobs): one number for the wind that sets waves, white caps and foam together; shadows from simple shapes close by too; hills that slow people as much as in the study.
 - **An archway to walk through between houses.** "I'd like to create a archway to walk between houses."
 - **The gaps left inside a ring of houses.** "I'd also like to fill in the gaps left inside a ring of houses." Until then his answer of 23 Dec on small loops stands (no square block). **Talked over since: N14, N15 now** (27 Dec). The answer on small loops still stands.
