@@ -807,7 +807,52 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
   - **What he sees:** a small tuna beside the season in the top bar in those weeks, a line in the town's book the first time each year, and the gulls of GULL1 behind the tartanas. No message.
   - *Done when* a year in `late` with it and one without show the four weeks, nobody worse off, and how much was salted, sold and spoiled; a town without a tartana plays exactly as before; the fresh start passes.
 
+## From the next run sheet, moved over (Adam, 30 Dec 2026, about 11:20 am)
+He ticked all seven on a card in the project chat, and "Next, before looks jobs" for their place. The thinking behind each is in `claude/next-run-sheet.md` (START, GROVES, IDEAS 1, 2, 3, 6, 12). Where the two differ, this list counts. "Pick" = Claude's choice, his to change: put each one in the handover.
+
+- [ ] **START1 · go · Game settings when a new game begins.** "Game settings at start, similar to how manor lords does it". Today "New game" clears the island and starts at once.
+  - One screen, pictures first, hardly a word: three big cards, **Calm, Normal, Hard**. One click and Start. Under "Change", rows of small picture buttons; changing one makes it "My own".
+  - Rows for now: starting supplies (little, normal, double) and wells (springs only, anywhere; his wish of 27 Nov). The island, if more than one can start a game: check first. FAIR1 adds its rows.
+  - **Show a row only when what it changes is in the game.** No seasons, rough seas, sinking ships or hunger yet: those are not a go. So Calm, Normal and Hard differ only by these rows (pick: Calm double, Normal normal, Hard little). Do not promise sinking ships on the card.
+  - The choice is saved with the game and shown in the Menu. A new game never carries over the last one's choice (`new_game.gd` has the one list of what is cleared).
+  - *Done when* Normal plays exactly as today's new game; each setting survives saving and loading; it works through the real menu by clicks; the fresh start passes on all three cards.
+- [ ] **SHIP1 · go, after LH1 (the same boats) · Bigger ships for bigger towns.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods".
+  - Count **families**, not the town's level (picks: 12 and 40). Every town: a trading gozzo with grain, salt, stone and wood. From 12 families and a berth deep enough for it: a tartana, also clay, lime, fibre, wine, oil, lemons, pottery. From 40 families and a berth for a leudo: also furniture, clothing, and the luxuries.
+  - Goods in `data/trade_post.json` that are named in none of these: put each with the ship that fits, and say so.
+  - What no ship brings yet is grey, with a picture of the ship that would, and the families it wants.
+  - **Nobody may get stuck:** whatever a small town needs to reach 12 families has to come by the gozzo. A ship that called once does not stop calling because a few families left (pick: only below three quarters of the number).
+  - It is about buying. What a town sells goes on as today, with every ship.
+  - *Done when* a town of 5, one of 15 and one of 45 families each get their own ship and list; the fresh start reaches 12 families.
+- [ ] **GROW1 · go, TRADE1 is out · Trees that take years.** "Lemon trees take 1 year to grow, vineyards takes 3". Olives 2 (pick, ticked by him). A year is 16 sunrises.
+  - Vines give a third in the second year, two thirds in the third, all after that (pick). Lemons and olives nothing until they are grown.
+  - Trees that stand there from the start are full grown. So are all terraces in a save from before.
+  - **It shows its age:** small plants that grow, and on the card a picture with the sunrises still to go. Until then the family carries, as one without a trade does (pick).
+  - Salted olives (GROVES) are **not** part of it: still to be talked over.
+  - **The risk:** the early town lives partly on lemons. Play the fresh start through before it goes out. If it starves on fish and bought food, make the first lemon terrace of a game quicker and say so.
+  - *Done when* the three times are right, wine can be bought until the vines bear, and the fresh start passes.
+- [ ] **FAIR1 · go, after START1 · How his own towns share goods: freely or by fair trade.** First version without a mock-up (he was told so). Players are divided on it, so the player chooses at the start.
+  - **Free sharing** is today's game and stays the normal setting. With it the player picks how many towns share: 1, 2, 3, 4 or all. The first town is not counted (pick). When a town is founded and places are left, ask with two pictures: "Sharing" or "Its own city". Between sharing towns goods go freely; with every other town it is fair trade.
+  - **Fair trade:** a route has two sides, what goes and what comes back, worth the same. A small pair of scales, pictures and one number a side. Worth = what the trading ship pays (`trade_post.json` `sell`); a good without a price there needs one, in the same file.
+  - Coin from the purse may fill a small gap (pick: up to a fifth of the load's worth). The boat brings the other side home on the same trip. Is one side short that day, both shrink to match. No debts.
+  - **A new town must not get stuck:** the founding cargo is free, and so is what it is sent until it has 12 families (pick). Say so with a small picture on the route.
+  - The choice is fixed for the whole game (pick).
+  - *Done when* free sharing with all towns runs exactly as before; under fair trade no route gives away more than it gets, apart from the new town rule; a town founded under fair trade reaches 12 families in the scripted game; land routes follow the same rule.
+- [ ] **WINTER1 · go, small · Dark earlier in winter, later in summer.** "MAYBE change day length based on seasons". **Only the light:** dark about an hour and a half earlier in winter and later in summer, spring and autumn between. Working hours, spoiling time and every number stay as they are. LH1's "after dark" follows the real light. LIGHT2 and the light sliders have their own times of day: look at both first. A switch in Test tools.
+- [ ] **HARB1 · go · Harbour works take long.** "I want it to take a long time to build the harbour and breakwall etc"; "temporary placed building which is just roped pegs".
+  - Masons lay a fixed amount a sunrise. Aim (picks): a short pier 1 sunrise, a quay of 40 m 4, a breakwall of 100 m about 16. A breakwall takes three times today's stone.
+  - A finished stretch works at once: the calm water grows with the wall.
+  - **The roped yard** appears by itself beside the work, boats and carts unload there, the masons fetch from it, and it goes when all is done.
+  - **The first landing stays quick,** or a new town cannot be reached: boat ramp and first dock as today.
+  - *Done when* the three times are right, a half-built work goes on after loading, and the fresh start passes.
+- [ ] **MASON1 · go, after HARB1 · A stonemason, and upkeep in stone and wood.** "Stone wood upkeep of piers harboursv quays etc, keep stonemasons relevant".
+  - Once a year, after winter: a twentieth of the stone in piers, quays and breakwalls, a tenth of the wood (picks). A new trade, the stonemason, fetches it and mends: one family for about 200 stone built.
+  - Not mended: gaps and weeds, and unloading a quarter slower. **Nothing ever falls down,** and mending puts it right.
+  - A small harbour (pick: under 40 stone) needs none, so that a young town is left alone.
+  - The production screen counts it, and the harbour's card shows it as a picture with a number.
+  - *Done when* a big harbour with a mason stays whole over two years, one without gets slower and recovers, and the fresh start passes.
+
 ## The order
+- **The seven from the next run sheet (Adam, 30 Dec, about 11:20 am: "Next, before looks jobs"):** what is in hand goes on. Then, before every looks job that has not started: **START1, SHIP1 (when LH1 is out), GROW1, FAIR1, HARB1, MASON1.** HELP1 and what he asked for by name with a time keep their place. WINTER1 is small: beside the others, when LIGHT2 is back. Side by side where they do not change the same files. If the usage runs out, the last ones fall away; put nothing half done on `godot-v1`.
 - **The four jobs from published studies (Adam, 30 Dec, in the morning):** **HELP1 as soon as GOAL1 is out,** before looks that still wait: he finds it the most interesting of them. PICK1 and TUNA1 beside it wherever the rule "Do not leave a job waiting" allows. SQUARE1 when FEAST2's last round is out, or beside it if they do not change the same files. GOAL1 is out (v1.573), so HELP1 can start now. DECO1's asset sheet and all that is in hand keep their place. If the usage runs out, the last ones fall away.
 - **TOP20 (Adam, 30 Dec, about 10:57 am):** the count may run in the cloud beside the others; its test on his PC goes in with the next tests there. It does not go before DECO1, TRADE1 or LH1.
 - **His notes of 28 and 29 December (30 Dec, about 9:20 am):** YARD1 is joined as soon as it says "ready to join": he wants to try it. TRADE1 and LH1 come next (function before looks), then AHOY1, SAIL1, CHART3 and GULL1. All of them after this morning's five jobs and DECO1's first round, or beside them where the rule "Do not leave a job waiting" allows it. If the usage runs out, the last ones fall away.

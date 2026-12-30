@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1) and NEWCOMER (NEW1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and from IDEAS 1, 3, 6 and 12 (SHIP1, HARB1, MASON1, WINTER1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -24,7 +24,7 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **STEPS and NUDGE:** added 12:45 pm. Adam likes the ideas and wants to talk them over before anything is done.
 - **IDEAS:** his notes of 28 and 29 December, with Claude's suggestions, hard mode among them. Added 30 Dec, about 9:20 am. Not a go; what was clear enough is on the running list.
 - **NEWCOMER:** agents play as if they had never seen the game, to find where a new player gets stuck. Adam's idea, added 30 Dec, 12:01 am. **Go, 12:16 am: it is NEW1 on the running list.**
-- **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. To talk over.
+- **START:** a settings screen when a new game begins, with hard mode in it, and a choice of how his own towns share goods. Adam's idea, added 30 Dec, about 11:05 am. **Go, 11:20 am: START1 and FAIR1 on the running list.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -422,6 +422,7 @@ which would be worse. So point 3 is the heart of it.
 ---
 
 ## GROVES · Olives two ways, and trees that take years
+**The growing years are a go (30 Dec): GROW1 on the running list. Salted olives are still to talk over.**
 **For the next run; the details are to talk over.** Adam, 28 Dec, about 6:10 pm: "Add to next repo, olive trees produce olive with salt and olive oil. Lemon trees take 1 year to grow, vineyards takes 3".
 
 1. **What he wants:**
@@ -621,7 +622,7 @@ Everything below is Claude's view. Nothing has been tried.
 ---
 
 ## IDEAS · Adam's notes of 28 and 29 December
-**NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
+**Go since 30 Dec, about 11:20 am: 1 (SHIP1), 2 (GROW1), 3 (HARB1), 6 (MASON1) and 12 (WINTER1), on the running list. THE REST IS NOT A GO.** He sent the page on 30 Dec, 9:07 am, and at 9:18 am: "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". What was clear enough is on the running list (YARD1, TRADE1, LH1, AHOY1, SAIL1, CHART3, GULL1, and wrecks and statues in DECO1). The rest is below: his words, then Claude's suggestion. Nothing here is built before he has said yes to it.
 
 1. **Which ship calls at which town.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods [...] Eg if its a tiny town, a large leudo with furniture and salt and wine isn't going to stop there".
    - Count **families**, not the town's level: his stone island with a level 2 town and a crowd of quarry workers (14 Dec) then still gets the big ship.
@@ -662,8 +663,8 @@ Everything below is Claude's view. Nothing has been tried.
 
 ---
 
-## To talk over: START · Game settings when a new game begins
-**Not a go to build.** Adam, 30 Dec, about 11:05 am: "Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options."
+## START · Game settings when a new game begins
+**Go (Adam, 30 Dec, about 11:20 am): START1 and FAIR1 on the running list, without a mock-up. Where they differ, the running list counts.** Adam, 30 Dec, about 11:05 am: "Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options."
 
 ### His points
 1. A settings screen at the start of a new game, in the way of Manor Lords.
@@ -822,3 +823,4 @@ Everything below is Claude's suggestion.
 - 30 Dec, 12:16 am. NEWCOMER: "Move NEWCOMER to approved list". It is NEW1 on the running list.
 - 30 Dec, 9:18 am. IDEAS: "Add in hard mode, where ships can sink". "Please have a think about the undecided parts of these ideas, then get back to me with your suggestions". "Things you have enough info for can start now".
 - 30 Dec, about 11:05 am. START: "Add to repo run sheet to do: Game settings at start, similar to how manor lords does it. The previously mentioned hard setting could be in this. Also add new towns options." His points on fair and free trade are in that part.
+- 30 Dec, about 11:20 am. He ticked on a card what moves to the running list: START with free and fair trade, trees that take years, bigger ships for bigger towns, darker winters, harbours that take long, stonemason and upkeep. Their place: "Next, before looks jobs".
