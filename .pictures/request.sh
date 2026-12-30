@@ -1,7 +1,5 @@
-AT='/home/user/wt/smooth1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-smooth1'
-LIMIT=3000
+AT='/home/user/wt/brush1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/smooth1/place-town270.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/smooth1/turns.sh' '3' 'Place stop' 'godot' '--headless' '--path' 'HERE' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/smooth1/place_stop.gd')
-export OLD='4dec2a4e'
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/brush1/ng.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/new_game.gd')
