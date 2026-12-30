@@ -1669,7 +1669,7 @@ func gaps(but := []) -> Array:
 			var d := P[i - 1].direction_to(P[i])
 			var n := d.orthogonal() * half
 			out.append(PackedVector2Array([P[i - 1] - n, P[i - 1] + n, P[i] + d * 0.3 + n, P[i] + d * 0.3 - n]))
-	return out + f.stairs().gaps()                              # N5: nor where the player's own steps leave a road
+	return out + f.stairs().gaps() + f.gaps().gates()           # N5: nor where the player's own steps leave a road; YARD1: nor before the gate of a building's plot
 
 
 ## O1: the ways from piers' feet up to a lane or a paving.

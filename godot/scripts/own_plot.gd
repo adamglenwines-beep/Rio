@@ -128,6 +128,12 @@ func _bad_ground(P: PackedVector2Array, K: Dictionary) -> String:
 
 ## corners = four of them, as PlotDraw.snap gives them. turn = which side is in front, counted from the one the game takes. level = the building's.
 func plan(kind: String, corners: Array, turn := 0, level := 1) -> Dictionary:
+	return plan_ahead.call(kind, corners, turn, level, Callable())
+
+
+## The same a little at a time, while the pointer moves on: `breathe` is asked now and then; it waits for the next picture when this one's time is up, and says true when nobody wants the
+## answer any more (then null).
+func plan_ahead(kind: String, corners: Array, turn: int, level: int, breathe: Callable):
 	var K: Dictionary = cfg.kinds[kind]
 	var drawn := PackedVector2Array(corners.map(func(c): return c.p))
 	var out := {"kind": kind, "why": shape_why(drawn), "poly": drawn, "turn": turn, "level": level}
@@ -135,6 +141,8 @@ func plan(kind: String, corners: Array, turn := 0, level := 1) -> Dictionary:
 		return out
 	var c := (drawn[0] + drawn[1] + drawn[2] + drawn[3]) * 0.25
 	_gather(c)
+	if breathe.is_valid() and await breathe.call():
+		return null
 	var line := PlotDraw.outline(corners, f.zd_rings())             # (along a lane's bend, as his house plots do)
 	if Geometry2D.triangulate_polygon(line).is_empty():
 		line = drawn
@@ -157,6 +165,8 @@ func plan(kind: String, corners: Array, turn := 0, level := 1) -> Dictionary:
 	out.why = _bad_ground(P, K)
 	if out.why != "":
 		return out
+	if breathe.is_valid() and await breathe.call():
+		return null
 	var tid := f.owner_town(c)
 	out["town"] = tid
 	if not bool(Towns.book(tid).founded):
@@ -184,7 +194,9 @@ func plan(kind: String, corners: Array, turn := 0, level := 1) -> Dictionary:
 	ways.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
 	var first := ""
 	for w in ways:
-		var got := _lay(out.duplicate(), K, P, drawn, int(w[1]), int(w[2]), up, land, tid, at_lane)
+		var got = await _lay(out.duplicate(), K, P, drawn, int(w[1]), int(w[2]), up, land, tid, at_lane, breathe)
+		if got == null:
+			return null
 		if got.why == "":
 			return got
 		if first == "" or got.why == "steep":
@@ -201,7 +213,7 @@ func _digging(K: Dictionary, kind: String, drawn: PackedVector2Array, side: int,
 
 
 ## The plot laid out with the door at one of its sides and the gate at the same or another one. "why" says what is wrong with it.
-func _lay(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVector2Array, side: int, gate: int, up: Array, land: Callable, tid: int, at_lane: bool) -> Dictionary:
+func _lay(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVector2Array, side: int, gate: int, up: Array, land: Callable, tid: int, at_lane: bool, breathe: Callable):
 	var c := (drawn[0] + drawn[1] + drawn[2] + drawn[3]) * 0.25
 	var frame := func(i: int) -> Array:                                # [its left end, its right end, along it, into the plot]
 		var a := drawn[i]
@@ -229,6 +241,8 @@ func _lay(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		if WaterLine.on() and not _dry(S.yard_at, tid):
 			out.why = "well"
 			return out
+	if breathe.is_valid() and await breathe.call():
+		return null
 	# the gate: where the way from the door comes out, straight or round one corner
 	var bend: Vector2 = S.door
 	if side != gate:
@@ -249,6 +263,8 @@ func _lay(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		return out
 	g.keep.append_array(S.keep)
 	g.keep.append_array(_way_in(g, G, K))
+	if breathe.is_valid() and await breathe.call():
+		return null
 	_flights(g, [G.at, bend])
 	if not _leads_in(g, G):
 		out.why = "steep"
@@ -274,7 +290,10 @@ func _lay(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 	out["coin"] = maxi(0, roundi(free * float(K.coin_m2)))
 	out["stone"] = maxi(0, roundi(free * float(K.stone_m2)))
 	g["bend"] = bend
-	_parts(out, g, K, S, G, t, n, drawn[0])
+	if breathe.is_valid() and await breathe.call():
+		return null
+	if not await _parts(out, g, K, S, G, t, n, drawn[0], breathe):
+		return null
 	return out
 
 
@@ -735,7 +754,8 @@ func _leads_in(g: Dictionary, gate: Dictionary) -> bool:
 # ------------------------------------------------------------------ what gets in
 
 ## The ground in parts, each with its floor and what stands on it; and the wall round it.
-func _parts(out: Dictionary, g: Dictionary, K: Dictionary, S: Dictionary, gate: Dictionary, t: Vector2, n: Vector2, a: Vector2) -> void:
+## (false: not wanted any more)
+func _parts(out: Dictionary, g: Dictionary, K: Dictionary, S: Dictionary, gate: Dictionary, t: Vector2, n: Vector2, a: Vector2, breathe: Callable) -> bool:
 	var big: PackedVector2Array = S.solid[0]                          # the building, or the cottage's yard: its front left corner first, seen from inside
 	var o := big[0]
 	var back := (big[2] - o).dot(n)
@@ -840,6 +860,8 @@ func _parts(out: Dictionary, g: Dictionary, K: Dictionary, S: Dictionary, gate: 
 		for W: Dictionary in D.things:
 			if room < float(W.get("from", 0.0)):
 				continue
+			if breathe.is_valid() and await breathe.call():
+				return false
 			var got := []
 			if W.has("pair"):
 				got = _pair(W, mine, taken, gate, S, n)
@@ -863,6 +885,7 @@ func _parts(out: Dictionary, g: Dictionary, K: Dictionary, S: Dictionary, gate: 
 			rows.append_array(_rows(K.look.rows, mine, taken, S.door, rng))
 	out["things"] = things
 	out["rows"] = rows
+	return true
 
 
 ## The ground one thing takes. (A tree: its trunk and what is under its lowest branches.)
@@ -1013,7 +1036,7 @@ func _grid(W: Dictionary, mine: Array, taken: Array, rng: RandomNumberGenerator,
 	return out
 
 
-## Fruit trees in loose lines; the big ones only where there is much room.
+## Fruit trees in loose lines, then wherever there is room left between them; the big ones only where there is much room.
 func _orchard(W: Dictionary, mine: Array, taken: Array, rng: RandomNumberGenerator, room: float) -> Array:
 	var kinds := []
 	var big := room >= float(W.big)
@@ -1024,23 +1047,32 @@ func _orchard(W: Dictionary, mine: Array, taken: Array, rng: RandomNumberGenerat
 	var apart := float(W.apart if big else W.small_apart)
 	var clear := float(W.clear)
 	var out := []
+	var plant := func(p: Vector2, F: Dictionary, edge: float, near: float) -> bool:
+		if not Geometry2D.is_point_in_polygon(p, F.poly) or -PiazzaShape.edge_dist(F.poly, p) < edge or out.any(func(e): return (e.at as Vector2).distance_to(p) < near) or _root(p, mine, taken, 0.9) < 0:
+			return false
+		var k: String = kinds[rng.randi() % kinds.size()]
+		var S: Array = W.s[k]
+		out.append({"p": "tree:" + k, "v": "", "at": p, "y": float(F.y), "yaw": rng.randf_range(0.0, 360.0), "s": rng.randf_range(float(S[0]), float(S[1]))})
+		return true
 	for F in mine:
 		var Q: PackedVector2Array = F.poly
-		if Suits.size_of(Q) < 5.0:
+		var size := Suits.size_of(Q)
+		if size < 5.0:
 			continue
 		var along := _long_way(Q)
 		var side := along.orthogonal()
-		var mid := Quay.box_of(Q).get_center()
-		for j in range(-9, 10):
-			for i in range(-9, 10):
-				var p := mid + along * (i + (0.5 if j % 2 != 0 else 0.0)) * apart + side * j * apart * 0.88 + Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35))
-				if not Geometry2D.is_point_in_polygon(p, Q) or -PiazzaShape.edge_dist(Q, p) < clear * (0.7 if Suits.size_of(Q) < 16.0 else 1.0):
-					continue
-				if out.any(func(e): return (e.at as Vector2).distance_to(p) < apart * 0.8) or _root(p, mine, taken, 0.9) < 0:
-					continue
-				var k: String = kinds[rng.randi() % kinds.size()]
-				var S: Array = W.s[k]
-				out.append({"p": "tree:" + k, "v": "", "at": p, "y": float(F.y), "yaw": rng.randf_range(0.0, 360.0), "s": rng.randf_range(float(S[0]), float(S[1]))})
+		var box := Quay.box_of(Q)
+		var mid := box.get_center()
+		var had := out.size()
+		if size > 30.0:
+			for j in range(-9, 10):
+				for i in range(-9, 10):
+					plant.call(mid + along * (i + (0.5 if j % 2 != 0 else 0.0)) * apart + side * j * apart * 0.88 + Vector2(rng.randf_range(-0.35, 0.35), rng.randf_range(-0.35, 0.35)), F, clear, apart * 0.8)
+		var want := ceili(size / (apart * apart * 1.15))
+		for i in 80:
+			if out.size() - had >= want:
+				break
+			plant.call(box.position + Vector2(rng.randf(), rng.randf()) * box.size, F, clear * 0.6, apart * 0.85)
 	return out
 
 

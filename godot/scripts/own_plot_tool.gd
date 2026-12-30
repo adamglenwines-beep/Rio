@@ -20,6 +20,7 @@ var last := []                              # what Ctrl+Z takes back: [{"s", "co
 var giving := {}                            # while it is being placed: what the building keeps of its plot
 var now := {}                               # the plan under the pointer
 var _now_for := 0
+var _job := 0                               # which plan is being worked out (a newer one ends it)
 var _said := ""
 var refused := ""                           # why the last click built nothing (for the checks)
 
@@ -52,6 +53,7 @@ func pick(kind: String, plot: bool) -> void:
 # ------------------------------------------------------------------ the corners
 
 func drop() -> void:
+	_job += 1
 	pts = []
 	turn = 0
 	now = {}
@@ -135,13 +137,48 @@ func hover() -> void:
 	var key := hash([C.map(func(c): return ((c.p as Vector2) / step).round()), turn, f.place_kind, PlaceRules.picked(f.place_kind), Fills.version, f.services.size(), Play.fixed.size()])
 	if key != _now_for:
 		_now_for = key
-		now = rules.plan(f.place_kind, C, turn, PlaceRules.picked(f.place_kind))
-		if now.why == "":
-			now["poor"] = short_of(now)
-		elif now.why == "short" and pts.size() == 2:             # (the pointer has hardly left the second corner)
-			now = {}
+		_job += 1
+		_work(_job, C)
+		return                                                   # (it says what it found when it is ready)
 	_ghost()
 	_say_now()
+
+
+## The plan for these corners, some milliseconds in each picture, so that the pointer never waits for it: the outline follows it at once, the rest a moment later.
+func _work(job: int, C: Array) -> void:
+	var till := [Time.get_ticks_usec() + int(float(OwnPlot.cfg.each_ms) * 1000.0)]
+	var breathe := func() -> bool:
+		if job != _job:
+			return true
+		if Time.get_ticks_usec() < till[0]:
+			return false
+		await f.get_tree().process_frame
+		till[0] = Time.get_ticks_usec() + int(float(OwnPlot.cfg.each_ms) * 1000.0)
+		return job != _job
+	var got = await rules.plan_ahead(f.place_kind, C, turn, PlaceRules.picked(f.place_kind), breathe)
+	if got == null or job != _job or not on():
+		return
+	_found(got, C)
+	f._draw_preview()
+
+
+func _found(P: Dictionary, C: Array) -> void:
+	now = P
+	now["C"] = C
+	if now.why == "":
+		now["poor"] = short_of(now)
+	elif now.why == "short" and pts.size() == 2:                 # (the pointer has hardly left the second corner)
+		now = {}
+	_ghost()
+	_say_now()
+
+
+## The same in one go (the checks ask for it).
+func finish() -> void:
+	var C := corners()
+	_job += 1
+	if not C.is_empty():
+		_found(rules.plan(f.place_kind, C, turn, PlaceRules.picked(f.place_kind)), C)
 
 
 ## The building in hand, for the outline, the plate with its price, and the arrows to the others of its kind (scripts/place_help.gd).
@@ -229,6 +266,7 @@ func click() -> void:
 
 ## The four corners built: true if it stands.
 func build(kind: String, C: Array, turned := 0) -> bool:
+	_job += 1
 	rules.forget()
 	var P := rules.plan(kind, C, turned, PlaceRules.picked(kind))
 	if P.why == "":
@@ -354,10 +392,11 @@ func preview(mb: MeshBuilder) -> void:
 		if good and now.has("floors"):
 			_ground(mb)
 		var C := corners()
-		var ring := PackedVector2Array(now.get("poly", PackedVector2Array(C.map(func(c): return c.p))))
+		var ring := PackedVector2Array(C.map(func(c): return c.p))
+		if now.has("poly") and now.has("C") and (now.C as Array).size() == 4 and range(4).all(func(k): return (now.C[k].p as Vector2).distance_to(C[k].p) < float(OwnPlot.cfg.step_m)):
+			ring = PackedVector2Array(now.poly)                       # (cut to what is free)
 		if not good:
-			for q in [ring]:
-				_flat(mb, q, func(p: Vector2) -> float: return PlotField.height(p.x, p.y) + 0.1, _col("no_fill"))
+			_flat(mb, ring, func(p: Vector2) -> float: return PlotField.height(p.x, p.y) + 0.1, _col("no_fill"))
 		ring.append(ring[0])
 		_line(mb, ring, rim)
 		if pts.size() == 2:                                          # (the fourth corner as it would come: only a proposal yet)

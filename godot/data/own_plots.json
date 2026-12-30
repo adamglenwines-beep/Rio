@@ -48,8 +48,9 @@
  "back": 0.5,
  "about_back": "This share of what the ground cost comes back when the building is taken away.",
  "step_m": 0.35,
- "about_step_m": "While the fourth corner is pulled the plot is worked out again each time the pointer has moved this far.",
- "tries": 60,
+ "each_ms": 4.0,
+ "about_step_m": "While the fourth corner is pulled the plot is worked out again each time the pointer has moved this far; each_ms = at most so many milliseconds of that in one picture (the outline follows the pointer at once, what stands in it a moment later).",
+ "tries": 30,
  "size_names": [[0, "S"], [150, "M"], [280, "L"], [450, "XL"]],
  "about_size_names": "From how many m2 on a plot is called S, M, L, XL (beside the pointer).",
  "show": {
@@ -179,7 +180,7 @@
     {
      "id": "orchard", "where": "orchard", "mat": "earth",
      "things": [
-      {"trees": {"olive": 3, "lemon": 2, "fig": 1}, "big": 90, "apart": 4.1, "small_apart": 3.0, "clear": 1.3, "from": 14, "s": {"olive": [0.46, 0.56], "lemon": [0.46, 0.58], "fig": [0.4, 0.5]}},
+      {"trees": {"olive": 3, "lemon": 2, "fig": 1}, "big": 90, "apart": 4.0, "small_apart": 3.1, "clear": 1.2, "from": 10, "s": {"olive": [0.46, 0.56], "lemon": [0.46, 0.58], "fig": [0.4, 0.5]}},
       {"p": "bench_wood", "at": "wall", "n": 1, "from": 25, "room": 0.5},
       {"p": "lemon_basket", "at": "wall", "n": [1, 2], "from": 20},
       {"p": "olive_basket", "at": "wall", "n": [1, 3], "per": 60, "from": 60},
@@ -193,7 +194,8 @@
       {"p": "pot_herbs", "v": ["Basil", "Rosemary", "Basil"], "at": "wall", "n": [2, 4], "per": 15, "from": 0},
       {"p": "pot_geranium", "v": ["Medium", "Large"], "at": "wall", "n": [1, 3], "per": 20, "from": 0},
       {"p": "oil_jar", "v": "Closed", "at": "wall", "n": [1, 2], "from": 12, "s": [0.75, 0.95]},
-      {"p": "handcart", "v": "Empty", "at": "wall", "n": 1, "from": 60, "turn": 90}
+      {"p": "handcart", "v": "Empty", "at": "wall", "n": 1, "from": 60, "turn": 90},
+      {"p": "tree:lemon", "at": "free", "n": 1, "from": 42, "s": [0.44, 0.52], "clear": 1.4}
      ]
     }
    ]

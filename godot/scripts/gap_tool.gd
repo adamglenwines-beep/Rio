@@ -427,6 +427,17 @@ func solid() -> Array:
 	return out
 
 
+## YARD1: the ground before the gates in those walls, where they are at a lane: its edge is open there.
+func gates() -> Array:
+	var out := []
+	for s in f.services:
+		if s.has("own_plot"):
+			var g: Array = s.own_plot.gate
+			if f.plots.lane_dist(g[0]) < f.plots.half_w + 0.6:
+				out.append(Ground._strip((g[0] as Vector2) + (g[1] as Vector2) * 0.7, -(g[1] as Vector2), 1.3, float(g[2]) + 0.05))
+	return out
+
+
 ## YARD1: the low walls round the plots of buildings, in straight pieces: one goes in at the gate.
 func fences() -> Array:
 	var out := []

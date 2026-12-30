@@ -148,6 +148,7 @@ func in_hand(G: Dictionary, file: String) -> void:
 	f._hover = G.C[3].p
 	f._hover_ok = true
 	f._update_ghost()
+	O.finish()
 	f._draw_preview()
 	await QA.snap(m, file)
 	m.get_viewport().disable_3d = true
@@ -214,7 +215,7 @@ func run(m_) -> void:
 	m.get_viewport().disable_3d = true                          # (nothing to see until the pictures)
 	f.finish_steps()
 	await frames(6)
-	var kinds := QA.arg("kinds", "chapel,store_house,cistern").split(",")
+	var kinds := QA.arg("kinds", "cistern,chapel,store_house").split(",")
 	var tries := int(QA.arg("tries", "400"))
 	var out := QA.arg("out", "")
 	if QA.has("find"):
@@ -234,6 +235,15 @@ func run(m_) -> void:
 		return
 	country()
 	await frames(4)
+	if QA.arg("tune") != "":                                     # what gets in where: many plans of one kind, looked at by part (with --partsay)
+		var L := find(QA.arg("tune"), float(QA.arg("wide", "15")), float(QA.arg("deep", "18")), tries)
+		for G in L.slice(0, int(QA.arg("most", "8"))):
+			print("Plots4: ", words(G))
+			var t0 := Time.get_ticks_usec()
+			R.plan(QA.arg("tune"), G.C)
+			print("Plots4: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
+		m.get_tree().quit()
+		return
 	var built := []
 	for kind in kinds:
 		for S: Array in [[10.0, 14.5, 0.0, "S"], [14.0, 17.0, 0.5, "M"], [22.0, 23.0, 0.3, "L"], [15.0, 18.0, 1.0, "steep"]].filter(func(S): return QA.arg("sizes") == "" or S[3] in QA.arg("sizes").split(",")):
@@ -255,6 +265,7 @@ func run(m_) -> void:
 				clicks(g.C.slice(0, 3))
 				f._hover = g.C[3].p
 				f._update_ghost()
+				O.finish()
 				G = O.now
 				G["C"] = O.pts + [g.C[3]]
 				FreezeLog.fine_on = QA.has("fine")
