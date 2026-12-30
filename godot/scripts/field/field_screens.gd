@@ -1343,8 +1343,6 @@ func tool_hint() -> String:
 		t = ramps().hint() if not stairs().on else stairs().hint()
 	elif tool == "gaps":                                      # N14, N15
 		t = gaps().hint()
-	elif tool == "decor":                                     # DECO1
-		t = decor().hint()
 	elif tool == "terrace":                                   # K7
 		t = terraces().hint()
 	elif tool == "zone":                                      # plot drawing
@@ -1406,8 +1404,6 @@ func _status() -> void:
 		t = terraces().hint() + ("\n" + note if note != "" else "")
 	elif tool == "gaps":                                      # N14, N15
 		t = gaps().hint() + ("\n" + note if note != "" else "")
-	elif tool == "decor":                                     # DECO1
-		t = decor().hint()
 	elif tool == "spring":                                    # UI6
 		t = str(Founding.cfg().how.pick)
 	elif tool == "logistics":                                 # R1
