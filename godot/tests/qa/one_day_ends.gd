@@ -160,7 +160,7 @@ func _town() -> void:
 	_is(site.has("site"), "a site for a second town (%s)" % why)
 	if site.has("site"):
 		for i in 40:
-			if not Founding.done(site.site): Founding.deliver(site.site, 999, 9999, true)
+			if not Founding.done(site.site): Founding.deliver(site.site, 999, 999, 9999, true)
 		f._town_founded(site, 0)
 	await _settled()
 	_is(Towns.ids().size() > before, "a second town is founded (%d, %d)" % [before, Towns.ids().size()])

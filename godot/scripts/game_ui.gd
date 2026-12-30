@@ -189,7 +189,6 @@ func _ready() -> void:
 	production.field = field
 	add_child(production)
 	ProdFacts.held = _held_now                             # WHY2
-	FixFacts.grows = func(tid: int, g: String) -> Dictionary: return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}      # GROW1
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -711,7 +710,8 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
 	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
-	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	var site := Founding.needs()                               # (START1: with the new town's first store)
+	var bits := [["stone", int(site.stone), int(held.get("stone", 0))], ["wood", int(site.wood), int(held.get("wood", 0))], ["coin", int(site.coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
 	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
@@ -1005,7 +1005,7 @@ func detail(id: String) -> String:
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
-	t2 += "\n" + str(cfg.need_help[id])
+	t2 += "\n" + (str(GameStart.cfg.anywhere.hint) if id == "water" and GameStart.anywhere() else str(cfg.need_help[id]))
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
 		if field.other_food_lines() != "":
@@ -1191,7 +1191,7 @@ func _fill_strip() -> void:
 		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
 			for kind in Terraces.cfg.crops.order:
 				var C := Terraces.crop_of(str(kind))
-				var cb := _button(strip_box, str(C.name), wrap_tip(TerraceTool.tip(str(kind))), func():
+				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
 					field.terraces().choose(str(kind))
 					update())
 				cb.name = "Terrace_" + str(C.name)

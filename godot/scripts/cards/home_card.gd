@@ -733,10 +733,6 @@ func _work_box(v: VBoxContainer) -> void:
 		var lb := str(ln.label)
 		var pic := str(ln.good) if ln.has("good") else ""
 		var bad := lb == str(Fw.idle)
-		if ln.has("growth"):                                    # GROW1: how far his trees are
-			_line(v, str(ln.crop) if str(ln.crop) != "vines" else "grapes", lb, str(ln.words)).name = "Fact_Growing"
-			GrowthBar.make(margin(v, 44.0, 0.0), str(ln.crop), ln.growth, 250.0)
-			continue
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
 		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")

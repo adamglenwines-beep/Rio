@@ -1,7 +1,5 @@
-AT='/home/user/wt/grow1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-grow1'
-LIMIT=2820
+AT='/home/user/wt/settings1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-settings1'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-one.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-one.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/settings1/cards2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--land=vernazza' '--qa=res://tests/qa/start_cards.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/settings1/p2' '--yaws=90,45')
