@@ -2,31 +2,27 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckhbbbogw36ml"
-path.s3tc="res://.godot/imported/ShrineStone_ShrineStone_n.jpg-07a9ebcdb449fb996fe8c4992cf03048.s3tc.ctex"
+uid="uid://kust2udsgjdx"
+path="res://.godot/imported/brush_marks.png-f36b606ff491ec3735833a400a2469e2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
-generator_parameters={
-"md5": "845b3db7f64f9902ed65dfab8f17c5e9"
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://kit/props/shrines/ShrineStone_ShrineStone_n.jpg"
-dest_files=["res://.godot/imported/ShrineStone_ShrineStone_n.jpg-07a9ebcdb449fb996fe8c4992cf03048.s3tc.ctex"]
+source_file="res://textures/brush_marks.png"
+dest_files=["res://.godot/imported/brush_marks.png-f36b606ff491ec3735833a400a2469e2.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

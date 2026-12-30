@@ -288,6 +288,9 @@ A **Manor Lords-style hybrid**:
 - **The houses' foot, second part (Y3, 26 Dec 2026; Adam agreed with the direction, his look at v1.433 in the game is still to come).** Adam, with a target picture: no drawn line where wall and ground meet; an uneven stain of damp, small weeds, sand between the outer stones. The damp is a hand high at most places and
   knee-high at some. Where paving ends at open ground, the trodden ground itself lies in the joints, then over the low stones. Lanes with edging stones keep them; piazzas, quays and steps stay clean. `scripts/sand_edge.gd`, `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
+- **Painted walls show the brush** (BRUSH1, 30 Dec 2026; a priority of Adam's: he called the trial "absolutely amazingly incredible"). Strokes of a broad lime brush laid criss-cross, and a wall that is not quite even; a little lighter where the lime
+  lies thick. Every house has its own hand from its seed: which way, how broad, how deep, how the two ways are shared out; deeper on worn walls, finer on rich ones. On side walls, chimneys, chapel, churches, stable, lighthouses, boatyard and dockhouse
+  too; not on stone, brick, frames or corner stones. Colours and the wall's light on the whole stay as they were. One baked picture, looked at twice; gone where a dot of the screen covers 6 cm. `scripts/brush.gd`, `data/brush.json`; Test tools "Brush marks".
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
 Built in **stages**, each unlocking bigger boats:
@@ -730,8 +733,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
 - **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
   lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
-- **Small hints show where** (HELP1, 30 Dec 2026): the box says what comes next, a hint beside the button, the house or the ground shows where. Twelve at most, one at a time, each once, by need and not by the clock:
-  only when nothing has got on for some seconds, or a click did nothing. On in a new game, off in a town saved before; the Menu switches them. All of it in `godot/data/hints.json`.
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 

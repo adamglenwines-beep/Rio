@@ -28,21 +28,7 @@ static func most(kind: String) -> int:
 		return (PlotField.harbour_cfg().dockhouse.levels as Array).size() if PlotField.land == "island" else 1
 	if StoreRules.on() and StoreRules.is_kind(kind):
 		return StoreRules.levels(kind)
-	if not looks(kind).is_empty():
-		return looks(kind).size()
 	return int(cfg.levels.get(kind, 1))
-
-
-## SHR1: the looks a kind comes in, one price for all: [{name, kit, node, pic}], or [] (then its choice, if it has one, is a level).
-static func looks(kind: String) -> Array:
-	ready()
-	return cfg.looks.get(kind, []) if kind != "about" else []
-
-
-## The look of a placed thing ({} for a kind without looks). One this version does not know is drawn as the first.
-static func look_of(s: Dictionary) -> Dictionary:
-	var L := looks(str(s.kind))
-	return {} if L.is_empty() else L[clampi(int(s.get("look", 1)), 1, L.size()) - 1]
 
 
 static func picked(kind: String) -> int:
