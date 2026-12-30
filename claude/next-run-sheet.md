@@ -35,6 +35,9 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **Path and steps, blank walls:** a fault and an idea of Adam's, 30 Dec, 5:16 and 5:27 pm, for the next run.
 - **SPLIT:** shorten the running list, and split code files again where it helps. Adam, 30 Dec, 6:18 pm. At the start of the next run.
 - **SOUND2:** a listening test: about five new short sounds made with Susuki Foley, kept outside the game. Added at Adam's word, 30 Dec, 8:40 pm. For the next run.
+- **LOGI:** one Logistics screen that shows and sets every delivery in a town. Added at Adam's word, 30 Dec, 11:36 pm. **Discuss first.**
+- **STORES:** a store house can send goods to other store houses. Adam, 30 Dec, 11:36 pm: it "must be able to". The rules are to talk over.
+- **STALLS:** market stalls get the same delivery options as the other buildings. Adam, 30 Dec, 11:37 pm. **Discuss first.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -955,6 +958,69 @@ Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flowe
 
 ---
 
+## To talk over: LOGI · One Logistics screen
+**Discuss first. Not a go to build.** Adam, 30 Dec, 11:36 pm: "This logistic display is good, but I need to be able to see it all on a Logistics Screen - add this to NEXT repo run to discuss".
+
+### What is there already (read in the code at v1.598, not played)
+- The settings are spread over many cards. A house: "Deliver to", in the box that opens when the mouse rests on its work picture (`home_card.gd`). A store house: "Supplied by", "Deliver to", its goods and its workers (`store_card.gd`). Who may carry: the pictures beside the arrows of one good (`who_pills.gd`). Between towns: the dock card.
+- Adam could not find "Deliver to" on the fishing house's card, even with written steps: nothing on the card shows that it is there.
+- The Logistics button (J) holds only stairs and "Steps into a ramp".
+- All choices stand in one table (`choices.gd`), so a screen can show and set the same ones. It must keep none of its own.
+- **IDLE1 on the running list** puts a row for every carrier into Logistics, and why it stands still. LOGI should grow from that, not be a second screen.
+
+### Claude's pick, to talk over
+1. One row for each building that sends or stores goods: its picture, what comes in from where, what goes out to where, who carries. Pictures first, few words.
+2. What he has chosen himself looks different from what the town does by itself ("Nearest").
+3. Pick by good, by building, or only what is stuck.
+4. Change it in the row, or click the row: the camera goes there and the map opens to choose, as now.
+5. Pointing at a row shows its arrows on the map.
+6. The cards keep their own settings. "Deliver to" also moves to where it can be seen on the house card.
+
+## To talk over: STORES · From one store house to another
+**Wanted by Adam, not a go to build yet.** 30 Dec, 11:36 pm: "A store house must be able to send goods to other stores".
+- **Today (v1.598):** it cannot. "Deliver to" on a store house offers only stalls and workshops (`StoreFacts.takers`), and `o11-plan.md` says "No moving between stores".
+- **Claude's pick:** store houses and dockhouses of the same town can be picked under "Deliver to" and "Supplied by", for each good. Only when he picks it; never by itself.
+- The receiving store's "Fetch below" and "Fill to" decide how much is sent. Full loads, as for every store.
+- **Must not happen:** goods going round in a circle between two stores, or a store emptied that its own stalls need.
+- To another town it stays with boats and land routes, on the dock card.
+
+## To talk over: STALLS · The same options on a market stall
+**Wanted by Adam, not a go to build yet.** 30 Dec, 11:37 pm: "And market stalls also need to have the same options that you've given the other builings". Belongs with LOGI and STORES.
+- **Today (read in the code at v1.598, not played):** a stall can only be chosen from the other end, on a house's or store house's card. Its own pop-up has none of these settings.
+- `Choices.allows` already asks what is picked at both ends, so "Supplied by" on a stall looks like mostly a card's work. Not tried.
+- **Claude's pick:** a stall card in the style of the store house's: "Supplied by" (several store houses or makers), "Fetch below" and "Fill to" for each good it sells, and porters, mules and carts only for this stall.
+- **"Deliver to" does not carry over as it is:** nobody delivers from a stall, families come and fetch. It could mean which homes, or which part of the town, a stall serves. Ask him.
+- Rule of 21 Dec that stands unless he changes it: mules never go from a stall to a home.
+
+## Fault: LEVELS · Houses, paving, gaps and roads at a terrace wall
+**Wanted by Adam.** 30 Dec, 11:28 to 11:43 pm, with two marked pictures from his Save 1: "Roads can't go through terraces like this one does", and "add all of this". Found by running v1.599 on a copy of that save (saved 11:30 pm in v1.598, Porto Vecchio, day 134).
+
+**The shared cause.** The game does read the new ground after a terrace is built (4.80 m there). These rules look only at the flat map, or at an average, and never ask whether a wall or a drop lies between.
+
+1. **A house takes its floor from a road below the wall.** House `zone:18:4` (front middle 46.87, -101.94) stands on ground at 4.80 m, but its floor is at 2.31 m: sunk by 2.5 m. The lower road's middle line is about 3.5 to 3.9 m from its front, inside `floor.lane_within` (4.5), and `HouseFloor.at_door` does not compare heights. Working it out afresh gives 2.31 again, so nothing stale is to blame. Its neighbour `zone:21:1` is right (4.80), because its road is on the terrace.
+   - *Mend:* a road well above or below the ground at the door does not count for the floor, nor as what the house faces. If nothing at its level lies before it, the ground gives the floor.
+2. **House paving runs over the wall down to that road.** `Plots._apron` reaches up to `fill.apron_max` (4 m) by flat distance; here about 2.4 m, from 4.2 or 4.7 m down to about 2.4 m. Adam saw it as a "road created by house".
+   - *Mend:* paving stops at a terrace wall or a drop.
+3. **"Fill a gap" sinks its floor into the terrace.** The court before those two houses has floors at 4.18 and 4.68 m where the flat is 4.80: `gap_ground.gd _cut` averages in the lower ground at the terrace's edge and ends. It does stay on top of the wall.
+   - *Mend:* on a terrace's flat, use the flat's own height, and keep the edge strip out of the average.
+4. **A road can be drawn straight through a finished terrace wall.** Tried at (46.94, -94.0), wall 2.4 m high: from below, from above, begun on the wall and begun on the flat. None was refused, and the one begun on the wall was really built. **So beginning in the middle of the terrace is not the cause.**
+   - *Why:* `_no_cliff` refuses only when the ground is too steep for 4 m or more (`lane.cliff.least`); a wall is that steep for about 1.2 m. `_route_round` counts only terraces still being built as in the way (`terrace_works()`), not finished ones. The Cart road tool has a wall check already (`cart_roads.gd`).
+   - *Mend:* a finished wall is in the way. The road bends round its open end where there is room; else that stretch is red, with a short reason. A road on the flat, or along the foot, stays allowed. A click on the wall itself begins on the flat or at the foot, whichever side the road goes.
+   - *Not settled:* his second picture shows a red stretch, which means the game refused that part. Probably the planned house close beside it, not the wall. That terrace is not in the copy of the save that was looked at.
+
+**Houses that are sunk already:** an approved house keeps its floor (`HouseFloor.settle`), so the new rule alone does not lift this one. Lift such houses once, when a town is loaded.
+
+**Done when**
+- In that town the house stands at 4.80 m with its door showing, no paving crosses the wall, and a new court there lies level with the flat.
+- The four roads above go round the wall or are refused. Roads on the flat and along the foot still work.
+- Houses on ordinary slopes keep their floors, and the scripted game's houses stand where they did.
+
+**To build the test anew:** wall on Capraia, K 1, high 2.4, from (46.46, -90.02) by (48.72, -103.0) to (48.91, -115.92). House outline (47.08, -104.62), (46.66, -99.26), (40.32, -99.76), (40.74, -105.12). Lower road by (44.11, -88.49), (48.72, -91.04), (51.15, -104.86).
+
+**A guess:** 3 to 4 rounds for all of it. 1, 2 and 4 matter most.
+
+---
+
 ## Fault: the path does not join the steps
 Adam, 30 Dec, 5:16 pm: "Path doesn't join steps properly", "for NEXT repo run". Seen on v1.588 (as he believes), in a new town.
 - His screenshot: a path being drawn from the shore round to the foot of the stone steps up to the well's piazza. The pale path strip ends beside the foot of the steps, with its blue edges broken and crossing there, and does not meet them cleanly.
@@ -1084,6 +1150,17 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 31. All seven, or first the four that tell most (builder, logistics, pretty, the one who is told nothing)?
 32. Would he play a town for an evening on the newest version, so that they can go on from it?
 
+**LOGI**
+33. One town at a time, or all towns on one screen?
+34. Rows by building, or by good?
+
+**STORES**
+35. Should the sending store keep some back for its own stalls first?
+36. Is a pick a limit (only these), or a preference (these first, then others)? Today it is a limit, and it was not clear to him.
+
+**STALLS**
+37. Should a stall have a "Deliver to", meaning which homes may shop there, or is "Supplied by" with amounts and carriers enough?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -1122,3 +1199,5 @@ Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files agai
 - 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
 - 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
 - 30 Dec, 8:40 pm. SOUND2: "Let's add that to the next repo run. Call it sound1 if that's not already taken, or something else of your choosing."
+- 30 Dec, 11:36 pm. LOGI: "I need to be able to see it all on a Logistics Screen - add this to NEXT repo run to discuss". STORES: "A store house must be able to send goods to other stores".
+- 30 Dec, 11:37 pm. STALLS: "And market stalls also need to have the same options that you've given the other builings".
