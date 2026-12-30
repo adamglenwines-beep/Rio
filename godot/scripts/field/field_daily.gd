@@ -282,6 +282,8 @@ func records_day() -> void:
 		# O11 step 8: what still waited for a carrier at dusk, heap by heap
 		var LT := CarryNow.town(tid)
 		for w in CarryNow.last_day(LT).get("late_at", []) if BuildLive.on() else []:
+			if not str(w.why) in CarryNow.NOBODY:                    # (IDLE1: what waits for a full load, for its own family or for the morning can go on)
+				continue
 			if str(w.at).begins_with("aside:") or float(w.since) < float(RealCarry.cfg.waits.red_after_h):   # (building sites have their own line)
 				continue
 			var wat = live_spot(str(w.at), LT)

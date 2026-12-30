@@ -7,6 +7,7 @@ extends CanvasLayer
 static var cfg := {}
 const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
+var carrier_list: CarrierList           # IDLE1: everybody who carries, while Logistics is open
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
 var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
@@ -1181,6 +1182,13 @@ func _fill_goal() -> void:
 	goal_rows.tell()
 
 
+## IDLE1: the list of everybody who carries; it is there while Logistics is open.
+func carriers_here() -> CarrierList:
+	if carrier_list == null:
+		carrier_list = CarrierList.add(self)
+	return carrier_list
+
+
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
@@ -1237,6 +1245,17 @@ func _fill_strip() -> void:
 			ob.add_theme_constant_override("icon_max_width", 26)
 			ob.custom_minimum_size = Vector2(110, 0)
 			style_button(ob, field.stairs().on)
+			CarriersNow.ready()                                   # IDLE1: who carries, and why somebody stands
+			var cw: Dictionary = CarriersNow.cfg.words
+			var cb := _button(strip_box, str(cw.button), wrap_tip(str(cw.tip)), func():
+				carriers_here().wanted = not carriers_here().wanted
+				_strip_for = "")
+			cb.name = "Logistics_carriers"
+			cb.icon = icon("mules")
+			cb.expand_icon = true
+			cb.add_theme_constant_override("icon_max_width", 26)
+			cb.custom_minimum_size = Vector2(150, 0)
+			style_button(cb, carriers_here().wanted)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1539,7 +1558,7 @@ func covered(c: Control) -> bool:
 
 
 func _panels() -> Array:
-	return [field.picker, menu, credits, graphics_page, map_panel, production, chain, test_window, book.page()]
+	return [field.picker, menu, credits, graphics_page, map_panel, production, chain, test_window, book.page(), carrier_list]
 
 
 ## FIT1: the wheel (or a pinch) over a panel is the panel's and never the camera's (orbit_camera.gd asks). What a list has no use for ends here, too: over the panel's head or its edge

@@ -57,7 +57,7 @@
  },
  "waits": {
   "about": "Why crates lie and nobody takes them (carry_now.gd waiting), and which cause each is. Not named: load, own, night, fill = that is how it always goes, no fault.",
-  "none": "no_carrier", "busy": "few_carriers", "no_way": "maker_no_way", "barred": "barred", "full": "store_full", "rest": "store_range"
+  "none": "no_carrier", "busy": "few_carriers", "kept": "few_carriers", "theirs": "few_carriers", "steps": "few_carriers", "beasts": "few_carriers", "no_way": "maker_no_way", "barred": "barred", "full": "store_full", "rest": "store_range"
  },
  "numbers": {
   "about": "plenty = with so much of a material in the store houses, a maker who has none does not lack it for want of it. busy_h = hours a heap must have lain before too few carriers are the cause (a heap that goes with the next carrier is no fault; the same as the red mark on the map). sure_part = a cause that explains less than this part of what is missing is named, but marked as not sure. climb_ratio = a way more than so many times the straight one is put down to climbing. deepest = so many goods back it follows a chain (focaccia, flour, grain).",

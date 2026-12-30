@@ -54,7 +54,7 @@ static func pic(name: String) -> Texture2D:
 	return _pics[f]
 
 
-## Small drawn marks: "tick", "cross", "close", "pause", "play", "bin", "plus", "minus", "down", "up_house".
+## Small drawn marks (IDLE1: "half_load", "lock", "nothing", "no_room", "no_way", "steps", "clock" too): "tick", "cross", "close", "pause", "play", "bin", "plus", "minus", "down", "up_house".
 static func mark(name: String, colour: String, px: int) -> Texture2D:
 	var key := "%s%s%d" % [name, colour, px]
 	if not _marks.has(key):
@@ -68,6 +68,13 @@ static func mark(name: String, colour: String, px: int) -> Texture2D:
 			"down": "<path d='M4 8h16l-8 9z' fill='C' stroke-width='0'/>", "right": "<path d='M9 5l7 7-7 7' stroke-width='3'/>", "left": "<path d='M15 5l-7 7 7 7' stroke-width='3'/>",
 			"moon": "<path d='M20 14.5A8.6 8.6 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z' fill='C' stroke-width='1.4'/>",
 			"light": "<path d='M9.2 21l1.3-11h3l1.3 11zM8.5 21h7M10.2 9.8h3.6M10.6 9V6.6h2.8V9M12 6.4V4.6M7.6 7.6L3.6 6.4M7.6 9.2l-4 1.6M16.4 7.6l4-1.2M16.4 9.2l4 1.6' stroke-width='1.7'/>",   # LH1: a lit lighthouse
+			"half_load": "<path d='M4 6v14h16V6' stroke-width='2.4'/><path d='M5 14h14v5H5z' fill='C' stroke-width='0'/>",   # IDLE1: a crate half full
+			"lock": "<path d='M5.5 11h13v9.5h-13z' fill='C' stroke-width='1.4'/><path d='M8 11V8a4 4 0 0 1 8 0v3' stroke-width='2.4'/>",
+			"nothing": "<path d='M4.5 7.5h15v12h-15z' stroke-width='2.2' stroke-dasharray='3.2 3.4'/>",
+			"no_room": "<path d='M4 12v8.5h16V12' stroke-width='2.4'/><path d='M5 14h14v6H5z' fill='C' stroke-width='0'/><path d='M8 3.5l8 6M16 3.5l-8 6' stroke-width='2.4'/>",
+			"no_way": "<path d='M2.5 19c4 0 4-6 7-7M14.5 12c3-1 3-7 7-7' stroke-width='2.4'/><path d='M9.5 15.5l5 5M14.5 15.5l-5 5' stroke-width='2.4'/>",
+			"steps": "<path d='M3 20h5v-5h5v-5h5V5h3.5' stroke-width='2.6'/>",
+			"clock": "<circle cx='12' cy='12' r='8.8' stroke-width='2.2'/><path d='M12 7v5.4l3.6 2.2' stroke-width='2.2'/>",
 			"up_house": "<path d='M3 11.5L12 3.5l9 8M5.8 10.5v10h12.4v-10M12 18v-6M9 14.5l3-3 3 3' stroke-width='2'/>"}
 		var svg := "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='C' stroke-linecap='round' stroke-linejoin='round'>%s</g></svg>" % str(shapes[name])
 		var im := Image.new()
