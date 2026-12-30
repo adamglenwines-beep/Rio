@@ -433,7 +433,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **COT2:** the old played test `--cisterntest` fails in v1.573 and v1.574 alike: it looks for old words on the house card. The cistern itself works.
 - **AHOY1:** nobody has listened to the bell (it was chosen by measuring); the list of warnings can cover the button while it is open.
 - **BOAT1:** in a save without kept courses, trading boats on one course can overlap near their berth for the first seconds.
-- **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each: test 081 shows whether that is noise.
+- **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each. **Big town (081):** longest stop after the load 1.71 -> 0.53 s, the next ones 0.36 -> 0.21 s, but 19 short stops of 0.14 to 0.2 s in the first minute (16 before); usual picture 45.8 -> 46.1 ms, so no sign of a real loss. The short ones are SMOOTH1.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -672,4 +672,7 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.574 | Where the wells reach, and where a cistern goes | [plots](../docs/progress/adam-feedback-2026-12-30/cot2-plots-no-well.jpg), [cistern](../docs/progress/adam-feedback-2026-12-30/cot2-cistern.jpg) | The grey softer far from any lane |
 | v1.575 | Land ahoy! | [the button](../docs/progress/adam-feedback-2026-12-30/ahoy1.jpg) | A small sway in its first second |
 | v1.577 | Gulls behind the boats | [close by](../docs/progress/adam-feedback-2026-12-30/gull1-2-close-by.jpg), [from high up, before and after](../docs/progress/adam-feedback-2026-12-30/gull1-1-usual-height-before-after.jpg) | A faint shadow on the water under the low ones |
+| v1.578 | The map of light (a switch in Test tools, off at first) | [lanes at noon](../docs/progress/adam-feedback-2026-12-30/light2-1-lanes-at-noon.jpg), [morning and afternoon](../docs/progress/adam-feedback-2026-12-30/light2-3-morning-and-afternoon.jpg), [piazza and quay](../docs/progress/adam-feedback-2026-12-30/light2-2-piazza-and-quay-at-noon.jpg) | Lighter narrow lanes in the morning and late afternoon |
+| v1.579 | The fog of war over unknown sea | [before and now](../docs/progress/adam-feedback-2026-12-30/fog1_before_and_now.jpg), [the chart and the dock](../docs/progress/adam-feedback-2026-12-30/fog1_chart_and_dock.jpg), [the hours](../docs/progress/adam-feedback-2026-12-30/fog1_hours.jpg) | A smoother edge from high up |
+| v1.580 | Riomaggiore and Manarola | [Riomaggiore](../docs/progress/adam-feedback-2026-12-30/riomaggiore-2-town.jpg), [real and game](../docs/progress/adam-feedback-2026-12-30/riomaggiore-1-real-and-game.jpg), [Manarola](../docs/progress/adam-feedback-2026-12-30/manarola-2-town.jpg), [real and game](../docs/progress/adam-feedback-2026-12-30/manarola-1-real-and-game.jpg) | Terraces with dry stone walls on Manarola's vineyard hill |
 <!-- looks rows end -->
