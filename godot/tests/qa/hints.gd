@@ -2,6 +2,7 @@ extends RefCounted
 ## HELP1 (30 Dec 2026): a new game played by somebody who does NOTHING until a hint comes, and then what the hint shows, with real clicks (in a window; --draw with the 3D picture on for the pictures). The goal box is never clicked.
 ## At every hint: is it alone, clear of every button, card and sign, on the screen, is its thing where it points, and does it go once it is done? At the end: which came and when, and what never did.
 ##   xvfb-run ... godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 -- --play --plotdraw --askplots --hints --qa=res://tests/qa/hints.gd [--out=<dir>] [--draw] [--families=10] [--days=12]
+## --qasave=<slot>: a town saved before there were hints: none may come.
 const QA := preload("res://tests/qa/qa.gd")
 const Hand := preload("res://scripts/fresh_plots.gd")
 const LANE := [[86, -58], [93, -46], [95, -28]]
@@ -95,6 +96,15 @@ func run(m_) -> void:
 	Play.cfg["autosave"] = false
 	m.get_viewport().disable_3d = true
 	await frames(8)
+	if QA.arg("qasave") != "":                                 # a town saved before there were hints: none, however long he does nothing
+		ok(Play.families(0) > 0, "%s is loaded: %d families" % [QA.arg("qasave"), Play.families(0)])
+		await frames(8)
+		hv.played = 9999.0
+		ok(not Hints.on, "its hints are off")
+		ok(not await wait_for(25.0) and hv.log.is_empty(), "and none comes")
+		print("Hints: done, %d wrong" % fails)
+		m.get_tree().quit(0)
+		return
 	m.sun_follows = false
 	m._set_time(9.0)
 	Growth.speed = "paused"
@@ -111,7 +121,7 @@ func run(m_) -> void:
 	var quiet := 0
 	var end := Records.today + int(QA.arg("days", "12"))
 	while Play.families(0) < want and Records.today < end and fails < 12:
-		if f.tool == "place":                                  # (a hint does not move the camera: he looks at his piazza himself)
+		if f.tool == "place" and not Towns.wells(f.services).is_empty():                                  # (a hint does not move the camera: he looks at his piazza himself)
 			await look(Towns.book(0).at, 60.0)
 		var up := await wait_for(18.0 if Play.families(0) == 0 else 9.0, last)
 		if up:
