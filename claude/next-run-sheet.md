@@ -32,6 +32,8 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
 - **CATS:** a cat for every placed chair, walking about by day and gone at night. Adam's idea, added at his word, 30 Dec, 6:16 pm. **Discuss first.**
 - **DECOPLUS:** existing models as decorations, bunting and lights that go on click after click, and 12 new pieces from his Gemini sheet. Added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **Path and steps, blank walls:** a fault and an idea of Adam's, 30 Dec, 5:16 and 5:27 pm, for the next run.
+- **SPLIT:** shorten the running list, and split code files again where it helps. Adam, 30 Dec, 6:18 pm. At the start of the next run.
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -79,6 +81,7 @@ something went wrong, and a late game with little left to do.
 | - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
 | - | **CATS** · A cat for every chair | Sleeps, walks, goes home at night; the walk first | 4 to 6 rounds |
 | - | **DECOPLUS** · Existing models as decorations | About 40 models; lines that go on; 12 new pieces to choose from | 1 to 2 rounds, without the new pieces |
+| first | **SPLIT** · Files that have grown too large | The running list first, then three code files if the run works in them | Less than 1 round for the list; about 1 for the code |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -951,6 +954,36 @@ Same sheet as CATS: flower boat, old bicycle, cat on a chair, drying table, ship
 
 ---
 
+## Fault: the path does not join the steps
+Adam, 30 Dec, 5:16 pm: "Path doesn't join steps properly", "for NEXT repo run". Seen on v1.588 (as he believes), in a new town.
+- His screenshot: a path being drawn from the shore round to the foot of the stone steps up to the well's piazza. The pale path strip ends beside the foot of the steps, with its blue edges broken and crossing there, and does not meet them cleanly.
+- Not yet looked into in the code.
+
+---
+
+## Idea: big blank walls
+Adam, 30 Dec, 5:27 pm, on a picture of a bare stone side wall: "Need more decorations for big blank walls like this - would be good to be able to add windows, balconies etc too". Asked whether the game should do it by itself or he should choose, he said 5:30 pm: "Both - I like the customisability".
+1. The game dresses big side walls by itself (windows, shutters, balconies, climbing plants), varied from house to house.
+2. He can also click a wall and choose what goes on it.
+- He also said he loves the decorations: "Well done on these!!"
+
+---
+
+## SPLIT · Files that have grown too large
+Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files again (like before) if of benefit / gotten too large". Read as: measure when the run starts, and split only where it helps.
+
+**Measured at `02ae9a4` (v1.589), in bytes:**
+- Since S2 (v1.532) three of the game's files are over its line of 100,000 again: `field/field_harbour.gd` 114,453, `game_ui.gd` 111,564, `field/field_live.gd` 101,783. Close below: `plots.gd` 95,258, `field/field_daily.gd` 94,520, `field/field_ground.gd` 93,381, `field/field_cards.gd` 91,109.
+- Not in the game itself: `tests/play/flags.gd` 121,102 and `tools/kit/props/buildings.py` 116,013. Leave these unless they get in the way.
+- **The running list `claude/plots-checks-and-cliffs-plan.md` is 250,181.** About half of it (124,933) is finished jobs. The standing rule has it read again in full after every chunk.
+
+**Claude's pick, in this order:**
+1. **The lists first: the clearer saving.** Finished jobs move, word for word, to an archive file beside the list, with one line left for each (name, version). Nothing is deleted. Rules inside a finished job that still hold stay in the list. Best: the next run starts with a fresh, short list. Then change the names of files in `CLAUDE.md` where they point to the old one.
+2. **The three code files over the line,** only if the next run has jobs in them (harbour, screens, carrying). By S2's rules: moving only, one file at a time, each its own version, one clear subject a file, and all checks and the speed exactly the same before and after. S2 found that this saves little usage; the gain is fewer clashes between helpers and finding one's place sooner.
+3. **When:** at the start of the run, before other jobs, with no helper at work in those files and no side branch waiting to be merged.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -1061,3 +1094,4 @@ Same sheet as CATS: flower boat, old bicycle, cat on a chair, drying table, ship
 - 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
 - 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
 - 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
+- 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
