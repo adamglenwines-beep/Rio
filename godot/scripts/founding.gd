@@ -54,7 +54,7 @@ static func needs(level_stone := 0) -> Dictionary:
 
 ## START1: a new game: the first town has its store from the start (nobody is there to send it).
 static func first_store(b: Dictionary) -> void:
-	var S := store()
+	var S := GameStart.store()                                # (settings of a new game: little, normal, double)
 	for g in S:
 		if int(S[g]) > 0:
 			Stock.put(b, g, int(S[g]), "first_store")
