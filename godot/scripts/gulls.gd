@@ -563,10 +563,11 @@ func _fly(b: Bird, dt: float) -> void:
 	var climb := clampf((b.want_y - b.pos.y) * (3.0 if touch else 0.8), -float(cfg.fly.sink) * (1.7 if b.mode == "dip" else 1.0), float(cfg.fly.climb) * (1.8 if b.want_y - b.pos.y > 4.0 else 1.0))
 	b.vy = lerpf(b.vy, climb, 1.0 - exp(-dt * (6.0 if touch else 2.2)))
 	b.pos += Vector3(sin(b.yaw) * b.v + b.carry.x, b.vy, cos(b.yaw) * b.v + b.carry.y) * dt
+	var came := Vector3(sin(b.yaw) * b.v, b.vy, cos(b.yaw) * b.v) * dt
 	at = Vector2(b.pos.x, b.pos.z)
 	var room := low(at)
 	b.pos.y = maxf(b.pos.y, maxf(sea, minf(room - 1.0 + smoothstep(1.0, 3.0, room), b.pos.y + 8.0 * dt)))      # (quickly up, but never with a jump: a house may have come under it)
-	_hold_off(b, dt)
+	_hold_off(b, dt, came)
 	# its wings
 	b.beats -= dt
 	b.glide -= dt
@@ -619,8 +620,8 @@ func _steer(b: Bird, at: Vector2, goal: Vector3) -> void:
 			break
 
 
-## Never in a hull, a sail or a mast, whatever it wanted.
-func _hold_off(b: Bird, dt: float) -> void:
+## Never in a hull, a sail or a mast, whatever it wanted. came: how far it has just flown (seen from the boat): what of that led further in is taken back, so it slides along.
+func _hold_off(b: Bird, dt: float, came: Vector3) -> void:
 	b.asks -= 1
 	if b.asks <= 0:                                            # (the boats it could come to in the next seconds)
 		b.asks = 12
@@ -630,7 +631,8 @@ func _hold_off(b: Bird, dt: float) -> void:
 	var out := _held(b.pos, 0.0, b.near)
 	if out != Vector3.ZERO:
 		pushed += 1
-		b.pos += out.limit_length(maxf(5.0, out.length() * 14.0) * dt)
+		var deep := out.length()
+		b.pos += out.limit_length(clampf(deep * 14.0, 5.0, 9.0) * dt + maxf(0.0, -came.dot(out / deep)))
 
 
 ## It stands in the wind beside the mast, and drifts a little.
@@ -650,7 +652,7 @@ func _hang(b: Bird, dt: float) -> void:
 	b.carry = b.carry.lerp(F.vel, 1.0 - exp(-dt * 2.0))
 	b.vel += ((want - b.pos) * 1.1 - b.vel * 2.0) * dt
 	b.pos += (b.vel + Vector3(b.carry.x, 0, b.carry.y)) * dt
-	_hold_off(b, dt)
+	_hold_off(b, dt, b.vel * dt)
 	b.pos.y = maxf(b.pos.y, low(Vector2(b.pos.x, b.pos.z)))
 	var off := wrapf(atan2(-wind.x, -wind.y) - b.yaw, -PI, PI)
 	var fast := Vector2(b.vel.x, b.vel.z).length()

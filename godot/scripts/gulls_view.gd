@@ -442,6 +442,13 @@ func _on_pier(s: Dictionary) -> Array:
 				if c.mesh != null and c.is_visible_in_tree():
 					for p: Vector3 in tips(c.mesh):
 						spots.append(c.global_transform * p)
+	for n in f.services_node.get_children():                    # not under the eaves or against the wall of a house on the pier
+		if spots.is_empty() or not (n is Node3D and n.has_meta("svc_at")) or n.get_meta("svc_at") == s.at or n.is_queued_for_deletion() or (n.get_meta("svc_at") as Vector2).distance_to(Vector2(spots[0].x, spots[0].z)) > 60.0:
+			continue
+		for c in n.find_children("*", "GeometryInstance3D", true, false):
+			var box: AABB = (c.global_transform * (c as GeometryInstance3D).get_aabb()).grow(0.3)
+			if box.size.x < 40.0 and box.size.z < 40.0:
+				spots = spots.filter(func(p): return p.y + 0.8 > box.end.y or not box.has_point(p))
 	return _pick(spots, _between(Gulls.cfg.sit.pier, s.at), s.at + (s.get("dir", Vector2.ZERO) as Vector2) * 60.0, s.at)
 
 
@@ -511,9 +518,15 @@ func _on_tiles(P: Dictionary) -> void:
 	var at: Vector3 = tiles.global_transform.affine_inverse() * (P.roof as Vector3)
 	P.erase("roof")
 	var T := tiles.mesh.generate_triangle_mesh()
-	var hit: Dictionary = T.intersect_ray(at + Vector3(0, 3, 0), Vector3.DOWN) if T != null else {}
-	if not hit.is_empty() and absf(hit.position.y - at.y) < 0.5:
-		P.at.y = (tiles.global_transform * (hit.position as Vector3)).y
+	if T == null:
+		return
+	var best := -INF
+	for d in [Vector3.ZERO, Vector3(0.05, 0, 0), Vector3(-0.05, 0, 0), Vector3(0, 0, 0.05), Vector3(0, 0, -0.05)]:      # (as wide as its feet: one spot alone can fall between two tiles)
+		var hit: Dictionary = T.intersect_ray(at + d + Vector3(0, 3, 0), Vector3.DOWN)
+		if not hit.is_empty() and absf(hit.position.y - at.y) < 0.5:
+			best = maxf(best, hit.position.y)
+	if best > -INF:
+		P.at.y = (tiles.global_transform * Vector3(at.x, best, at.z)).y
 
 
 ## The highest spots of a mesh (its corners within 2 cm of the top, those within 30 cm of each other as one).

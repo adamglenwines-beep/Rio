@@ -88,6 +88,7 @@ func _check() -> void:
 			most = maxi(most, G.rules.birds.size())
 			for q in G.rules.birds:
 				if q.fade <= 0.05:
+					was.erase(q)
 					continue
 				looked += 1
 				if hour > 19.5 and hour < 29.5:
