@@ -137,7 +137,8 @@
    "reach": 220,
    "goods": [
     "shellfish",
-    "salted_fish"
+    "salted_fish",
+    "cheese"
    ]
   },
   "piazza": {
@@ -1334,6 +1335,7 @@
    ],
    "box_name": "terracotta"
   },
+  "goat_pen": {"about": "GOAT1 (30 Dec 2026): the shed of a goat pen; always on a plot of four corners (data/own_plots.json kinds.goat_pen, which has the wall, the goats and how steep it may be). half = the shed. whole: it keeps its footprint clear of other buildings.", "door": [0, 1], "name": "goat pen", "serves": "cheese: one cheesemaker family within 70 m makes a crate a day for every four goats", "needs_spring": false, "props": [{"prop": "goat_shed", "at": [0, 0, 0], "yaw": 0}], "half": [2.6, 1.5], "whole": true, "too_steep": 1.2, "pad": 1.5, "pad_material": "rubble", "base_margin": 0.0, "box": [0.62, 0.58, 0.5], "box_name": "grey"},
   "lime_kiln": {
    "door": [
     0,

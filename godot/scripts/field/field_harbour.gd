@@ -77,6 +77,8 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 			continue
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
+			if r.has("herd"):                                     # GOAT1: how much cheese the nearest pen gives
+				out["herd"] = int(r.herd)
 	if not soil.is_empty():
 		out["soil"] = soil
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)

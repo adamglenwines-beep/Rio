@@ -1607,6 +1607,8 @@ static func grounds(kind := "") -> Array:
 				out.append_array(fields(w))
 	if kind in ["", "salt"]:                                   # O14: his salt pans
 		out.append_array(SaltPans.grounds())
+	if kind in ["", "goats"]:                                  # GOAT1: his goat pens
+		out.append_array(Goats.grounds())
 	return out
 
 
