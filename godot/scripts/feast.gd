@@ -564,7 +564,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 		return
 	var best := {}
 	var at := -1
-	P["asked"] = 5
+	P["asked"] = 3
 	while int(q.next) < (q.could as Array).size() and int(P.asked) > 0:   # (the best to which they can walk straight)
 		var sp: Dictionary = q.could[q.next][1]
 		at = _leaves(f, P, W, from, sp.at)
