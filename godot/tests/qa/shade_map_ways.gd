@@ -33,6 +33,7 @@ func run(m_) -> void:
 	Play.cfg["autosave"] = false
 	ShadeMap.ready()
 	ShadeMap.cfg.work.points = 60000
+	ShadeMap.cfg.ahead.merge({"apart": [0.0, 0.0], "words": [1.0, 0.0], "programs": [0.0, 0.0]}, true)      # (stops do not matter here)
 	map = m.get_node("ShadeMap")
 	for i in 20: await tree.process_frame
 	while not m.field._steps.is_empty(): await tree.process_frame

@@ -1,6 +1,6 @@
 extends RefCounted
 ## LIGHT2 (30 Dec 2026): does switching the map of light on stop the game, the very first time, from the disk, and again? A measuring tool only; nothing is kept.
-## (days -31; called by pc_test.gd)   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/shade_map_first.gd [--bare] [--rounds=first,disk,again] [--most=720]
+## (days -31; called by pc_test.gd)   godot --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/shade_map_first.gd [--bare] [--rounds=first,disk,again] [--most=1000]
 ## first: copies of the shaders that this machine has never seen (a number of no weight in them is another each time). disk: thrown away and made again; now they lie on the disk, as when the game is opened the next day.
 ## again: switched off and on. For each: how long every picture took, step by step, beside ten seconds without it. --bare: for a machine without a graphics card: only an empty corner of the sky is painted, so what stops shows.
 const QA := preload("res://tests/qa/qa.gd")
@@ -16,7 +16,7 @@ func run(m_) -> void:
 	m = m_
 	tree = m.get_tree()
 	var began := Time.get_ticks_msec()
-	tree.create_timer(QA.arg("most", "720").to_float(), true, false, true).timeout.connect(func():
+	tree.create_timer(QA.arg("most", "1000").to_float(), true, false, true).timeout.connect(func():
 		print("PC test: first: STOPPED: it took too long; what is printed so far may still be read")
 		tree.quit())
 	var vp: Viewport = m.get_viewport()
@@ -53,7 +53,7 @@ func run(m_) -> void:
 	m.cam.set_view({"target": Vector3(w.x, maxf(0.0, m.cam.ground_h(w.x, w.y)), w.y), "yaw": 75.0, "pitch": -36.0, "dist": 60.0, "fov": 45.0})
 	Coin.clock = float(Coin.cfg.rent.every_seconds) * 0.42          # about ten in the morning
 	Growth.speed = "slow"
-	print("PC test: first: %s, %s, window %s, smoothing %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), str(tree.root.size), [0, 2, 4, 8][vp.msaa_3d]])
+	print("PC test: first: %s, %s, window %s, processors %d, helpers of Godot %s, smoothing %d" % [RenderingServer.get_video_adapter_name(), OS.get_processor_name(), str(tree.root.size), OS.get_processor_count(), str(ProjectSettings.get_setting("threading/worker_pool/max_threads")), [0, 2, 4, 8][vp.msaa_3d]])
 	await _watch("before", "-", func(n: int, s: float) -> bool: return s > 6.0)
 	await _watch("before", "without", func(n: int, s: float) -> bool: return s > 10.0)
 	ShadeMap.salt = 1 + int(Time.get_unix_time_from_system()) % 4000
@@ -96,7 +96,7 @@ func _on(r: String) -> void:
 	var at := "switch"
 	var ready_for := 0
 	map.switch(true)
-	while ready_for < 100 and Time.get_ticks_usec() - t0 < 500 * 1000000:
+	while ready_for < 100 and Time.get_ticks_usec() - t0 < (900 if QA.has("bare") else 400) * 1000000:
 		await tree.process_frame
 		var t2 := Time.get_ticks_usec()
 		if not by.has(at): by[at] = []; order.append(at)

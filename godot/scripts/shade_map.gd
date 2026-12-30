@@ -331,7 +331,7 @@ func _paint(ms: float) -> void:
 					return
 				_hold = false
 				_todo = [main]
-				return
+				return                                               # (first the box: _process)
 			_whole = true
 			_todo = [main]
 			if _seen.size() > _seen_most:                         # (what is gone need not be remembered)
@@ -470,7 +470,7 @@ func _known(m: Material, mesh: Mesh) -> bool:
 		_asked += 1
 		_pot[key] = {"at": 0, "when": 0, "cold": true, "meshes": {}, "rids": [], "s": null, "own": null if m is BaseMaterial3D else m.shader,
 			"make": (func() -> Shader: return _twin_shader(m)) if m is BaseMaterial3D else (func() -> Shader: return _copy(m.shader.code))}
-	if mesh != null and _pot[key].at < 2 and _pot[key].meshes.size() < 6:
+	if mesh != null and _pot[key].at < 2 and _pot[key].meshes.size() < 16:
 		var how := []                                              # (the card's programs differ with what a mesh holds: colours, second coordinates ...)
 		for i in mesh.get_surface_count():
 			how.append([mesh.surface_get_primitive_type(i), mesh.surface_get_format(i)] if mesh is ArrayMesh else mesh.get_class())
@@ -495,7 +495,7 @@ func _cook() -> void:
 		var k := 0 if P.cold else 1
 		match int(P.at):
 			0:
-				if begun or now < _next_made:
+				if begun or now < _next_made or _hold and not _todo.is_empty():      # (first everybody is asked: which builds will wear it?)
 					continue
 				begun = true
 				P.s = (P.make as Callable).call()
@@ -504,6 +504,7 @@ func _cook() -> void:
 					_copies[key] = [null, P.own]                     # (not lit, or not understood)
 					_pot.erase(key)
 					continue
+				P.s.get_rid()                                        # (only now does Godot begin: a shader's words lie idle until somebody asks for its number)
 				P.cold = not _made.has(str(P.s.code.hash()))
 				k = 0 if P.cold else 1
 				P.at = 1
@@ -772,9 +773,14 @@ func _inside() -> float:
 
 func _process(dt: float) -> void:
 	_cook()
+	if not _whole and step == "box":                              # (nothing is given out before the box is there: the map is a picture, and whoever wears a copy when it changes is gone through anew by Godot,
+		_make_box()                                                # all in one picture: 140 to 290 ms on Adam's PC, 30 Dec 2026)
+		return
 	_paint(float(cfg.ms) if _whole else 4.0)
 	if step == "paint":
 		if not _whole:
+			if not _hold and town < 0 and main.field != null and main.field.plots != null:
+				_where()
 			return
 		_tell_lights(true)
 		step = "land"
@@ -908,7 +914,7 @@ func _make_box() -> void:
 			R.global_shader_parameter_set(&"sm_over", Vector4(1.0 / box.size.x, 1.0 / box.size.y, 1.0 / box.size.z, 1.0 / (_n.y * 6)))
 			R.global_shader_parameter_set(&"sm_map", _pic)
 		5:
-			step = "land"
+			step = "land" if _whole else "paint"
 
 
 func _lay_out() -> void:
