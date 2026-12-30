@@ -17,26 +17,26 @@
 
 | | | What | One piece has | Share, % | Drawn | Again for shadows | Orders | **Card, ms** | **Processor, ms** |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 |  | **Window shutters** | one leaf 752 to 1,108, a poor one 440 | 17 / 22 / 17 | 434 / 557 | 941 / 1,743 | 471 / 932 | | |
-| 2 |  | **Stones of terrace and garden walls** | one stone 48 | 14 / 10 / under 1 | 459 / 511 | 7 / 11 | 83 / 153 | | |
-| 3 |  | **Feet of houses (plinth, corner stones)** | one 2.4 m piece 744 | 12 / 6 / 6 | 170 / 268 | 175 / 272 | 48 / 53 | | |
-| 4 |  | **Windows (glass, frame, stone edge)** | wall piece with glass 640, stone edge 220 to 700 | 9 / 5 / 9 | 217 / 331 | 1 / 7 | 113 / 197 | | |
-| 5 |  | **Rocks on the hills and in the sea** | one rock 432 | 3 / 5 / 6 | 285 / 168 | 45 / 46 | 93 / 96 | | |
-| 6 |  | **Bushes on the cliffs** | one bush up to 534 | 1 / 2 / 10 | 116 / 137 | 0 / 0 | 6 / 7 | | |
-| 7 |  | **Market stalls and their goods** | a stall 3,006, a pile of baskets 7,344 | 4 / 3 / 2 | 65 / 100 | 65 / 160 | 72 / 140 | | |
-| 8 |  | **Goods and gear in yards and on boats** | lobster pot 4,750, group of barrels 5,212, fish crate up to 4,498 | 3 / 3 / 2 | 82 / 105 | 97 / 179 | 121 / 206 | | |
-| 9 |  | **The ground** | one tile up to 8,712 | 2 / 2 / 3 | 50 / 49 | 102 / 103 | 57 / 61 | | |
-| 10 |  | **Small windows** | wall piece 552, stone edge 220 to 700 | 3 / 1 / 3 | 57 / 80 | 0 / 0 | 40 / 46 | | |
-| 11 |  | **The sea** | one sheet of 85,000 to 123,000 | 2 / 2 / 2 | 104 / 104 | 0 / 0 | 1 / 1 | | |
-| 12 |  | **Stone pines** | trunk 4,355, crown 5,772, far crown 1,924 | 1 / 2 / 2 | 17 / 55 | 113 / 107 | 27 / 28 | | |
-| 13 |  | **Grass and bushes on the hills** | one clump up to 520 | 2 / 2 / 1 | 120 / 79 | 0 / 1 | 140 / 143 | | |
-| 14 |  | **Roof tiles close by (every tile a shape)** | one roof 3,000 to 7,100 | 2 / 2 / under 1 | 63 / 29 | 121 / 73 | 60 / 34 | | |
-| 15 |  | **Cottages** | 11,000 to 26,000 | under 1 / 2 / 2 | 0 / 120 | 0 / 217 | 0 / 86 | | |
-| 16 |  | **Wooden dock** | end piece 13,320 | under 1 / 2 / 2 | 41 / 56 | 71 / 99 | 47 / 60 | | |
-| 17 |  | **Flowers in window boxes** | one box 1,167 to 3,014 | under 1 / 2 / 2 | 103 / 113 | 0 / 0 | 16 / 20 | | |
-| 18 |  | **People on the lanes** | one person up to 7,972 close by, 1,099 further off | under 1 / 1 / 2 | 3 / 96 | 6 / 115 | 8 / 29 | | |
-| 19 |  | **Gozzi under sail and moored** | hull 5,009, sail and mast 1,408 | under 1 / 1 / 2 | 27 / 15 | 34 / 181 | 13 / 26 | | |
-| 20 |  | **House doors** | wall piece up to 1,251, stone arch up to 916 | 1 / under 1 / 2 | 43 / 34 | 1 / 1 | 95 / 82 | | |
+| 1 | ![](top-20/window-shutters.jpg) | **Window shutters** | one leaf 752 to 1,108, a poor one 440 | 17 / 22 / 17 | 434 / 557 | 941 / 1,743 | 471 / 932 | | |
+| 2 | ![](top-20/stones-of-terrace-and-garden-walls.jpg) | **Stones of terrace and garden walls** | one stone 48 | 14 / 10 / under 1 | 459 / 511 | 7 / 11 | 83 / 153 | | |
+| 3 | ![](top-20/feet-of-houses.jpg) | **Feet of houses (plinth, corner stones)** | one 2.4 m piece 744 | 12 / 6 / 6 | 170 / 268 | 175 / 272 | 48 / 53 | | |
+| 4 | ![](top-20/windows.jpg) | **Windows (glass, frame, stone edge)** | wall piece with glass 640, stone edge 220 to 700 | 9 / 5 / 9 | 217 / 331 | 1 / 7 | 113 / 197 | | |
+| 5 | ![](top-20/rocks-on-the-hills-and-in-the-sea.jpg) | **Rocks on the hills and in the sea** | one rock 432 | 3 / 5 / 6 | 285 / 168 | 45 / 46 | 93 / 96 | | |
+| 6 | ![](top-20/bushes-on-the-cliffs.jpg) | **Bushes on the cliffs** | one bush up to 534 | 1 / 2 / 10 | 116 / 137 | 0 / 0 | 6 / 7 | | |
+| 7 | ![](top-20/market-stalls-and-their-goods.jpg) | **Market stalls and their goods** | a stall 3,006, a pile of baskets 7,344 | 4 / 3 / 2 | 65 / 100 | 65 / 160 | 72 / 140 | | |
+| 8 | ![](top-20/goods-and-gear-in-yards-and-on-boats.jpg) | **Goods and gear in yards and on boats** | lobster pot 4,750, group of barrels 5,212, fish crate up to 4,498 | 3 / 3 / 2 | 82 / 105 | 97 / 179 | 121 / 206 | | |
+| 9 | ![](top-20/the-ground.jpg) | **The ground** | one tile up to 8,712 | 2 / 2 / 3 | 50 / 49 | 102 / 103 | 57 / 61 | | |
+| 10 | ![](top-20/small-windows.jpg) | **Small windows** | wall piece 552, stone edge 220 to 700 | 3 / 1 / 3 | 57 / 80 | 0 / 0 | 40 / 46 | | |
+| 11 | ![](top-20/the-sea.jpg) | **The sea** | one sheet of 85,000 to 123,000 | 2 / 2 / 2 | 104 / 104 | 0 / 0 | 1 / 1 | | |
+| 12 | ![](top-20/stone-pines.jpg) | **Stone pines** | trunk 4,355, crown 5,772, far crown 1,924 | 1 / 2 / 2 | 17 / 55 | 113 / 107 | 27 / 28 | | |
+| 13 | ![](top-20/grass-and-bushes-on-the-hills.jpg) | **Grass and bushes on the hills** | one clump up to 520 | 2 / 2 / 1 | 120 / 79 | 0 / 1 | 140 / 143 | | |
+| 14 | ![](top-20/roof-tiles-close-by.jpg) | **Roof tiles close by (every tile a shape)** | one roof 3,000 to 7,100 | 2 / 2 / under 1 | 63 / 29 | 121 / 73 | 60 / 34 | | |
+| 15 | ![](top-20/cottages.jpg) | **Cottages** | 11,000 to 26,000 | under 1 / 2 / 2 | 0 / 120 | 0 / 217 | 0 / 86 | | |
+| 16 | ![](top-20/wooden-dock.jpg) | **Wooden dock** | end piece 13,320 | under 1 / 2 / 2 | 41 / 56 | 71 / 99 | 47 / 60 | | |
+| 17 | ![](top-20/flowers-in-window-boxes.jpg) | **Flowers in window boxes** | one box 1,167 to 3,014 | under 1 / 2 / 2 | 103 / 113 | 0 / 0 | 16 / 20 | | |
+| 18 | ![](top-20/people-on-the-lanes.jpg) | **People on the lanes** | one person up to 8,610 close by, 1,099 further off | under 1 / 1 / 2 | 3 / 96 | 6 / 115 | 8 / 29 | | |
+| 19 | ![](top-20/gozzi-under-sail-and-moored.jpg) | **Gozzi under sail and moored** | hull 5,009, sail and mast 1,408 | under 1 / 1 / 2 | 27 / 15 | 34 / 181 | 13 / 26 | | |
+| 20 | ![](top-20/house-doors.jpg) | **House doors** | wall piece up to 1,251, stone arch up to 916 | 1 / under 1 / 2 | 43 / 34 | 1 / 1 | 95 / 82 | | |
 
 ## What could be done, and what he would see of it
 
@@ -101,11 +101,14 @@ Yes. With everything hidden Godot reports nothing drawn at all, so nothing was f
 | town270, 22 m | 8,678,360 | 8,674,352 | 0.05 % | **10,414,830** | 7,768 / 7,747 |
 | town270, 60 m | 7,413,438 | 7,412,190 | 0.02 % | **8,413,877** | 4,371 / 4,374 |
 | town270, 120 m | 6,727,903 | 6,727,903 | 0.00 % | **8,264,251** | 3,628 / 3,615 |
+
 - **Why the bold number is higher:** when one drawing order draws a whole batch of equal pieces (stones, bushes, rocks) and the piece also has simpler shapes, Godot 4.8 counts it once in its own total, not times the number of copies. The card has to draw every copy. So every "triangles in the picture" the game or an older report gives is too low, by 14 to 41 per cent in these six pictures. The tool puts that right, batch by batch.
 - What was seen is painted twice (first only the distances, then the colours); that is why "share" counts it twice and the shadows once.
 - The small gap between the two totals comes from things that move or fade between two looks. Orders differ by a few because Godot joins equal pieces a little differently when all are there.
 - The tool: `godot/tests/qa/top20_count.gd` (names: `top20_names.gd`). It hides everything, shows one asset after the other and reads Godot's own numbers. Same places and heights as the earlier tests: the well of the biggest town, 22, 60 and 120 m, ten in the morning, High, 1920 x 1061. The numbers do not depend on the machine, so they hold for his PC. **No time was measured in the cloud.**
 - Not counted: pictures (textures) in the card's memory, what an asset covers on the screen (its paint), and what it costs the processor to move it.
+- In `late` at 22 m the camera stands close behind a roof that fills almost half of the picture (the same place as in all earlier tests). So little of the town is seen there, and the shadows weigh all the more.
+- The small pictures only show which thing is meant. People and doors are lightened; the cottage is an older picture from above.
 
 ## Every number: both towns, three heights
 
