@@ -269,6 +269,9 @@ func _watch(until: float, dark_: bool) -> void:
 	var told := Time.get_ticks_msec()
 	var worst := 0.0
 	var hits := {}
+	var hulls = load("res://tests/qa/meetings.gd").new()
+	hulls.m = m
+	hulls.f = f
 	var ties := []
 	var state := {}
 	var was_p := f.day_phase()
@@ -299,12 +302,18 @@ func _watch(until: float, dark_: bool) -> void:
 			if dark_ and state.get(b[0], "") == "off" and b[3] == "in":
 				ties.append(b[0])
 			state[b[0]] = b[3]
-		for i in bs.size():
-			for j in range(i + 1, bs.size()):
-				if bs[i][3] != "" or bs[j][3] != "":
-					var gap: float = (bs[i][1] as Vector2).distance_to(bs[j][1])
-					if gap < 4.0:
-						hits["%s and %s" % [bs[i][0], bs[j][0]]] = minf(gap, float(hits.get("%s and %s" % [bs[i][0], bs[j][0]], INF)))
+		var hs: Array = hulls.boats().filter(func(h): return not h.what in ["fishing boat", "boat at rest"])
+		for i in hs.size():                                    # (hull against hull, as meetings.gd measures it)
+			for j in range(i + 1, hs.size()):
+				if (hs[i].at as Vector2).distance_to(hs[j].at) > (hs[i].ln + hs[j].ln) * 0.5:
+					continue
+				var deep: float = hulls.depth(hs[i].poly, hs[j].poly)
+				if deep > 0.05:
+					var who := "%s and %s" % [hs[i].key, hs[j].key]
+					var h: Dictionary = hits.get(who, {"deep": 0.0, "from": p, "at": hs[i].at.round(), "states": "%s, %s" % [hs[i].state, hs[j].state]})
+					h.deep = snappedf(maxf(h.deep, deep), 0.01)
+					h.to = p
+					hits[who] = h
 	Growth.speed = "paused"
 	ok(worst < 6.0, "no boat jumps (%.2f m at most from frame to frame)" % worst)
 	ok(hits.is_empty(), "nobody is run into %s" % str(hits))
