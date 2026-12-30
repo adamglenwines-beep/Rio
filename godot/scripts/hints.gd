@@ -136,7 +136,9 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 			out["approve"] = {"step": "spot", "at": {"map": _middle(PlotDraw.zones[GoalBox._zone(f)].poly), "up": 1.0}}
 	elif ids.has("off") and (ids.off.go as Dictionary).get("at") is Vector2 and f.drawing.is_empty():
 		out["approve"] = {"step": "off", "at": {"map": _gap(f, ids.off.go.at), "up": 0.3}, "pic": "res://ui/tools/roads.svg"}
-	if _homes(tid) > 0 and f.tool == "zone":                       # the first homes stand, and he is after room for more: a shape in which no home fits, or every home is taken and he has not begun
+	if _homes(tid) > 0 and f.tool == "draw" and ids.has("full"):
+		out["room"] = {"step": "busy"}
+	elif _homes(tid) > 0 and f.tool == "zone":                       # the first homes stand, and he is after room for more: a shape in which no home fits, or every home is taken and he has not begun
 		var empty := PlotDraw.zones.values().any(func(z): return (z.houses as Dictionary).is_empty() and str(z.get("why", "")) != "")
 		if not PlotDraw.drawing.is_empty() or ids.has("hammer"):
 			out["room"] = {"step": "busy"}
