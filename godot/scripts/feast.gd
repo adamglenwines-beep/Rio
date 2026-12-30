@@ -441,7 +441,8 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	P["boats"] = _boats(f, P.front.mid, float(cfg.front.reach_m) + 5.0)   # (they were out when the places were looked for in the morning)
 	var jobs := [_keep_ways_free.bind(f, P)]
 	for q in some:
-		jobs.append(_family.bind(f, P, q))
+		for part in 5:                                          # (a few thousandths of a second each)
+			jobs.append(_family.bind(f, P, q))
 	for k in int(cfg.folk.most) + 3:
 		jobs.append(_own_way.bind(f, P, k))
 	for k in some.size():
@@ -502,7 +503,8 @@ static func _keep_ways_free(f, P: Dictionary) -> void:
 				if x * x + y * y <= n * n:
 					near[c + Vector2i(x, y)] = true
 	var free: Array = (F.spots as Array).filter(func(sp): return not near.has(Vector2i(((sp.at as Vector2) / cell).round())))
-	P["open"] = free if free.size() >= int(cfg.folk.most) * 2 else F.spots
+	free = free.filter(func(sp): return not _in_a_boat(sp.at, P.boats))
+	P["open"] = free if free.size() >= int(cfg.folk.most) * 2 else F.spots.filter(func(sp): return not _in_a_boat(sp.at, P.boats))
 
 
 ## Is the straight way from a to b free of those who stand there already?
@@ -518,23 +520,28 @@ static func _passes(P: Dictionary, a: Vector2, b: Vector2) -> bool:
 static func _leaves(f, P: Dictionary, W: Dictionary, from: Array, at: Vector2) -> int:
 	var r := pow(float(cfg.folk.past_m), 2.0)
 	var no := (P.groups as Array).size()
-	for q in P.tails:                                          # (nor where those of the same family, or who come at about the same time, still have to pass)
-		if int(q[2]) > no - 7 and Geometry2D.get_closest_point_to_segment(at, q[0], q[1]).distance_squared_to(at) < r:
+	for k in range((P.tails as Array).size() - 1, -1, -1):      # (nor where those of the same family, or who come at about the same time, still have to pass)
+		var q: Array = P.tails[k]
+		if int(q[2]) < no - 6:
+			break
+		if Geometry2D.get_closest_point_to_segment(at, q[0], q[1]).distance_squared_to(at) < r:
 			return -1
 	var tries := 0
 	for i: int in from:
 		var a: Vector2 = W.path[i]
-		if tries < 2 and a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at):
+		if tries < 2 and int(P.asked) > 0 and a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at):
 			tries += 1
+			P.asked -= 1
 			if a.distance_to(at) < 0.3 or _straight(f, a, at):
 				return i
 	return -1
 
 
+## A family finds its places. Called several times for each, one after the other, until it has (q.done) or there is none.
 static func _family(f, P: Dictionary, q: Dictionary) -> void:
 	var T: Dictionary = cfg.times
 	var C: Dictionary = cfg.folk
-	if (P.taken as PackedVector2Array).size() >= int(C.most):
+	if q.has("done") or (P.taken as PackedVector2Array).size() >= int(C.most):
 		return
 	var W: Dictionary = P.ways[q.hid][0]
 	var g: Vector2 = P.ways[q.hid][1]
@@ -545,21 +552,30 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 		var i := clampi((W.cum as PackedFloat32Array).bsearch(float(W.len) - back), 0, (W.path as PackedVector2Array).size() - 1)
 		if (i > 0 or back == 0.0) and not from.has(i):
 			from.append(i)
-	var could := []
-	for sp in P.open:
-		var d := (sp.at as Vector2).distance_to(g)
-		if d <= float(cfg.front.own_m) and _free(P, sp.at) and not _in_a_boat(sp.at, P.boats):
-			could.append([d * 0.45 + float(sp.k), sp])
-	could.sort_custom(func(a, b): return a[0] < b[0])
+	if not q.has("could"):
+		var could := []
+		for sp in P.open:
+			var d := (sp.at as Vector2).distance_to(g)
+			if d <= float(cfg.front.own_m):
+				could.append([d * 0.45 + float(sp.k), sp])
+		could.sort_custom(func(a, b): return a[0] < b[0])
+		q["could"] = could.slice(0, 60)
+		q["next"] = 0
+		return
 	var best := {}
 	var at := -1
-	for c in could.slice(0, 60):                                # (the best to which they can walk straight)
-		at = _leaves(f, P, W, from, c[1].at)
+	P["asked"] = 5
+	while int(q.next) < (q.could as Array).size() and int(P.asked) > 0:   # (the best to which they can walk straight)
+		var sp: Dictionary = q.could[q.next][1]
+		at = _leaves(f, P, W, from, sp.at)
 		if at >= 0:
-			best = c[1]
+			best = sp
 			break
+		q.next += int(int(P.asked) > 0)                         # (else this one is looked at again next time)
 	if best.is_empty():
 		return
+	q["done"] = true
+	P["asked"] = 12
 	var speed := Movers.speed_of("people")
 	var G := {"hid": q.hid, "fam": q.fam, "way": W, "folk": [], "g": g, "there": q.there}
 	var near: Array = P.open.filter(func(sp): return (sp.at as Vector2).distance_to(best.at) < 2.0)
@@ -568,7 +584,7 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 		var i := (G.folk as Array).size()
 		if i >= kinds.size():
 			break
-		if not _free(P, sp.at) or _in_a_boat(sp.at, P.boats):
+		if not _free(P, sp.at):
 			continue
 		if i > 0:
 			at = _leaves(f, P, W, from, sp.at)
@@ -581,6 +597,8 @@ static func _family(f, P: Dictionary, q: Dictionary) -> void:
 	G["t0"] = _slot(P, G, float(q.there) - float(W.len) / speed, bell() + 1.0, 30.0, false)
 	G["t1"] = bell() + float(T.home[0])                         # (_goes_home)
 	P.groups.append(G)
+	for F in G.folk:                                            # (nobody else stands so near to them)
+		P.open = P.open.filter(func(sp): return (sp.at as Vector2).distance_squared_to(F.at) >= pow(float(C.apart_m), 2.0))
 
 
 ## FEAST2: number k's own way: the family's to where they leave it, and from there to their place.
