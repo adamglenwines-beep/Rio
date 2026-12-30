@@ -154,7 +154,7 @@ static func all_up(f) -> bool:
 
 ## Would somebody draw now? In daylight, while the town is shown as it is and nobody holds a tool over it.
 static func good_now(f) -> bool:
-	var h: float = f.live_hour()
+	var h := DayLength.light(f.live_hour())                    # (WINTER1: never in the dark)
 	return h >= float(C().hours[0]) and h <= float(C().hours[1]) and f.view == "houses" and str(f.tool) == "select" or bool(C().get("any_time", false))
 
 

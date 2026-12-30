@@ -748,7 +748,7 @@ func _tell() -> void:
 	var e: Environment = main.env
 	var a := _lin(e.ambient_light_color, e.ambient_light_energy)
 	var sky := (a + f * maxf(fw.y, 0.0)) * float(cfg.sky)
-	var h := LightSet.height(float(main.time_h))
+	var h := LightSet.height(float(main.light_h))
 	var day := smoothstep(float(cfg.day[0]), float(cfg.day[1]), h)
 	var was: float = main.base.bounce * smoothstep(-0.08, 0.22, h)      # (what the hour alone would give the bounce: main.gd _apply_time; what is left is the shade's own numbers and his slider)
 	var s: Vector3 = _lin(main.sun.light_color, main.sun.light_energy if main.sun.visible else 0.0) * float(cfg.sun) * (main.bounce.light_energy / maxf(was, 0.0001))

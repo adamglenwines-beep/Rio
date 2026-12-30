@@ -24,6 +24,11 @@ static func ready() -> void:
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/lie_off.json"))
 
 
+## The dark comes at another hour from now on: the boats that are not on their way home yet plan their evening anew.
+static func again() -> void:
+	_was = {"again": true}
+
+
 static func reset() -> void:
 	asked = 0
 	spent = 0
@@ -38,10 +43,9 @@ static func on(f) -> bool:
 
 # ------------------------------------------------------------------ why it waits
 
-## Dark: from dusk to dawn, unless the harbour's light is lit. tid < 0: a place with no town.
+## Dark: from dusk (WINTER1: earlier in winter, later in summer) to dawn, unless the harbour's light is lit. tid < 0: a place with no town.
 static func dark(when: float, _f, tid: int) -> float:
-	Coin.ready()
-	if when - floorf(when) <= float(Coin.cfg.day.night_from) or Lighthouse.lit(tid):
+	if when - floorf(when) <= DayLength.dark_from(Records.today + int(floorf(when))) or Lighthouse.lit(tid):
 		return when
 	return floorf(when) + 1.0
 
