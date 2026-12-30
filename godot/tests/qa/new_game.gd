@@ -13,7 +13,7 @@ const KEPT := {
 		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
-		"weathering _mats", "weathering _both",    # (BRUSH1: the paints of the placed buildings, made when first needed)
+		"weathering _mats", "weathering _own",    # (BRUSH1: the paints of the placed buildings, made when first needed)
 		"own_stairs cfg",    # (N5)
 		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
