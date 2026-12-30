@@ -438,6 +438,7 @@ static func folk_jobs(f, tid: int, P: Dictionary) -> Array:
 	P["taken"] = PackedVector2Array()
 	P["tails"] = []                                            # (each one's way from the lane to their place: [from, to, the family's number])
 	P["moves"] = {}
+	P["straight"] = {}
 	P["boats"] = _boats(f, P.front.mid, float(cfg.front.reach_m) + 5.0)   # (they were out when the places were looked for in the morning)
 	var jobs := [_keep_ways_free.bind(f, P)]
 	for q in some:
@@ -531,8 +532,11 @@ static func _leaves(f, P: Dictionary, W: Dictionary, from: Array, at: Vector2) -
 		var a: Vector2 = W.path[i]
 		if tries < 2 and int(P.asked) > 0 and a.distance_to(at) < float(cfg.front.own_m) and _passes(P, a, at):
 			tries += 1
-			P.asked -= 1
-			if a.distance_to(at) < 0.3 or _straight(f, a, at):
+			var line := Vector4i((a.x * 10.0) as int, (a.y * 10.0) as int, (at.x * 50.0) as int, (at.y * 50.0) as int)
+			if not P.straight.has(line):                        # (dear to find out, and many families come down the same lane)
+				P.asked -= 1
+				P.straight[line] = a.distance_to(at) < 0.3 or _straight(f, a, at)
+			if P.straight[line]:
 				return i
 	return -1
 
