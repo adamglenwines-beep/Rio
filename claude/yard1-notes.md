@@ -43,6 +43,8 @@ exactly like manor lords, with size affecting what gets into the plot (no 2nd ho
   it): 28 changes, 0 faults, PASS.
 - Rule tests, 23 passed: cistern, cottages, gaps, place_ground, place_rules, plot_draw, plot_edit, households, water_line, half_drawn, stands,
   foot_ways, open_ground, kept_ways, lane_route, levelling, separate_towns, save_safe, on_quay, quay, ui, fixed_plots, approval. All 221 were not run.
+- The neighbours that share its code, in `late`: `gaps.gd` (Fill a gap) and `ground.gd` (the ground round placed buildings): 0 wrong each.
+- `tools/run/stories.sh` (the Plots tool, with real clicks): 14 of 14.
 - `tools/run/fresh_start.sh`: PASS (day 88: 116 families in the first town, 20 in the second), so a game without these plots plays through.
 - **What a click costs** (`--clicks`, processor only, nothing drawn, the cloud's two cores), beside the same building without a plot:
 
