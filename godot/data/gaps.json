@@ -30,10 +30,10 @@
   "wall": 1.0
  },
  "water": {
-  "off": 0.6,
+  "off": 1.0,
   "high": 0.45,
   "shore": 15.0,
-  "wall": 0.4,
+  "wall": 0.6,
   "sides": 4
  },
  "about_water": "Adam, 30 Dec 2026: 'remove restriction of having [...] fill in too close to the sea. shouldn't be able to go into water though.' The same numbers for the water itself: here nothing is filled. What lies between this and `sea` is the shore: a gap of its own, which takes only the fillings with where = shore or both. sides = as in find, for the shore; the water's edge counts as one.",

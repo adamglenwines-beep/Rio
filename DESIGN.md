@@ -981,6 +981,11 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
 - **What grows there** is chosen before drawing or on the wall's card: bare, vines, lemons or olives; planting is free. A lemon grower, winemaker or olive grower lives of any
   planted terrace of 40 m2 or more within 70 m; when it is cleared or pulled down the family keeps its trade and stands idle, and its card says why.
+- **What he plants takes years** (GROW1, 30 Dec 2026; a year is 16 sunrises): lemons bear after one year, olives after two, vines after one year a third, after two two thirds, after three all. It counts from the
+  sunrise on which the wall's last stone is laid. The plants are drawn small and grow in steps; the card of the terrace, and of the house that lives of it, show a bar with the years, the fruit at the end of each and a sun
+  with the sunrises still to go. Until then its family carries for the town like one without a trade, and what is missing can be bought from the trading ship; no screen promises a harvest that is years away.
+  The age goes with the ground: a wall made longer has old trees on its old piece and new ones on its new; another height keeps them; another crop, or pulled down and laid again, begins from nothing (put back
+  before the next sunrise, or with Ctrl+Z, the old trees are there again). All terraces of a save from before are full grown. Numbers: `godot/data/terraces.json`, `crops.grow` and `bears` of each crop.
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
