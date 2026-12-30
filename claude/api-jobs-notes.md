@@ -123,3 +123,50 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 **For the next job on this PC:** `pictures_test` fails while the `.import` files are as Godot rewrote them here; put them back first (above), then it passes. `save_safe_test` needs 3 minutes.
 
 **Left:** nothing of WINTER1 itself. Not looked at: his window of 1920 x 1061. The cost was not timed: it is a few sums a picture, no new light and nothing new drawn. `docs/code-index.md` was not made anew (no Python here).
+
+## FIT1 · done, 31 Dec 2026 (built on WINTER1 above; `godot-v1` had nothing newer than v1.600)
+
+**What it does**
+- **The wheel over an open panel stays with that panel.** It scrolls what is longer than its room and never zooms the world. Over the open world it zooms as before.
+- **Nothing runs off the screen or lies under the tool bar.** The Menu is shorter (its buttons stand two or three to a row). The list "Cannot go on", the production list, a building's card and the Market page scroll when they are too long, and their buttons at the foot stay in sight. A long warning breaks into lines, and stands beside an open card, not on it.
+- **The tool bar's buttons stay where they are** when a line of help comes: the help now grows upward.
+- **The town's name in the top bar opens the town's own panel.** A second click closes it. The next town is the small arrow beside it; Tab stays.
+- **The boats' numbers open the dock window.** More docks than one: the dock nearest to the view. No dock yet: as before.
+
+**Where:** `godot/scripts/fit_scroll.gd` (new: a box that scrolls only when it must), `game_ui.gd` (`_fit_panels`, `foot`, `covered`, `takes_wheel`, `town_door`, `dock_door`), `orbit_camera.gd` (`over_panel`, asked before it zooms), `field_cards.gd` and `field_screens.gd` (the pop-up card). Number: `toast_width` in `godot/data/ui.json`. `DESIGN.md` ("The top bar") and `docs/guide/README.md` say it too.
+
+**Checked in Godot 4.8 on this PC**
+- New script `godot/tests/qa/panels.gd`, in the town of 128 families (save `faith`). It opens every panel, looks for words and buttons outside the window, cut off, or under another panel, and turns the wheel over each.
+  - Before, at 1600 x 900: 210 looks, 264 kinds of faults.
+  - Now, at 1600 x 900: 211 looks, 0 faults.
+  - Now, at 1920 x 1061: 211 looks, 0 faults. (The 44 looks at the Menu and screens, at both sizes, were just before the last change, to the arrow beside the name.)
+- The same script clicks the two doors: name, second click, arrow, and the numbers of both kinds of boat. All right.
+- The old bar test (`_bar_test`) on the same save: the bar fits at four window sizes, and name, second click and arrow are right. It still ends with FAIL, for two reasons older than FIT1:
+  - it compares the carriers of the whole day with the bar, which now shows who carries at this moment;
+  - a real fault, see "Found on the way".
+- The whole scripted game (114 days) in a window plays through with the new panels. Its verdict is FAIL because camp stone went over its limit of 60 on 2 days, which HEATHEN1 above had found too. The bar test at its end was cut off there: the graphics driver had no memory left. That is why it was run on the save.
+- `tests/qa/new_game.gd`, the whole length: a new game after a full town leaves nothing behind (0 left over).
+- Twelve rule tests that have to do with panels, the bar and the market pass. The other rule tests were not run.
+- Cost: 0.01 to 0.02 thousandths of a second a picture.
+- Picture: `docs/progress/fit1-2026-12-31/before-and-now.jpg`.
+
+**Claude's picks, easy to change**
+- The view stays where it is when the town's name or a boat's number is clicked.
+- The town's own panel, opened from the top bar, stands at the left. With it open, the arrow shows the next town's panel.
+- The dock window opens on its page Boats.
+- While the Menu or the Graphics page is open, the line of help over the tool bar is gone, for room.
+- The goal card and the sea map step aside when an open panel would lie on them.
+- Warnings are at most 760 wide.
+
+**What got a little worse:** the volume sliders no longer move with the wheel (it scrolls instead). The lower edge of the sign "Paused" touches the Menu. On the Market page 8 to 9 goods are in sight at 1600 x 900, and one scrolls for the rest.
+
+**What I would tune next:** the sign "Paused" a little higher or away while the Menu is open.
+
+**For the next job on this PC**
+- `panels.gd` takes `--part=menus,cards,tools,doors`, `--only=<name>` and `--pics=all`. Two halves side by side take a few minutes; never more than two games at once here (2 GB each).
+- A new `class_name` must be read in once: `godot --headless --path godot --import`. That rewrites the `.import` files; put them back before a commit.
+
+**Found on the way, not touched (it was so in v1.600 too, by its code)**
+- **A click on a line of "Cannot go on" can end far from the house it means.** The camera jumps to the house and its card opens at once. The card then pushes the view aside, but by where the camera stood before the jump. With the view far away before the click, the house ends off the screen (seen). From near by it should be a small error (not looked at). To mend: `_place_popup` in `game_ui.gd` should wait one picture after `WhyGo._jump` before it measures. This deserves a small job.
+
+**Left:** nothing of FIT1 itself. `docs/code-index.md` was not made anew (no Python here).
