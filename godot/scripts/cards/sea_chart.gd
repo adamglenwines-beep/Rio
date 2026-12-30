@@ -65,9 +65,10 @@ static var _veil_for := -1
 
 ## The cover on what nobody has seen: the same map as in the world, made anew only when something of it was opened.
 func _fog() -> Texture2D:
-	if _veil_for != UnknownSea.version:
+	if _veil_for != UnknownSea.version or UnknownSea.given.size() < Chart.seen.size():
+		var pic := UnknownSea.picture()
 		_veil_for = UnknownSea.version
-		_veil = ImageTexture.create_from_image(UnknownSea.picture())
+		_veil = ImageTexture.create_from_image(pic)
 	return _veil
 
 

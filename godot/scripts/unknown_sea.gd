@@ -53,6 +53,7 @@ static func reset() -> void:
 	glimpsed = {}
 	given = {}
 	_done = {}
+	news = []
 	_fresh = true
 	version += 1
 
@@ -86,6 +87,8 @@ static func _square(p: Vector2) -> Vector2i:
 ## How much of the cover lies on this spot, 0 (seen) to 255.
 static func left_at(p: Vector2) -> int:
 	ready()
+	if given.size() < Chart.seen.size():
+		open_charted()
 	var c := _square(p)
 	if c.x < 0 or c.y < 0 or c.x >= w or c.y >= h:
 		return 0 if cover[1] == 0 else 255                       # (its corner is open only when all is)
@@ -140,6 +143,8 @@ static func look_from(p: Vector2) -> bool:
 	return new
 
 
+static var news := []                      # islands charted just now, and the map as it was before
+static var before := PackedByteArray()
 static var _fresh := true                  # a game that has just begun or was just loaded: what is charted lies open, without a show
 static var _done := {}                     # squares from which a boat has looked
 
@@ -152,10 +157,14 @@ static func along(way: PackedVector2Array) -> void:
 			look_from(way[i].lerp(way[i + 1], float(k) / n))
 
 
-## The waters of every charted island are open. Returns the names of those that were charted just now.
+## The waters of every charted island are open. Returns the names of those that were charted just now (and keeps them in `news` for the one who draws the opening).
 static func open_charted() -> Array:
 	ready()
 	var out := []
+	if Island.isles.all(func(s): return given.has(str(s.name)) or not Chart.known(str(s.name))):
+		_fresh = false
+		return out
+	var was := cover.duplicate()
 	for i in Island.isles.size():
 		var nm := str(Island.isles[i].name)
 		if given.has(nm) or not Chart.known(nm):
@@ -179,6 +188,8 @@ static func open_charted() -> Array:
 	if _fresh:
 		_fresh = false
 		return []
+	before = was
+	news = out
 	return out
 
 
@@ -248,7 +259,7 @@ static func sailed(p: Vector2) -> bool:
 
 ## The map as a picture for a flat map: white, and as strong as the cover is.
 static func picture() -> Image:
-	ready()
+	open_charted()
 	return Image.create_from_data(w, h, false, Image.FORMAT_LA8, cover)
 
 

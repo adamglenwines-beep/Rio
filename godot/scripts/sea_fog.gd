@@ -100,7 +100,7 @@ func _process(delta: float) -> void:
 	_look -= delta
 	if _look <= 0.0:                                           # (four times a second; also with the switch off, so that it is right when it is put on again)
 		_look = 0.25
-		if not Island.isles.all(func(s): return UnknownSea.given.has(str(s.name))):
+		if not UnknownSea.news.is_empty() or not Island.isles.all(func(s): return UnknownSea.given.has(str(s.name))):
 			_boats()
 	if _from.z < OPEN:
 		_from.z += _pace * dt
@@ -118,7 +118,6 @@ func _process(delta: float) -> void:
 
 ## Every boat of his that is out looks round; an island that is charted now opens from its boat outward.
 func _boats() -> void:
-	var before := UnknownSea.cover.duplicate()
 	var field = main.field
 	var sea_: Sea = main.valley_sea
 	if sea_ != null and field != null:
@@ -129,7 +128,10 @@ func _boats() -> void:
 				UnknownSea.look_from(Vector2(n.global_position.x, n.global_position.z))
 	for t in Chart.trips:
 		UnknownSea.look_from(Chart.at(t).at)
-	for nm in UnknownSea.open_charted():
+	UnknownSea.open_charted()
+	var news := UnknownSea.news
+	UnknownSea.news = []
+	for nm in news:
 		var i := Island.index_of(nm)
 		if i == 0:
 			continue
@@ -137,7 +139,7 @@ func _boats() -> void:
 		for t in Chart.trips:
 			if str(t.isle) == nm:
 				at = Chart.at(t).at
-		_was.update(Image.create_from_data(UnknownSea.w, UnknownSea.h, false, Image.FORMAT_LA8, before))
+		_was.update(Image.create_from_data(UnknownSea.w, UnknownSea.h, false, Image.FORMAT_LA8, UnknownSea.before))
 		_from = Vector3(at.x, at.y, float(UnknownSea.cfg.sight.boat))
 		_pace = float(UnknownSea.cfg.lift.first)
 		_till = 3400.0 if UnknownSea.all_known() else 2.0 * float(Island.isles[i].half) + 420.0

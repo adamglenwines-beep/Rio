@@ -407,7 +407,7 @@ static func _trips(f, tid: int) -> Array:
 		var home: bool = t.has("home")
 		var isle := "" if home else isle_words(str(t.isle))
 		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, t.get("path", PackedVector2Array([t.a, t.b])))})
-		var out_: bool = not home and gone < float(t.secs) and not UnknownSea.on()      # (FOG1: when it is there nobody knows; when it is home it is said)
+		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
 		r.boats.append({"id": r.key, "at": _at_sea(f, r.key, t, true), "where": "sea", "town": tid, "text": clock(secs)})
