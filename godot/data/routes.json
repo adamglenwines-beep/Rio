@@ -94,9 +94,6 @@
   "bread": {
    "name": "focaccia"
   },
-  "cheese": {
-   "name": "goat cheese"
-  },
   "grain": {
    "name": "grain",
    "stored": true

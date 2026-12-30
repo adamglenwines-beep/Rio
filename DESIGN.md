@@ -581,12 +581,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
   `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
   follow, or not, once Adam has tried these three.
-- **Goats and cheese (GOAT1, Adam, 30 Dec 2026: "CHEESE!!!").** The fourth building on four corners is a goat pen, and it has no other form. Its ground is **not**
-  levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate; a low shed stands on a small
-  level floor with a trough and hay, and there are rocks to climb on. One goat for about every 40 m2, three to twelve: they graze, walk, climb, lie down at noon and spend the
-  night in the shed. A house within 70 m can be a **cheesemaker's**: one family to a pen, a crate each sunrise for every four goats, its own meal out of that. **Cheese** is one
-  more kind of food, sold at the bread stall; it never spoils, does as the delicacy of level 4, and the trading ship pays 1 coin for it. Numbers in `data/goats.json` and
-  `data/own_plots.json` (`goat_pen`); rules in `scripts/goats.gd`, `own_plot.gd` (`_pen`) and `goat_herd.gd`; drawing in `goats_view.gd`.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road
@@ -880,8 +874,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
 - **The salting house saves leftovers (O7, 28 Dec 2026):** families shop first; from 15:00 the fish nobody wants is really carried to the
   nearest salting house, and what is there by 22:00 becomes salted fish (one salt for two fish). Close to the markets is best.
-- Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, cheese, salted fish) is
-  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, cheese, oil, wine, pottery, clothing and salted fish
+- Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
+  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
   never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
 - **A boat for fish takes what would rot (28 Dec 2026).** Counted from what really lies there, not from the day's sum: today's catch, less what the families bought on the best of the last three days. It is brought
   to the quay only on the evening before the boat sails, the freshest first. The trading ship the same, after the routes. Where the player has chosen a store house to load at, only what lies there goes.
@@ -951,8 +945,11 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
-- **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
-  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
+- **Three more home grounds: Vernazza, Manarola and Riomaggiore** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, in Capraia's
+  place; the other three islands stay round it. It is chosen in the Menu ("New game on"); a new game otherwise stays Capraia. Vernazza and Manarola have their real size,
+  Riomaggiore is shrunk to 70% each way. The back is made up. `tools/island/VERNAZZA.md`.
+- **On those three the ground itself is the limit** (Adam, 30 Dec): small towns, where the player chooses his buildings with care. The shores differ on purpose: many boats can be drawn up
+  at Vernazza, two or three at Manarola, one or two at Riomaggiore. Flat ground is not widened to be kind.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

@@ -96,7 +96,7 @@ static func land_key(f: PlotField, walk_key: int) -> int:
 static func land_parts(f: PlotField, walk_key: int) -> Dictionary:
 	return {"the rules' files": rules(LAND_RULES), "the island": hash([PlotField.land, PlotField.hill]), "the walking map": walk_key, "what stands": hash(f.feet().blocks_key()), "the ground walked on": hash(f.feet()._seen),
 		"the levelled ground": hash([Levelling.pads, Levelling.stands]), "the terraces": hash(Terraces.mark()), "how wide a lane is": hash(f.plots.half_w), "the stairs": hash(f.stairs().gaps() if Terraces.some else []),
-		"the salt pans": hash(SaltPans.list.map(func(s): return s.at)), "the goat pens": hash(Goats.list.map(func(s): return s.at))}
+		"the salt pans": hash(SaltPans.list.map(func(s): return s.at))}
 
 
 ## Which parts are not what they were when it was saved? (An older save says only that something is.)

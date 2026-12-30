@@ -93,10 +93,6 @@
    "buy": 2,
    "stored": true
   },
-  "cheese": {
-   "name": "goat cheese",
-   "sell": 1
-  },
   "bread": {
    "name": "focaccia",
    "sell": 0.5

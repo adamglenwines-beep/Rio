@@ -248,7 +248,6 @@ func _island_ground(mat: Material) -> void:
 	add_child(sea)
 	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	add_child(GullsView.new(self, sea))                       # GULL1: gulls behind the boats that have fish aboard
-	add_child(GoatsView.new(self))                            # GOAT1
 	HiddenThings.hills(far)                                   # HI1: what stands behind a hill need not be drawn
 	for o in other_islands:
 		HiddenThings.hills(o.far)
