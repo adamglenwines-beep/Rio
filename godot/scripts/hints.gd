@@ -12,6 +12,7 @@ static var by_itself := false                                  # a game opened a
 static var on := false
 static var done := {}                                          # id -> true: seen and gone, clicked away, or never needed
 static var _good := {}                                         # where a home would fit, found once for each state of the roads and houses
+static var _stand := {}                                        # where a stall may stand, found once likewise
 static var _slow := {}                                         # the needs that take a look at every family, kept for a few seconds
 
 
@@ -27,6 +28,7 @@ static func reset() -> void:
 	done = {}
 	_slow = {}
 	_good = {}
+	_stand = {}
 
 
 static func live() -> bool:
@@ -199,7 +201,7 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 		if picked:
 			out["stall"] = {"step": "busy"}
 		elif f.tool == "place" and str(f.place_kind) == str(st.kind):
-			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {}
+			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {"step": "busy"}
 		elif f.tool == "place" and f.game_ui != null:              # the drawer is open: which tab, which card
 			for g in f.game_ui.build_groups():
 				if (g.kinds as Array).has(str(st.kind)):
@@ -212,8 +214,6 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 			out["stall"] = {"step": "house", "at": {"map": st.at, "up": st.up}, "pic": st.kind}
 		else:
 			out["stall"] = {"step": "tool", "at": {"tool": "place"}, "pic": st.kind}
-		if (out.stall as Dictionary).is_empty():
-			out.erase("stall")
 	for id in ["far", "steps", "grow"]:
 		if not (_slow.get(id, {}) as Dictionary).is_empty() and not picked and (free or id != "grow"):
 			out[id] = _slow[id]
@@ -345,11 +345,17 @@ static func _lies(T: Dictionary, good: String) -> bool:
 
 ## Where that building may stand, near the well.
 static func _near_piazza(f, tid: int, kind: String):
+	var sig := "%s|%d|%d|%d" % [kind, tid, f.services.size(), f.plots.paths.size()]
+	if _stand.get("sig", "") == sig:
+		return _stand.at
+	_stand = {"sig": sig, "at": null}
 	var well: Vector2 = Towns.book(tid).at
-	for i in 40:
-		var q: Vector2 = f.place_spot(kind, well + Vector2.from_angle(i * 0.7) * (8.0 + i * 0.5))
-		if f.place_service(kind, q, false, true) == "":
-			return q
+	for r in cfg.rings:
+		for k in 12:
+			var q: Vector2 = f.place_spot(kind, well + Vector2.from_angle(k * TAU / 12.0 + float(r)) * float(r))
+			if f.place_service(kind, q, false, true) == "":
+				_stand.at = q
+				return q
 	return null
 
 
