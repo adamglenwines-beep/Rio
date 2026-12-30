@@ -160,8 +160,8 @@ func _freeze_test() -> void:
 	var ok := true
 	for i in 20:
 		await game.get_tree().process_frame
-	FreezeLog.cfg.limit_ms = 40                              # the test's own limit, so each of these slow steps shows (the game's is 250)
-	print(tag, "the log file: %s; the test lowers the limit to %d ms so every step below is caught (the game's limit is 250 ms)" % [FreezeLog.file_path(), int(FreezeLog.cfg.limit_ms)])
+	FreezeLog.cfg.limit_ms = 40                              # the test's own limit, so each of these slow steps shows (the game's is 100)
+	print(tag, "the log file: %s; the test lowers the limit to %d ms so every step below is caught (the game's limit is 100 ms)" % [FreezeLog.file_path(), int(FreezeLog.cfg.limit_ms)])
 	var tid: int = Towns.active
 	var b := Towns.book(tid)
 	b.purse = int(b.purse) + 300

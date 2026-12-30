@@ -15,7 +15,6 @@ const KEPT := {
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
-		"lie_off cfg", "lie_off asked", "lie_off spent", "lie_off no_room", "lighthouse _next", "lighthouse _for", "lighthouse_view cfg", "lighthouse_view _halo",    # (LH1: numbers from their files, the soft shine's picture; when who keeps a light was last looked at)
 		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
@@ -75,7 +74,7 @@ const KEPT := {
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
-		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "stone_wall last_count",
+		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "GroundCover: use_ms", "GroundCover: use_ways", "GroundCover: use_squares",    # (LOOK2: the last two)
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
