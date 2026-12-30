@@ -826,3 +826,4 @@ Everything below is Claude's suggestion.
 - 30 Dec, about 11:20 am. He ticked on a card what moves to the running list: START with free and fair trade, trees that take years, bigger ships for bigger towns, darker winters, harbours that take long, stonemason and upkeep. Their place: "Next, before looks jobs".
 - 30 Dec, 11:19 am. START: free help for a new town under fair trade must not last forever on harder settings: none, or for about a year. Now in FAIR1 on the running list (Calm: until 12 families; Normal: that or one year; Hard: none). This replaces the rule in the START part above.
 - 30 Dec, 11:21 am. START: under fair trade coin may fill the gap, up to half of the load's worth. In FAIR1 on the running list.
+- 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
