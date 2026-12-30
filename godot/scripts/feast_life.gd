@@ -267,10 +267,10 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	var v := 0.0
 	var face: Vector2 = F.face if r.out <= 0.0 else (F.face as Vector2).slerp(F.out, r.out)
 	if eyes != Vector2.INF:
-		v = clampf(rad_to_deg(_turn(face, eyes - (F.at as Vector2))) / HEAD, -0.9, 0.9)
+		v = _head(face, eyes - (F.at as Vector2))
 	for q in F.get("passes", []):                              # (somebody at work goes by, close to them)
 		if t > float(q[0]) - 1.8 and t < float(q[0]) + 1.6:
-			v = lerpf(v, clampf(rad_to_deg(_turn(face, (q[1] as Vector2) - (F.at as Vector2))) / HEAD, -0.9, 0.9), _soft(float(q[0]) - 1.8, float(q[0]) - 0.7, t) * (1.0 - _soft(float(q[0]) + 0.4, float(q[0]) + 1.6, t)) * 0.8)
+			v = lerpf(v, _head(face, (q[1] as Vector2) - (F.at as Vector2)), _soft(float(q[0]) - 1.8, float(q[0]) - 0.7, t) * (1.0 - _soft(float(q[0]) + 0.4, float(q[0]) + 1.6, t)) * 0.8)
 	for q in F.acts:
 		if t < float(q.a):
 			break
@@ -289,6 +289,12 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	r.to = base + ("_left" if v > 0.0 else "_right") if base != "stand" else "left" if v > 0.0 else "right"
 	r.on = absf(v)
 	return r
+
+
+## How far the head turns to something in that direction, -0.9 to 0.9; nobody looks at what is behind them.
+static func _head(face: Vector2, to: Vector2) -> float:
+	var a := rad_to_deg(_turn(face, to))
+	return clampf(a / HEAD, -0.9, 0.9) * (1.0 - smoothstep(105.0, 160.0, absf(a)))
 
 
 ## Steps to the water and back again.

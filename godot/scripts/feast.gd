@@ -847,8 +847,8 @@ static func _light(f, P: Dictionary, k: int) -> void:
 	far = clampf(far - 1.0, 0.0, want)
 	var L := {"t": t, "who": [q.g, q.i], "from": from, "dir": dir, "far": far, "slows": pick(W.slows, rnd([who, 3])), "sway": float(W.sway) * (rnd([who, 4]) * 2.0 - 1.0) * smoothstep(0.0, 6.0, far),
 		"phase": rnd([who, 5]) * TAU, "out": bell() + pick(T.burnt, rnd([who, 6])), "seed": rnd([who, 7])}
-	for i in range(1, 11):                                      # (where it swings, too, there must be water)
-		if not open_water(f, P.front, _drifted(L, far * i / 10.0)):
+	for i in range(1, int(far / 0.6) + 2):                      # (where it swings, too, there must be water)
+		if not open_water(f, P.front, _drifted(L, minf(far, i * 0.6))):
 			L.sway = 0.0
 			break
 	if rnd([who, 8]) < float(W.early):                           # FEAST2: a few burn down long before the others
