@@ -745,6 +745,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
 - **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
   lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
+  After the last goal the box names the town's next level and shows in pictures what it still wants, from the numbers of the town's own panel; a click opens that panel. At the highest level it says so for one day,
+  and from then on only what holds the families up (GOAL2, 31 Dec 2026).
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
