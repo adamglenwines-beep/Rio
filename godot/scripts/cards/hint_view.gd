@@ -19,6 +19,7 @@ var _gone := 0.0                                               # seconds since i
 var _pause := 0.0
 var _hid := 0.0                                                # seconds there was no room for it
 var _rest := 0.0
+var _off := 0.0                          # seconds in which the note lets clicks through
 var _clicked := false
 var _tipped := false
 var _rest_at := Vector2(-1, -1)
@@ -68,7 +69,7 @@ func _process(delta: float) -> void:
 	_pause = maxf(0.0, _pause - d)
 	_mouse(d)
 	_tick += d
-	if _tick >= 0.25:
+	if _tick >= (0.1 if _off > 0.0 else 0.25):
 		_look(_tick)
 		_tick = 0.0
 	_place()
@@ -81,6 +82,11 @@ func _mouse(d: float) -> void:
 		_rest = 0.0
 		_clicked = false
 	_rest_at = at
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not visible_at(at):   # (he clicks on something else, perhaps at once on the next spot: the note is not in his way meanwhile, and is looked at sooner)
+		_off = 0.5
+	_off = maxf(0.0, _off - d)
+	if plate != null:
+		plate.mouse_filter = MOUSE_FILTER_IGNORE if _off > 0.0 else MOUSE_FILTER_STOP
 	_clicked = _clicked or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)   # (after a click Godot shows no tip until the mouse moves: that it lies there says nothing)
 	_rest = 0.0 if _clicked else _rest + d
 	if _rest >= float(Hints.cfg.rest_s) and not knows:
@@ -88,6 +94,10 @@ func _mouse(d: float) -> void:
 		knows = ui.hover_panel.visible or c != null and c != plate and c.tooltip_text != ""
 	var over := get_viewport().gui_get_hovered_control() if _rest > 0.4 else null
 	_tipped = over != null and over != plate and over.tooltip_text != ""   # (its own words stand there now, perhaps where the hint does)
+
+
+func visible_at(at: Vector2) -> bool:
+	return visible and plate != null and plate.get_global_rect().has_point(at)
 
 
 # ---------------------------------------------------------------- which one

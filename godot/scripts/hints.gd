@@ -149,7 +149,7 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 	if Play.families(tid) > 0 and not did(f, "work"):
 		var h = _home_for(f, tid, rows)
 		if h != null:
-			out["work"] = at_it if picked else {"step": "spot", "at": {"map": h.m, "up": _roof(h)}} if free else {"step": "tool", "at": {"tool": "use"}}
+			out["work"] = at_it if picked else {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}} if free else {"step": "tool", "at": {"tool": "use"}}
 	if not (homes.get("need", {}) as Dictionary).is_empty() and not bool(homes.waits):
 		var G: Dictionary = homes.get("go", {})
 		var use := str(G.get("use", ""))
@@ -272,8 +272,9 @@ static func _middle(poly) -> Vector2:
 	return PlotDraw._bb(PackedVector2Array(poly)).get_center()
 
 
-static func _roof(h: Dictionary) -> float:
-	return float(maxi(1, int(h.get("floors", 2)))) * 3.0 + 1.5
+## Half-way up a house: there a click finds it, while it is being built too.
+static func _half_up(h: Dictionary) -> float:
+	return float(maxi(1, int(h.get("floors", 2)))) * 1.5
 
 
 static func _homes_of(f, tid: int) -> Array:
@@ -306,7 +307,7 @@ static func _stall(f, tid: int) -> Dictionary:
 			continue
 		var kind := WhyGo.seller(f, "", good)
 		if f.service_order().has(kind):
-			return {"kind": kind, "at": h.m, "up": _roof(h), "ground": _near_piazza(f, tid, kind)}
+			return {"kind": kind, "at": h.m, "up": _half_up(h), "ground": _near_piazza(f, tid, kind)}
 	return {}
 
 
@@ -335,7 +336,7 @@ static func _far(f, tid: int) -> Dictionary:
 			var kind := WhyGo.seller(f, str(need), "")
 			var h = _house(f, str(fam.house))
 			if kind != "" and h != null:
-				return {"step": "spot", "at": {"map": h.m, "up": _roof(h)}, "what": WhyGo.place_name(kind), "pic": kind}
+				return {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}, "what": WhyGo.place_name(kind), "pic": kind}
 	return {}
 
 
@@ -384,5 +385,5 @@ static func _grow(f, tid: int) -> Dictionary:
 			continue
 		var h = _house(f, str(id))
 		if h != null:
-			return {"step": "spot", "at": {"map": h.m, "up": _roof(h)}}
+			return {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}}
 	return {}

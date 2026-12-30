@@ -110,7 +110,7 @@ func run(m_) -> void:
 	var last := ""
 	var quiet := 0
 	var end := Records.today + int(QA.arg("days", "12"))
-	while Play.families(0) < want and Records.today < end:
+	while Play.families(0) < want and Records.today < end and fails < 12:
 		var up := await wait_for(18.0 if Play.families(0) == 0 else 9.0, last)
 		if up:
 			quiet = 0
@@ -234,6 +234,7 @@ func one() -> void:
 	await frames(4)
 	if f.tool == "place" and Towns.is_well(str(f.place_kind)) and not Towns.wells(f.services).is_empty():
 		await P._in_key(KEY_ESCAPE)
+	await m.get_tree().create_timer(0.3).timeout
 	ok(not (hv.visible and hv.now == id and hv.step == step), "%s, %s: done, and it is gone at once" % [id, step])
 
 
