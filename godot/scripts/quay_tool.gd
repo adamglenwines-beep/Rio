@@ -128,7 +128,7 @@ func world(mid: Vector2, far: float, but := {}, begun := true) -> Dictionary:
 			add.call([(s.at as Vector2) - d * 1.0 - side, (s.at as Vector2) - d * 1.0 + side, (s.at as Vector2) + d * 9.0 + side, (s.at as Vector2) + d * 9.0 - side], name)
 			var r := f._ramp_run(s)                              # and its stone way in
 			add.call(Array(RampJoin.shape(r, float(f.harbour_cfg().slipway.join.half) + 0.1)), name)
-		elif s.has("pools") or s.has("own_plot"):                 # O14: salt pans, piece by piece; YARD1: a building with its plot
+		elif s.has("pools"):                                      # O14: salt pans, piece by piece
 			for q in PlotField.service_shapes(s, keep):
 				add.call(q, name)
 		else:
@@ -433,7 +433,7 @@ func words(P: Dictionary) -> String:
 		why = few
 	elif why == "":                       # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
-	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
+	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), HarbourSite.time_words("quay", float(P.len)) + (why if why != "" else str(Quay.cfg.words.next))]
 
 
 func _look_again() -> void:
@@ -494,8 +494,9 @@ func build(P: Dictionary) -> String:
 	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "turns": (P.turns as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
 	if P.has("bare"):                                           # KA4
 		placed["bare"] = P.bare
-	if short(P) != "":                                          # W1: marked out now, and finished as the stone comes
-		placed["site"] = HarbourSite.begin(c)
+	var pace := HarbourSite.pace("quay", Quay.length(P.pts))
+	if pace > 0.0 or short(P) != "":                                          # W1: marked out now, and finished as the stone comes (HARB1: and as the masons get on)
+		placed["site"] = HarbourSite.begin(c, pace)
 		var store := f.works_spot(tid)
 		if QuayLaying.on():
 			HarbourSite.lay_from(placed.site, 0.0)

@@ -1433,8 +1433,6 @@ func _cottage_node(h: Dictionary) -> Node3D:
 		var loose := model.find_child("Props", true, false) as Node3D
 		if loose != null:
 			loose.visible = false
-	if h.has("own_ground"):                                     # YARD1: on a plot of four corners: its ground, walls and steps are made with that (scripts/gap_view.gd)
-		return root
 	var r: Array = Cottages.yard_of({"model": str(h.cottage), "tight": tight})
 	var w := float(r[1]) - float(r[0])
 	var d := float(r[3]) - float(r[2])
