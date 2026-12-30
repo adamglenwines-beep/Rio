@@ -904,7 +904,7 @@ He ticked all seven on a card in the project chat, and "Next, before looks jobs"
   - The choice is fixed for the whole game (pick).
   - *Done when* free sharing with all towns runs exactly as before; under fair trade no route gives away more than it gets, apart from the new town rule; a town kept at 11 families loses its help after 16 sunrises on Normal and never has any on Hard; a town founded under fair trade reaches 12 families in the scripted game on all three; land routes follow the same rule.
 - [ ] **WINTER1 · go, small · Dark earlier in winter, later in summer.** "MAYBE change day length based on seasons". **Only the light:** dark about an hour and a half earlier in winter and later in summer, spring and autumn between. Working hours, spoiling time and every number stay as they are. LH1's "after dark" follows the real light. LIGHT2 and the light sliders have their own times of day: look at both first. A switch in Test tools.
-- [ ] **HARB1 · go · Harbour works take long.** "I want it to take a long time to build the harbour and breakwall etc"; "temporary placed building which is just roped pegs".
+- [x] v1.586 **HARB1 · go · Harbour works take long.** "I want it to take a long time to build the harbour and breakwall etc"; "temporary placed building which is just roped pegs".
   - Masons lay a fixed amount a sunrise. Aim (picks): a short pier 1 sunrise, a quay of 40 m 4, a breakwall of 100 m about 16. A breakwall takes three times today's stone.
   - A finished stretch works at once: the calm water grows with the wall.
   - **The roped yard** appears by itself beside the work, boats and carts unload there, the masons fetch from it, and it goes when all is done.
