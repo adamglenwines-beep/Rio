@@ -131,6 +131,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **After a load (v1.576):** load a big town; the picture should not stand still for seconds any more.
 - **Gulls (v1.577):** follow a fishing boat home in the late morning.
 - **The map of light (v1.578):** Test tools, Look, "Map of light": switch it on at noon in a lane, then at 8 in the morning.
+- **The fog of war (v1.579):** start a new game, zoom out, then send a boat to explore.
+- **Three buildings on a plot of four corners (v1.580):** Build, then chapel, store house or cistern, then the right one of the two pictures over the bar, then four clicks.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -281,6 +283,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **BOAT1:** spreading was enough, no C++; carriers get at most 20 ms of a picture after a load, 8 ms when it is busy (`godot/data/live_view.json`), boats 1.5 ms (`sea_traffic.json`).
 - **GULL1:** yellow-legged gulls, 1.15 times life size so that they can be seen; only the nearest three boats have them; no shadows, to save the card; they cry only for fish now (they also cried for bread and wine before). Numbers: `godot/data/gulls.json`.
 - **LIGHT2:** off when the game opens and not remembered; the dark corners are not drawn while it is on. How dark narrow places are: `even` in `godot/data/shade_map.json` (lower = lighter).
+- **FOG1:** every boat of the player opens the cover, the trading ship does not; one sees 110 m off the own coast, 46 m round a boat; an unknown island is called by its side of the sea ("the north-east"), by the bell of Land ahoy! too; four monsters lie anywhere on unknown water, no longer beside the islands. Switch: Test tools, Look, "Cover over the unknown sea". Numbers: `godot/data/unknown_sea.json`.
+- **YARD1 (built in the project chat):** "building only" is what is picked at first; a plot costs a little coin and stone for each m2, half of it comes back; the cottage only where no well reaches, its cistern for that home alone, level 2 at most; all in the plot is for looks. The other placed buildings follow, or not, when he has tried these. It also mends a fault of the game before: a store house taken away while goods were on their way to it stopped the carriers' picture.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -441,6 +445,8 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **GULL1:** from high up they are small and the foam looks like them; a few brush a sail in the big town (65 of 250,000 looks).
 - **LIGHT2:** in the long narrow lane the shade at 8:00 and 16:00 is about 18% darker; less shade under balconies close by.
 - **LIGHT2 on his PC (082 and 083, High):** 36.4 down to 33.6 ms at the usual height in `late`, 37.7 to 34.5 in town270; about 2.7 less close by. The first switch-on has a few stops of up to 2.9 s (1.9 in town270); that is being mended.
+- **FOG1:** not timed on his card yet; no picture of a trading ship coming out of the cover.
+- **YARD1:** very steep ground is refused; round a lane in the middle of a plot the ground looks torn; not tried on his PC yet.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -585,6 +591,8 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.576 | BOAT1 | Opus 5.6, medium | 7 / 60 | 1.5 | 1 | **284,000** |
 | v1.577 | GULL1 | Opus 5.6, medium | 22 / 133 | 3.4 | 1 | **366,000** |
 | v1.578 | LIGHT2 | Opus 5.6, high | 29 / 138 | 4.0 | 3 | **366,000** |
+| v1.579 | FOG1 | Opus 5.6, high | 21 / 104 | 2.7 | 3 | **364,000** |
+| v1.580 | YARD1 | in the project chat | not recorded | not recorded | not recorded | - |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

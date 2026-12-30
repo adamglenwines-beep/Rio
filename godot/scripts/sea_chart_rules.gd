@@ -4,7 +4,7 @@ extends RefCounted
 ## gets, which boats are on it and what the slip beside a boat says. Nothing here draws (sea_chart_view.gd does). Numbers: data/sea_chart.json.
 
 static var cfg := {}
-static var spots: Array = []                              # CHART3: free spots of the sea [[x, z, metres free round it], ...]
+static var spots: Array = []                              # CHART3: free spots of the sea [[x, z, metres free round it, the same if only the home land counts], ...]
 
 
 static func ready() -> void:
@@ -176,7 +176,9 @@ static func beast_room(cell: int) -> float:
 ## Which monsters and pictures this game's chart has, and where: [{"id", "cell", "at", "mirrored", "room"}]. number: the game's own number. isles: every island
 ## of the sea [{"name", "at", "reach" (metres from its middle to its furthest coast), "known"}]. courses: the lines of the routes. towns: [{"at", "reach" (metres its
 ## name takes)}]. The same answer for the same game: an island that is charted changes nothing for the others; only a route over one's place sends it to its next.
-static func beasts(number: int, isles: Array, courses: Array, towns: Array) -> Array:
+## unknown (FOG1): func(spot, metres) -> has nobody seen the water so far round it?. Then the monsters lie anywhere on such water, `many` of them, chosen without
+## a look at the islands nobody has been to: they are a hint at danger, not at a place; each is gone when its water is known.
+static func beasts(number: int, isles: Array, courses: Array, towns: Array, unknown := Callable(), many := 0) -> Array:
 	ready()
 	var B: Dictionary = cfg.beasts
 	var rng := RandomNumberGenerator.new()
@@ -193,8 +195,16 @@ static func beasts(number: int, isles: Array, courses: Array, towns: Array) -> A
 		var mirrored := rng.randf() < 0.5
 		var salt := rng.randi()
 		var room := beast_room(cell)
-		var far := func(p: Vector2) -> bool: return isles.all(func(s): return p.distance_to(s.at) > float(s.reach) + room + 90.0)
-		_stand(out, {"id": "friend %d" % i, "cell": cell, "mirrored": mirrored, "room": room}, salt, far, courses, towns)
+		var far := func(p: Vector2) -> bool: return isles.all(func(s): return (unknown.is_valid() and not s.known) or p.distance_to(s.at) > float(s.reach) + room + 90.0)
+		_stand(out, {"id": "friend %d" % i, "cell": cell, "mirrored": mirrored, "room": room}, salt, far, courses, towns, unknown.is_valid())
+	for i in (many if unknown.is_valid() else 0):
+		var mirrored := rng.randf() < 0.5
+		var salt := rng.randi()
+		var cell: int = kinds[i % kinds.size()]
+		var room := beast_room(cell)
+		_stand(out, {"id": "monster %d" % i, "cell": cell, "mirrored": mirrored, "room": room}, salt, func(p: Vector2) -> bool: return p.distance_to(isles[0].at) > float(isles[0].reach) + room, courses, towns, true)
+	if unknown.is_valid():
+		return out.filter(func(b): return str(b.id).begins_with("friend") or unknown.call(b.at, b.room * 0.8))
 	for i in isles.size():
 		var s: Dictionary = isles[i]
 		var mirrored := rng.randf() < 0.5
@@ -211,11 +221,11 @@ static func beasts(number: int, isles: Array, courses: Array, towns: Array) -> A
 
 
 ## Puts one on the first free spot of its own row of spots (salt), if there is one: away from the towns' names and well apart from the others if it can be.
-static func _stand(out: Array, b: Dictionary, salt: int, here: Callable, courses: Array, towns: Array) -> void:
+static func _stand(out: Array, b: Dictionary, salt: int, here: Callable, courses: Array, towns: Array, own := false) -> void:
 	var row := []
 	for i in spots.size():
 		var p := Vector2(spots[i][0], spots[i][1])
-		if float(spots[i][2]) >= b.room + 4.0 and here.call(p) and out.all(func(o): return p.distance_to(o.at) > o.room + b.room):
+		if float(spots[i][3 if own else 2]) >= b.room + 4.0 and here.call(p) and out.all(func(o): return p.distance_to(o.at) > o.room + b.room):
 			row.append([hash([salt, i]), p])
 	row.sort_custom(func(a, c): return a[0] < c[0])
 	for quiet in [true, false]:
