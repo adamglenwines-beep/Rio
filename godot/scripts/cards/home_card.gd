@@ -417,7 +417,7 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 		var less := int((Coin.cfg.rent.get("without", {}) as Dictionary).get(need, 0))
 		if less > 0:
 			words(v, say("less_rent") % less, "quiet" if str(s.state) != "not" else "wait").name = "LessRent"
-		if int(F.level) < int(F.top):                             # (COT2: a cottage at its top has no next level)
+		if int(F.level) < Households.top_level():
 			words(v, say("stays") % (int(F.level) + 1), "quiet" if str(s.state) != "not" else "wait").name = "NeededFor"
 	if (L.get("go", {}) as Dictionary).is_empty():
 		_build_button(v, need)
@@ -733,10 +733,6 @@ func _work_box(v: VBoxContainer) -> void:
 		var lb := str(ln.label)
 		var pic := str(ln.good) if ln.has("good") else ""
 		var bad := lb == str(Fw.idle)
-		if ln.has("growth"):                                    # GROW1: how far his trees are
-			_line(v, str(ln.crop) if str(ln.crop) != "vines" else "grapes", lb, str(ln.words)).name = "Fact_Growing"
-			GrowthBar.make(margin(v, 44.0, 0.0), str(ln.crop), ln.growth, 250.0)
-			continue
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
 		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")

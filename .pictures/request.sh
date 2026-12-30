@@ -1,7 +1,6 @@
-AT='/home/user/wt/grow1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-grow1'
-LIMIT=2820
+AT='/home/user/wt/feast3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-two.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/grow1/f-two.log')
-export T='2600'
-export QUIET='1500'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast3/t12-town270.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=/tmp/claude-0/s/694582732614/scratchpad/feast3/time.gd' '--set=town270')
+export QUIET='900'
