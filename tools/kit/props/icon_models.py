@@ -921,7 +921,7 @@ def goat():
         y = -0.85
         while y < 0.75:
             w = rng.uniform(0.22, 0.34)
-            box("rubble", (-0.40, y, 0.15 * k), (-0.22, y + w - 0.012, 0.15 * k + 0.14), bevel=0.02)
+            box(flat("i_drystone%d" % rng.randrange(3), rng.choice(((0.74, 0.68, 0.57), (0.66, 0.60, 0.50), (0.80, 0.74, 0.63))), rough=0.9), (-0.40, y, 0.15 * k), (-0.22, y + w - 0.012, 0.15 * k + 0.14), bevel=0.02)
             y += w
 
 
