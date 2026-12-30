@@ -129,6 +129,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Where the wells reach (v1.574):** take the plots tool: grey ground has no well in reach. Then a cistern: green, yellow.
 - **Land ahoy! (v1.575):** send a boat to an unknown island; listen for the bell, then click the green button.
 - **After a load (v1.576):** load a big town; the picture should not stand still for seconds any more.
+- **Gulls (v1.577):** follow a fishing boat home in the late morning.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -277,6 +278,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **COT2:** yellow (too far from the market) warns and does not forbid, because no rule forbids it; the coloured lane edges show only with the Roads tool now; a cottage already at level 3 stays there. Words and colours: `godot/data/water_line.json`, `godot/data/cisterns.json`.
 - **AHOY1:** the bell comes about 46 seconds before the boat arrives, at 1x; the words stand 9 seconds; the button waits up to two sunrises; the bell obeys the "Sound of the place" slider. Numbers: `godot/data/news.json`.
 - **BOAT1:** spreading was enough, no C++; carriers get at most 20 ms of a picture after a load, 8 ms when it is busy (`godot/data/live_view.json`), boats 1.5 ms (`sea_traffic.json`).
+- **GULL1:** yellow-legged gulls, 1.15 times life size so that they can be seen; only the nearest three boats have them; no shadows, to save the card; they cry only for fish now (they also cried for bread and wine before). Numbers: `godot/data/gulls.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -434,6 +436,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **AHOY1:** nobody has listened to the bell (it was chosen by measuring); the list of warnings can cover the button while it is open.
 - **BOAT1:** in a save without kept courses, trading boats on one course can overlap near their berth for the first seconds.
 - **BOAT1 on his PC (080, late):** longest stop after the load 2.47 -> 0.48 s. Usual picture 40.1 -> 41.0 ms, one run each. **Big town (081):** longest stop after the load 1.71 -> 0.53 s, the next ones 0.36 -> 0.21 s, but 19 short stops of 0.14 to 0.2 s in the first minute (16 before); usual picture 45.8 -> 46.1 ms, so no sign of a real loss. The short ones are SMOOTH1.
+- **GULL1:** from high up they are small and the foam looks like them; a few brush a sail in the big town (65 of 250,000 looks).
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -576,6 +579,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.574 | COT2 | Opus 5.6, high | 15 / 111 | 2.1 | 3 | **366,000** |
 | v1.575 | AHOY1 | Opus 5.6, medium | 7 / 49 | 1.3 | 2 | **261,000** |
 | v1.576 | BOAT1 | Opus 5.6, medium | 7 / 60 | 1.5 | 1 | **284,000** |
+| v1.577 | GULL1 | Opus 5.6, medium | 22 / 133 | 3.4 | 1 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
