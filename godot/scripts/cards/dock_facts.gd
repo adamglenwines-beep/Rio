@@ -411,8 +411,8 @@ static func _trips(f, tid: int) -> Array:
 		var gone: float = float(t.gone) + f._since_step()
 		var home: bool = t.has("home")
 		var isle := "" if home else isle_words(str(t.isle))
-		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": t.get("path", PackedVector2Array([t.a, t.b]))})
-		var out_: bool = not home and gone < float(t.secs)
+		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, t.get("path", PackedVector2Array([t.a, t.b])))})
+		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
 		_lies_off(r, t, gone)
@@ -422,7 +422,7 @@ static func _trips(f, tid: int) -> Array:
 
 
 static func isle_words(isle: String) -> String:
-	return str(Island.isles[Island.index_of(isle)].cfg.get("name", isle)).trim_suffix(" (stand-in)")
+	return UnknownSea.called(isle)                            # (FOG1: "the north-east" until somebody has been there)
 
 
 static func _at_sea(f, id: String, v: Dictionary, trip: bool) -> Vector2:

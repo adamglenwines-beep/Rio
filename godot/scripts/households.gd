@@ -94,6 +94,8 @@ func y_of(at: Vector2) -> float:
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
+		if Lands.other():
+			cfg.springs["island"] = []                        # CT1: those are Capraia's; another land's stand in its own file (Island.springs)
 
 
 ## Effort of walking between two spots: metres along, plus extra for every metre climbed or
@@ -1309,7 +1311,10 @@ func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dict
 	for c in cs:
 		var dist := effort_map([Cisterns.KIND], [c])
 		for k in far.size():
-			asks[k].e.append(over(dist, at[far[k].id]))
+			if not c.has("own_plot"):
+				asks[k].e.append(over(dist, at[far[k].id]))
+			else:                                                     # YARD1: the cistern on a cottage's own plot is for that cottage, a few steps from its door
+				asks[k].e.append(effort(far[k].at, float(far[k].get("y", 0.0)), c.at, float(c.get("y", 0.0))) if str(far[k].id) == str(c.own_plot.get("home", "")) else INF)
 	var got := Cisterns.share(asks, cs.size())
 	for k in far.size():
 		var h: Dictionary = far[k]
@@ -1457,6 +1462,11 @@ static func reach_counts(fams_town: Dictionary, eff: Dictionary, needs: Array) -
 	return out
 
 
+## W2, COT2: is this house held at this level by its water: on rainwater alone, or a cottage (Cottages.capped: for good)?
+func water_capped(id: String, level: int) -> bool:
+	return Cottages.capped(id, level) or Cisterns.capped(str(water_from.get(id, {}).get("by", "")), level)
+
+
 ## F2 (v1.212): a house of a trade with its own top level (trades.json fleet.level_most: a fishing house
 ## stops at 4) is held there, whatever its needs.
 static func trade_capped(function: String, level: int) -> bool:
@@ -1483,7 +1493,7 @@ func step(town: Dictionary) -> Array:
 	for id in by_house:
 		var fams: Array = by_house[id]
 		var hl := house_level_of(str(id))
-		if Cisterns.capped(str(water_from.get(id, {}).get("by", "")), hl):   # W2: rainwater only: no higher
+		if water_capped(str(id), hl):                          # W2: rainwater only, or COT2 a cottage: no higher
 			continue
 		if trade_capped(str(fn_of.get(id, "home")), hl):       # F2
 			continue
