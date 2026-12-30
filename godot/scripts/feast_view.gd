@@ -231,6 +231,7 @@ func _ready_now() -> void:
 			var G: Dictionary = P.groups[gi]
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
+				G.folk[i]["no"] = _folk.size()
 				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true])
 		var by := {}                                            # (the real lights go where most people stand)
 		for G in P.groups:
@@ -372,17 +373,35 @@ func _look_leg(R: Dictionary, key: String) -> void:
 	var J := past.way(R.W, start, v, false, float(g.aside), str(g.kind) if str(g.kind) in ["mule", "cart"] else "people", int(g.n), maxf(0.0, (Coin.clock - start) * v + 1.0) if Coin.clock > start else 0.0)
 	_go_on(J, func() -> void:
 		_legs[key] = J.out
-		_leg(R, Coin.clock))
+		_leg(R, Coin.clock)
+		_they_too(J, start, v))
+
+
+## Where he could not get past them: whoever of the evening walks there goes aside as well.
+func _they_too(J: Dictionary, start: float, v: float) -> void:
+	if (J.get("left", {}) as Dictionary).is_empty():
+		return
+	var B := past.seen_by_them(J, start, v)
+	var speed := Movers.speed_of("people")
+	for q in (J.left as Dictionary).values():
+		var F: Dictionary = q[0]
+		var e: Array = _folk[F.no]
+		var home: bool = q[1]
+		var from: float = Feast.leaves(e[1], F, speed) if home else float(e[1].t0) + float(F.behind) / speed
+		var w: Walker = e[0]
+		if (w.round_back if home else w.round_out).is_empty():     # (who is on the way round one already goes on so)
+			var K := B.way(F.way, from, speed, home, float(F.by), "people", 0, maxf(0.0, (Coin.clock - from) * speed + 1.0) if Coin.clock > from else 0.0, F)
+			_past_jobs.append(_go_on.bind(K, func() -> void: w.set("round_back" if home else "round_out", K.out), B))
 
 
 ## A piece of it in each picture, until it is done.
-func _go_on(J: Dictionary, then: Callable) -> void:
+func _go_on(J: Dictionary, then: Callable, by: FeastPass = past) -> void:
 	if past == null:
 		return
-	if past.goes_on(J):
+	if by.goes_on(J):
 		then.call()
 	else:
-		_past_jobs.push_front(_go_on.bind(J, then))
+		_past_jobs.push_front(_go_on.bind(J, then, by))
 
 
 func _trip(w: Walker) -> void:
@@ -396,7 +415,9 @@ func _trip(w: Walker) -> void:
 		var start: float = w.start + (w.walks + w.stay if back else 0.0)
 		if start + w.walks > Coin.clock:
 			var J := past.way(W, start, v, back, w.aside, "people" if w.folk else w.kind, w.n, maxf(0.0, (Coin.clock - start) * v + 1.0) if Coin.clock > start else 0.0)
-			_past_jobs.append(_go_on.bind(J, func() -> void: w.set("round_back" if back else "round_out", J.out)))
+			_past_jobs.append(_go_on.bind(J, func() -> void:
+				w.set("round_back" if back else "round_out", J.out)
+				_they_too(J, start, v)))
 
 
 const SLOW := {"stand": 1, "left": 1, "right": 1, "clasp": 1, "clasp_left": 1, "clasp_right": 1, "lamp": 1, "lamp_left": 1, "lamp_right": 1, "sit": 1, "sit_left": 1, "sit_right": 1, "sit_low": 1, "rest": 1, "rest_left": 1, "rest_right": 1}

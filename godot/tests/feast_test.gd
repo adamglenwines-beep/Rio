@@ -223,6 +223,29 @@ func past() -> void:
 	var B := FeastPass.new(FakeShore.new())
 	B._stands([Vector2(10, 0), 0.0, 12.0, 0.22, {"at": Vector2(10, 0), "child": false}])
 	ok((B.way(W, 10.0, 0.7, false, 0.0, "people", 1, 0.0).out as PackedFloat32Array).is_empty(), "who has gone by then is in nobody's way")
+	# a lane between two walls, a mule comes up behind somebody: there is no room to get past, so that one goes to the other side
+	var f := FakeShore.new()
+	for y: float in [1.0, -1.0]:
+		var wall := PackedVector2Array([Vector2(-5, y), Vector2(25, y), Vector2(25, y * 1.5), Vector2(-5, y * 1.5)])
+		f.wall.append([Quay.box_of(wall).grow(1.0), wall])
+	B = FeastPass.new(f)
+	var P := {"at": Vector2(40, 0), "child": false, "way": W, "len": 20.0, "fade": 1.0, "by": 0.0, "no": 3}
+	B._walks(P, 8.0, 8.0 + 20.0 / 0.7, 0.22, 0.7, false)
+	var J := B.way(W, 10.0, 0.8, false, 0.0, "mule", 2, 0.0)
+	while not B.goes_on(J):
+		pass
+	ok(J.left.keys() == ["3false"], "a mule cannot get past in a narrow lane: %s" % [J.get("left")])
+	var B2 := B.seen_by_them(J, 10.0, 0.8)
+	var K := B2.way(W, 8.0, 0.7, false, 0.0, "people", 0, 0.0, P)
+	while not B2.goes_on(K):
+		pass
+	var near := INF
+	for q in range(20, 80):
+		var t := 8.0 + q * 0.25 / 0.7
+		var s := (t - 10.0) * 0.8
+		var on := clampf(q * 0.25 - s, -0.75, 0.75)
+		near = minf(near, Vector2(q * 0.25 - s - on, (K.out[q] if not K.out.is_empty() else 0.0) - Walker.past_at(J.by, s)).length())
+	ok(near > 0.36, "so the other goes to the side: %.2f m between their middles" % near)
 	var w := Walker.new()
 	w.takes(W)
 	w.goes_to(5.0, false, false)
