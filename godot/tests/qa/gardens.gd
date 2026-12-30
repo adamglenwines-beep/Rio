@@ -2,7 +2,7 @@ extends RefCounted
 ## VEG1 (30 Dec 2026): what vegetables do for a saved town that has filled every gap it can with a vegetable plot (and for the gardens of its cottages): how many there are, who tends them, what share of
 ## all food they are over some days, whether the records add up, what the cards say, and what the days cost the processor. Lines begin with "Veg"; the last one counts what was wrong.
 ##   godot --headless --path godot -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/gardens.gd [--days=10] [--gaps=0: fill none] [--off: gardens feed nobody, to compare] [--season=3: begin in winter]
-##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--bycot: that stall beside a cottage] [--from=3: the days counted begin so late] [--save=<slot>] [--out=<dir>: pictures]
+##   [--stall: a lemon stall is put on each main piazza that has none in its town] [--bycot: and a lane from there to a cottage] [--from=3: the days counted begin so late] [--save=<slot>] [--out=<dir>: pictures]
 const QA := preload("res://tests/qa/qa.gd")
 const Fills := preload("res://scripts/gap_fills.gd")
 var f: PlotField
@@ -52,22 +52,30 @@ func run(m) -> void:
 
 func _stall(tid: int) -> void:
 	var c: Vector2 = Towns.book(tid).at
-	if OS.get_cmdline_user_args().has("--bycot"):             # (beside its first cottage's garden)
+	if OS.get_cmdline_user_args().has("--bycot"):             # (and a lane from the piazza to its first cottage's own lane)
 		Gardens.know(f.households_town().houses, f.households_town().services)
 		for g in Gardens.list:
 			if g.cottage and int(g.town) == tid:
-				c = g.at
+				var to: Vector2 = f.plots.nearest(g.at).point
+				var line := []
+				for k in 13:
+					line.append(c.lerp(to, k / 12.0))
+				f.plots.add_path(line, false)
+				f.refresh()
+				f.finish_steps()
 				break
-	for r in [6.0, 9.0, 12.0, 16.0, 20.0, 25.0, 32.0, 40.0, 50.0, 60.0, 75.0, 90.0]:
+	var whys := {}                                             # (why not, and how often)
+	for r in [6.0, 9.0, 12.0, 16.0, 20.0, 25.0]:
 		for k in 16:
 			var p: Vector2 = c + Vector2.from_angle(TAU * k / 16.0) * r
 			var was := f.services.size()
 			Towns.book(tid).purse = int(Towns.book(tid).purse) + 200
-			f.place_service("lemon_stall", p)
+			var why: String = str(f.place_service("lemon_stall", p))
+			whys[why] = int(whys.get(why, 0)) + 1
 			if f.services.size() > was:
 				print("Veg: a lemon stall for town %d, %.0f m from its well" % [tid, r])
 				return
-	print("Veg: no room for a lemon stall in town %d: %s" % [tid, f.note])
+	print("Veg: no room for a lemon stall in town %d: %s" % [tid, whys])
 
 
 ## Every gap beside a house, as tests/qa/gaps.gd looks for them.
