@@ -1,6 +1,6 @@
 AT='/home/user/wt/mirror1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-mirror1'
-LIMIT=1740
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/mirror1/g2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/mirror.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/mirror1/pics/g2' '--v=low2,8.5,85,-88,190,-12,40,2,off+on' '--v=night2,21.5,85,-88,190,-12,40,2,off+on' '--v=noon,12.5,85,-88,190,-12,40,2,on')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/mirror1b-redraw-out.log' 'bash' 'tools/run/redraw_check.sh' 'late')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/mirror1b-redraw-out.log'
