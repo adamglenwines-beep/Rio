@@ -142,6 +142,8 @@ static func looks_by(services: Array, counts: Dictionary) -> Dictionary:
 static func ready() -> void:
 	if cfg.is_empty():
 		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/towns.json"))
+		if OS.get_cmdline_user_args().has("--nostore"):          # START1: a new town begins with nothing, as before (to compare the two)
+			cfg.founding.store = {"stone": 0, "wood": 0}
 		on = bool(cfg.on)
 
 

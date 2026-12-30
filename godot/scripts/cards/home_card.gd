@@ -733,10 +733,6 @@ func _work_box(v: VBoxContainer) -> void:
 		var lb := str(ln.label)
 		var pic := str(ln.good) if ln.has("good") else ""
 		var bad := lb == str(Fw.idle)
-		if ln.has("growth"):                                    # GROW1: how far his trees are
-			_line(v, str(ln.crop) if str(ln.crop) != "vines" else "grapes", lb, str(ln.words)).name = "Fact_Growing"
-			GrowthBar.make(margin(v, 44.0, 0.0), str(ln.crop), ln.growth, 250.0)
-			continue
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
 		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")
@@ -848,7 +844,4 @@ func _pick_box(v: VBoxContainer) -> void:
 			b.set_meta(&"why", why)
 		b.mouse_entered.connect(func() -> void:
 			tell.text = say("wrong") % [short, why] if why != "" else HomeFacts.plain(str(Uses.cfg.uses[use].pick))
-			var grow: Dictionary = Trades.growing(use, h.get("near", {})) if why == "" and Trades.planted(use) else {}      # GROW1
-			if not grow.is_empty():
-				tell.text = short + ". " + TerraceTool.grow_words(str(Trades.cfg.trades[use].near), {"bears": 0.0, "left": grow.left})
 			tell.add_theme_color_override("font_color", CardKit.col("bad" if why != "" else "quiet")))

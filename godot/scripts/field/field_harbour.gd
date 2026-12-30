@@ -55,7 +55,7 @@ func shore_dist(h: Dictionary) -> float:
 
 ## What near_dists looks through: the same for every spot, so who asks for many in one go asks for it once.
 static func near_all() -> Dictionary:
-	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else [], "growing": Terraces.growing_all() if Terraces.some else []}
+	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else []}
 
 
 ## Metres from a spot to the edge of the nearest area of each island resource the trades ask
@@ -65,7 +65,6 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 	if land != "island":
 		return out
 	var soil := {}                                             # O13: crop -> how much of a full harvest grows where he works (Fertility.harvest)
-	var part := {}                                             # GROW1: crop -> {bears, left} of the young vines he works on
 	var ranks := {}
 	for r in all.grounds:                                      # (K7: his planted terraces too)
 		var d := maxf(0.0, (r.at as Vector2).distance_to(at) - float(r.radius))
@@ -75,23 +74,15 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 				ranks[r.kind] = o
 				out[r.kind] = d
 				soil[r.kind] = float(r.soil)
-				if float(r.get("bears", 1.0)) < 1.0:
-					part[r.kind] = {"bears": float(r.bears), "left": int(r.left)}
-				else:
-					part.erase(r.kind)
 			continue
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
 	if not soil.is_empty():
 		out["soil"] = soil
-	if not part.is_empty():
-		out["part"] = part
 	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
 		var lacks := Terraces.lacks(at, all.idle)
 		if not lacks.is_empty():
 			out["lacks"] = lacks
-		if not (all.get("growing", []) as Array).is_empty():   # GROW1: and those that bear nothing yet
-			out["growing"] = Terraces.growing_near(at, all.growing)
 	return out
 
 
@@ -1087,6 +1078,16 @@ func gaps() -> GapTool:                                         # N14, N15: the 
 	return _gaps
 
 
+const OwnPlotTool := preload("res://scripts/own_plot_tool.gd")
+var _own_plots: OwnPlotTool = null
+
+
+func own_plots() -> OwnPlotTool:                                # YARD1: a placed building on a plot of four corners
+	if _own_plots == null:
+		_own_plots = OwnPlotTool.new(self)
+	return _own_plots
+
+
 const DecorTool := preload("res://scripts/decor_tool.gd")
 var _decor: DecorTool = null
 
@@ -1577,7 +1578,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 	out["cost"] = Piers.cost(n, parent == null and wall == null)
 	var L := {"at": at, "dir": dir, "walk": n * Piers.unit(), "len": Piers.length(n)}
 	if land == "island" and not charted_at(at):
-		out.why = "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
+		out.why = UnknownSea.no()
 		return out
 	if parent == null and wall == null and dir.dot(sea) < 0.2:                  # along the shore or inland
 		out.why = str(Z.words.land)

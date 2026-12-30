@@ -273,7 +273,7 @@ func planted() -> void:
 		if not Terraces.crop_of(str(w.crop)).has("tree"):
 			continue
 		there[w.id] = true
-		var mark := hash([w.isle, w.K, w.line, w.built, w.crop, Terraces.high_of(w), Terraces.look_of(w)])
+		var mark := hash([w.isle, w.K, w.line, w.built, w.crop, Terraces.high_of(w)])
 		var rows := Terraces.rows(w)
 		if _own.has(w.id) and _own[w.id].mark == mark and is_same(_own[w.id].rows, rows):
 			continue
@@ -283,7 +283,7 @@ func planted() -> void:
 		var list := []
 		var keys := {}
 		for t in rows:
-			var one := [kind, t.at, float(t.size) * Terraces.size_at(w, t.at), float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary), t]
+			var one := [kind, t.at, t.size, float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary), t]
 			list.append(one)
 			keys[_key(one)] = true
 		_own[w.id] = {"mark": mark, "rows": rows, "list": list, "keys": keys}

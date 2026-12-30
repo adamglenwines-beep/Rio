@@ -5,7 +5,7 @@
   "glass": "#1a1712f2", "box": "#1a1712fa", "list": "#312c26fa", "foot": "#23201b", "head": "#3b4d5b", "head_line": "#ffffff17", "tab": "#c9d2d8",
   "edge": "#8d7d5b", "edge_dim": "#5b5140", "off": "#8f8674", "well": "#00000059", "picked": "#fff0cd24", "over": "#fff0cd12",
   "go": "#2f7d46", "go_over": "#38924f", "go_edge": "#86d39a", "white": "#ffffff", "band": "#78623a8c", "rule": "#b7a271",
-  "sea": "#78999e", "plate": "#1a1712d6", "ring": "#f3e7ca", "ring_edge": "#33281b", "full": "#b98a2c", "full_over": "#a8452e", "spring": "#7fc4de", "line_under": "#2b201673", "halo": "#ffd87361", "veil": "#3e5a5fc8", "no_ring": "#e0785e"
+  "sea": "#78999e", "plate": "#1a1712d6", "ring": "#f3e7ca", "ring_edge": "#33281b", "full": "#b98a2c", "full_over": "#a8452e", "spring": "#7fc4de", "line_under": "#2b201673", "halo": "#ffd87361", "veil": "#3e5a5fc8", "fog": "#a6b4b6", "no_ring": "#e0785e"
  },
  "font": {"400": "alegreya-sans-latin-400-normal", "500": "alegreya-sans-latin-500-normal", "700": "alegreya-sans-latin-700-normal", "800": "alegreya-sans-latin-800-normal", "italic": "alegreya-sans-latin-500-italic"},
  "pics": {"gozzo": "fishing", "food": "food", "berths": "dock", "carriers": "mules", "porter": "porters", "mule": "mules", "lemons": "lemon_grower", "wine": "winemaker", "clothing": "clothing_workshop", "fibre": "fibre_gatherer", "anchovies": "anchovy", "oil": "olives", "firewood": "fuel", "luxuries": "trade_post",
@@ -25,7 +25,6 @@
    "no_boat": {"words": "Order a boat", "pic": "gozzo"},
    "no_press": {"words": "Build an olive press", "pic": "olive_press"},
    "no_terrace": {"words": "Plant a terrace nearby", "pic": "olives"},
-   "growing": {"words": "First harvest in %d sunrises", "one": "First harvest at the next sunrise", "more": "More of it in %d sunrises", "buy": "Until then the ship can bring it"},
    "no_pans": {"words": "Lay out more salt pans", "pic": "salt_worker"},
    "no_workers": {"words": "A family is missing here", "pic": "families"},
    "no_carrier": {"words": "More porters or mules", "pic": "porters"},
@@ -46,7 +45,7 @@
   },
   "mend_by": {
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
-   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "growing": "growing", "no_pans": "no_pans",
+   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
    "no_carrier": "no_carrier", "few_carriers": "no_carrier", "maker_no_way": "no_way", "store_far": "out_of_reach", "maker_far": "out_of_reach", "no_stall": "out_of_reach",
    "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "few_bought": "bring", "poor_place": "add", "few_makers": "add"
   }
@@ -90,7 +89,7 @@
    "change": "Change work", "work": "Work", "deliver": "Deliver to", "nearest": "The nearest", "mules": "Mules here", "mules_free": "%d of %d free", "plain": "Plain home", "in_reach": "In reach", "none_market": "None in the market", "none_reach": "None in reach",
    "wrong": "%s: %s",
    "doing": {"sea": "At sea", "fishing": "Fishing", "rod_out": "To the shore", "rod": "Fishing ashore", "carries": "Carrying %s", "fetches": "Fetching", "back": "On the way home", "stall": "At the %s", "shopping": "Shopping", "shopped": "Home from the stall",
-    "rests": "Resting", "waits": "Carries for the town", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "at": "At %s", "house": "Working at home"}
+    "rests": "Resting", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "at": "At %s", "house": "Working at home"}
   },
   "title": "%s %s", "beach": "beach",
   "spring": "Choose a spring",
