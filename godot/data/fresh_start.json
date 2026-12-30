@@ -695,10 +695,9 @@
     "fish",
     "shellfish",
     "tiles",
-    "pottery",
-    "stone"
+    "pottery"
    ],
-   "say": "M3: the trading ship also buys roof tiles and spare pots (S3: and the stone the town has to spare, to pay for boats)"
+   "say": "M3: the trading ship also buys roof tiles and spare pots (GROW1: stone only once the second town is founded: the founding boat waited five days for stone while the ship took all but 6)"
   },
   {
    "do": "place",
@@ -843,7 +842,7 @@
    ],
    "boat": "leudo",
    "cargo": {
-    "stone": 12,
+    "stone": 8,
     "coin": 140,
     "food": 2
    },
