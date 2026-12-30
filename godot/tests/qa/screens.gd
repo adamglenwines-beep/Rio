@@ -367,8 +367,8 @@ func _N42() -> void:
 		sum[0] += int(mine[0])
 		sum[1] += int(mine[1])
 		check(int(mine[1]) == f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == t and int(Play.homes.get(f.house_id(h), 0)) > 0).size(), "%s: the houses with a family are its own" % str(Towns.book(t).name))
-		check(f.plots_line().begins_with("%d plot" % int(mine[0])), "the card of %s: '%s'" % [str(Towns.book(t).name), f.plots_line()])
-		print("  %s: %s" % [str(f.game_ui.goal_head.text), f.how_to_play()])
+		check(str(f.game_ui.goal_next.text).begins_with("%d plot" % int(mine[0])), "the card of %s: '%s'" % [str(Towns.book(t).name), str(f.game_ui.goal_next.text).left(50)])
+		print("  %s: %s" % [str(f.game_ui.goal_head.text), str(f.game_ui.goal_next.text).left(45)])
 	check(sum[1] == Play.homes.size(), "all towns together are all houses (%d of %d)" % [sum[1], Play.homes.size()])
 
 

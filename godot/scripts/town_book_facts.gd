@@ -149,8 +149,6 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 	for g in G:
 		if g != "coin" and int(G[g].made) > 0:
 			F.made[g] = int(G[g].made)
-	if TunaRun.each(Records.today - 1) > 0:                     # TUNA1: what the tartanas brought home in the week that is over
-		F["tuna_run"] = int(F.made.get(str(TunaRun.C().good), 0))
 	if TownBook.late.has(tid):
 		for e in list:
 			for g in e.goods:

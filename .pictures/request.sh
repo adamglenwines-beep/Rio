@@ -1,5 +1,6 @@
-AT='/home/user/wt/tuna1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-tuna1'
-LIMIT=3420
+AT='/home/user/wt/feast3'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-feast3'
+LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/big.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/big.sh')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/feast3/q4-late.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/feast.gd' '--set=late')
+export QUIET='900'

@@ -92,7 +92,7 @@ static func short(n: int) -> String:
 ## needs that are food (ui.json need_groups.food); foods = [{"key", "n", "name"}] in order; seen = {key: true}.
 ## A family has food when every food need its level has is met (Claude's pick). Returns [heading, has,
 ## need (left out at 0), {"kind": "foods", "foods": [{key, n, name}]} with only the foods seen].
-static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionary, home := [0, 0, 0]) -> Array:
+static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionary) -> Array:
 	ready()
 	var W: Dictionary = cfg.words
 	var has := 0
@@ -110,11 +110,7 @@ static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionar
 			has += 1
 		else:
 			lack += 1
-	has += int(home[2])                                         # GOAL1: it lies in their larder (PlotField.food_at_home)
-	lack -= int(home[2])
 	var out := [{"text": str(W.food_head), "kind": "heading"}, {"text": str(W.food_has) % has, "kind": "text"}]
-	if int(home[1]) > 0:
-		out.append({"text": str(W.food_promised) % int(home[1]), "kind": "quiet"})
 	if lack > 0:
 		out.append({"text": str(W.food_need) % lack, "kind": "short"})
 	var shown := []
