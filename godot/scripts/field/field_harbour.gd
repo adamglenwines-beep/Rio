@@ -260,6 +260,9 @@ func draw_wall_works(whole: Node3D, s: Dictionary) -> WallLaying:
 	var key := hash([line, joined, StoneWall.style, way.get("line"), way.get("ys"), side])
 	if _wall_works.has(s.at) and _wall_works[s.at][0] != key:
 		wall_works_over(s)
+	for at in _wall_works.keys():                              # one that was taken away half built
+		if at != s.at and not services.any(func(o): return o.at == at and str(o.kind) == "breakwall" and o.has("site")):
+			wall_works_over({"at": at})
 	if not _wall_works.has(s.at):
 		var laid := Node3D.new()
 		_hold_laid().add_child(laid)
