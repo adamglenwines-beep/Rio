@@ -970,17 +970,17 @@ godot/scripts/cards/found_facts.gd:167 static func many(kind: String, n: int) ->
 ```
 
 ## godot/scripts/cards/goal_rows.gd
-6.0 KB, 152 lines. GOAL1 (30 Dec 2026): the lines under the goal at the top left: a picture, a few words, and how much there is of what is missing. A click takes the tool in hand or goes there (WhyGo.go). What they say: goal_box.gd.
+6.1 KB, 153 lines. GOAL1 (30 Dec 2026): the lines under the goal at the top left: a picture, a few words, and how much there is of what is missing. A click takes the tool in hand or goes there (WhyGo.go). What they say: goal_box.gd.
 ```
 godot/scripts/cards/goal_rows.gd:17 func _init() -> void
 godot/scripts/cards/goal_rows.gd:23 func words() -> String
 godot/scripts/cards/goal_rows.gd:28 func tell() -> void
-godot/scripts/cards/goal_rows.gd:47 func _fill() -> void
-godot/scripts/cards/goal_rows.gd:60 func _row(R: Dictionary, nth: int) -> void
-godot/scripts/cards/goal_rows.gd:94 static func goods(r: HBoxContainer, need: Dictionary) -> void
-godot/scripts/cards/goal_rows.gd:102 static func price_row(r: HBoxContainer, P: Dictionary) -> void
-godot/scripts/cards/goal_rows.gd:116 func _price() -> void
-godot/scripts/cards/goal_rows.gd:142 static func pill(P: Dictionary) -> PanelContainer
+godot/scripts/cards/goal_rows.gd:48 func _fill() -> void
+godot/scripts/cards/goal_rows.gd:61 func _row(R: Dictionary, nth: int) -> void
+godot/scripts/cards/goal_rows.gd:95 static func goods(r: HBoxContainer, need: Dictionary) -> void
+godot/scripts/cards/goal_rows.gd:103 static func price_row(r: HBoxContainer, P: Dictionary) -> void
+godot/scripts/cards/goal_rows.gd:117 func _price() -> void
+godot/scripts/cards/goal_rows.gd:143 static func pill(P: Dictionary) -> PanelContainer
 ```
 
 ## godot/scripts/cards/home_card.gd
@@ -5511,7 +5511,7 @@ godot/scripts/main.gd:1493 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
-85.5 KB, 1794 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
+86.0 KB, 1804 lines. The scene of the game, its lower part (S2, out of main.gd): the ground of the island and of the other islands (or the valley, the test ground), the water's look and its numbers,
 ```
 godot/scripts/main_land.gd:60 func _valley_ground(mat: Material) -> void
 godot/scripts/main_land.gd:147 func _island_ground(mat: Material) -> void
@@ -5527,35 +5527,36 @@ godot/scripts/main_land.gd:614 func _sea_rocks_draw() -> void
 godot/scripts/main_land.gd:667 func _sea_rock_mat() -> StandardMaterial3D
 godot/scripts/main_land.gd:681 func _island_boulders() -> void
 godot/scripts/main_land.gd:730 func marks_on_new_ground(i: int, r: Rect2) -> void
-godot/scripts/main_land.gd:749 func _island_marks() -> void
-godot/scripts/main_land.gd:869 func _map_fade() -> void
-godot/scripts/main_land.gd:892 static func map_disc(kind: String, col: Color) -> Texture2D
-godot/scripts/main_land.gd:934 func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void
-godot/scripts/main_land.gd:961 func terrace_icons() -> void
-godot/scripts/main_land.gd:987 func map_icon_under(pos: Vector2) -> String
-godot/scripts/main_land.gd:1006 func _water_numbers(m: ShaderMaterial) -> void
-godot/scripts/main_land.gd:1085 func _shore_bake() -> void
-godot/scripts/main_land.gd:1151 func _sea_light() -> void
-godot/scripts/main_land.gd:1166 func _floor_light() -> void
-godot/scripts/main_land.gd:1216 func _depth_bake(w: int, h: int) -> ImageTexture
-godot/scripts/main_land.gd:1252 func _hill_switched() -> void
-godot/scripts/main_land.gd:1263 func _stone_switched(what: String) -> void
-godot/scripts/main_land.gd:1345 func _shore_switch() -> void
-godot/scripts/main_land.gd:1377 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
-godot/scripts/main_land.gd:1415 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
-godot/scripts/main_land.gd:1512 static func _over_strips(bands: Array, lean: float) -> Array
-godot/scripts/main_land.gd:1529 func _hill_normal(g: Array, x: float, z: float) -> Vector3
-godot/scripts/main_land.gd:1544 func _clip_k(poly: Array, level: float, side: float) -> Array
-godot/scripts/main_land.gd:1561 func _vine_look() -> void
-godot/scripts/main_land.gd:1574 func _rock_look() -> void
-godot/scripts/main_land.gd:1624 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
-godot/scripts/main_land.gd:1726 func _crag_slope(p: Vector2) -> Vector3
-godot/scripts/main_land.gd:1737 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
-godot/scripts/main_land.gd:1753 func _valley_boulders() -> void
+godot/scripts/main_land.gd:736 func _mark_on_new_ground(M: Array, r: Rect2) -> void
+godot/scripts/main_land.gd:753 func _island_marks() -> void
+godot/scripts/main_land.gd:879 func _map_fade() -> void
+godot/scripts/main_land.gd:902 static func map_disc(kind: String, col: Color) -> Texture2D
+godot/scripts/main_land.gd:944 func _map_icon(root: Node3D, r: Dictionary, at: Vector3, col: Color, isle: String) -> void
+godot/scripts/main_land.gd:971 func terrace_icons() -> void
+godot/scripts/main_land.gd:997 func map_icon_under(pos: Vector2) -> String
+godot/scripts/main_land.gd:1016 func _water_numbers(m: ShaderMaterial) -> void
+godot/scripts/main_land.gd:1095 func _shore_bake() -> void
+godot/scripts/main_land.gd:1161 func _sea_light() -> void
+godot/scripts/main_land.gd:1176 func _floor_light() -> void
+godot/scripts/main_land.gd:1226 func _depth_bake(w: int, h: int) -> ImageTexture
+godot/scripts/main_land.gd:1262 func _hill_switched() -> void
+godot/scripts/main_land.gd:1273 func _stone_switched(what: String) -> void
+godot/scripts/main_land.gd:1355 func _shore_switch() -> void
+godot/scripts/main_land.gd:1387 func _terrace_tri(tri: Array, tst: float, out: Dictionary) -> void
+godot/scripts/main_land.gd:1425 func _own_terrace(k: int, bands: Array, parts: PackedVector3Array, rock: PackedByteArray, n: int, half: float, at: Vector2, out: Dictionary) -> void
+godot/scripts/main_land.gd:1522 static func _over_strips(bands: Array, lean: float) -> Array
+godot/scripts/main_land.gd:1539 func _hill_normal(g: Array, x: float, z: float) -> Vector3
+godot/scripts/main_land.gd:1554 func _clip_k(poly: Array, level: float, side: float) -> Array
+godot/scripts/main_land.gd:1571 func _vine_look() -> void
+godot/scripts/main_land.gd:1584 func _rock_look() -> void
+godot/scripts/main_land.gd:1634 func _valley_crags(cfg: Dictionary, cover: GroundCover) -> void
+godot/scripts/main_land.gd:1736 func _crag_slope(p: Vector2) -> Vector3
+godot/scripts/main_land.gd:1747 func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void
+godot/scripts/main_land.gd:1763 func _valley_boulders() -> void
 ```
 
 ## godot/scripts/map_layers.gd
-2.8 KB, 84 lines. Overnight 5 (v1.159): which map layers are shown (the Map layers button). State only; numbers and
+5.7 KB, 153 lines. Overnight 5 (v1.159): which map layers are shown (the Map layers button). State only; numbers and
 ```
 godot/scripts/map_layers.gd:11 static func ready() -> void
 godot/scripts/map_layers.gd:17 static func shown(layer: String) -> bool
@@ -5565,8 +5566,15 @@ godot/scripts/map_layers.gd:49 static func set_clean(v: bool) -> void
 godot/scripts/map_layers.gd:58 static func icons_at(dist: float) -> float
 godot/scripts/map_layers.gd:64 static func icon_size(dist: float) -> float
 godot/scripts/map_layers.gd:70 static func signs_at(dist: float) -> float
-godot/scripts/map_layers.gd:75 static func set_quiet(q: bool) -> void
-godot/scripts/map_layers.gd:81 static func set_layer(layer: String, show: bool) -> void
+godot/scripts/map_layers.gd:76 static func marked(kind: String) -> bool
+godot/scripts/map_layers.gd:82 static func near(layer: String, kind: String) -> bool
+godot/scripts/map_layers.gd:92 static func in_hand(tool: String, building: String, work: String) -> void
+godot/scripts/map_layers.gd:100 static func needed_by(tool: String, what := "") -> Array
+godot/scripts/map_layers.gd:117 static func point_to(who: String, show := [], tools := []) -> void
+godot/scripts/map_layers.gd:126 static func goal_says(rows: Array) -> void
+godot/scripts/map_layers.gd:133 static func _find_needs() -> void
+godot/scripts/map_layers.gd:144 static func set_quiet(q: bool) -> void
+godot/scripts/map_layers.gd:150 static func set_layer(layer: String, show: bool) -> void
 ```
 
 ## godot/scripts/market.gd
@@ -6725,7 +6733,7 @@ godot/scripts/plot_edit.gd:551 static func from_save(d: Dictionary) -> void
 ```
 
 ## godot/scripts/plot_field.gd
-71.9 KB, 1674 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+72.0 KB, 1675 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
 ```
 godot/scripts/plot_field.gd:23 func _ready() -> void
 godot/scripts/plot_field.gd:112 func refresh_soon(replan := false) -> void
@@ -6761,39 +6769,39 @@ godot/scripts/plot_field.gd:684 func _follow_camera() -> void
 godot/scripts/plot_field.gd:698 func _site_for(id: String)
 godot/scripts/plot_field.gd:713 func crowded(waited := 0) -> bool
 godot/scripts/plot_field.gd:719 func _process(delta: float) -> void
-godot/scripts/plot_field.gd:779 func save_game(slot: String) -> void
-godot/scripts/plot_field.gd:789 func _save_said(what: String) -> void
-godot/scripts/plot_field.gd:798 func load_game(slot: String) -> void
-godot/scripts/plot_field.gd:818 func new_game() -> void
-godot/scripts/plot_field.gd:826 func set_view(v: String) -> void
-godot/scripts/plot_field.gd:837 func show_again() -> void
-godot/scripts/plot_field.gd:845 func _ground_under(pos: Vector2) -> bool
-godot/scripts/plot_field.gd:866 func _unhandled_input(e: InputEvent) -> void
-godot/scripts/plot_field.gd:1000 func _click() -> void
-godot/scripts/plot_field.gd:1133 func _click_use() -> void
-godot/scripts/plot_field.gd:1214 func _back_words(s: Dictionary) -> String
-godot/scripts/plot_field.gd:1240 func service_under(pos: Vector2)
-godot/scripts/plot_field.gd:1277 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
-godot/scripts/plot_field.gd:1295 func house_between(to: Vector3) -> bool
-godot/scripts/plot_field.gd:1313 func house_under(pos: Vector2)
-godot/scripts/plot_field.gd:1337 func roads() -> RoadTool
-godot/scripts/plot_field.gd:1343 func finish_path() -> void
-godot/scripts/plot_field.gd:1373 func route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1381 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1399 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1414 func is_cliff(q: Vector2) -> bool
-godot/scripts/plot_field.gd:1421 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1446 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
-godot/scripts/plot_field.gd:1461 func _path_len(pts: Array) -> float
-godot/scripts/plot_field.gd:1469 func cart_refusal(so_far: Array, to: Vector2) -> String
-godot/scripts/plot_field.gd:1479 func set_cart_mode(v: bool) -> void
-godot/scripts/plot_field.gd:1486 func _route_why(r: Dictionary) -> String
-godot/scripts/plot_field.gd:1502 func _route_round(pts: Array, closed := false) -> Dictionary
-godot/scripts/plot_field.gd:1573 func undo_point() -> void
-godot/scripts/plot_field.gd:1580 func cancel_path() -> void
-godot/scripts/plot_field.gd:1593 func drop_half_done() -> void
-godot/scripts/plot_field.gd:1619 func set_tool(t: String) -> void
-godot/scripts/plot_field.gd:1671 func load_example(name: String) -> void
+godot/scripts/plot_field.gd:780 func save_game(slot: String) -> void
+godot/scripts/plot_field.gd:790 func _save_said(what: String) -> void
+godot/scripts/plot_field.gd:799 func load_game(slot: String) -> void
+godot/scripts/plot_field.gd:819 func new_game() -> void
+godot/scripts/plot_field.gd:827 func set_view(v: String) -> void
+godot/scripts/plot_field.gd:838 func show_again() -> void
+godot/scripts/plot_field.gd:846 func _ground_under(pos: Vector2) -> bool
+godot/scripts/plot_field.gd:867 func _unhandled_input(e: InputEvent) -> void
+godot/scripts/plot_field.gd:1001 func _click() -> void
+godot/scripts/plot_field.gd:1134 func _click_use() -> void
+godot/scripts/plot_field.gd:1215 func _back_words(s: Dictionary) -> String
+godot/scripts/plot_field.gd:1241 func service_under(pos: Vector2)
+godot/scripts/plot_field.gd:1278 func _click_on_it(s: Dictionary, from: Vector3, dir: Vector3) -> bool
+godot/scripts/plot_field.gd:1296 func house_between(to: Vector3) -> bool
+godot/scripts/plot_field.gd:1314 func house_under(pos: Vector2)
+godot/scripts/plot_field.gd:1338 func roads() -> RoadTool
+godot/scripts/plot_field.gd:1344 func finish_path() -> void
+godot/scripts/plot_field.gd:1374 func route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1382 func _no_sea(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1400 func _no_ramp(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1415 func is_cliff(q: Vector2) -> bool
+godot/scripts/plot_field.gd:1422 func _no_cliff(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1447 func _cart_rule(r: Dictionary, closed: bool) -> Dictionary
+godot/scripts/plot_field.gd:1462 func _path_len(pts: Array) -> float
+godot/scripts/plot_field.gd:1470 func cart_refusal(so_far: Array, to: Vector2) -> String
+godot/scripts/plot_field.gd:1480 func set_cart_mode(v: bool) -> void
+godot/scripts/plot_field.gd:1487 func _route_why(r: Dictionary) -> String
+godot/scripts/plot_field.gd:1503 func _route_round(pts: Array, closed := false) -> Dictionary
+godot/scripts/plot_field.gd:1574 func undo_point() -> void
+godot/scripts/plot_field.gd:1581 func cancel_path() -> void
+godot/scripts/plot_field.gd:1594 func drop_half_done() -> void
+godot/scripts/plot_field.gd:1620 func set_tool(t: String) -> void
+godot/scripts/plot_field.gd:1672 func load_example(name: String) -> void
 ```
 
 ## godot/scripts/plot_rows.gd

@@ -37,6 +37,7 @@ func tell() -> void:
 		_key = now
 		_ms = Time.get_ticks_msec()
 		rows = GoalBox.rows(f, homes, asked)
+		MapLayers.goal_says(rows)                              # RINGS1: what they speak of is marked on the ground
 		var as_ := str(rows)
 		if as_ != _drawn:
 			_drawn = as_

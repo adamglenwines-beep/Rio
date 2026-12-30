@@ -2311,6 +2311,15 @@ Adam, 30 Dec 2026: "remove restriction of having storehouse too close to the sea
 - To change it: `data/coming.json` (`on` switches it off). Rules `scripts/coming.gd`, drawing `scripts/coming_row.gd`.
 - Left out for now, at Adam's word: the half-built breakwall.
 
+## v1.593 · Rings only when they are wanted
+**A cleaner map** (RINGS1, made in Claude Duet, joined here; Adam: "Fish never needs to display")
+
+- **Fish and anchovies are never marked**, near or far.
+- Clay, stone, woods, springs and the rest show their rings only while a tool needs them, or a line of the goal box speaks of them. With a function's brush in hand only the spot of that work shows.
+- Build asks the rules: a building that needs a spring shows the springs.
+- The round icons from far off are as before, without the fish. Map layers still switches them.
+- No rule changed. To change it: `data/map_layers.json`, `marked`: `never`, `tools`, `goals`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

@@ -1202,7 +1202,7 @@ func _apply_layers() -> void:
 		return
 	MapLayers.ready()
 	_layers_v = MapLayers.version
-	springs_mi.visible = MapLayers.shown("springs")
+	springs_mi.visible = MapLayers.near("springs", "spring")   # (RINGS1)
 	var rv := "all" if MapLayers.shown("reach") else "off"
 	if rv != reach_view and (rv == "off" or reach_view == "off"):
 		reach_view = rv
