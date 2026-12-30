@@ -46,7 +46,8 @@ func run(m_) -> void:
 		if S[3] == "steep":                                          # where the other three find it too steep
 			var only := L.filter(func(G): return ["store_house", "chapel", "cistern"].all(func(k): return str(R.plan(k, G.C).why) == "steep"))
 			print("Goats: %d of %d places are too steep for the other three" % [only.size(), L.size()])
-			L = only
+			if not only.is_empty() or QA.has("land"):
+				L = only
 		if L.is_empty():
 			say(false, "no place for a %s pen" % S[3])
 			continue
@@ -199,6 +200,11 @@ func cheese(built: Array) -> void:
 				ate["%s %d" % [fam, int(Records.today)]] = true
 		if int(Records.today) != day:
 			day = int(Records.today)
+			print("Goats: landings of cheese: ", T.get("plan", {}).get("landings", []).filter(func(q): return str(q.get("good", "")) == "cheese").map(func(q): return [q.house, q.get("n"), q.get("hour"), q.get("to"), q.get("own"), q.get("gave"), q.get("landed")]))
+			var kept := 0
+			for fam in T.get("larder", {}):
+				kept += int((T.larder[fam] as Array).any(func(q): return int(q[0]) > 0 and LiveFish.food_of(q) == "cheese"))
+			print("Goats: families with cheese at home: %d" % kept)
 			hungry = (T.get("hungry", {}) as Dictionary).size()
 			print("Goats: day %d: cheese eaten so far %d times by families; hungry %d; store %s" % [day, ate.size(), hungry, str(Towns.book(tid).stock.get("cheese", 0))])
 	Growth.speed = "paused"

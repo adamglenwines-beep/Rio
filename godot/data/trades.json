@@ -129,6 +129,8 @@
    "near_within": 70.0,
    "carry_reach": 220.0,
    "own": "its own cheese",
+   "own_quiet": true,
+   "own_quiet_about": "as the fishers: all that the goats give is on its way to the stall, and its own family takes its meal from it at home only when its larder has room (live), so that a small pen feeds somebody too.",
    "planted": true,
    "none": "there is no goat pen yet: build one within 70 m of the house (Build menu, on a slope nothing else wants)",
    "far": "the nearest goat pen is %d m away; it must be within 70 m of the house",
