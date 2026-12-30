@@ -159,13 +159,14 @@ func _to_find(key: String, a: Vector2, b: Vector2, cart: bool) -> bool:
 
 ## How many milliseconds of a picture new ways may take: just after a load more of them, so that the town is soon full, but not in a picture that has had enough work already (the plan of the day is being made at the same time).
 func _ways_most() -> float:
-	return float(cfg.ways_new_ms if _all_in or field.crowded() else cfg.get("ways_load_ms", 20.0))
+	return field.purse(float(cfg.ways_new_ms if _all_in or field.crowded() else cfg.get("ways_load_ms", 20.0)))
 
 
 ## A little of that, with what the ways of this picture have left of its time.
 func _find_some() -> void:
 	if _wanted.is_empty() or not field.soon():
 		return
+	field.hungry("the carriers")
 	var t := Time.get_ticks_usec()
 	var most := int(_ways_most() * 1000.0)
 	_finding.share(t + maxi(2000, most - _late), Callable() if _find_on else _find)

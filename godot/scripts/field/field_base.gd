@@ -360,6 +360,8 @@ var _ways_wanted := []
 @abstract func look_on() -> void
 @abstract func shade_ahead() -> void
 @abstract func crowded(waited := 0) -> bool
+@abstract func hungry(who: String) -> void
+@abstract func purse(want: float) -> float
 @abstract func live_hour() -> float
 @abstract func angling() -> Angling
 @abstract func works_spot(tid: int) -> Vector2
