@@ -3,10 +3,10 @@ extends RefCounted
 ## CT1 (30 Dec 2026, Adam: "Copy cinque terre town topography"): which ground the game stands on. Usually Capraia; data/lands.json lists the others,
 ## and each lies in Capraia's place, with the other three islands where they always are.
 ## The land is chosen when the program starts (--land=vernazza) and does not change while it runs: very much is worked out from the ground once and kept.
-## So "New game: Vernazza" in the Menu, and loading a town that stands on another land, close the game and open it again with the right flag.
+## So a new game on another land, chosen in the Menu, and loading a town that stands on another land, close the game and open it again with the right flag.
 
 static var cfg := {}
-static var home := ""                      # the land of this run: "capraia", "vernazza"
+static var home := ""                      # the land of this run: "capraia", "vernazza", "manarola", "riomaggiore"
 
 
 static func ready() -> void:

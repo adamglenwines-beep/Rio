@@ -1,8 +1,8 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## CT1: from one land to the other and back through the Menu and the saves, with the game closing and opening again by itself, as for a player.
-##   ... -- --play --qa=res://tests/qa/lands_menu.gd --out=<file>
-## 1 Capraia: save, "New game" in the Menu, Hard, Vernazza, Start. 2 Vernazza: a well and a lane, save, load again there, then load Capraia's save. 3 Capraia with its town: done.
+##   ... -- --play --qa=res://tests/qa/lands_menu.gd --out=<file> [--to=manarola|riomaggiore]
+## 1 Capraia: save, "New game" in the Menu, Hard, Vernazza (or --to), Start. 2 Vernazza: a well and a lane, save, load again there, then load Capraia's save. 3 Capraia with its town: done.
 ## What happened is written into <file>, one line a step (the later games are not the program that was started).
 
 func run(m) -> void:
