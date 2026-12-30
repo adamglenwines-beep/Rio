@@ -283,10 +283,9 @@ func _exploring() -> Dictionary:
 func _foot_isle() -> void:
 	var O := _exploring()
 	var v := _who(O.boat, CardKit.say("boat.explore_isle") % DockFacts.isle_words(f.dock_isle), DockFacts.about("boat.home", O.home) if O.has("home") else "")
-	if not UnknownSea.on():                                   # (FOG1: nobody knows)
-		var g := FertilityView.grows_row(Island.index_of(f.dock_isle), 24.0)   # O13: what would grow there
-		g.custom_minimum_size.y = 26
-		v.add_child(g)
+	var g := FertilityView.grows_row(Island.index_of(f.dock_isle), 24.0)   # O13: what would grow there
+	g.custom_minimum_size.y = 26
+	v.add_child(g)
 	var n := CardKit.column(card.foot, 0)
 	n.alignment = BoxContainer.ALIGNMENT_CENTER
 	n.custom_minimum_size.x = 240
@@ -346,7 +345,7 @@ func _map() -> void:
 			continue
 		said[key] = {"id": key, "way": way, "lit": _lit(r)}
 		c.lines.append(said[key])
-	if f.dock_isle != "" and _ways.has(f.dock_isle) and not UnknownSea.on():
+	if f.dock_isle != "" and _ways.has(f.dock_isle):
 		c.lines.append({"id": "isle", "way": _ways[f.dock_isle].way, "lit": true})
 	if not c.boat_picked.is_connected(_boat):
 		c.boat_picked.connect(_boat)
