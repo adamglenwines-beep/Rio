@@ -205,6 +205,7 @@ func _build_all() -> void:
 func _late() -> void:
 	m.get_viewport().disable_3d = true
 	f.finish_steps()
+	PlotField.spread = true
 	var tid := 0
 	Towns.book(tid).stock["stone"] = 900
 	Towns.book(tid).stock["wood"] = 200
@@ -237,6 +238,7 @@ func _late() -> void:
 						f.set_tool("select")
 						await _watch("a breakwall is begun")
 						break
+	PlotField.spread = true                                     # (as in play: a script has all drawn in one go otherwise)
 	print("Works: ", f.services.filter(func(s): return s.has("site") and HarbourSite.paced(s.site)).map(func(s): return "%s %.0f m" % [s.kind, HarbourSite.metres(s)]))
 	Growth.speed = "slow"
 	for s in f.services.filter(func(s): return s.has("site") and HarbourSite.paced(s.site)):
@@ -352,6 +354,18 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 		var L: Dictionary = f.pier_plan(Vector2(102.0, z), Vector2(118.0, z))
 		if str(L.why) == "" and _one("pier").is_empty():
 			f.place_pier(L)
+	# a boat that lands stone there puts what the masons can use into the yard, the rest on the quay
+	var p := _one("pier")
+	var W: Dictionary = p.site
+	if LiveFish.on and LiveFish.towns.has(0) and LiveFish.towns[0].plan.has("quay_at") and WorksYard.middle(W.yard).distance_to(LiveFish.towns[0].plan.quay_at) < float(WorksYard.cfg().boats):
+		var asks := int(HarbourSite.asks(p).get("stone", 0))
+		var way := HarbourSite.on_way(W, "stone")
+		var lies := int(BuildLive.lies(str(W.get("key", ""))).get("stone", 0))
+		BoatsLive.land(f, 0, "stone", 30, "route_in", {"capraia": 30})
+		print("  a boat lands 30 stone: %d of the %d it asked for went into the yard" % [HarbourSite.on_way(W, "stone") - way, asks])
+		check(HarbourSite.on_way(W, "stone") - way == mini(asks, 30) and int(BuildLive.lies(str(W.key)).get("stone", 0)) - lies == mini(asks, 30), "it lies in the yard")
+	else:
+		print("  (no landing place near the pier's yard)")
 	var from: float = HarbourSite.now()
 	for i in 200:
 		if not _one("pier").has("site"):
