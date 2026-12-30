@@ -12,7 +12,7 @@
 },
 "folk": {
  "about": "Who comes: families of whom nobody is out at the bell, nor on a boat that fishes at night. share = the part of them that comes at all; most = people in one town; far_s = nobody whose walk is longer than so many seconds (they would not be home before dawn); child, second_child, second_adult = how often; lantern = one grown-up in so many families carries a lantern; apart_m = so far they stand from each other; past_m = the way of whoever comes to their place, and home again, keeps so far from those who stand there; turn = how far (degrees) somebody may be turned away from the sea. looks: how often a family looks for places before it goes without (one short piece of work each).",
- "share": 0.85, "most": 64, "far_s": 62.0, "second_adult": 0.8, "child": 0.62, "second_child": 0.3, "lantern": 0.4, "apart_m": 0.62, "past_m": 0.48, "looks": 14, "turn": 38.0
+ "share": 0.85, "most": 64, "far_s": 62.0, "second_adult": 0.8, "child": 0.62, "second_child": 0.3, "lantern": 0.4, "apart_m": 0.62, "past_m": 0.48, "looks": 14, "asked": 1.6, "family_m": 2.0, "turn": 38.0
 },
 "front": {
  "about": "Where they stand: within reach_m of the middle of the harbour, on a quay at most so many metres from its edge (quay), on a beach between these metres from the water (beach) and these heights (high) where it is no steeper than rise over half a metre; keep_m from walls and things, boat_m from a boat pulled up. gathers: spots to which the ways lead, gather_m apart; from there everybody goes to a place of their own, at most own_m further. way_m: so far from the lanes and from the ways of those who come nobody stands. least: with fewer places than this there is no feast.",
@@ -39,9 +39,9 @@
 "boats": {"about": "A lantern on boats that lie in the harbour: share of them, within reach_m.", "share": 0.8, "reach_m": 70.0},
 "hand": {"about": "The lantern carried: how far below the hand its middle hangs.", "drop": 0.16, "size": 0.8},
 "look": {
- "about": "papers = the colours of the paper; flame = the light in it; strength = how bright the paper glows; halo_m = metres across of the soft shine round a lantern, halo = how strong, halo_far = it is never smaller than this part of the distance; shine = how strong its reflection on the water; lamps = real lights without shadow, in the whole game.",
+ "about": "papers = the colours of the paper; flame = the light in it; strength = how bright the paper glows; halo_m = metres across of the soft shine round a lantern, halo = how strong, halo_far = it is never smaller than this part of the distance; shine = how strong its reflection on the water; face = how much of the small lights falls on who stands within face_m metres of them (FEAST2, round 4: no lamp, only their own side of them is a little warmer); lamps = real lights without shadow, in the whole game.",
  "papers": [[0.86, 0.78, 0.60], [0.84, 0.66, 0.42], [0.72, 0.34, 0.24], [0.86, 0.80, 0.70]], "flame": [1.0, 0.58, 0.22], "strength": 1.7, "halo_m": 0.95, "halo": 0.34, "halo_far": 0.006, "shine": 0.55,
- "lamps": 3, "lamp_energy": 0.65, "lamp_range": 10.0, "lamp_high": 2.6
+ "face": 0.12, "face_m": 6.0, "lamps": 3, "lamp_energy": 0.65, "lamp_range": 10.0, "lamp_high": 2.6
 },
 "words": {
  "about": "The button in Test tools, Look (below the light's), and what it says: is it on, and if there will be nothing to see in the town he looks at, why.",
