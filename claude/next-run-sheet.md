@@ -799,16 +799,17 @@ Everything below is Claude's suggestion.
 2. **Work decides how deep.** Step 1 comes with the choice. Steps 2 and 3 are earned by doing the work, **never by town level**: his level 2 quarry town full of workers (14 Dec) can reach step 3 as a Hamlet.
 3. **A second specialisation stops at step 2.** Only a town's first one reaches step 3.
 4. **No drawbacks.** The closed ones are the price.
+5. **Everything is for that town only. No step ever helps another town** (Adam, 3:27 pm: "All specialisations are town specific"). An earlier version of step 3 helped all his towns; he turned it down, because it breaks the specialisation.
 
 ### The four
 Bold = his own words or numbers. The rest is Claude's, approved by him.
 
 | | Step 1 | Step 2: pick one | Step 3 |
 |---|---|---|---|
-| **Fishing** | Seafood keeps one day longer, so it can go by boat (`real_carry.json` `fish.spoil_days` 1 to 2) | Half the salt for salting (1 for 4 fish, now 1 for 2), or more tuna (a tartana brings 8, now 5) | All his towns: a fishing family catches 6 fish, not 5 |
-| **Terraces** | Yellow ground gives a full harvest (`fertility.json` `half`), whatever grows there | Terrace walls take half the stone, or growers may live 100 m from their terrace, now 70 | All his towns: new trees bear in half the time (needs GROW1) |
-| **Quarry and carry** | **"Bred Tough": an adult carries 2 stone, a child 1** (now 1 and none: stone takes 2 spaces) | **A quarry family cuts 3 stone, not 2**, or every porter has a hand cart (5 a trip, not up stairs: HC1's, today only for the dockhouse's men) | All his towns: harbour works go twice as fast (needs HARB1) |
-| **Merchants** | **Imports cost less**: 20% | **A ship every 3 days, or exports sell for more**: 20% | **Pick one: imports 40% off, or exports 40% up, or a ship every day.** This town only |
+| **Fishing** | Seafood keeps one day longer, so it can go by boat (`real_carry.json` `fish.spoil_days` 1 to 2) | Half the salt for salting (1 for 4 fish, now 1 for 2), or more tuna (a tartana brings 8, now 5) | A fishing family catches 6 fish, not 5 |
+| **Terraces** | Yellow ground gives a full harvest (`fertility.json` `half`), whatever grows there | Terrace walls take half the stone, or growers may live 100 m from their terrace, now 70 | New trees bear in half the time (needs GROW1) |
+| **Quarry and carry** | **"Bred Tough": an adult carries 2 stone, a child 1** (now 1 and none: stone takes 2 spaces) | **A quarry family cuts 3 stone, not 2**, or every porter has a hand cart (5 a trip, not up stairs: HC1's, today only for the dockhouse's men) | This town's harbour works go twice as fast (needs HARB1) |
+| **Merchants** | **Imports cost less**: 20% | **A ship every 3 days, or exports sell for more**: 20% | **Pick one: imports 40% off, or exports 40% up, or a ship every day.** |
 
 - **The perk must never choose the crop.** What grows is the island's business (Adam).
 - **No extra mules** (Adam: "remove mules rule").
@@ -816,7 +817,6 @@ Bold = his own words or numbers. The rest is Claude's, approved by him.
 - **The trading ship's normal visit becomes every 4 days** (now `trade_post.json` `ship.every_days` 2), in every town, so that 3 days and every day are gains. He was told that towns without the perk then get fewer visits.
 - **Why 20% and 40%, not his first 5% and 10%:** a full ship of 40 stone earns 20 coin, so 5% is 1 coin. Taken off, or put on, the whole bill, because prices are whole coins. Reckoned for every good that has both prices: buying stays dearer than selling, also with 40% off one and 20% on the other.
 - With the higher price or the daily ship, a town with fewer than about 14 spare crates a day earns more by the price (reckoned with a hold of 40).
-- A gift to all towns counts once, however many towns have it.
 
 ### How the steps are earned (first guesses; only the quarry's were shown to him)
 | | Step 2 | Step 3 |
@@ -975,4 +975,4 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 11:25 am. START: under fair trade a town may pay all of it in coin if the player wants (replaces the half of 11:21 am). In FAIR1 on the running list.
 - 30 Dec, about 1 pm. IDEAS, on a card: "Shall I put all eight ideas on the running Code list now?" "All eight, and nothing waits". In Hard mode, when the red flag warns of rough seas, his boats "Wait, unless I send them". Vegetables that people eat: "All vegetable plots", also those of Fill a gap. Should a bigger drawn building also do more: "Decide after I've tried the plots".
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
-- 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1".
+- 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific".
