@@ -113,5 +113,6 @@ Andersen and others, two studies of 2011, the same group as HELP1's. https://gra
 ### Hills, from the first search: waiting for his word
 *Walking speed from 88,000 km of walks*: https://arxiv.org/abs/2303.16065. At a slope of 10 degrees people take about 1.4 to 1.5 times as long going up and 1.2 times coming down. **Here** it is 2.4 times, up and down alike.
 
-### House colours, from the first search (job COLOUR1)
+### House colours, from the first search (jobs COLOUR1 and PAINT1)
+**The game starts with its own Borgo colours; these are a set that the player can choose** (Adam, 30 December, 11:57 am).
 Grandin and Centauro, 2010: https://flore.unifi.it/retrieve/e398c378-b2c5-179a-e053-3705fe0a4cff/Arkos_23_centauro.pdf The colours measured on the houses of the Cinque Terre: 8 of the oldest and 16 of today. Measured from the printed pictures, with the light of the photographs taken out: `house-colours.json` beside this page, with one colour for each trade, ready for `godot/data/trades.json`.

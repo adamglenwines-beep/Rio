@@ -1,6 +1,6 @@
-AT='/home/user/wt/mirror1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-mirror1'
+AT='/home/user/wt/tuna1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-tuna1'
 LIMIT=1740
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/mirror1/a6.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/mirror.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/mirror1/pics/a6' '--v=low,8.5,82,-88,141,-12,44,2,on' '--v=low2,8.5,85,-88,190,-12,40,2,off+on' '--v=night2,21.5,85,-88,190,-12,40,2,off+on' '--v=vlow,8.5,80,-84,150,-8,34,2,on' '--turn=nturn,21.5,85,-88,190,-12,40,2,1,5')
-export QUIET='600'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/shots/log.txt' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/tuna_shots.gd' '--qasave=town270' '--out=/tmp/claude-0/s/694582732614/scratchpad/tuna1/shots')
+export QUIET='900'

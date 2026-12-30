@@ -407,6 +407,18 @@ func seen_way(a: Vector2, b: Vector2) -> PackedVector2Array:
 	return all
 
 
+## BOAT1: which way does seen_way (or for a cart cart_way) ask for between these two that nobody has found yet? [from, to], or [] when it is there.
+func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array:
+	walk_facts()
+	if cart:
+		return [] if _way_known("c" + _way_key(a, b), a, b) else [a, b]
+	var pa := feet().past_bow(feet().seen_to_land(a))
+	var pb := feet().past_bow(feet().seen_to_land(b))
+	var a1: Vector2 = pa[-1] if not pa.is_empty() else a
+	var b1: Vector2 = pb[-1] if not pb.is_empty() else b
+	return [] if _way_known(_way_key(a1, b1), a1, b1) else [a1, b1]
+
+
 ## C3: where a town's goods leave from and land: its dock, or its well with no dock.
 func haul_spot(tid: int) -> Vector2:
 	var d = _dock_of(tid)
@@ -1101,6 +1113,12 @@ func angling() -> Angling:
 	return _angling
 
 
+## TUNA1: so many more tuna the tartanas of a house land today than the day's sum `w` says. The plan of a day is made at dawn, when the day before has not been written down yet (_day_told_all): then it is for the
+## week that begins.
+func tuna_more(w: Dictionary, hid: String) -> int:
+	return TunaRun.more(w, hid, Records.today + (1 if _day_parts.any(func(p: Callable) -> bool: return p.get_method() == &"_day_told_all") else 0))
+
+
 ## The effort of the way between two spots, found once and kept while the lanes stay the same.
 func _way_eff(a: Vector2, b: Vector2, eff: Callable) -> float:
 	var k := _eff_key(a, b)
@@ -1200,6 +1218,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			if str(F.house) == hid and g == "tuna":
 				boat = F
 		if not boat.is_empty():
+			L.n = maxi(0, int(L.n) + tuna_more(w, hid))                # TUNA1
 			for k in ["at", "park", "row", "hour", "ashore"]:
 				L[k] = boat[k]
 			L.eff = way.call(L.at, at_key[to])
