@@ -244,6 +244,12 @@ A **Manor Lords-style hybrid**:
   that stand on the quay keep their place and way when that happens.
 - **Breakwater** (v1.363 to v1.365): its rocks close all the way round the outer end. The land end comes down in a slope (0.13 to 0.185, so that a cart can take it) to the lane, the ground or
   the quay it starts from; people, mules and carts can go along it. Where no slope fits it may still be built, and the game says that nobody can go out on it.
+- **Harbour works take long** (HARB1, Adam, 30 Dec 2026: "I want it to take a long time to build the harbour and breakwall etc"). Masons lay a fixed length a sunrise: a pier 16.8 m, a quay 10 m, a
+  breakwall 6.25 m, so a short pier takes 1 sunrise, a quay of 40 m 4 and a breakwall of 100 m 16. A breakwall takes three times the stone it took (6 for every 2.4 m). They work by daylight, stone by stone
+  from the land end; without stone they wait. Each work has its own masons (there is no such trade yet: MASON1). A finished stretch of a breakwall or a quay calms the water at once; boats tie up at a quay
+  or pier, and people walk on it, when it is finished. A **roped yard** of pegs and rope ("temporary placed building which is just roped pegs") appears by itself on open ground beside the work: carriers and carts
+  bring the stone and wood there, a boat that lands some within 90 m puts it straight in, the masons fetch from it, and it goes when the work is done. The boat ramp and the dock stay as quick as before,
+  or a new town could not be reached. Numbers `godot/data/harbour_site.json` (masons, yard), order of the stones `quay_build.json` (a, wall), rules `harbour_site.gd`, `works_yard.gd`, `wall_laying.gd`.
 - **Boats keep out of each other's way** (v1.362): each keeps 4 m or more to the right of its course, and leaves a little later or is home a little sooner if that keeps it clear of another.
   What they catch and carry does not change. The water where the trading ship lies is always left free. Numbers `godot/data/sea_traffic.json`.
 - **The gozzo is rowed by a man with a child in the stern** (v1.368, approved by Adam 24 Dec 2026). Each boat has its own hours and is home at the very second its fish lands. Whoever is at sea
@@ -595,8 +601,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   for steep ground (1 mule, a third of the price and upkeep, about half the footprint, ground up to 0.70 m up
   per metre). A town's mules are the sum over its stables; each kind's number is data.
 - **Calm water: one answer for the boats and for the eye (BW1, 28 Dec 2026; v1.225 looked for open sea in every direction instead).** How much of the swell gets to a spot
-  is one number: the waves always come from the same side, coves, headlands and the lee of an island keep some out, and a finished breakwall across the waves, or a quay's
-  face, keeps nearly all of it out behind it, a little less towards its ends. Below 0.3 the water is calm: no foam, no breaking waves, and boats unload twice as fast; below
+  is one number: the waves always come from the same side, coves, headlands and the lee of an island keep some out, and a breakwall across the waves, or a quay's
+  face (also the finished stretch of one still being built), keeps nearly all of it out behind it, a little less towards its ends. Below 0.3 the water is calm: no foam, no breaking waves, and boats unload twice as fast; below
   0.6 it is half sheltered, a third faster. A wall along the waves shelters nothing. The water coloured while a wall is drawn, the cards and the sea's picture all use this
   number. `data/calm.json`, `scripts/calm.gd`.
 - **The harbour matters (v1.224, with live fish).** A fishing boat parks at anchor (the catch is rowed ashore), on a
@@ -633,8 +639,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   out on it. It may start from a quay. Where no slope fits it may still be built, and the game says that nobody can go out on it. `data/breakwall.json` "land".
 - **A quay, pier or breakwall can be begun before all its stone and wood are in** (W1, Adam, 24 Dec 2026: "just like Manor Lords does castles"). Only materials may be short; the coin is paid at once.
   Houses, their upgrades and what the player lets the town keep come first; the rest is carried there by the town's carriers, up to 20 of each material a day for all its sites together, the first begun
-  first. It goes up in tenths from its land end, inside stakes and a rope, and does nothing until it is whole; but nothing else may be laid over it and boats keep off it. Taking it away gives half of what was
-  put in back. With enough in store it is built at once. A house whose upgrade could not be paid keeps its stone and wood in the store until it can, unless it lacks lime, tiles or coin as
+  first. It goes up from its land end, inside stakes and a rope; nothing else may be laid over it and boats keep off all of it from the first day. Taking it away gives half of what was laid back, and all of what
+  was not laid yet. With enough in store too it takes the masons their time (HARB1, under Harbour). A house whose upgrade could not be paid keeps its stone and wood in the store until it can, unless it lacks lime, tiles or coin as
   well; one the player clicked then moves up by itself. `harbour_site.gd`, `data/harbour_site.json`.
 - **Stone breakwalls (v1.221).** The player draws a breakwall in the sea from the shore, corner by corner (until v1.319 a placeholder
   of grey boxes for now). It costs stone by its length. Every boat sails round it; a wall that would shut a harbour in is
@@ -791,6 +797,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
+- **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light. A free grown-up keeps the light, at night only.
 - **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
   whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
   the town's buildings of that kind, one after another. While one is in hand, thin green arrows go to the nearest five others of its kind in that town (`place_help.gd`).

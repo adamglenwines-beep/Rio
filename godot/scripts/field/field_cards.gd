@@ -836,6 +836,16 @@ func _fill_service_popup(s: Dictionary) -> void:
 				raise_boatyard(s)
 				_fill_service_popup(s)))
 			bb.name = "RaiseBoatyard"
+	if s.kind == "lighthouse" and not s.has("site"):           # LH1: is it lit, and by whom
+		LighthouseView.ready()
+		var K := Lighthouse.keeper(self, s)
+		var W: Dictionary = LighthouseView.cfg.card
+		body.text = str(W.lit if not K.is_empty() else W.out)
+		var kr := CardKit.row(picker_box, 10)
+		kr.name = "Keeper"
+		CardKit.picture(kr, CardKit.mark("light", "gold" if not K.is_empty() else "quiet", 44), 44)
+		CardKit.picture(kr, "families", 40, 1.0 if not K.is_empty() else 0.4)
+		CardKit.label(kr, str(W.keeper) % HomeFacts.surname(house_id(K), HomeFacts.first_floor(self, house_id(K))) if not K.is_empty() else str(W.nobody), 20, "800", "ink" if not K.is_empty() else "bad")
 	if s.kind == "lighthouse":                                 # the free upgrade to 19.4 m
 		var lsaid := GameUI.style_label(Label.new(), "text")
 		lsaid.text = "%s m tall." % ("19.4" if int(s.get("level", 1)) >= 2 else "12")
@@ -1061,7 +1071,7 @@ func seller_line(s: Dictionary) -> String:
 ## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
-	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town", HarbourSite.left_words(s))
 	picker_box.add_child(body)
 	_carry_rows(s)
 	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
