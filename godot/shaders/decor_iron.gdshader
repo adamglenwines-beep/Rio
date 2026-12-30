@@ -88,14 +88,14 @@ void fragment() {
 		float other = step(0.25, mesh.a);
 		vec3 o = texture(other_c, UV * other_scale).rgb * other_tint;
 		float grain = c.g * 4.5;                                                               // (the picture of the iron is dark: about 1 here)
-		vec3 iron = mix(c, vec3(dot(c, vec3(0.333))) * vec3(0.80, 0.81, 0.86), 0.85) * iron_tint;                       // (the picture is a little green)
+		vec3 iron = mix(c, vec3(dot(c, vec3(0.333))) * vec3(0.72, 0.655, 0.575), 0.9) * iron_tint;                       // (the picture is a little green; and in the shade the sky makes a grey iron bright blue: a warm black instead)
 		iron = mix(iron, vec3(0.105, 0.052, 0.026), rust * smoothstep(0.75, 0.30, mesh.r) * smoothstep(0.75, 1.15, grain));      // rust sits where the rain stands
-		iron = mix(iron, vec3(0.17, 0.165, 0.16), mesh.g * 0.55 * clamp(grain - 0.45, 0.0, 1.0));                              // and hands and wind keep the edges bright
+		iron = mix(iron, vec3(0.145, 0.134, 0.12), mesh.g * 0.55 * clamp(grain - 0.45, 0.0, 1.0));                              // and hands and wind keep the edges bright
 		ALBEDO = mix(iron, o, other) * mesh.r;
 		NORMAL_MAP = mix(n_iron, texture(other_n, UV * other_scale).rgb, other);
 		NORMAL_MAP_DEPTH = mix(0.45, 0.9, other);
-		ROUGHNESS = mix(0.50 - 0.12 * mesh.g, 0.92, other);
-		SPECULAR = mix(0.55, 0.25, other);
+		ROUGHNESS = mix(0.52 - 0.12 * mesh.g, 0.92, other);
+		SPECULAR = mix(0.30, 0.25, other);
 		AO = mix(1.0, mesh.r, 0.6);
 	}
 }
