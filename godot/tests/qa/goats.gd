@@ -277,7 +277,7 @@ func cheese(built: Array) -> void:
 	f.finish_steps()
 	say(ate.size() > 0, "the town eats it: %d times in %s days, by %d families" % [ate.size(), QA.arg("days", "4"), ate.keys().map(func(k): return str(k).get_slice(" ", 0)).reduce(func(a, x): return a if x in a else a + [x], []).size()])
 	var g: Array = f.gatherers(tid)
-	print("Goats: who walks to work: %d, one of them to the pen: %s" % [g.size(), str(g.any(func(e): return Geometry2D.is_point_in_polygon(e.spot, PackedVector2Array(s.own_plot.poly))))])
+	print("Goats: who walks to work: %d, one of them to the pen: %s" % [g.size(), str(g.any(func(e): return Goats.list.any(func(q): return Geometry2D.is_point_in_polygon(e.spot, PackedVector2Array(q.own_plot.poly)))))])
 
 
 ## Pictures of one pen.

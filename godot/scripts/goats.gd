@@ -27,6 +27,14 @@ static func know(services: Array) -> bool:
 	return other
 
 
+## The pen on this ground, null = none.
+static func at(p: Vector2):
+	for s in list:
+		if Geometry2D.is_point_in_polygon(p, PackedVector2Array(s.own_plot.poly)):
+			return s
+	return null
+
+
 # ---------------------------------------------------------------- how many, and how much
 
 ## Goats in a pen of so many m2.

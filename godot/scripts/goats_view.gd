@@ -331,7 +331,7 @@ func _passes(G: Dictionary) -> bool:
 		if (t.path[-1] as Vector2).distance_squared_to(G.at) > 25.0:
 			return false
 		var w := Movers.where(t, Coin.clock)
-		return bool(w.seen) and (w.at as Vector2).distance_to(G.at) < float(Goats.cfg.gate.opens))
+		return bool(w.seen) and not bool(w.still) and (w.at as Vector2).distance_to(G.at) < float(Goats.cfg.gate.opens))
 
 
 func _put(P: Dictionary) -> void:
