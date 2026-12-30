@@ -343,12 +343,14 @@
     1
    ],
    "name": "shrine",
+   "pad": 1.0,
+   "pad_material": "rubble",
    "serves": "faith, for level-1 families (the first step of three: shrine, chapel, church)",
    "needs_spring": false,
    "props": [
     {
-     "kit": "shrine",
-     "node": "ShrineRoadside",
+     "kit": "shrine_stone",
+     "node": "ShrineStone",
      "at": [
       0,
       0,
