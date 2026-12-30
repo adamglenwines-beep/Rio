@@ -2096,6 +2096,54 @@ The box under the goal now says the next step in one short line with a picture. 
 - Numbers and words: `data/water_line.json` "ground"; `data/cisterns.json` "worth_...". Code: `scripts/well_ground.gd` (sums), `scripts/well_ground_view.gd` and `shaders/field.gdshader` (drawing).
 - Checks: `tests/cistern_test.gd`, `tests/cottages_test.gd`; `tests/qa/well_ground.gd` in a real town (the ground against the rules, spot by spot).
 
+## v1.575 · Land ahoy!
+**Land ahoy! (AHOY1)** When one of your exploring boats comes near its island, you are told, and the news waits for you.
+
+- **When:** when the boat has 90 metres of its own course left, about three quarters of a minute before it is there at 1x. On a very short way not before it has 60 % of it behind it.
+- **What:** two strokes of a ship's bell, and at the right edge of the screen a round green button with a telescope. The words "Land ahoy!" and the name of the island stand beside it for nine seconds; later they come back while the mouse is on it.
+- **A click takes the camera there,** out of the old sea chart too, if that is showing. The button stays until it is clicked, or until the second sunrise. Once the boat is there, it says "Giannutri, charted".
+- **The line of text of before is gone** when the button has told you: nothing is said twice.
+- The button keeps clear of every box, sign and card. If one is in the way it moves down, or to the left edge; under a very big card (the dock's, Production) it waits until that is closed.
+- The bell obeys the slider and the switch "Sound of the place" in the Menu, and rings at every speed. Two islands in the same moment: two buttons, one bell.
+- It is saved with the town: a loaded game shows its button again, without the bell. A new game has none.
+- **The bell** is a real recording, given to everybody by its maker (CC0): craigsmith, "S29-12 Ship's time bells", freesound.org.
+- Numbers: `godot/data/news.json`. More good news can use the same button: a kind in that file, a white picture in `godot/ui/news/`, and one line where it happens: `News.tell("land", key, where, "second line")` (see `scripts/news.gd`).
+- No price, hour, stock or rule changes.
+
+## v1.576 · No long stop after a load
+After a load the picture stood still about four seconds into play: two seconds on Adam's PC, nearly all of it the boats' courses for the whole day. In a big town ten shorter stops followed, from the carriers.
+
+- **The boats.** Nothing is worked out in one go any more. In the first picture every boat takes the course it had when the town was saved. If the save has none, boats that share a course start side by side. The real courses follow a little in each picture, and no boat jumps: one that is at sea keeps to its course until it is home.
+- **Why it took so long.** The courses were worked out twice: once at the load, and once more as soon as the plan of the day was there (10 to 20 seconds later). The first time was thrown away. It is left out now.
+- **The carriers.** One long way round the terraces of a big town took up to a quarter of a second in one picture. Such a way is now looked for over several pictures. Until it is found, the carrier goes on along his old way, or comes into the picture a moment later. The same holds after a new lane or building.
+- Nothing counted changes: no catch, load, price or trip.
+- New checks: `tests/qa/after_load.gd` (the first minute after a load, picture by picture: no picture may do the boats' or the carriers' work in one go, and no boat may jump) and four in `tests/sea_traffic_test.gd` (one way at most in a picture, and the same answer as in one go).
+
+- **On Adam's PC (test 080, late town, High, 1x):** the longest stop after the load fell from 2.47 to 0.48 seconds; the boats' share of it from 2.0 to 0.04. After the first minute neither version stood still for over 140 ms in seven minutes; the usual picture was 40.1 ms before and 41.0 after, one run each.
+
+## v1.577 · Gulls behind the boats
+- **Gulls follow the fishing boats.** Three to seven fly behind a boat that has fish aboard, more the fuller it is. They come one after the other, go with it to the quay, and when the fish is ashore they break off one by one and fly out over the sea.
+- They fly as gulls do: long glides and a few beats, leaning into the turn. Now and then one hangs in the wind beside the mast, and now and then one drops to the water and is up again.
+- Only the three boats nearest to what you look at have them. A boat that comes home with nothing has none. A man who lands fish on the beach has two.
+- **A few sit about the harbour:** on the rail posts of docks and piers, on the outer edge of breakwalls, and on two or three ridges near the fish stall. They look round, take a turn in the air now and then, and fly up when somebody comes too close or a boat passes. If their house is changed, they are up and look for another place.
+- None at night: the first are there soon after six in the morning, the last leave around six in the evening.
+- They fly round sails, masts, houses and hills. In a pause they stand still with the water.
+- **One old fault went with it:** gulls cried when bread, lemons or wine came ashore too. Now they cry only for fish, so where you hear them over a landing, there are gulls to see.
+- All gulls are one drawing and their wings are moved on the graphics card. From high above there are none and nothing is worked out.
+- Numbers: `data/gulls.json` (how many, how large, how fast, where they sit; "on": false takes them all away). `--nogulls` starts the game without them.
+- Checks: `tests/gulls_test.gd`; in a saved town `tests/qa/gulls.gd` with `--check`, `--cost` or `--gullpics=<folder>`; the bird alone `tests/qa/gulls_bench.gd`.
+
+## v1.578 · The map of light, to try
+- **A map of light, to try: Test tools, Look, "Map of light".** It is off when the game opens; the light you know stays as it was.
+- With it on, shade knows where it is. For every metre round the town the game works out how much sky can be seen from there, and how much sunlight comes back from the ground and the walls.
+- Look for it in a lane at noon: the shaded wall across from a sunlit one gets warm light from it. Lanes the sun does not reach are a little darker than before, open shade a little lighter.
+- The grey seams round windows, corner stones and arches are gone, because the "dark corners" are not drawn meanwhile. The price: close by, there is less shade under a balcony or a cornice.
+- It comes with a slow fade, after a short wait. When something is built, only the part round it is worked out again; when the sun has moved, the sunlight part.
+- By day only: evening, night, lamps and the sea are as before.
+- It should be faster at High too, but that is still to be timed on your PC.
+- It is not kept: the next time the game opens it is off again.
+- For us: `scripts/shade_map.gd`, numbers in `data/shade_map.json`, rules in `tests/shade_map_test.gd`; `tests/qa/shade_map.gd` takes the pictures, `shade_map_ways.gd` goes through building, another town, a load and a new game, `shade_map_time.gd` measures.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
