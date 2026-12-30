@@ -185,6 +185,7 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 	P["quays"] = []
 	var by_quay := StockLive.by_way(stores, q, way)
 	var L := _lands(f, tid, T)
+	var ship_brings: Dictionary = (Towns.book(tid).get("post", {}) as Dictionary).get("import", {})
 	for t in L:
 		var key := key_at(q, "" if t == "" else "to" + str(t))
 		_place(P, key, q)
@@ -194,6 +195,11 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 			if breathe.is_valid() and await breathe.call():
 				return
 			var to: Array = named
+			if to.is_empty() and t == "" and not _stock_good(g) and ship_brings.has(g):   # TRADE1: what the trading ship sells goes the way of what is made here: to a store house, and from there to the stalls
+				if Furniture.lasts(g) > 0:
+					_fetch_here(f, tid, P, key, q, g, way)
+				if _by_store(f, P, key, q, GoodsLive.key_of(g), stores, stalls, way):
+					continue
 			if to.is_empty() and not _stock_good(g):
 				to = stalls.filter(func(s): return s[1] == GoodsLive.key_of(g)).map(func(s): return [s[0], s[2], s[3]])
 			if to.is_empty() and not (NewTime.foods().has(g) and not _stock_good(g)):   # (food that no stall sells stays on the quay: the families fetch it there)
@@ -228,6 +234,96 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 								var S := {"fam": fam, "stall": key, "eff": e, "first": true, "options": []}
 								_shop_here(S, key, e, foods)
 								P.shoppers.append(S)
+
+
+## TRADE1: from the quay to the nearest store house that serves a stall for this good (of what has no stall, furniture: any store house, the families fetch it there: Furniture), and first to a stall in need that is
+## nearer than it, as with a maker's goods (GoodsLive near_first). A stall further off gets it straight from the quay only while the store has no room ("spill"). false = no store house does.
+static func _by_store(f, P: Dictionary, key: String, q: Vector2, good: String, stores: Array, stalls: Array, way: Callable) -> bool:
+	var mine: Array = stalls.filter(func(s): return s[1] == good)
+	var feeds := {}                                            # store house -> it sends to one of them
+	for li in P.links:
+		if (li.goods as Array).has(good) and mine.any(func(s): return s[0] == str(li.to)):
+			feeds[str(li.from)] = true
+	var serve := StockLive.by_way(stores.filter(func(s): return feeds.has(str(s[0])) or mine.is_empty()), q, way)
+	if serve.is_empty() or Furniture.lasts(GoodsLive.sum_name(good)) <= 0 and mine.is_empty():
+		return false
+	var e := float(way.call(q, serve[0][1]))
+	if is_inf(e):
+		return false
+	_link(f, P, key, q, str(serve[0][0]), serve[0][1], good, way, {"why": "bought", "serve": serve.map(func(s): return str(s[0]))})
+	for s in mine:
+		var fams := 0
+		for b in (P.get("buys", {}) as Dictionary).get(good, []):
+			fams += int(b[2]) if str(b[3][0]) == str(s[0]) else 0
+		if NewTime.foods().has(good):
+			fams = (P.shoppers as Array).filter(func(S): return str(S.stall) == str(s[0]) or (S.get("options", []) as Array).any(func(o): return str(o.stall) == str(s[0]))).size()
+		var more := {"why": "bought", "fill": fams}               # (as much as a day of its families)
+		if float(way.call(q, s[2])) >= e:
+			more["spill"] = str(serve[0][0])
+		_link(f, P, key, q, str(s[0]), s[2], good, way, more)
+		if str(s[3]) != "":
+			P.links[-1]["late"] = str(s[3])
+	return true
+
+
+## TRADE1: furniture has no stall: the families walk to a store house for it, and when there is none in any store in their reach, to the quay itself, while pieces lie there (a store takes only a few).
+static func _fetch_here(f, tid: int, P: Dictionary, key: String, q: Vector2, good: String, way: Callable) -> void:
+	var reach := float(Households.cfg.needs[str(Trades.cfg.goods[good].need)].reach)
+	var by := {}
+	var home := {}
+	for h in f.plots.houses:
+		if str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid:
+			home[f.house_id(h)] = h
+	for e in (P.get("fetch", {}) as Dictionary).get(good, []):
+		var id := str(e[0]).get_slice("/", 0)
+		if not by.has(id):
+			by[id] = float(way.call(home[id].m, q)) if home.has(id) else INF
+		if by[id] <= reach:
+			(e[1] as Array).append([by[id], key])
+
+
+## TRADE1: so much of what he asked the trading ship for is not needed this time: {good: units} (TradePost.basket less). Of the goods the families buy: what lies unsold in the town; once the town has makers of its own the
+## ship brings only what they fall short by until its next call, so that the bought never takes the work from them. The others (grain, salt, stone) come as asked, as they always did.
+static func not_needed(tid: int, work: Dictionary) -> Dictionary:
+	var out := {}
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	var book := Towns.book(tid)
+	if T.is_empty() or not on(tid):
+		return out
+	var there := LiveFish.there(T)
+	for g in TradePost.of(book).import:
+		if _stock_good(g):
+			continue
+		var makes := 0.0
+		for m in work.get("makers", []):
+			if str(m.good) == str(g) and not bool(m.get("stored", false)):
+				makes += float(m.get("can", 0))
+		var lies := int(there.get(GoodsLive.key_of(g), 0))
+		var n := lies
+		if makes > 0.0:
+			var asked := int(TradePost.of(book).import[g])
+			var short := maxi(0, ceili((_want(T, work, g) - makes) * float(TradePost.cfg.ship.every_days)) - lies)
+			if Keeping.rests(g):
+				short = mini(short, maxi(0, Keeping.enough(book, g) - lies))
+			n = maxi(n, asked - short)
+		out[g] = n
+	return out
+
+
+## How many of a good the families would take in a day: who can buy it (the day's sum), who shops for food, whose furniture is due.
+static func _want(T: Dictionary, work: Dictionary, good: String) -> float:
+	var P: Dictionary = T.get("plan", {})
+	if Furniture.lasts(good) > 0:
+		var fams := {}
+		for e in (P.get("fetch", {}) as Dictionary).get(good, []):
+			fams[str(e[0])] = true
+		return float(Furniture.a_day(good, fams.size()))
+	if NewTime.foods().has(good):
+		return float((P.get("shoppers", []) as Array).size())
+	var by := {}
+	for b in (work.get("buys", {}) as Dictionary).get(good, []):
+		by[b[2]] = int(b[3])
+	return float(by.values().reduce(func(a, x): return a + x, 0))
 
 
 static func _shop_here(S: Dictionary, key: String, eff: float, foods: Array) -> void:
@@ -754,9 +850,10 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 	if good == "stone":
 		Origins.pour(parts, T.get_or_add("quay_stone", {}))
 	if not _stock_good(good):
-		LiveFish._tell_n(T, "route_in", name, n)
+		LiveFish._tell_n(T, "ship_in" if why == "ship_in" else "route_in", name, n)
 		var b := Towns.book(tid)
-		(b.get_or_add("landed", {}) as Dictionary)[good] = int(b.get("landed", {}).get(good, 0)) + n
+		if why != "ship_in":                                     # (TRADE1: a ship does not come every day: the day's sum must not count on as much again tomorrow)
+			(b.get_or_add("landed", {}) as Dictionary)[good] = int(b.get("landed", {}).get(good, 0)) + n
 	if not (T.plan.links as Array).any(func(li): return str(li.from) == key and (li.goods as Array).has(name)):
 		_plan_anew(f, tid, T)                                    # (nobody expected this here: the ways from the quay for it)
 	else:
@@ -856,7 +953,7 @@ static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 					_there(f, r, LiveFish._sum(got), parts)
 	if T.has("ship_took"):
 		var post := TradePost.of(book)
-		var said := TradePost.words(TradePost.visit(book, T.ship_took, func(g: String, n: int): land(f, tid, g, n, "ship_in", {"plain": n} if g == "stone" else {})))
+		var said := TradePost.words(TradePost.visit(book, T.ship_took, func(g: String, n: int): land(f, tid, g, n, "ship_in", {"plain": n} if g == "stone" else {}), not_needed(tid, f.trade_by.get(tid, {}))))
 		post["called"] = true
 		T.erase("ship_took")
 		f.note = ("%s: " % str(book.name) if Towns.ids().size() > 1 and str(book.name) != "" else "") + said
