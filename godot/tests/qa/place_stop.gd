@@ -1,7 +1,7 @@
 extends RefCounted
 ## SMOOTH1 (30 Dec 2026): how long do pictures take in the seven seconds after a building is set down? Six buildings, one after another, the same places every time; real time, not the game's own computing time
 ## (waiting for the other cores counts). It also runs in an older version (with its whole path), to hold the two side by side.
-##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/place_stop.gd --qasave=late [--count=6]
+##   godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/place_stop.gd --qasave=late [--count=6] [--speed=fastest (10x)]
 const QA := preload("res://tests/qa/qa.gd")
 var m; var f; var tree: SceneTree
 
@@ -21,7 +21,7 @@ func run(main) -> void:
 	FreezeLog.cfg["limit_ms"] = 60.0
 	f.set_speed("paused")
 	var spots := _places(int(QA.arg("count", "6")))
-	f.set_speed("slow")
+	f.set_speed(QA.arg("speed", "slow"))
 	await _pictures(25.0)                                      # the ways after the load are found meanwhile
 	var firsts := []
 	var over := 0
