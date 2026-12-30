@@ -79,6 +79,27 @@ static func sunrise_words(n: int) -> String:
 	return str(cfg.words.sunrise) if n == 1 else str(cfg.words.sunrises) % n
 
 
+## What a drawing tool says of the time ("" = it stands at once): "4 sunrises of work. "
+static func time_words(kind: String, m: float) -> String:
+	if pace(kind, m) <= 0.0:
+		return ""
+	return str(cfg.words.takes) % sunrise_words(sunrises(kind, m))
+
+
+## The last lines of its card: how long still, what the masons wait for, and whether the water is calmer already.
+static func left_words(s: Dictionary) -> String:
+	if not paced(s.site):
+		return ""
+	var t := PackedStringArray([str(cfg.words.left) % sunrise_words(left(s))])
+	if idle(s):
+		var few := GOODS.filter(func(g): return int(s.site.get(g, 0)) < int(s.site.price.get(g, 0)))
+		if not few.is_empty():
+			t.append(str(cfg.words.waits) % " and ".join(few))
+	if str(s.kind) == "breakwall" and ready_stretch(s) > 0:
+		t.append(str(cfg.words.calm))
+	return "\n".join(t)
+
+
 ## Have they nothing left to lay (and it is not finished)?
 static func idle(s: Dictionary) -> bool:
 	var L := laid(s)
@@ -281,8 +302,18 @@ static func reset() -> void:
 
 ## So much of it stood when what is there now came.
 static func lay_from(site: Dictionary, was: float) -> void:
+	if paced(site):                                            # HARB1: how far they would be by now had they never waited for stone (one sunrise at the most): as long as they are behind that they work faster
+		var due := float(site.get("due", 0.0)) + float(site.pace) * (light(now()) - light(float(site.t0))) / _light_day()
+		site["due"] = clampf(due, was, minf(1.0, was + float(site.pace)))
+		site["fast"] = float(site.due) - was > 0.02 * float(site.pace)
 	site["was"] = was
 	site["t0"] = now()
+
+
+## The seconds of daylight in which they lay one sunrise's work.
+static func _light_day() -> float:
+	QuayLaying.ready()
+	return float(QuayLaying.cfg.day_share) * float(Coin.cfg.day.night_from) * float(Coin.cfg.rent.every_seconds)
 
 
 ## The last stones of a quay that the rules count as finished: `was` of it stood before.
@@ -309,7 +340,7 @@ static func laid(s: Dictionary) -> Array:
 	if is_one(s) and paced(s.site):                            # HARB1: so much each hour of daylight, until what they have is laid
 		var have := share(s.site)
 		var stood := minf(float(s.site.was), have)
-		var per := float(s.site.pace) / (float(QuayLaying.cfg.day_share) * float(Coin.cfg.day.night_from) * float(Coin.cfg.rent.every_seconds))
+		var per := float(s.site.pace) / _light_day() * (float(cfg.masons.catch_up) if s.site.get("fast", false) else 1.0)
 		var is_ := clampf(stood + per * (light(now()) - light(float(s.site.t0))), stood, have)
 		return [is_, have, per, stood, 1.0 if have - stood < 0.000001 else (is_ - stood) / (have - stood)]
 	var L: Dictionary = s.site if is_one(s) else s.get("laying", {})

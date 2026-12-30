@@ -433,7 +433,7 @@ func words(P: Dictionary) -> String:
 		why = few
 	elif why == "":                       # Q3: how many boats would find room
 		why = f.moorings().room_words(hosts({"poly": P.poly, "pts": P.pts, "turns": P.turns, "at": P.pts[0]})) + " " + str(Quay.cfg.words.next)
-	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), why if why != "" else str(Quay.cfg.words.next)]
+	return str(Quay.cfg.words.preview) % [float(P.len), float(P.area), int(c.stone), int(c.coin), HarbourSite.time_words("quay", float(P.len)) + (why if why != "" else str(Quay.cfg.words.next))]
 
 
 func _look_again() -> void:

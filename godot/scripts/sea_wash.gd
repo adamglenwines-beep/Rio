@@ -11,21 +11,25 @@ static var boulders := []            # [Vector2, radius] of the cliff-foot rocks
 static var _sig := ""
 static var _img: Image
 static var _tex: ImageTexture
+static var _d := PackedByteArray()   # HARB1: the picture's numbers, kept: while a quay, pier or breakwall goes up only the foam round its new stretch is put in
+static var _plain := ""              # what stood when it was made, however far those that are being built were
+static var _steps := {}              # a work's spot -> how much of it was in it
 
 
 ## A new scene: its material has no picture yet, so make one even if nothing has changed.
 static func fresh() -> void:
 	_sig = ""
 	_tex = null
+	_plain = ""
 
 
 ## A short text that changes when anything standing in the water does.
-static func signature(tree: SceneTree, services: Array) -> String:
+static func signature(tree: SceneTree, services: Array, steps := true) -> String:
 	var n := 0
 	for s in services:
 		if str(s.kind) in ["pier", "dock", "breakwall", "quay"]:
-			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSiteView.growing(s) else HarbourSiteView.step(s) + 2])
-	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile")]
+			n = hash([n, s.kind, s.get("at"), s.get("dir"), s.get("pts"), s.has("site") if not HarbourSiteView.growing(s) else (HarbourSiteView.step(s) if steps else 0) + 2])
+	return "%s/%d/%d/%d" % [SeaRocks.sig() + str(SeaRocks.aside.keys()), boulders.size(), n, tree.get_node_count_in_group("sea_pile") if steps else 0]
 
 
 ## rect: the shore map's (smallest x, z, 1 / width, 1 / depth). to_map: a spot's place in that map. Returns the
@@ -37,6 +41,17 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 	_sig = sig
 	var w := int(round(1.0 / rect.z / CELL))
 	var h := int(round(1.0 / rect.w / CELL))
+	var plain := signature(tree, services, false)
+	if plain == _plain and _tex != null and _d.size() == w * h:  # HARB1: only the works have grown
+		for s in services:
+			if str(s.kind) in ["pier", "breakwall", "quay"] and HarbourSiteView.growing(s) and _steps.get(s.at, -1) != HarbourSiteView.step(s):
+				_stretch(tree, s, w, h, Vector2(rect.x, rect.y), to_map)
+				_steps[s.at] = HarbourSiteView.step(s)
+		_img.set_data(w, h, false, Image.FORMAT_R8, _d)
+		_tex.update(_img)
+		return _tex
+	_plain = plain
+	_steps = {}
 	var d := PackedByteArray()
 	d.resize(w * h)
 	d.fill(255)
@@ -52,6 +67,8 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 			var p: Vector3 = (n as Node3D).global_position
 			_round(d, w, h, o, to_map.call(Vector2(p.x, p.z)), 0.16, 1.6)
 	for sv in services:
+		if str(sv.kind) in ["pier", "breakwall", "quay"] and HarbourSiteView.growing(sv):
+			_steps[sv.at] = HarbourSiteView.step(sv)
 		var s: Dictionary = sv if not HarbourSiteView.growing(sv) else HarbourSiteView.part(sv)   # W1: only round what stands of it
 		if s.is_empty():
 			continue
@@ -66,9 +83,37 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 				var b := ring[(i + 1) % ring.size()]
 				if minf(PlotField.height_raw(a.x, a.y), PlotField.height_raw(b.x, b.y)) < 0.4:
 					_run(d, w, h, o, to_map.call(a), to_map.call(b), 0.1)
+	_d = d
 	_img = Image.create_from_data(w, h, false, Image.FORMAT_R8, d)
 	_tex = ImageTexture.create_from_image(_img)
 	return _tex
+
+
+## HARB1: the foam round what stands of one work now, put into the kept picture. (More of it stands than before: nothing has to be taken out.)
+static func _stretch(tree: SceneTree, whole: Dictionary, w: int, h: int, o: Vector2, to_map: Callable) -> void:
+	if str(whole.kind) == "pier":
+		var long := Piers.length(int(whole.get("n", 1))) + 4.0
+		for n in tree.get_nodes_in_group("sea_pile"):
+			if (n as Node3D).is_inside_tree() and (n as Node3D).visible and not n.is_queued_for_deletion():
+				var p: Vector3 = (n as Node3D).global_position
+				if Vector2(p.x, p.z).distance_to(whole.at) < long:
+					_round(_d, w, h, o, to_map.call(Vector2(p.x, p.z)), 0.16, 1.6)
+		return
+	var s := HarbourSiteView.part(whole)
+	if s.is_empty():
+		return
+	var line := Breakwall.plain(s.pts)
+	var old := HarbourSite.metres(whole) * maxf(0.0, float(_steps.get(whole.at, 0)) / float(HarbourSite.cfg.steps) - 0.02)      # (what was in it already)
+	var far_end := bool((whole.get("site", {}) as Dictionary).get("far_end", false))
+	if far_end:
+		line.reverse()
+	var gone := 0.0
+	for i in line.size() - 1:
+		var d := line[i].distance_to(line[i + 1])
+		if gone + d > old:
+			var a := line[i].move_toward(line[i + 1], maxf(0.0, old - gone))
+			_run(_d, w, h, o, to_map.call(a), to_map.call(line[i + 1]), float(Breakwall.cfg.width) * 0.5 if str(s.kind) == "breakwall" else 0.1)
+		gone += d
 
 
 ## The distance to one round thing. thin > 1: its wash dies away that much sooner (a pier leg makes little foam).

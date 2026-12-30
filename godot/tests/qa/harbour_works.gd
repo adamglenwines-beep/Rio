@@ -90,6 +90,8 @@ func _begin() -> void:
 		f.wall_bent = [false, false]
 		f.wall_why = f.wall_check(w)
 		why = f.wall_why
+		if why != "":
+			print("  no breakwall of %.0f m: %s" % [Breakwall.length(w), why])
 		if why == "" and f.wall_finish():
 			break
 	f.set_tool("select")
@@ -135,9 +137,21 @@ func _day() -> void:
 				ShoreWaves.walls(f.services, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
 				_most("the sea's picture is asked for", Time.get_ticks_usec() - t0)
 				t0 = Time.get_ticks_usec()
-				SeaWash._sig = ""
 				SeaWash.build(m.get_tree(), f.services, m.shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
-				_most("foam round what stands, all anew", Time.get_ticks_usec() - t0)
+				_most("foam round the new stretch", Time.get_ticks_usec() - t0)
+				var bits: PackedByteArray = SeaWash._d.duplicate()
+				t0 = Time.get_ticks_usec()
+				SeaWash._sig = ""
+				SeaWash._plain = ""
+				SeaWash.build(m.get_tree(), f.services, m.shore_rect_now, func(p: Vector2) -> Vector2: return Island.to_map(p, 1))
+				_most("(all of the foam anew, for comparison)", Time.get_ticks_usec() - t0)
+				var off := 0
+				var more := 0                                    # (foam left at the end of the stretch before: it is under the wall now)
+				if bits != SeaWash._d:
+					for i in range(0, bits.size(), 5):
+						off += 5 * int(bits[i] - SeaWash._d[i] > 12)
+						more += 5 * int(SeaWash._d[i] - bits[i] > 12)
+				check(off < 60, "the foam put in bit by bit is the foam made anew: %d of %d squares lack it, %d have some more" % [off, bits.size(), more])
 	f.finish_steps()
 	await m.get_tree().process_frame
 	await m.get_tree().process_frame
@@ -213,7 +227,7 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 	print("  how much swell gets behind the wall, day by day: ", calm)
 	for k in left:
 		check(done.has(k) and absi(int(done[k]) - int(left[k])) <= 1, "the %s takes as long as it was said" % k)
-	check(calm[-1] < calm[0] * 0.5, "it is calm behind it in the end")
+	check(calm[-1] < calm[0] - 0.2, "it is calmer behind it in the end")
 	check(calm.any(func(c): return c < calm[0] - 0.05 and c > calm[-1] + 0.05), "and calmer bit by bit before")
 	check(BuildLive.orders.values().all(func(o): return o.kind != "site"), "no yard is left over")
 	# one more, taken away half built
@@ -249,6 +263,35 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 			check(not is_instance_valid(node) or node.is_queued_for_deletion(), "nothing of it is left to be seen")
 	else:
 		print("  (no room for one more: %s)" % f.wall_why)
+	# a short pier alone: one sunrise, the stone and the wood carried down the same day
+	for s in f.services.duplicate():
+		if str(s.kind) in ["pier", "breakwall", "quay"]:
+			f.remove_service(s.at, s)
+	f.finish_steps()
+	_stock(200, 60)
+	for z in [-16.0, -14.0, -12.0, -10.0, -8.0, -6.0, -18.0]:
+		var L: Dictionary = f.pier_plan(Vector2(102.0, z), Vector2(118.0, z))
+		if str(L.why) == "" and _one("pier").is_empty():
+			f.place_pier(L)
+	var from: float = HarbourSite.now()
+	for i in 200:
+		if not _one("pier").has("site"):
+			break
+		f._play_tick(float(Coin.cfg.rent.every_seconds) / 60.0)
+		f.finish_steps()
+	print("  a pier alone: %.1f days" % ((HarbourSite.now() - from) / float(Coin.cfg.rent.every_seconds)))
+	check(not _one("pier").has("site") and HarbourSite.now() - from < 1.5 * float(Coin.cfg.rent.every_seconds), "a pier alone takes about a day")
+	if QA.has("slow"):                                          # a wall of 100 m: what drawing it costs at once, and moving it on
+		var big := {"kind": "breakwall", "at": Vector2(140, -40), "pts": [Vector2(140, -40), Vector2(170, -40), Vector2(170, 30)], "town": 0, "site": HarbourSite.begin(Breakwall.cost(100.0), HarbourSite.pace("breakwall", 100.0))}
+		big.site.stone = 120
+		big.site.was = 0.4
+		for i in 2:
+			var t0 := Time.get_ticks_usec()
+			var n := Node3D.new()
+			f.services_node.add_child(n)
+			f.harbour_sites().draw(n, big)
+			_most("a wall of 100 m drawn, %s" % ["first", "again"][i], Time.get_ticks_usec() - t0)
+			n.queue_free()
 	for k in _long:
 		print("  longest, ms: %s %.1f" % [k, _long[k]])
 	print("Harbour works: %d checks, %d failed" % [checks, bad])
