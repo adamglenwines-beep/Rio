@@ -10,8 +10,9 @@ A published study with 33 players: the average number of pictures a second says 
 ## How to read it
 - **In the game:** Menu, Graphics, Counter: `24 a second · slowest 5%: 18` (the last 600 pictures, about 25 seconds).
 - **In the freeze log** (`user://freeze_logs`): a line for every stop of over 100 ms (it was 250), with what happened last if the stop has no cause of its own; the usual picture, the slowest 5% and the stops in the line of each minute; and `SUM` lines when a town is left or the game closes: one for each speed, and one that says what took longest in the stops.
-- Loading and opening the game are told apart. Pictures with another window in front are not counted.
-- The counting costs 0.001 to 0.002 ms a picture (cloud).
+- "Work that waited for the next picture" is a part of its own since this step; before, it was hidden in "the rest".
+- Loading, a new game and opening the game are told apart. Pictures with another window in front are not counted.
+- The counting costs 0.001 to 0.003 ms a picture (cloud).
 - **The fixed round** (`smooth_test.gd`, `"days": -28` in a request): High, the same seed and the same way of the camera. At 1x: 20 seconds after the load, looking round, zooming, every big card once, a building placed, a new family, a house that grows. The same at 10x, half as long, and on through the day. The evening and the day's end with autosave and sunrise are at 1x. Then one whole day at 10x.
 
 ## What his PC had said before (ordinary play at 1x, High)

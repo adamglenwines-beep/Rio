@@ -50,6 +50,7 @@ static var _loading_ms := 0.0               # loads and the opening of the game,
 static var _last_ones := PackedFloat32Array()   # the last pictures, round and round, for the counter on the screen
 static var _last_at := 0
 static var _last_full := false
+static var _version := ""                   # of the game, as the last picture told it
 static var away := false                    # another window is in front (main.gd says so): such pictures say nothing about how the game feels
 static var _sum_from := ""
 static var _lately := ""                    # what happened last, and when: work that is spread over the next seconds stops the game long after its cause
@@ -164,7 +165,7 @@ static func _since_lately() -> bool:
 static func _count(ms: float, speed: String) -> void:
 	if away:
 		return
-	if _causes.has("a load") or _causes.has("the game opens"):
+	if _causes.has("a load") or _causes.has("a new game") or _causes.has("the game opens"):
 		_loading_ms += ms
 		return
 	var i := clampi(int(ms / float(cfg.box_ms)), 0, BOXES - 1)
@@ -247,8 +248,9 @@ static func redraw(replanned: bool) -> void:
 		_replans += 1 if replanned else 0
 
 
-## A save was loaded: the minutes are counted again from here.
+## A save was loaded, or a new game begun: the minutes are counted again from here, and the town that is left gets its sum (SMOOTH1).
 static func loaded() -> void:
+	sum(_version)
 	_since = Time.get_ticks_usec()
 
 
@@ -265,6 +267,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 	if not on:
 		return
 	var t0 := Time.get_ticks_usec()
+	_version = version
 	if _last == 0:
 		_last = t0
 	var ms := float(t0 - _last) / 1000.0

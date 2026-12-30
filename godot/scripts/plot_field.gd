@@ -815,6 +815,8 @@ func load_game(slot: String) -> void:
 ## Menu, New game: everything the old town left goes. What that is stands in one list: scripts/new_game.gd (A3).
 func new_game() -> void:
 	LastActs.did("new game")
+	FreezeLog.cause("a new game")
+	FreezeLog.loaded()
 	NewGame.start(self)
 
 

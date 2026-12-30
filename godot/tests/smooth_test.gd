@@ -47,6 +47,14 @@ func _initialize() -> void:
 	ok(FreezeLog._of.is_empty() and FreezeLog.slowest_now() == 0, "then it begins again")
 	FreezeLog.sum("test")
 	ok(FreezeLog._lines.size() == 4, "nothing played, no sum")
+	FreezeLog._version = "test"
+	FreezeLog._count(40.0, "slow")
+	FreezeLog.loaded()
+	ok(FreezeLog._lines.size() == 5 and FreezeLog._of.is_empty(), "another town loaded, or a new game: the town that is left gets its sum, and the next begins at nothing")
+	FreezeLog._causes = {"a new game": 3}
+	FreezeLog._count(9000.0, "slow")
+	FreezeLog._causes = {}
+	ok(FreezeLog._of.is_empty(), "making a new game is a load, not a stop")
 	var t := Time.get_ticks_usec()
 	for i in 20000:
 		FreezeLog._count(40.0, "slow")
