@@ -2,9 +2,9 @@
 - **Manarola has its real size.** The cove, the headland beside it, the street that climbs from the cove round the foot of the hill (12 to 40 metres up), and the hill of the vineyards above it. Only the last 15 metres of the headland are cut off.
 - **Riomaggiore is shrunk to 70%**, in height too, so its slopes are as steep as the real ones. Both valleys, the ridge between them and the rocky shore are in.
 - **The ground is the limit.** No flat ground was added. In a test game Manarola's street held 27 houses with 51 families; Riomaggiore's first valley was full at 15 houses with 27 families. Its second valley has a spring too, for a second town.
-- **The shores differ:** Vernazza has room for many gozzi on the beach, Manarola for 3, Riomaggiore for 2. A dock takes one or two of those places. In all three a dock can be built and the trading ship gets in.
+- **The shores differ:** Vernazza has room for many gozzi on the beach, Manarola for 3, Riomaggiore for 2. A dock in the same cove covers about one of those places. In all three a dock can be built and the trading ship gets in.
 - **What is made up:** the back. The hills keep their tops and then drop into the sea over steep rock with ledges, up to about 125 metres high at Manarola. So no slope you circled is cut in half.
 - **I chose** the springs, woods, quarries, clay, fishing grounds, and where vines and lemons grow.
 - **The trade post no longer stands on a bare grey slab.** On sloping ground its stone foot lay askew under it. Now it is turned with the building, of rough stone, and paved. This holds on every land.
 - Capraia, Vernazza and the three other islands are as they were, to the last number.
-- Pictures: `docs/progress/adam-feedback-2026-12-30/manarola-1-real-and-game.jpg`, `manarola-2-town.jpg`, `riomaggiore-1-real-and-game.jpg`, `riomaggiore-2-town.jpg`.
+- Pictures: `docs/progress/adam-feedback-2026-12-30/manarola-1-real-and-game.jpg`, `manarola-2-town.jpg`, `riomaggiore-1-real-and-game.jpg`, `riomaggiore-2-town.jpg`, `lands-menu.jpg`.

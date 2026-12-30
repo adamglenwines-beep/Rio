@@ -1,0 +1,11 @@
+- The ten decorations that are not trees are made anew after the sheet Adam had refined. What stands in a town stays where it is: names, sizes, places and hanging points are the same.
+- Lamps: cast-iron posts with a stepped foot, a fluted lower part and collars; scroll work on the arms; lanterns with a curved roof, a finial and small feet. Their glass is pale amber by day and shows the bulb and the bars behind it. It burns only from dusk.
+- The plain wall lamp has a riveted plate, a strut and a ring. (The houses' own wall lamps are the old ones still.)
+- Bunting: woven cloth with a hem and a sewn sleeve round the line, a tassel at each tip, and a cord tied at both ends. The pale one has a scalloped edge.
+- String of lights: dark sockets and thin glass bulbs with a wire inside.
+- Lemon and bay: a thicker pot rim with lime stains, larger leaves, a softly bent stem, more lemons. The same two pots stand in yards and gaps, so they change there too.
+- Wooden post: grain along the post, iron pins, wire round its head.
+- Each lamp is one surface now (three before). From about 17 metres Godot takes a simpler copy, from about 45 metres a simpler one still (`kit/props/decor/decor_import.gd` says from where).
+- Putting one more piece no longer stops the game. The search for a free spot asks the cheap questions first and looks at the heights last; lines, pools of light and shines are drawn anew only near the new piece; and the models are fetched when the tool is opened.
+- Models: `tools/kit/props/decor.py` (the pots: `tools/kit/props/plants.py`), shaders `decor_iron`, `decor_flag`, `decor_glass`, `decor_bulb`, `decor_rope`, colours in `data/decorations.json`. No new textures.
+- Checks: `tests/qa/decor_click.gd` (what a click costs), `tests/qa/decor_parts.gd` (what each part costs at night).

@@ -1,0 +1,7 @@
+- **The tuna run.** Off Liguria nearly all tuna come between April and June. So in spring weeks 2, 3 and 4 and in the first week of summer a tartana now brings 10, 15, 15 and 10 tuna a day. In every other week it brings 5, as before.
+- It is a gift: no week brings less than it did. A town without a tartana plays exactly as before, and nothing else about the seasons has changed.
+- **What you see:** a small tuna beside the season in the top bar in those weeks (the mouse on it says how many), more tuna aboard the tartanas and on the stall, a line in Production, and once a year a line in the town's book.
+- **To make the most of it:** a salting house with salt in it before spring. Without salt most of what is too much spoils. One salting house takes 20 fish a day.
+- To look at it without waiting for spring: Menu, Test tools, "Tuna run: in spring". One press: every week. The next: off.
+- For us: numbers in `data/trades.json` (`fleet.run`), rules in `scripts/tuna_run.gd` and `tests/tuna_run_test.gd`. `tests/qa/tuna_year.gd` counts a year with it and one without (`--notunarun`), `tests/qa/tuna_shots.gd` takes the pictures.
+- When they come is from a published count at the net of Camogli (`docs/research/README.md`, 4). How many a tartana brings is picked.
