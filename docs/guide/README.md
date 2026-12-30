@@ -105,7 +105,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 228 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 229 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.

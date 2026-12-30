@@ -183,8 +183,6 @@
   "no_coin": "no coin",
   "no_press": "no olive press",
   "no_terrace": "no planted terrace near that is big enough",
-  "no_hull": "no boat to fish from",
-  "growing": "the trees are still growing",
-  "young": "the vines are still young"
+  "no_hull": "no boat to fish from"
  }
 }
