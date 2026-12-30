@@ -132,7 +132,7 @@ static func _zone(f) -> int:
 static func _woods(f, tid: int, has: int, room: int) -> Dictionary:
 	var free := int(Play.cfg.home_cost.free_families)
 	var more := without_wood(tid, has)
-	if f.land != "island" or has >= free + Founding.store_homes() or more <= 0 or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
+	if f.land != "island" or has >= free + Founding.store_homes(tid) or more <= 0 or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
 		return {}
 	for h in f._usable:
 		if str(h.get("kind", "")) != "annex" and (Play.is_approved(h) or h.has("zone")) and _cuts(h.m):

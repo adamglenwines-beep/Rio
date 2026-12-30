@@ -45,7 +45,7 @@ Vernazza is the only one of the three where boats can lie and a piazza fits by t
 
 ## In the game
 
-`godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game on", "Vernazza" (or start flag `--land=vernazza`). The game closes and opens again, because very much is
+`godot/data/lands.json` lists the lands, `godot/scripts/lands.gd` does the rest. Menu, "New game", "Vernazza", Start (or start flag `--land=vernazza`). The game closes and opens again, because very much is
 worked out from the ground once. Capraia lies elsewhere then and is not in the sea; Giannutri, Palmaria and Gorgona are where they always are. A saved town knows its land: loading it from the other one opens the game again there.
 
 Played: `bash tools/run/fresh_start.sh <log> --land=vernazza` (plan: `godot/data/fresh_start_vernazza.json`): 38 days, 29 houses, 55 families, dock, trading ship, a boat to Palmaria.

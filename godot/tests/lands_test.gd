@@ -22,6 +22,7 @@ func _init() -> void:
 	ok(Lands.others().map(func(o): return o[0]) == ["vernazza", "manarola", "riomaggiore"], "the Menu offers the other lands: %s" % str(Lands.others()))
 	var w := Lands.start_words("vernazza", "7")
 	ok("--land=vernazza" in w and "--open=7" in w and w.find("--") < w.find("--land=vernazza"), "what the game is opened again with: %s" % str(w))
+	ok(Array(Lands.start_words("vernazza", "", GameStart.card("hard"))).has("--begin=hard") and not Array(w).any(func(a): return str(a).begins_with("--begin")), "START1: a new game there begins as it was chosen")
 	ok(not Array(Lands.start_words("capraia")).any(func(a): return str(a).begins_with("--land")), "and for Capraia nothing is asked for")
 
 	_vernazza()

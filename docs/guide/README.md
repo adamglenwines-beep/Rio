@@ -15,7 +15,9 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**Another land.** **Menu**, then under **New game on** one of **Capraia**, **Vernazza**, **Manarola**, **Riomaggiore**: the last three have the real ground of those towns. The one with a frame is where you are now. The game closes and opens again by itself. Each saved town opens on its own land.
+**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
+
+**Another land.** **Vernazza**, **Manarola** and **Riomaggiore** have the real ground of those towns. The game closes and opens again by itself. Each saved town opens on its own land.
 
 ### Without Godot: the program
 
@@ -66,6 +68,7 @@ You chose the mend that feeds families better. They then pay more tax, so coin p
 | **What a big town costs to run.** For each family above 20, coin a day | `coin.json` | `"crowd_extra": 0.5,` | Up: a big town keeps less. At 0.6 a town of 115 families pays about 10 coin a day more. A town under 20 families feels nothing | 0.5 to 0.8 |
 | **When a family pays full tax.** The share of its needs it must have | `households.json` | `"prosperous": 0.8` | Up: fewer families pay 2 coin. Their houses also look less rich | 0.8 to 0.85 |
 | **The price of a building,** here the osteria. All prices stand in that list | `coin.json` | `"osteria": 90,` | Up: dearer; you get half back when you delete it | half to double |
+| **Stone and wood at the start.** So many times 8 stone and 12 wood | `game_start.json` | `"times": 0.5` (Hard), `1.0` (Normal), `2.0` (Calm) | Up: an easier beginning | 0 to 4 |
 | **Coin at the start** of a new game | `coin.json` | `"start": 70,` | Up: an easier beginning | 50 to 200 |
 
 Tried on v1.558 with the test game, in which a script plays a whole town by itself. Late in that game this much coin was left over each day:
@@ -108,7 +111,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 237 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 238 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.

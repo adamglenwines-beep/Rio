@@ -49,6 +49,8 @@ func tell() -> void:
 
 ## So many of them have room between the words in the middle of the screen (Paused) and the clock.
 func _fits(all: Array) -> int:
+	if not is_inside_tree():                                   # (a load is putting this screen away)
+		return 0
 	var gap := float(get_theme_constant("separation"))
 	var plate := ui.clock_plate.get_combined_minimum_size().x
 	if visible:

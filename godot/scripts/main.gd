@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.598 · Riomaggiore and Manarola"
+const VERSION := "v1.599 · A screen for a new game"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -229,6 +229,8 @@ func _ready() -> void:
 	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
 		field.load_game(Lands.to_open())
 		return
+	if opening and field != null and field.game_ui != null and StartScreen.wanted():
+		StartScreen.open(field.game_ui, true)                      # START1: a player opens the game: which land, Calm, Normal or Hard
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 

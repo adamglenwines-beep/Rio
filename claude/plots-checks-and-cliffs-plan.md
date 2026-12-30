@@ -368,7 +368,7 @@ His words: "add your terrace plan to the end of the run. I like all your stair i
 ## From the next run sheet, moved over (Adam, 30 Dec 2026, about 11:20 am)
 He ticked all seven on a card in the project chat, and "Next, before looks jobs" for their place. The thinking behind each is in `claude/next-run-sheet.md` (START, GROVES, IDEAS 1, 2, 3, 6, 12). Where the two differ, this list counts. "Pick" = Claude's choice, his to change: put each one in the handover.
 
-- [ ] **START1 · go · Game settings when a new game begins.** "Game settings at start, similar to how manor lords does it". Today "New game" clears the island and starts at once.
+- [x] v1.599 **START1 · go · Game settings when a new game begins.** "Game settings at start, similar to how manor lords does it". Today "New game" clears the island and starts at once.
   - One screen, pictures first, hardly a word: three big cards, **Calm, Normal, Hard**. One click and Start. Under "Change", rows of small picture buttons; changing one makes it "My own".
   - Rows for now: starting supplies (little, normal, double) and wells (springs only, anywhere; his wish of 27 Nov). The island, if more than one can start a game: check first. FAIR1 adds its rows.
   - **Show a row only when what it changes is in the game.** No seasons, rough seas, sinking ships or hunger yet: those are not a go. So Calm, Normal and Hard differ only by these rows (pick: Calm double, Normal normal, Hard little). Do not promise sinking ships on the card. (Since about 1 pm ROUGH1 and HARD1 are a go: they bring their own rows and pictures later. Nothing changes in this job.)

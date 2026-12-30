@@ -1270,7 +1270,10 @@ func _report(ms: int, plan_done: bool) -> bool:
 		trade_day = (float(curve[-1].towns[home].purse) - float(curve[-1 - int(C.days_after)].towns[home].purse)) / float(C.days_after)
 	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)%s" % [top, int(C.pile_above), over, int(C.pile_days_most), "" if waited == 0 else ", and on %d more while he only waited for his trees to bear" % waited])
 	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
-	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
+	var piles: bool = GameStart.card_of(GameStart.now) in C.pile_cards      # START1: on Calm and Hard the days are said, but the rule is for Normal
+	if not piles and over > int(C.pile_days_most):
+		print("Fresh start: begun as %s: over %d coin on more days than allowed; that rule counts for Normal only" % [GameStart.name_of(GameStart.now), int(C.pile_above)])
+	var coin_ok := (over <= int(C.pile_days_most) or not piles) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
 	# K2: every boat course of the game keeps to the water
 	for tid in towns:                                          # C1
 		var st_n := 0

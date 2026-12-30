@@ -51,7 +51,7 @@ static func to_open() -> String:
 
 ## A flag of this file's: it chooses the ground and says nothing about how the game is played (main.gd: a run with other flags is a scripted one).
 static func mine(arg: String) -> bool:
-	return arg.begins_with("--land=") or arg.begins_with("--open=")
+	return arg.begins_with("--land=") or arg.begins_with("--open=") or GameStart.mine(arg)
 
 
 static func _flag(name: String) -> String:
@@ -62,7 +62,7 @@ static func _flag(name: String) -> String:
 
 
 ## What the program is started with to stand on `land`, with the save `slot` opened ("" = a new game).
-static func start_words(land: String, slot := "") -> PackedStringArray:
+static func start_words(land: String, slot := "", begin := {}) -> PackedStringArray:
 	ready()
 	var out := PackedStringArray()
 	if not OS.has_feature("template"):
@@ -79,10 +79,12 @@ static func start_words(land: String, slot := "") -> PackedStringArray:
 		out.append("--land=" + land)
 	if slot != "":
 		out.append("--open=" + slot)
+	if not begin.is_empty():                                                 # START1: what was chosen for the new game there
+		out.append(GameStart.flag_of(begin))
 	return out
 
 
 ## Close the game and open it again on another land.
-static func go(tree: SceneTree, land: String, slot := "") -> void:
-	OS.set_restart_on_exit(true, start_words(land, slot))
+static func go(tree: SceneTree, land: String, slot := "", begin := {}) -> void:
+	OS.set_restart_on_exit(true, start_words(land, slot, begin))
 	tree.quit()
