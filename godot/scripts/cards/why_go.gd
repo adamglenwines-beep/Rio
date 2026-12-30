@@ -21,10 +21,8 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 		return {"cause": cause, "words": str(cfg.food.new), "go": {}}
 	if A.is_empty() or not bool(A.sure) or not cfg.causes.has(cause):
 		return {}
-	var g := str(A.good)
-	if cause in ["no_maker", "no_import"] and can_buy(f, tid, g):   # TRADE1
-		cause = "buy_it"
 	var W: Dictionary = cfg.causes[cause]
+	var g := str(A.good)
 	var maker := maker_of(g)
 	var kind := str(W.get("place", ""))
 	var stuck := ""
@@ -53,15 +51,6 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 static func cause(C: Dictionary, fam: Dictionary, what: String) -> Dictionary:
 	var A := FirstCause.of(C, fam, what)
 	return A if A.is_empty() or bool(A.sure) or what != "food" or not new_here(C.T, FirstCause._name(fam)) else {"cause": "new", "sure": true, "good": "", "chain": [], "at": null}
-
-
-## TRADE1: nobody here can make this good, but the trading ship sells it, and the town has a trade post and has asked for none.
-static func can_buy(f, tid: int, g: String) -> bool:
-	var sum := GoodsLive.sum_name(g) if not Routes.stored(g) else g
-	if not TradePost.can_import(sum) or not f.has_trade_post(tid) or TradePost.of(Towns.book(tid)).import.has(sum):
-		return false
-	var maker := maker_of(g)
-	return maker == "" or Trades.cfg.trades.has(maker) and free_home(f, tid, maker) == null
 
 
 static func new_here(T: Dictionary, f: String) -> bool:
@@ -191,7 +180,7 @@ static func _go_of(f, tid: int, what: String, A: Dictionary, kind: String, maker
 			return {"do": "good", "good": g}
 		"food", "coin":
 			return {"do": "good", "good": what}
-		"well", "market", "dock", "trade":
+		"well", "market", "dock":
 			return {"do": what, "tid": tid}
 	return {}
 
@@ -273,12 +262,6 @@ static func go(f, G: Dictionary) -> void:
 			for s in f.services:
 				if Towns.is_well(str(s.kind)) and int(s.get("town", 0)) == int(G.tid):
 					f.well_tab = 2 if str(G.do) == "market" else 0
-					_jump(f, s.at)
-					_open(f, s.at)
-					break
-		"trade":
-			for s in f.services:
-				if str(s.kind) == "trade_post" and int(s.get("town", 0)) == int(G.tid) and not s.has("site"):
 					_jump(f, s.at)
 					_open(f, s.at)
 					break
