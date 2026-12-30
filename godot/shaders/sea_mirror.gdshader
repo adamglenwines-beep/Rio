@@ -51,6 +51,7 @@ uniform float mir_thick = 0.8;
 uniform vec2 mir_edge = vec2(0.12, 0.10);
 uniform float mir_side = 0.006;
 uniform float mir_blur = 0.12;
+uniform float mir_streak = 0.008;
 
 const int STEPS = 20;
 const int CLOSER = 5;
@@ -104,7 +105,8 @@ void fragment() {
 	vec4 c0 = PROJECTION_MATRIX * vec4(VERTEX, 1.0);
 	vec4 dc = PROJECTION_MATRIX * vec4(rv, 0.0);
 	// how far it can be followed: to the picture's border at most
-	float most = min(mir_longest, mir_high / rw.y);
+	float as_far = min(mir_longest, mir_high / rw.y);
+	float most = as_far;
 	vec4 den = vec4(dc.xy, -dc.xy) - dc.w;
 	vec4 num = c0.w - vec4(c0.xy, -c0.xy);
 	vec4 ends = mix(vec4(1e6), num / max(den, vec4(1e-6)), step(vec4(1e-6), den));
@@ -117,9 +119,12 @@ void fragment() {
 	vec2 da = vec2(INV_PROJECTION_MATRIX[2][3], INV_PROJECTION_MATRIX[3][3]);
 	float u_was = 0.0;
 	float t_was = 0.0;
+	vec2 s_was = SCREEN_UV;
 	float hit = 0.0;
 	float t_hit = 0.0;
 	vec2 at = vec2(0.0);
+	vec2 beside = vec2(-1.0);                         // the last thing seen before the look went behind something
+	float t_beside = 0.0;
 	int tries = 0;
 	for (int i = 1; i <= STEPS; i++) {
 		float f = float(i) / float(STEPS);
@@ -128,7 +133,9 @@ void fragment() {
 		vec4 c = c0 + dc * t;
 		vec2 s = c.xy / c.w * 0.5 + 0.5;
 		float gap = c.w - 1.0 / (textureLod(far_off, s, 0.0).r * da.x + da.y);
-		if (gap > 0.0 && gap < mir_thick + 1.7 * abs(dc.w) * (t - t_was)) {
+		float deep = abs(dc.w) * (t - t_was);
+		if (gap > 0.0 && gap < mir_thick + 1.7 * deep) {
+			vec2 sa = s_was;
 			float a = u_was;
 			float b = u;
 			float g = gap;
@@ -145,29 +152,41 @@ void fragment() {
 					g = gm;
 				} else {
 					a = m;
+					sa = sm;
 				}
 			}
 			// is it really met there, or does the look only pass behind it?
-			float sure = 1.0 - smoothstep(0.4, 1.2, g / (1.0 + 0.01 * c0.w));
+			float sure = 1.0 - smoothstep(1.0, 3.0, g / (0.35 + 0.004 * c0.w + 0.07 * deep));
 			if (sure > 0.05) {
 				hit = sure;
 				at = s;
 				t_hit = t;
 				break;
 			}
-			if (++tries > 1) {
+			if (beside.x < 0.0) {
+				beside = sa;
+				t_beside = t;
+			}
+			if (++tries > 2) {
 				break;
 			}
 		}
 		u_was = u;
 		t_was = t;
+		s_was = s;
 	}
 	if (hit <= 0.0) {
-		discard;
+		// hidden behind a boat or a pier: what lies just beside it is the best guess (a bright hole of sky would be the worst)
+		if (beside.x < 0.0 || textureLod(far_off, beside, 0.0).r <= 0.0) {
+			discard;
+		}
+		hit = 0.8;
+		at = beside;
+		t_hit = t_beside;
 	}
 	// soft at the picture's borders, at the end of the look, and where a row of houses ends against the sky
 	vec2 border = smoothstep(vec2(0.0), mir_edge, at) * smoothstep(vec2(0.0), mir_edge, 1.0 - at);
-	hit *= border.x * border.y * (1.0 - smoothstep(0.75, 1.0, t_hit / mir_longest));
+	hit *= border.x * border.y * (1.0 - smoothstep(0.75, 1.0, t_hit / as_far));
 	float side = mir_side * min(1.0, 2.0 * t_hit / (t_hit + away));
 	float sky_from = 1e-6;
 	vec4 around = vec4(textureLod(far_off, at + vec2(side, 0.0), 0.0).r, textureLod(far_off, at - vec2(side, 0.0), 0.0).r, textureLod(far_off, at + vec2(side * 0.5, 0.0), 0.0).r, textureLod(far_off, at - vec2(side * 0.5, 0.0), 0.0).r);
@@ -176,7 +195,10 @@ void fragment() {
 	if (hit < 0.004) {
 		discard;
 	}
-	vec3 seen = textureLod(picture, at, clamp(log2(1.0 + t_hit * mir_blur), 0.0, 3.0)).rgb;
+	// drawn out along the look: the finest ripples, too small to be seen one by one, make streaks of lamps
+	float lod = clamp(log2(1.0 + t_hit * mir_blur), 0.0, 3.0);
+	vec2 up = vec2(0.0, mir_streak * min(1.0, 2.0 * t_hit / (t_hit + away)));
+	vec3 seen = textureLod(picture, at, lod).rgb * 0.4 + textureLod(picture, at + up, lod).rgb * 0.3 + textureLod(picture, at - up, lod).rgb * 0.3;
 	// the sky that the sea shows today, by the sea's own sum: it gives way
 	float lie = smoothstep(0.55, 0.12, to_eye.y);
 	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz) * (1.0 + y4_sky.z * lie), 0.0, 1.0);
