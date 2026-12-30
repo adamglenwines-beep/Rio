@@ -2156,6 +2156,17 @@ After a load the picture stood still about four seconds into play: two seconds o
 - **Switch:** Test tools, Look, "Cover over the unknown sea". Off = as in v1.567. Numbers: `godot/data/unknown_sea.json`.
 - A town saved before this keeps its islands open, with a way to each.
 
+## v1.580 · Chapel, store house and cottage on a plot of four corners
+**Three placed buildings can lie on a plot of their own (YARD1, built in the project chat).** Adam: "id like a version of some placed buildings to test doing in 4 corner plot version".
+
+- **How:** Build, then the chapel, the store house or the cistern. Two pictures stand over the bar: the building only, as always, or on a plot of four corners. Four clicks draw the plot; before the fourth you see the building, the walls, the steps, all that gets in, the size and the whole price.
+- **The bigger the plot, the more gets in.** Chapel: a paved forecourt, benches, cypresses, urns, lemon trees. Store house: a wide gate, crates, barrels, logs, stacks. Cottage with its own cistern: rows of vegetables with basil next to the house, lemon, fig and olive trees.
+- **The cottage** only goes where no well reaches; its cistern is for that home alone, and it stops at level 2.
+- **On a slope** the plot is cut into terraces with steps between them. Very steep ground is refused, and it says so.
+- A plot costs a little coin and stone for each square metre; half comes back when it is deleted, all of it with Ctrl+Z.
+- **Mended:** a store house taken away while goods were on their way to it stopped the picture of the carriers.
+- Numbers: `data/own_plots.json`. Notes: `claude/yard1-notes.md`.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.
