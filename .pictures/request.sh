@@ -1,5 +1,7 @@
-AT='/home/user/wt/brush1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-brush1'
-LIMIT=3000
+AT='/home/user/wt/deco2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3000' '/tmp/claude-0/s/694582732614/scratchpad/brush1/a2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/brush.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/brush1/a2' '--hours=16' '--c=w,93.5,-4,-92,-16,19,7' '--c=s,82.8,-20.2,1,-14,20,8')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/deco2-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/deco2-stories-out.log'
+export T='1500'

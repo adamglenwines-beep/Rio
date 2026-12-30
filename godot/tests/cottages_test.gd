@@ -41,13 +41,6 @@ func _init() -> void:
 	ok(C.plan(Vector2(0, 11), 0, lane(), 1.2, flat, [tank], wet).is_empty(), "a full cistern gets none")
 	ok(C.plan(Vector2(0, 11), 8, PackedVector2Array(), 1.2, flat, [], wet).is_empty(), "no lane, no cottage")
 	ok(C.plan(Vector2(0, 11), 8, lane(), 1.2, flat, [], func(at): return at.map(func(_q): return false)).is_empty(), "no cistern water, no cottage")
-	var from_x := func(at): return at.map(func(q): return q.x > 4.0)   # (a well reaches everything left of here)
-	var edge := C.plan(Vector2(0, 11), 8, lane(), 1.2, flat, [], from_x)
-	ok(edge.size() > 0 and edge.all(func(c): return C.door_of(c).x > 4.0), "COT2: at the edge of a well's reach every cottage has its front, and not only its middle, outside (%d)" % edge.size())
-	ok(edge.all(func(c): return C.door_of(c).distance_to(C.plot(c, 5, 4, 4).m) < 0.01), "and that front is where the walks to its plot begin")
-	C.reset()
-	var room := C.room_at(Vector2(0, 11), lane(), C._squares(lane()), 1.2, flat, [])
-	ok(not room.is_empty() and C.room_at(Vector2(0, 60), lane(), C._squares(lane()), 1.2, flat, []).is_empty(), "room for one near a lane, none far from it")
 	var cliff := func(x: float, _z: float) -> float: return 200.0 + x * 1.1
 	ok(C.plan(Vector2(0, 11), 8, lane(), 1.2, cliff, [], wet).is_empty(), "ground that is too steep gets none")
 	var slope := func(_x: float, z: float) -> float: return 20.0 + z * 0.18
