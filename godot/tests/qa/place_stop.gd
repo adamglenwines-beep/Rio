@@ -50,15 +50,15 @@ func _places(most: int) -> Array:
 			Towns.book(int(t)).stock[g] = 900
 	var well: Vector2 = Towns.book(int(Towns.ids()[0])).at
 	var spots := []
-	for kind in ["store_house", "wood_store", "fountain", "cart_shed", "well", "shrine"]:
+	for kind in ["store_house", "wood_store", "shrine", "fish_stall"]:
 		var had := spots.size()
 		for L in f.plots.lines:
 			for i in range(1, L.pts.size() - 1, 4):
-				for sd: float in [-7.0, 7.0]:
-					if spots.size() >= mini(most, had + 2):
+				for sd: float in [-7.0, 7.0, -11.0, 11.0]:
+					if spots.size() >= mini(most, had + 3):
 						break
 					var q: Vector2 = f.place_spot(kind, L.pts[i] + ((L.pts[i + 1] - L.pts[i - 1]) as Vector2).normalized().orthogonal() * sd)
-					if q.distance_to(well) < 200.0 and spots.all(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(q) > 30.0) and f.place_service(kind, q, false, true) == "":
+					if q.distance_to(well) < 200.0 and spots.all(func(s: Array) -> bool: return (s[1] as Vector2).distance_to(q) > 24.0) and f.place_service(kind, q, false, true) == "":
 						spots.append([kind, q])
 	return spots
 
