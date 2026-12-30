@@ -92,7 +92,7 @@ Counted from the bell to the end of the night, 20 times a second; "meetings" = t
 | mules through who walks | none there | none there | 31 (15) | 5 (3) |
 | mules through who stands | none there | none there | 3 (1) | 1 (0) |
 
-Two walkers of the evening are now inside each other for 2 in 100 of the time they were before. Nobody was led through a wall, off a quay or into the water in any of these pictures; the farthest step aside was 1.3 m. No cart came by
+Two walkers of the evening are now inside each other for 2 to 3 in 100 of the time they were before. Nobody was led through a wall, off a quay or into the water in any of these pictures; the farthest step aside was 1.3 m. No cart came by
 the harbours of these two saves on that evening: carts are only tested in `tests/feast_test.gd`.
 
 **Round 4, a very little light in the dark ends: tried, looked at, kept.** No lamp was added. Whoever has small lights on the water before them, or a lantern in the hand of somebody beside them, is a little warmer on
