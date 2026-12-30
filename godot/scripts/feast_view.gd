@@ -27,6 +27,7 @@ var _halo: MultiMeshInstance3D = null
 var _shine: MultiMeshInstance3D = null
 var _ropes := {}                       # town -> MeshInstance3D
 var _lamps: Array[OmniLight3D] = []
+var _carry := []                 # those of _folk who carry a lantern
 var _lines: Array = []                 # all lanterns of the harbours
 var _lights: Array = []                # all lights of the water: [the light, his entry in _folk, height of the water, that height as it is drawn, the plan it is of]
 var _on_water: Array = []              # FEAST2: where each of them is in this picture, as Feast.light_at gives it, and out of the way of boats and of each other
@@ -80,6 +81,7 @@ func _clear() -> void:
 	_ropes = {}
 	_lamps.clear()
 	_folk = []
+	_carry = []
 	_boats = []
 	_boats_at = -1.0
 	_lines = []
@@ -245,6 +247,7 @@ func _ready_now() -> void:
 		if not (P.ropes as Array).is_empty():
 			_ropes[tid] = _rope(P.ropes)
 	if not _folk.is_empty():
+		_carry = _folk.filter(func(o): return o[2].lamp)
 		folk = FeastFolk.new()
 		folk.name = "FeastFolk"
 		add_child(folk)
@@ -315,7 +318,7 @@ func _walk(M: MoversView, near_sq: float) -> int:
 		if w.hidden or Quality.too_far(w.off2):
 			continue
 		if e[5] >= 0:
-			if (w.no + _turn) % 12 == 0:
+			if (w.no + _turn) % 24 == 0:
 				_warm(e, t)
 			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq, e[10])
 			continue
@@ -435,13 +438,13 @@ func _warm(e: Array, t: float) -> void:
 			var d: float = (a[0] as Vector2).distance_to(p)
 			if d < far and float(a[2]) > 0.0:
 				how += float(a[2]) * pow(1.0 - d / far, 2.0) * clampf(0.4 + face.dot(p.direction_to(a[0])), 0.0, 1.0)
-	for o in _folk:
-		if o[2].lamp and o[4]:
+	for o in _carry:
+		if o[4]:
 			var at := Vector2(o[3].x, o[3].z)
 			var d := at.distance_to(p)
 			if d < far * 0.5:
 				how += 0.8 * pow(1.0 - d / (far * 0.5), 2.0) * clampf(0.4 + face.dot(p.direction_to(at)), 0.0, 1.0)
-	e[10] = lerpf(e[10], (1.0 - exp(-how)) * float(Feast.cfg.look.face), 0.3)
+	e[10] = lerpf(e[10], (1.0 - exp(-how)) * float(Feast.cfg.look.face), 0.5)
 
 
 const SLOW := {"stand": 1, "left": 1, "right": 1, "clasp": 1, "clasp_left": 1, "clasp_right": 1, "lamp": 1, "lamp_left": 1, "lamp_right": 1, "sit": 1, "sit_left": 1, "sit_right": 1, "sit_low": 1, "rest": 1, "rest_left": 1, "rest_right": 1}
