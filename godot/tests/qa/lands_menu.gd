@@ -1,8 +1,8 @@
 extends RefCounted
 const QA := preload("res://tests/qa/qa.gd")
 ## CT1: from one land to the other and back through the Menu and the saves, with the game closing and opening again by itself, as for a player.
-##   ... -- --play --qa=res://tests/qa/lands_menu.gd --out=<file>
-## 1 Capraia: save, press "New game: Vernazza". 2 Vernazza: a well and a lane, save, load again there, then load Capraia's save. 3 Capraia with its town: done.
+##   ... -- --play --qa=res://tests/qa/lands_menu.gd --out=<file> [--to=manarola|riomaggiore]
+## 1 Capraia: save, press "Vernazza" under "New game on". 2 Vernazza: a well and a lane, save, load again there, then load Capraia's save. 3 Capraia with its town: done.
 ## What happened is written into <file>, one line a step (the later games are not the program that was started).
 
 func run(m) -> void:
@@ -15,7 +15,7 @@ func run(m) -> void:
 		_line(file, "1 start on %s, %d islands" % [Lands.home, Island.isles.size()])
 		_well(f, file)
 		_line(file, "1 saved: %s, home %s" % [str(SaveGame.save(f, "landa")), SaveGame.home_of("landa")])
-		var b: Button = f.game_ui.find_child("NewGame_vernazza", true, false)
+		var b: Button = f.game_ui.find_child("NewGame_" + QA.arg("to", "vernazza"), true, false)
 		if b == null:
 			_line(file, "FAIL: no button")
 			m.get_tree().quit(1)

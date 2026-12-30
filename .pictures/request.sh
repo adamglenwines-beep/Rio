@@ -1,6 +1,7 @@
-AT='/home/user/wt/fog1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-fog1'
-LIMIT=1740
+AT='/home/user/wt/twotowns'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=1800
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1700' '/tmp/claude-0/s/694582732614/scratchpad/fog1/b2.log' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/fog_look.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/fog1/pics' '--qasave=late' '--fresh' '--known=giannutri' '--parts=views' '--tag=n2_' '--seachart')
-export QUIET='420'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1800' '/tmp/claude-0/s/694582732614/scratchpad/logs/twotowns-stories-out.log' 'bash' 'tools/run/stories.sh' '')
+export LOG='/tmp/claude-0/s/694582732614/scratchpad/logs/twotowns-stories-out.log'
+export T='1500'
