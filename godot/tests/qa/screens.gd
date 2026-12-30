@@ -367,8 +367,8 @@ func _N42() -> void:
 		sum[0] += int(mine[0])
 		sum[1] += int(mine[1])
 		check(int(mine[1]) == f.plots.houses.filter(func(h): return h.kind != "annex" and int(h.get("town", 0)) == t and int(Play.homes.get(f.house_id(h), 0)) > 0).size(), "%s: the houses with a family are its own" % str(Towns.book(t).name))
-		check(f.plots_line().begins_with("%d plot" % int(mine[0])), "the card of %s: '%s'" % [str(Towns.book(t).name), f.plots_line()])
-		print("  %s: %s" % [str(f.game_ui.goal_head.text), f.how_to_play()])
+		check(str(f.game_ui.goal_next.text).begins_with("%d plot" % int(mine[0])), "the card of %s: '%s'" % [str(Towns.book(t).name), str(f.game_ui.goal_next.text).left(50)])
+		print("  %s: %s" % [str(f.game_ui.goal_head.text), str(f.game_ui.goal_next.text).left(45)])
 	check(sum[1] == Play.homes.size(), "all towns together are all houses (%d of %d)" % [sum[1], Play.homes.size()])
 
 
@@ -378,7 +378,7 @@ func _N37c() -> void:
 	await m.play("play_test")._in_look(WELL, 60.0)
 	var why: String = await m.play("play_test")._in_build("fountain")
 	check(why == "", "the Build menu: " + why)
-	check(Coin.price("fountain").begins_with(Founding.price_words() + ": a new town") and not Coin.price("fountain").contains("free"), "the price: '%s'" % Coin.price("fountain"))
+	check(Coin.price("fountain").begins_with("8 stone + 50 coin") and not Coin.price("fountain").contains("free"), "the price: '%s'" % Coin.price("fountain"))
 	await _panel("n37c-card")
 	# every spring of the island: what the words say is what the site then wants
 	var said := {}
@@ -392,7 +392,7 @@ func _N37c() -> void:
 		await _frames(2)
 		if not f._ghost.is_empty() and f.well_spot:
 			said[str(f.note)] = f.level_cost(f.dry_at)
-			check(str(f.note).contains("%d stone" % int(Founding.needs(f.level_cost(f.dry_at)).stone)) and str(f.note).contains("%d wood" % int(Founding.needs().wood)) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
+			check(str(f.note).contains("%d stone" % (int(Founding.cfg().stone) + f.level_cost(f.dry_at))) and str(f.note).contains("50 coin"), "'%s' (levelling %d)" % [str(f.note), f.level_cost(f.dry_at)])
 	for t in said.keys().slice(0, 6):
 		print("  %s" % t)
 	check(not said.is_empty(), "a spring for a second town was found")
