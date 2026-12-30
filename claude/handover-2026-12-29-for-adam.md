@@ -137,6 +137,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **The small store (v1.582):** start a new game: 8 stone and 12 wood are there.
 - **Decorations as on your sheet (v1.583):** Decorations: lamps, bunting, string of lights, pots, post; look at them at dusk too. Side by side with your sheet: `Rio-reference`, `briefs/decorations-2026-12-30/yours-and-the-game.jpg`.
 - **Three shrines (v1.584):** Build, a shrine in hand: choose one of the three pictures over the bar.
+- **The tuna run (v1.585):** Menu, Test tools, "Tuna run: in spring", one press: it is on every week. Look at the top bar and at a tartana.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -293,6 +294,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **STORE1:** a first town is about three days ahead (12 families on day 5, not 8). Carriers bring 4 wood a day to a new town by lane, so founding takes some two days longer; the trading ship always leaves 8 stone and 12 wood in a town (6 and 6 before); boats load wood before families and food; the warning about woods runs until 12 homes. Numbers: `store`, `wood_per_day` in `godot/data/towns.json`. The scripted game's words are new because of it.
 - **DECO2, step 1:** the lamp glass is pale amber and unlit by day (`glass.amber`); the iron is a warm black, because grey turned blue in the shade; the ten real lights reach 7 m, not 8 (`light.reach` in `godot/data/decorations.json`); 16 lemons a tree, not 11. The lemon and bay pots in yards change with them. The trees come next, one kind at a time.
 - **SHR1 (built in the project chat):** all three at the old price; shrines that stand become the stone one.
+- **TUNA1:** 7, 10, 10 and 7 tuna a day a tartana (5 in every other week); with 10, 15, 15 and 10 coin lay about, so it was made smaller. With the new start there would be room for more: change it in `data/trades.json`, `fleet.run`. The small tuna in the top bar shows in every town in those weeks, with a tartana or without. A salting house that is full says so.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -461,6 +463,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **STORE1:** a town with no woods at all now stops at 12 homes, not 6, and must buy wood from the ship before it can found another; founding by boat often needs one gozzo more; in the scripted game oil, salted fish and the dockhouse came 8 to 11 days later, nobody looked into why.
 - **DECO2:** not as on the sheet yet: the bunting's colours are duller, the leaves a brighter green, the wooden post thinner, the bulbs milky by day. Whether 200 pieces at night close by now cost less than 8 ms only his PC can tell (tests are laid).
 - **SHR1:** not timed on his PC.
+- **TUNA1:** without salt more fish spoils in those weeks. It needs Real carrying switched on. Not timed on your PC.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -613,6 +616,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.582 | STORE1 | Opus 5.6, high | 12 / 53 | 1.7 | 1 | **365,000** |
 | v1.583 | DECO2 | Opus 5.6, high | 24 / 105 | 2.9 | 2 | **368,000** |
 | v1.584 | SHR1 | in the project chat | not recorded | not recorded | not recorded | - |
+| v1.585 | TUNA1 | Opus 5.6, medium | 13 / 152 | 3.5 | 3 | **365,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
