@@ -2,11 +2,13 @@ extends "res://tests/qa/why_town.gd"
 ## START1 (30 Dec 2026): how much does the first store help? The same small town played the same way with and without it, day by day: families, wood, stone, coin.
 ##   godot --headless --path godot -- --play --qa=res://tests/qa/start_store.gd [--store=0] [--way=near|late|far] [--days=30] [--second]
 ## near: two of the first six homes stand near the woods. late: the first six all stand too far away, the next ones near them. far: none ever does.
+## --giveup: the same, but the site is taken away again after a day and a half: no stone, wood or coin may be lost.
 ## --second: at 10 families a second town is founded by lane on the next spring, near its own woods, and followed for the same number of days.
 
 var way := "near"
 var days := 30
 var second := false
+var giveup := false
 var done := {}
 var order := {}
 
@@ -21,6 +23,9 @@ func run(m) -> void:
 			days = int(a.trim_prefix("--days="))
 		elif a == "--second":
 			second = true
+		elif a == "--giveup":
+			second = true
+			giveup = true
 	f = m.field
 	for i in 6:
 		await m.get_tree().process_frame
@@ -46,6 +51,9 @@ func run(m) -> void:
 				fs.towns.append(int(site.town))
 				asked = day
 				f.refresh()
+			if giveup and why == "":
+				_give_up(site)
+				break
 			print("Store: day %d: a second well: '%s' %s" % [day + 1, why, Founding.wants(site.site) if site != null and site.has("site") else ""])
 		if site != null and born < 0 and not site.has("site"):
 			born = day
@@ -62,6 +70,30 @@ func run(m) -> void:
 			break
 	print("Store: ==== end of %s; done: %s" % [tag, done])
 	m.get_tree().quit()
+
+
+func _give_up(site: Dictionary) -> void:
+	hours(33.0)
+	var has := func() -> Array:
+		var out := [int(Towns.book(0).purse) + (int(site.site.coin) if f.services.has(site) else 0)]
+		for g in ["stone", "wood"]:
+			var n := int(site.site.get(g, 0)) if f.services.has(site) else 0
+			var T: Dictionary = LiveFish.towns[0]
+			for k in T.places:
+				n += LiveFish.held_food(T, str(k), g)
+			for ld in T.loads:
+				for b in ld.items:
+					n += int(b[0]) if LiveFish.food_of(b) == g else 0
+			out.append(n)
+		return out
+	StockLive.settle(LiveFish.towns[0], Towns.book(0))
+	var was: Array = has.call()
+	print("Store: a day and a half after the well: the site has %s; on its way %s; coin, stone, wood in all: %s" % [site.site, site.site.get("coming", {}), was])
+	print("Store: the question before it goes says: %s" % f._back_words(site))
+	var gone: bool = f.remove_service(site.at)
+	StockLive.settle(LiveFish.towns[0], Towns.book(0))
+	var now: Array = has.call()
+	print("Store: given up (%s): %s, coin, stone, wood in all: %s" % [gone, "ok" if gone and now == was else "WRONG", now])
 
 
 func _line(tid: int) -> String:

@@ -210,7 +210,7 @@ func _GONE() -> void:
 		Boatyard.add(f.boat_book(0), "gozzo")
 	var at := Vector2(18.0, -529.0)
 	await _build_on("fountain", at)
-	await _send(4, 10)
+	await _send(4, 10, 6)
 	await pt._in_key(KEY_ESCAPE)
 	var tids: Array = f.town_sites().keys()
 	check(tids.size() == 1, "a town is being built")
@@ -229,6 +229,7 @@ func _GONE() -> void:
 		if bool(r.get("sails", false)) and node != null and node.has_meta(&"way_now") and node.get_meta(&"way_now")[2] == "out" and float(node.get_meta(&"way_now")[1]) >= 0.5:
 			break
 	var stone := _has(0, "stone") + int(r.get("aboard", 0))
+	var wood := _has(0, "wood") + int(f.town_sites()[tid].site.get("wood", 0))   # (START1)
 	var ids: Array = Routes.list.slice(n0).map(func(x): return int(x.id))
 	var seen := {}
 	for id in ids:
@@ -251,6 +252,7 @@ func _GONE() -> void:
 	check(f.town_sites().is_empty(), "the well is taken away (%s)" % f.note)
 	check(Routes.list.size() == n0, "its routes are gone at once")
 	check(_has(0, "stone") == stone, "all the stone is back in the town, on its quay or in its store (%d of %d)" % [_has(0, "stone"), stone])
+	check(_has(0, "wood") == wood, "and all the wood (%d of %d)" % [_has(0, "wood"), wood])
 	var homing := Chart.trips.filter(func(t): return t.has("home"))
 	check(homing.size() == 2, "both boats sail home")
 	for t in homing:

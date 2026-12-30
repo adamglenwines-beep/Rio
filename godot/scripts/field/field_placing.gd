@@ -1144,7 +1144,7 @@ func remove_service(at: Vector2, that := {}) -> bool:
 		Records.note(int(fb.id), "wood", "back", int(gone.site.get("wood", 0)))
 		Records.note(int(fb.id), "coin", "back", int(gone.site.coin))
 		Records.note(int(fb.id), "stone", "back", int(gone.site.stone))
-		Coin.refund(str(gone.kind), int(gone.site.get("from", 0)))
+		# (START1: no share of the well's price: a later town's well costs nothing, so 15 coin came out of nowhere here)
 	elif str(gone.kind) == "quay":                          # Q1: part of its stone and coin comes back
 		var qb := Towns.book(gt)
 		var qback := Quay.back(gone.get("paid", {}), float(Coin.cfg.refund_share))
