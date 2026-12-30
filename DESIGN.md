@@ -811,6 +811,12 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
+- **Why a carrier stands still (IDLE1, 31 Dec 2026, Adam: "in logistics view", never as text over the town).** Logistics lists every porter, mule, cart and boat of the town: his load, from where to where; or the reason he stands: waits
+  for a full load, kept for one building, nothing to fetch, no way there, night, no room and so on. Those who stand come first. While the list is open a small picture stands over each of them in the town, never words; with Logistics closed there
+  is nothing. Under the list: crates left waiting at dusk, the last eight weeks. **"Carriers busy" is said only when every one of them is out**; else the game says why the free ones do not take it. "Too few carriers" and "Cannot go on" count only
+  what nobody came for, not what waits for a full load. All of it only reads; who carries what is decided by `who_carries.gd` alone. Rules `carriers_now.gd`, words and sizes `data/logistics.json`.
+  In the dock window each route shows its trips and crates of the last four weeks (`routes.json` `log_days`), and "New route" shows how much of each good lies here and what the other town is short of.
+  Where the player chooses among pictures ("Supplied by", "Deliver to") they keep their places until he is done.
 - **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light (dusk is the season's: WINTER1). A free grown-up keeps the light, at night only.
 - **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
   whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at

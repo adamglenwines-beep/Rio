@@ -223,3 +223,50 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 **For the next job on this PC:** `sail_pace.gd --follow=<boat>` takes pictures from beside one boat. Do not call a flag `--film`: the game has its own, and ends.
 
 **Left:** nothing of SAIL1 itself. Not looked at: his window of 1920 x 1061. `docs/code-index.md` was not made anew (no Python here). Not published, `VERSION` not changed.
+
+## IDLE1 · done, 31 Dec 2026 (built on SAIL1 above; `godot-v1` had nothing newer than v1.600)
+
+**What it does**
+- **Logistics (J) has a list of everybody who carries**: porters, mules, carts, boats. Each row: his picture, his load, from where to where; or why he stands still. Those who stand come first. Pointing at a row says more, a click goes there. The four pictures at the top show one kind only.
+- **In the town a small picture stands over each one who stands**, only while the list is open. Never words, and nothing outside Logistics.
+- **Under the list, eight bars:** crates left waiting at dusk, one bar a week.
+- **"Carriers busy" is only said when all of them are out.** Else the game says why the free ones do not take it: kept for a building (the dockhouse too), steps in a cart's way, only mules may go there, or the building has mules of its own.
+- **Dock window:** under each route its trips and crates of the last four weeks. "New route" has the number that lies here on every good, and a row "Short of" with what the other town lacks; a click on one of those takes it.
+- **"Supplied by" and "Deliver to":** the pictures on the map stand still while the view does, and the rows on the card keep their places while one chooses. What was taken away stays in its place, faint, with a +.
+- Who carries what has not changed.
+
+**Where:** new `godot/scripts/carriers_now.gd` (who, and why), `cards/carrier_list.gd`, `cards/carrier_signs.gd`, `godot/data/logistics.json` (words, pictures, sizes). Changed: `carry_now.gd` (the reasons), `routes.gd` (`brought`, `lately`), `cards/dock_facts.gd`, `cards/dock_routes.gd`, `cards/store_card.gd`, `deliver_view.gd`, `real_carry.json`, `routes.json`, `cards.json`, `who_look.json`. `DESIGN.md` and the guide say it too.
+
+**Checked in Godot 4.8 on this PC**
+- **Who carries what is the same:** one day played by the old and the new version, in two towns' saves (128 and 94 families): all 682 and 462 loads the same, by the same carrier, at the same time; the stock at the end too.
+- `godot/tests/qa/logistics.gd`, new. `DAY`: a whole day looked at every half hour, two saves, and one with 3 mules kept for the dockhouse: list and top bar have the same numbers, "busy" is never said with somebody free, looking changes nothing. `VIEW`, `DOCK`, `PICK`: real window, real clicks, all pass. `VIEW` at 1920 x 1061 too.
+- Three days played: a stone route of 12 crates a day shows 3 trips and 36 crates.
+- New rule test `carriers_now_test`, and 31 others that have to do with carrying, stores, routes, screens and saving, pass. The other rule tests were not run.
+- `panels.gd` at 1600 x 900: menus, cards and tools, 0 faults. Logistics at 1920 x 1061 too.
+- Older window tests: `store_card.gd` `MAP` and `dock_card.gd` `BEACH`, `STATES` pass. **Two fail, and fail the same way in the version before IDLE1:** `store_card.gd` `CARD` stops halfway in these saves ("CrewMore" is not there), and `dock_card.gd` `ROUTES` says "with none free + is grey". The rest of `CARD` was therefore not checked.
+- Cost: a look at the list takes 5 ms, twice a second, only while it is open. (It was 26 at first; rows are now kept as long as they say the same.)
+- Picture: `docs/progress/idle1-2026-12-31/before-and-now.jpg`. The two Logistics pictures are of two different saves. The trips and crates in the last one were set by hand.
+
+**Claude's picks, easy to change**
+- Those who stand for the same reason share a row (x3). For two crates only one porter "waits for a full load"; the others have "nothing to fetch".
+- Porters who stand are shown at the homes of families without a trade, mules at their stable, carts at their shed. The dockhouse's own men have no row.
+- An empty boat counts as a trip.
+- "Too few carriers" and "Cannot go on" now count only what nobody came for. What waits for a full load, its own family or the morning is no longer in them. So these warnings come less often.
+- The bars count all that was left at dusk, those waiting for a full load too.
+- The ramp tool is still in hand at once when Logistics opens, as before.
+
+**What got a little worse**
+- The list covers the goal box and the left part of the town while Logistics is open. Its button hides it.
+- In a big town the list is long (35 to 42 rows with 128 families) and has to be scrolled.
+- The rows of the routes have a third line, so they are fuller.
+
+**What I would tune next:** the many "Coming back" rows could share one. And "Short of" could say how much a route would have to bring.
+
+**Found on the way, not touched**
+- `gulls.gd` line 253 can stop with a script error when a flock's home has gone (`flocks[b.home]`, seen once: save `sailmid`, played fast without a window). Gulls are not part of IDLE1; the line is from v1.577.
+
+**For the next job on this PC**
+- `python` works here now. `tools/run/code_index.py` counts Windows line ends too, so every size in `docs/code-index.md` changes; it was not committed.
+- A box that opens on pointing (`CardKit.hover`) is stretched when its card is itself a container. Give the card's `hover_host` a plain sheet instead, as `carrier_list.gd` does. A test that only asks whether the box is there does not see it.
+
+**Left:** nothing of IDLE1 itself. Not published, `VERSION` not changed, the plan not ticked.

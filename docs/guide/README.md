@@ -21,6 +21,10 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **Short cuts in the top bar.** Click the **town's name**: its own panel, with its level, its needs and "Upgrade every ready house". Click the number beside a **boat**: the dock window. The small arrow beside the name goes to the next town.
 
+**Why does a mule stand still?** Open **Logistics** (key **J**). The list at the left shows every porter, mule, cart and boat: what each one carries and where to, or why he stands still. Those who stand come first, and in the town a small picture stands over each of them. Point at a row for more, click it to go there. The four pictures at the top show one kind only. The bars at the bottom are the crates left waiting at dusk, one bar a week. **Who carries**, above the tools, hides the list. The words and sizes are in `godot/data/logistics.json`.
+
+**What does a route bring?** In the dock window, under each route: its trips and its crates of the last four weeks. **New route** shows how much of each good lies here, and what the other town is short of; click one of those to choose it.
+
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.

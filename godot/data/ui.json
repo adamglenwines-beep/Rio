@@ -396,7 +396,7 @@
    "key": "J",
    "icon": "res://ui/tools/logistics.svg",
    "name": "Logistics",
-   "tip": "Shorter ways for people and goods: build stairs where you want them, or turn steps into a ramp for carts."
+   "tip": "Who carries, and why somebody stands still. And shorter ways: build stairs where you want them, or turn steps into a ramp for carts."
   },
   {
    "id": "use",
