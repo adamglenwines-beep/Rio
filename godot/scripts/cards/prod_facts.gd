@@ -243,7 +243,10 @@ static func job_of(trade: String) -> String:
 ## FOOD1: that is what the day's own reasons say (said); the finder of the first cause (FixFacts) puts it right where it knows better.
 static func mend(ids: Array, R: Dictionary) -> Dictionary:
 	var fix := FixFacts.better(ids, R, said(ids, R))
-	return fix if not fix.is_empty() or int(R.short) <= 0 else FixFacts.reason(ids, R)   # FIX1: nothing to do for the player, but why they went without is said
+	if not fix.is_empty() or int(R.short) <= 0:
+		return fix
+	fix = FixFacts.reason(ids, R)                                # FIX1: nothing to do for the player, but why they went without is said
+	return fix if not fix.is_empty() or not bool(R.get("barred", false)) else {"words": str(CardKit.cfg.production.mend_why.enough), "pic": str(R.key), "sub": "", "at": null, "n": 0, "why": "enough", "tells": true}
 
 
 static func said(ids: Array, R: Dictionary) -> Dictionary:
@@ -295,7 +298,7 @@ static func said(ids: Array, R: Dictionary) -> Dictionary:
 		return {}
 	if plenty:
 		return {"words": str(M.stalls.words), "pic": str(M.stalls.pic), "sub": str(M.stalls.sub) % int(spare), "at": null, "n": 0, "why": "stalls"}
-	return more_of(ids, R)
+	return {} if bool(R.get("barred", false)) else more_of(ids, R)      # (NUM1: enough is made and does not reach them: never "Add 2 potter families")
 
 
 ## FOOD1: "Add a %s family" with the word in it: "a potter", "an olive grower".

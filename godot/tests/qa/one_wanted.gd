@@ -8,7 +8,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["TABLE"]
+	return ["TABLE", "MARKS", "WORK"]
 
 
 ## One line a good, and that nobody says anything else.
@@ -210,6 +210,55 @@ func _WORK() -> void:
 	print("N soon: ", soon, " | ", ProdWork.begun([t], "fuel", id))
 	if QA_arg("out", "") != "":
 		await _panel("soon")
+
+
+## The signs of the list with weeks that are made up: too little made, enough made that does not arrive, makers that stand idle, nothing wrong, and no week written down yet.
+func _MARKS() -> void:
+	await opened()
+	var t: int = P.towns()[0]
+	var e: Dictionary = Records.days[t][-1]
+	var kept: Dictionary = e.duplicate(true)
+	var spot: Vector2 = Towns.book(t).at
+	var finder := FixFacts.facts
+	var held := ProdFacts.held
+	FixFacts.facts = Callable()                                  # (the week is made up: the town itself is not asked)
+	ProdFacts.held = Callable()
+	var put := func(key: String, n: Array, why := []) -> void:   # n: wanted, got, made, spoiled
+		e.goods[key] = Records._blank()
+		e.goods[key].merge({"made": n[2], "used": n[1], "lost": n[3], "wanted": n[0], "got": n[1], "by": {"made": n[2], "bought": n[1], "spoiled": n[3]}}, true)
+		e.idle = e.idle.filter(func(w): return str(w.key) != key) + why
+	var tired := [{"key": "clothing", "good": "clothing", "reason": "no_carrier", "n": 4, "at": spot, "id": "zone:1:1"}]
+	put.call("wine", [30, 10, 10, 0])
+	put.call("pottery", [40, 25, 60, 0])
+	put.call("clothing", [6, 6, 6, 0], tired)
+	put.call("fuel", [90, 90, 95, 0])
+	for w in [["wine", "short", "Short by", 30], ["pottery", "barred", "Does not reach", 40], ["clothing", "idle", "", 6], ["fuel", "", "", 90]]:
+		P._sig = ""
+		P.good = str(w[0])
+		P.refresh()
+		await _frames(3)
+		var l := at("Good_" + str(w[0]))
+		(P.list.get_parent() as ScrollContainer).ensure_control_visible(l)
+		var said := texts("State")
+		print("N mark %s: '%s'; %s" % [w[0], l.get_meta("mark"), said])
+		check(str(l.get_meta("mark")) == str(w[1]), "%s has the sign '%s' (%s)" % [w[0], w[1], l.get_meta("mark")])
+		check(str(w[2]) == "" and at("ShortBy") == null or str(w[2]) != "" and said.contains(str(w[2])), "%s: its box says '%s': %s" % [w[0], w[2], said])
+		check(roundi(float(l.r.want)) == int(w[3]), "%s: wanted %d (%d)" % [w[0], w[3], roundi(float(l.r.want))])
+		check(not said.contains("enough makers") and not said.contains("Nobody makes it here"), "%s: no reason that is not true: %s" % [w[0], said])
+		check(str(w[1]) != "barred" or not said.contains("Add "), "%s: enough is made, so it does not ask for more makers: %s" % [w[0], said])
+		if QA_arg("out", "") != "":
+			await _panel("mark_" + str(w[0]))
+	var all := Records.days
+	Records.days = {}
+	P._sig = ""
+	P.refresh()
+	await _frames(3)
+	check(P.list.get_child_count() == 0 and P.chart.empty.contains("not over yet"), "before the first sunrise: '%s'" % P.chart.empty)
+	Records.days = all
+	Records.days[t][-1] = kept
+	FixFacts.facts = finder
+	ProdFacts.held = held
+	P.close()
 
 
 static func QA_arg(name: String, other: String) -> String:
