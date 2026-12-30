@@ -288,9 +288,6 @@ A **Manor Lords-style hybrid**:
 - **The houses' foot, second part (Y3, 26 Dec 2026; Adam agreed with the direction, his look at v1.433 in the game is still to come).** Adam, with a target picture: no drawn line where wall and ground meet; an uneven stain of damp, small weeds, sand between the outer stones. The damp is a hand high at most places and
   knee-high at some. Where paving ends at open ground, the trodden ground itself lies in the joints, then over the low stones. Lanes with edging stones keep them; piazzas, quays and steps stay clean. `scripts/sand_edge.gd`, `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
-- **Painted walls show the brush** (BRUSH1, 30 Dec 2026; a priority of Adam's: he called the trial "absolutely amazingly incredible"). Strokes of a broad lime brush laid criss-cross, and a wall that is not quite even; a little lighter where the lime
-  lies thick. Every house has its own hand from its seed: which way, how broad, how deep, how the two ways are shared out; deeper on worn walls, finer on rich ones. On side walls, chimneys, chapel, churches, stable, lighthouses, boatyard and dockhouse
-  too; not on stone, brick, frames or corner stones. Colours and the wall's light on the whole stay as they were. One baked picture, looked at twice; gone where a dot of the screen covers 6 cm. `scripts/brush.gd`, `data/brush.json`; Test tools "Brush marks".
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
 Built in **stages**, each unlocking bigger boats:
@@ -951,6 +948,11 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
 - **Houses, lanes and buildings** may be put on the flat ground as anywhere; while one stands there, the wall under it stays.
 - **What grows there** is chosen before drawing or on the wall's card: bare, vines, lemons or olives; planting is free. A lemon grower, winemaker or olive grower lives of any
   planted terrace of 40 m2 or more within 70 m; when it is cleared or pulled down the family keeps its trade and stands idle, and its card says why.
+- **What he plants takes years** (GROW1, 30 Dec 2026; a year is 16 sunrises): lemons bear after one year, olives after two, vines after one year a third, after two two thirds, after three all. It counts from the
+  sunrise on which the wall's last stone is laid. The plants are drawn small and grow in steps; the card of the terrace, and of the house that lives of it, show a bar with the years, the fruit at the end of each and a sun
+  with the sunrises still to go. Until then its family carries for the town like one without a trade, and what is missing can be bought from the trading ship; no screen promises a harvest that is years away.
+  The age goes with the ground: a wall made longer has old trees on its old piece and new ones on its new; another height keeps them; another crop, or pulled down and laid again, begins from nothing (put back
+  before the next sunrise, or with Ctrl+Z, the old trees are there again). All terraces of a save from before are full grown. Numbers: `godot/data/terraces.json`, `crops.grow` and `bears` of each crop.
 - **The map starts bare** (Adam: "the map would start empty without any terraces, and you as the player would need to build them"): on every island the terraces cut by the map
   makers are gone, with their vines, lemon groves and olive groves. Woods, single wild trees, bushes and rock stay. Those three trades exist only through terraces he builds; the goal
   card and a refused grower say so. The valley test ground keeps its old terraces. One switch: `godot/data/ground.json` `start_terraces`.
