@@ -1321,6 +1321,7 @@ func _fill_strip() -> void:
 					field.set_tool("select")
 					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
+			field.singles().buttons(strip_cards)                  # PLOT1: several houses, or one
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or deleted.", func():
 				field.zd_undo()
 				update())
@@ -2778,7 +2779,8 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		field.zd_approve_all()
 		update())
 	_zone_group["Zone_hammer_all"] = [ham, Vector2(-30, 0)]
-	for g in [["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
+	for g in [] if field.singles().one(PlotDraw.picked) else [      # (PLOT1: one plot, one house)
+			["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
 		var step := int(g[2])
 		var tip := PlotDraw.say(str(g[4]))
 		var b := _round(str(g[0]), str(g[1]), 44, dark, tip, func():

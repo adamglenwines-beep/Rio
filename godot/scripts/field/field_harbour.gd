@@ -1151,6 +1151,16 @@ func own_plots() -> OwnPlotTool:                                # YARD1: a place
 	return _own_plots
 
 
+const SinglePlotTool := preload("res://scripts/single_plot_tool.gd")
+var _singles: SinglePlotTool = null
+
+
+func singles() -> SinglePlotTool:                               # PLOT1: one plot with one house, drawn with the Plots tool
+	if _singles == null:
+		_singles = SinglePlotTool.new(self)
+	return _singles
+
+
 const DecorTool := preload("res://scripts/decor_tool.gd")
 var _decor: DecorTool = null
 

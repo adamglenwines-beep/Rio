@@ -21,6 +21,7 @@ static var off := false                # --noplotdraw
 static var zones := {}                 # zone id -> zone
 static var next := 1                   # the next zone id
 static var drawing := []               # the points of the shape being drawn
+static var one := false                # PLOT1: the tool draws one plot with one house (single_plot_tool.gd); such a zone has "one": true
 static var picked := -1                # the zone picked up again (-1 = none)
 static var snap_on := true             # X switches snapping off and on
 static var undo := []                  # whole states, newest last
@@ -45,6 +46,7 @@ static func reset() -> void:
 	zones = {}
 	next = 1
 	drawing = []
+	one = false
 	picked = -1
 	undo = []
 	redo = []

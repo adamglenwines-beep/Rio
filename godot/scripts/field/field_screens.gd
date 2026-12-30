@@ -1484,6 +1484,8 @@ func _status() -> void:
 
 func zd_hint() -> String:
 	PlotDraw.ready()
+	if singles().on() or (singles().one(PlotDraw.picked) and PlotDraw.drawing.is_empty()):      # PLOT1
+		return singles().hint()
 	var d := PlotDraw.drawing
 	var sn := PlotDraw.say("snap_on" if PlotDraw.snap_on else "snap_off")
 	if d.is_empty() and PlotDraw.picked < 0:

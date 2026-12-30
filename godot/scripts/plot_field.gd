@@ -755,6 +755,9 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+		singles().tick()                                         # PLOT1
+	elif _singles != null:
+		_singles.away()
 	marks_held = Input.is_key_pressed(KEY_SHIFT) and not FaultReport.asking   # N6 (FR1: not while he types a capital)
 	if _ready_marks != null and _ready_marks.visible != marks_wanted():
 		_ready_marks.visible = marks_wanted()

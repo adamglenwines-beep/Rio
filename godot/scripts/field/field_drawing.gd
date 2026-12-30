@@ -755,6 +755,8 @@ func _zd_draw_fill() -> void:
 	if zd_on():
 		for zid in PlotDraw.zones:
 			var z: Dictionary = PlotDraw.zones[zid]
+			if singles().pulling(int(zid)):                        # PLOT1: it is drawn as it would be now
+				continue
 			if tool == "zone":
 				_zd_tint(mb, z.poly, z.holes, PlotDraw.colour("picked_tint" if int(zid) == PlotDraw.picked else "tint"), 0.1)
 			for pid in z.houses:
@@ -850,7 +852,8 @@ func _zd_draw_lines() -> void:
 		var mpp := 1.0 / _zd_ppm(focus)
 		var lc := PlotDraw.colour("line" if PlotDraw.snap_on else "line_off")
 		var dark := Color(0.17, 0.13, 0.09, 0.85)
-		if not d.is_empty():
+		singles().draw(mb, mpp)                                  # PLOT1
+		if not d.is_empty() and not (singles().on() and not singles().corners().is_empty()):
 			var o := PlotDraw.outline(d, rings, false)
 			_zd_line(mb, o, mpp * 5.0, dark, 0.0, 0.0, 0.14)
 			_zd_line(mb, o, mpp * 3.0, lc, mpp * 11.0, mpp * 7.0, 0.16)
@@ -865,6 +868,8 @@ func _zd_draw_lines() -> void:
 					_zd_preview_tint(mb, shape)
 		for zid in PlotDraw.zones:
 			var z: Dictionary = PlotDraw.zones[zid]
+			if singles().pulling(int(zid)):
+				continue
 			var mine := int(zid) == PlotDraw.picked
 			_zd_line(mb, z.poly, mpp * (3.0 if mine else 2.0), Color(1, 1, 1, 0.95 if mine else 0.55), mpp * 11.0, mpp * 7.0, 0.15, true)
 		for i in _zd_dots().size():
