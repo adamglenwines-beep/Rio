@@ -20,6 +20,7 @@ var _pause := 0.0
 var _hid := 0.0                                                # seconds there was no room for it
 var _rest := 0.0
 var _off := 0.0                          # seconds in which the note lets clicks through
+var _pressed := false
 var _clicked := false
 var _tipped := false
 var _rest_at := Vector2(-1, -1)
@@ -82,6 +83,10 @@ func _mouse(d: float) -> void:
 		_rest = 0.0
 		_clicked = false
 	_rest_at = at
+	var press := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if press and not _pressed and get_viewport().gui_get_hovered_control() == null:
+		still += float(Hints.cfg.click_s)                      # a click on the ground: if it does something, `still` begins anew at the next look; if not, he is stuck the sooner
+	_pressed = press
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not visible_at(at):   # (he clicks on something else, perhaps at once on the next spot: the note is not in his way meanwhile, and is looked at sooner)
 		_off = 0.5
 	_off = maxf(0.0, _off - d)

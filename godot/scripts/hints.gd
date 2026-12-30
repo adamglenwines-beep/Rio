@@ -182,6 +182,12 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 		if not done.has("grow"):
 			_slow["grow"] = _grow(f, tid)
 	var st: Dictionary = _slow.get("stall", {})
+	var hand := str(f.place_kind) if f.tool == "place" else ""
+	if hand != "" and st.is_empty() and not done.has("stall") and Play.families(tid) > 0 and _stalls().has(hand) and not f.services.any(func(s): return str(s.kind) == hand and int(s.get("town", 0)) == tid):
+		if str(_slow.get("hand", "")) != hand:                     # his first one of that kind is in his hand, and it does not get down
+			_slow["hand"] = hand
+			_slow["hand_at"] = _near_piazza(f, tid, hand)
+		st = {"kind": hand, "ground": _slow.hand_at}
 	if not st.is_empty():
 		if picked:
 			out["stall"] = {"step": "busy"}
@@ -309,6 +315,14 @@ static func _stall(f, tid: int) -> Dictionary:
 		if f.service_order().has(kind):
 			return {"kind": kind, "at": h.m, "up": _half_up(h), "ground": _near_piazza(f, tid, kind)}
 	return {}
+
+
+## The buildings that sell what a family brings in.
+static func _stalls() -> Array:
+	var out := []
+	for use in WhyGo.cfg.get("food_trades", []):
+		out.append_array(HomeFacts.kinds_for("", str(Trades.cfg.trades.get(use, {}).get("good", ""))))
+	return out
 
 
 ## Has a boat brought this in today (LiveFish: a landing of the day that is over)?
