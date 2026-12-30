@@ -2072,6 +2072,44 @@ Two things in the town's book, both Claude's own ideas: it draws and can be prin
 - On that evening the game works 0.6 to 0.7 thousandths of a second more for each picture (measured on a test machine, not on your graphics card). On other days nothing.
 - Not yet good: whoever is still at work can walk through the people who stand there, and in the dark ends of a harbour people are hardly seen.
 
+## v1.573 · The goal box leads the way
+The box under the goal now says the next step in one short line with a picture. Click the line and the tool is in your hand, or the work is marked.
+
+- **The first steps, one at a time:** a well, a road, plots, the tick, the red hammer. Before, the box told a newcomer to use the brush, and nobody was told about the Plots tool.
+- **Afterwards: what the town lacks now,** at most two lines: "No fish stall yet", "No woodcutter family yet", "Every home is taken: draw more plots". The answer comes from the same place as the line on a house's card. The box speaks of a terrace on the hill only when nothing basic is missing.
+- **The price of homes.** While you draw or approve plots, a row in the box shows how many homes are free and what the others take, as pictures: stone 0/1, wood 0/2. The same stands over the big red hammer. After approving, the game says "4 houses approved. 1 must wait for stone and wood."
+- **Plots that no road reaches.** The hammer passes over them. The box now says so and hands you the road tool: "No road reaches these plots: draw one".
+- **Wood.** A new town starts without wood and stone. Its first 6 homes are free, and one of them must stand near woods (80 m), or nobody can cut wood. The box now warns while there is still a free home left: "No home near the woods: nobody can cut wood".
+- **If all six stand too far away,** the town is not lost, but the way out is slow: save rent for a second well near other woods (8 stone and 50 coin, about 14 days). The box says so. No price, stock or rule was changed.
+- **The food number in the first days.** "~67%" with the wave means: a part of it is only promised, from the first catch. Fish that lies in a larder now counts in the number. So it no longer falls to 0% when the town grows on its first day. The approval and all rules count as before.
+- **The brush for approving** now says when there is nothing to approve yet.
+- New checks: `tests/goal_box_test.gd` (the prices), `tests/qa/goal_box.gd` (plays a new game with real clicks and does only what the box says), `tests/qa/no_wood.gd` (a town far from the woods), `tests/qa/first_food.gd` (the food number, hour by hour), `tests/qa/goal_time.gd` (how long the looking takes). Words and numbers: `data/goal_box.json`.
+
+## v1.574 · Where the wells reach, and where a cistern goes
+- **Cottages stop at level 2, for good** (COT2, Adam: "Cottages stop at level 2 yes"). Before, that held only while their water came from a cistern: a cottage that a later well reached went on to levels 3 and 4, the town paid, and nothing was seen, because the model has two levels. Now the house's card says "A country cottage goes no higher than level 2", it is never marked ready, and builders already at work on a third level are called off and paid back.
+- **New cottages keep out of every well's reach with their front door**, not only with their middle. At the edge of the reach a cottage could count as a house by the well.
+- **With the plots in hand (drawn or approved) the ground no well reaches is grey, with thin lines through it.** It is the plots' own rule, the walk along the lanes, asked of the ground every 4 metres. The legend says how far the walk to the well is from where the pointer rests ("Walk to the well: 37 of 140"). The coloured edges along the lanes are now only for the Roads tool, so there is one language at a time.
+- **With a cistern in hand:** green with a full disc = homes can come up round it; yellow with a half disc = its homes would be too far from the market. No colour = a well reaches it, no home has room there, or something is in the way. These are the colours and discs of the fertility view.
+- **"Too far from the market" is a warning, not a ban.** No rule ever stopped such a cistern. Its homes would stand further than a family walks to the food stalls (220 by the lanes, `households.json` needs.food.reach). The words beside the building in hand say so too, also when a well reaches the spot, no lane is near, or no home has room.
+- A small legend at the left shows each look with its words.
+- It is worked out in small pieces, only while one of these tools is in hand, and kept until a lane, a well, a stall or a house changes. Aimed at 5 thousandths of a second a picture; a few single pieces take 8 to 25 (GitHub's machine, no graphics card) when the tool is first taken: `late` half a second in all over 36 pictures, `town270` nearly a second over 73. Not timed on Adam's PC.
+- Numbers and words: `data/water_line.json` "ground"; `data/cisterns.json` "worth_...". Code: `scripts/well_ground.gd` (sums), `scripts/well_ground_view.gd` and `shaders/field.gdshader` (drawing).
+- Checks: `tests/cistern_test.gd`, `tests/cottages_test.gd`; `tests/qa/well_ground.gd` in a real town (the ground against the rules, spot by spot).
+
+## v1.575 · Land ahoy!
+**Land ahoy! (AHOY1)** When one of your exploring boats comes near its island, you are told, and the news waits for you.
+
+- **When:** when the boat has 90 metres of its own course left, about three quarters of a minute before it is there at 1x. On a very short way not before it has 60 % of it behind it.
+- **What:** two strokes of a ship's bell, and at the right edge of the screen a round green button with a telescope. The words "Land ahoy!" and the name of the island stand beside it for nine seconds; later they come back while the mouse is on it.
+- **A click takes the camera there,** out of the old sea chart too, if that is showing. The button stays until it is clicked, or until the second sunrise. Once the boat is there, it says "Giannutri, charted".
+- **The line of text of before is gone** when the button has told you: nothing is said twice.
+- The button keeps clear of every box, sign and card. If one is in the way it moves down, or to the left edge; under a very big card (the dock's, Production) it waits until that is closed.
+- The bell obeys the slider and the switch "Sound of the place" in the Menu, and rings at every speed. Two islands in the same moment: two buttons, one bell.
+- It is saved with the town: a loaded game shows its button again, without the bell. A new game has none.
+- **The bell** is a real recording, given to everybody by its maker (CC0): craigsmith, "S29-12 Ship's time bells", freesound.org.
+- Numbers: `godot/data/news.json`. More good news can use the same button: a kind in that file, a white picture in `godot/ui/news/`, and one line where it happens: `News.tell("land", key, where, "second line")` (see `scripts/news.gd`).
+- No price, hour, stock or rule changes.
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

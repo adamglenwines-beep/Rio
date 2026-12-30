@@ -21,27 +21,30 @@ func _init() -> void:
 	T.reset_books()
 	var site := F.new_site()
 	ok(not F.done(site), "a new site is not done")
-	ok(int(F.wants(site).stone) == int(C.stone) and int(F.wants(site).coin) == int(C.coin), "it wants all its stone and coin")
+	var S := F.store()
+	ok(F.wants(site) == {"stone": int(C.stone) + int(S.stone), "wood": int(S.wood), "coin": int(C.coin)} and F.wants(site) == F.needs(), "it wants all its stone and coin, and the new town's first store (START1): %s" % F.needs())
 	# no lane: nothing moves however much there is
-	var d := F.deliver(site, 100, 1000, false)
-	ok(int(d.stone) == 0 and int(d.coin) == 0 and int(site.stone) == 0, "no lane: nothing is carried")
+	var d := F.deliver(site, 100, 100, 1000, false)
+	ok(int(d.stone) == 0 and int(d.wood) == 0 and int(d.coin) == 0 and int(site.stone) == 0, "no lane: nothing is carried")
 	# a lane: a day's load at most
-	d = F.deliver(site, 100, 1000, true)
-	ok(int(d.stone) == int(C.stone_per_day) and int(d.coin) == int(C.coin_per_day), "with a lane a day's load is carried")
+	d = F.deliver(site, 100, 100, 1000, true)
+	ok(int(d.stone) == int(C.stone_per_day) and int(d.wood) == int(C.wood_per_day) and int(d.coin) == int(C.coin_per_day), "with a lane a day's load is carried")
 	# a poor old town: only what it has
 	var s2 := F.new_site()
-	d = F.deliver(s2, 1, 3, true)
-	ok(int(d.stone) == 1 and int(d.coin) == 3, "carriers bring only what the old town has")
+	d = F.deliver(s2, 1, 0, 3, true)
+	ok(int(d.stone) == 1 and int(d.wood) == 0 and int(d.coin) == 3, "carriers bring only what the old town has")
+	ok(F.lacking(s2, {"stone": 2}, 5) == ["wood"] and F.lacking(s2, {"stone": 2, "wood": 1}, 5).is_empty(), "a town with no wood: the site waits for it, and says so")
+	ok(F.lacking({"stone": 99, "wood": 4, "coin": 99, "coming": {"wood": int(S.wood) - 4}}, {}, 0).is_empty(), "what is on its way there is not lacking")
 	# it never takes more than it wants, and finishes
 	var days := 0
 	while not F.done(site) and days < 50:
-		d = F.deliver(site, 100, 1000, true)
+		d = F.deliver(site, 100, 100, 1000, true)
 		days += 1
 	ok(F.done(site), "the site is finished in the end")
-	ok(int(site.stone) == int(C.stone) and int(site.coin) == int(C.coin), "and holds exactly what it asked for")
-	ok(days + 1 == maxi(int(ceil(float(C.stone) / float(C.stone_per_day))), int(ceil(float(C.coin) / float(C.coin_per_day)))), "in the days the loads need")
-	d = F.deliver(site, 100, 1000, true)
-	ok(int(d.stone) == 0 and int(d.coin) == 0, "a finished site takes nothing more")
+	ok(F.GOODS.all(func(g): return int(site[g]) == int(F.needs()[g])), "and holds exactly what it asked for")
+	ok(days + 1 == F.GOODS.map(func(g): return ceili(float(F.needs()[g]) / float(C[g + "_per_day"]))).max(), "in the days the loads need (%d)" % (days + 1))
+	d = F.deliver(site, 100, 100, 1000, true)
+	ok(int(d.stone) == 0 and int(d.wood) == 0 and int(d.coin) == 0, "a finished site takes nothing more")
 	# a site is not a town yet: no piazza, no stalls, nobody belongs to it
 	var services := [{"kind": "fountain", "at": Vector2(0, 0)}, {"kind": "fountain", "at": Vector2(200, 0), "site": F.new_site()}]
 	ok(T.wells(services).size() == 1, "a site does not count as a well")
@@ -55,7 +58,26 @@ func _init() -> void:
 	T.open_book(Vector2(0, 0), "Old", true)
 	var nb: Dictionary = T.book(T.open_book(Vector2(200, 0), "New", false, 0))
 	ok(not bool(nb.founded) and int(nb.id) != 0 and int(nb.from) == 0, "a later well gets its own book, not founded yet, and remembers who founds it")
-	F.found(nb, 99)
+	ok((nb.stock as Dictionary).is_empty(), "START1: nothing lies in its stock before it is founded")
+	Origins.heap(site)["capraia"] = int(site.stone)
+	F.found(nb, 99, site)
+	ok(int(nb.stock.stone) == int(S.stone) and int(nb.stock.wood) == int(S.wood), "START1: the store that was brought is its own stock on the first day: %s" % nb.stock)
+	ok(Origins.heap(nb) == {"capraia": int(S.stone)} and Origins.total(Origins.heap(site)) == int(C.stone), "START1: with the origin it had, and the rest is the well's: %s, %s" % [Origins.heap(nb), Origins.heap(site)])
+	var bare: Dictionary = T.book(T.open_book(Vector2(400, 0), "Bare", false, 0))
+	F.found(bare, 0)
+	ok((bare.stock as Dictionary).is_empty(), "START1: a town nobody sent a store has none")
+	ok(F.price_words() == "%d stone + %d wood + %d coin" % [int(C.stone) + int(S.stone), int(S.wood), int(C.coin)] and F.price_words(6).contains("(6 of it to level the slope)"), "START1: its price: %s; %s%s" % [F.price_words(), F.price_words(6), F.store_words()])
+	ok(F.list_words({"coin": 5, "stone": 1, "wood": 2}) == "1 stone, 2 wood and 5 coin" and F.list_words({"wood": 3}) == "3 wood" and F.list_words({}) == "", "a list in words")
+	# START1: the first town has it from the start; the trading ship leaves it
+	Trades.reset()
+	ok(T.book(0).stock == S and (T.book(1).stock as Dictionary).is_empty(), "START1: a new game: the first town begins with %s" % T.book(0).stock)
+	TradePost.ready()
+	ok(TradePost.keeps("stone") >= int(S.stone) and TradePost.keeps("wood") >= int(S.wood), "START1: the trading ship never takes the first store")
+	ok(F.store_homes() == mini(int(S.stone), int(S.wood) / 2), "START1: it pays for %d homes after the free ones" % F.store_homes())
+	var was: Dictionary = C.store
+	C.store = {"stone": 0, "wood": 0}
+	ok(F.needs() == {"stone": int(C.stone), "wood": 0, "coin": int(C.coin)} and F.price_words() == "%d stone + %d coin" % [int(C.stone), int(C.coin)] and F.store_words() == "" and F.store_homes() == 0, "START1: a store of nothing: all as before")
+	C.store = was
 	ok(int(nb.due) == int(C.settlers) and int(nb.food) == int(C.food_family_days) and bool(nb.founded), "founded: settlers are due and food is brought")
 	ok(int(nb.purse) == int(C.start_purse), "the new town starts with its own small purse")
 	var homes := {"a": 2, "b": 1}
