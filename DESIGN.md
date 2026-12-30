@@ -600,11 +600,14 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
   follow, or not, once Adam has tried these three.
 - **Goats and cheese (GOAT1, Adam, 30 Dec 2026: "CHEESE!!!").** The fourth building on four corners is a goat pen, and it has no other form. Its ground is **not**
-  levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate; a low shed stands on a small
+  levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate of slats that opens for whoever goes through; a low shed stands on a small
   level floor with a trough and hay, and there are rocks to climb on. One goat for about every 40 m2, three to twelve: they graze, walk, climb, lie down at noon and spend the
   night in the shed. A house within 70 m can be a **cheesemaker's**: one family to a pen, a crate each sunrise for every four goats, its own meal out of that. **Cheese** is one
   more kind of food, sold at the bread stall; it never spoils, does as the delicacy of level 4, and the trading ship pays 1 coin for it. Numbers in `data/goats.json` and
   `data/own_plots.json` (`goat_pen`); rules in `scripts/goats.gd`, `own_plot.gd` (`_pen`) and `goat_herd.gd`; drawing in `goats_view.gd`.
+  The look is Adam's sheet of 31 Dec 2026: four coats mixed in every herd (brown with dark legs and back, grey, cream, brown with white patches), a shed of rough honey stone with a
+  slate roof, a trough of one worn stone block, one plain heap of hay, pale round cheeses. Goats leave no bush and no tree in their pen, only short grass. No kids yet. The pen's
+  card says how many goats, whose they are and how much cheese.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road
