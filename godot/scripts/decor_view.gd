@@ -721,4 +721,9 @@ func forget() -> void:
 		l.queue_free()
 	_reals = []
 	_lit = -1.0
+	for key in _groups:
+		for n in _groups[key][0]:
+			(n as Node).queue_free()
+	_groups = {}
+	_stamp = 0
 	draw(true)
