@@ -2,4 +2,4 @@ AT='/home/user/wt/twotowns'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-twotowns'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play6/manarola.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play6/manarola.log' '--land=manarola' '--freshsay' '--pdsave=manarola')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play6/vernazza.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/twotowns/play6/vernazza.log' '--land=vernazza' '--freshsay' '--pdsave=vernazza')
