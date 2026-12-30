@@ -1,5 +1,5 @@
 {
- "about": "CT2 (30 Dec 2026): the fresh-start game on the ground of Manarola (--land=manarola --freshstart): what stands here takes the place of the same words in data/fresh_start.json (scripts/fresh_start.gd). It asks only what shows that a game can be begun and lived there: the first families fed, the town at level 2, a trading ship in the harbour, a boat out to another island. The spots are in the land's own metres. short = one town only: no dockhouse and no second kind of stone are asked for at the end.",
+ "about": "CT2 (30 Dec 2026): the fresh-start game on the ground of Manarola (--land=manarola --freshstart): what stands here takes the place of the same words in data/fresh_start.json (scripts/fresh_start.gd). It asks only what shows that a game can be begun and lived there: the first families fed, the town at level 2, a trading ship in the harbour, a boat out to another island. The spots are in the land's own metres. short = one town only: no dockhouse and no second kind of stone are asked for at the end. all_cliffs = 150 m from the dock there is no low shore, or only one over a ridge, so nothing is asked about carrying there.",
  "short": true,
  "days_most": 90,
  "stuck_days": 25,
@@ -335,5 +335,6 @@
    "do": "charted",
    "island": "palmaria"
   }
- ]
+ ],
+ "all_cliffs": true
 }
