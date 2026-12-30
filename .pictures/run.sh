@@ -9,7 +9,7 @@ P=(--play --plotdraw --askplots)
 errs() { echo "script errors: $(grep -ac 'SCRIPT ERROR\|Parse Error' $1)"; grep -a -A2 'SCRIPT ERROR\|Parse Error' $1 | head -9; }
 town() { T=2400 bash tools/run/fresh_start.sh $L/fresh.log --pdsave=late > $L/fresh.out 2>&1; note "scripted game" "$(grep -a 'Fresh start: PASS\|Fresh start: FAIL\|STUCK\|to compare two runs\|saved the town' $L/fresh.log)
 $(errs $L/fresh.log)"; }
-photo() { timeout ${3:-1200} "${X[@]}" godot --path godot "${R[@]}" -- "${P[@]}" --qasave=late --qa=res://tests/qa/photo.gd --parts=$1 $2 > $L/$1.log 2>&1; local c=$?; note "photo $1" "exit $c
+photo() { timeout ${3:-1200} "${X[@]}" godot --path godot "${R[@]}" -- "${P[@]}" --seachart --qasave=late --qa=res://tests/qa/photo.gd --parts=$1 $2 > $L/$1.log 2>&1; local c=$?; note "photo $1" "exit $c
 $(grep -a '^PHOTO' $L/$1.log)
 $(errs $L/$1.log)"; }
 case $1 in
