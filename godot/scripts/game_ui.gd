@@ -38,9 +38,6 @@ var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
 var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
-var hint: HintView                       # HELP1: where it is done, once, when he has not got on
-var hints_btn: Button                    # HELP1: Menu, hints on/off
-var hints_again: Button
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -205,11 +202,6 @@ func _ready() -> void:
 		move_child(fv, 0)
 	book.setup(self)                                        # BOOK1
 	add_child(book)
-	hint = HintView.new()                                   # HELP1
-	hint.ui = self
-	add_child(hint)
-	move_child(hint, 0)                                     # (under every card and button)
-	add_child(hint.ring)
 	update()
 
 
@@ -333,18 +325,6 @@ func _top_bar() -> void:
 		Upgrades.show_marks = not Upgrades.show_marks
 		update())
 	marks_btn.name = "UpgradeMarks"
-	Hints.ready()                                          # HELP1
-	var hint_row := HBoxContainer.new()
-	mb.add_child(hint_row)
-	hints_btn = _button(hint_row, "", str(Hints.cfg.menu.tip), func():
-		Hints.switch_to(not Hints.on)
-		update())
-	hints_btn.name = "Hints"
-	hints_again = _button(hint_row, str(Hints.cfg.menu.again), str(Hints.cfg.menu.again_tip), func():
-		Hints.again()
-		hint.forget()
-		update())
-	hints_again.name = "HintsAgain"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
 	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
@@ -878,7 +858,6 @@ func toast(text: String) -> void:
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
 	goal_rows.asked = {}
-	hint.forget()                                              # HELP1
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -1052,9 +1031,6 @@ func _update() -> void:
 	Coin.ready()
 	if marks_btn:
 		marks_btn.text = str(Upgrades.cfg.words.menu) % str(Upgrades.cfg.words.shown if Upgrades.show_marks else Upgrades.cfg.words.hidden)
-	if hints_btn:                                              # HELP1
-		hints_btn.text = str(Hints.cfg.menu.on if Hints.on else Hints.cfg.menu.off)
-		hints_again.visible = Hints.on and not Hints.done.is_empty()
 	if movers_btn:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on
@@ -1099,6 +1075,9 @@ func _words_update() -> void:
 func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
+		if tuna_pic.visible:
+			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1890,6 +1869,7 @@ func _bar_row(row: HBoxContainer) -> void:
 ## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
+var tuna_pic: TextureRect
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1914,6 +1894,16 @@ func _clock_plate() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
+	tuna_pic = TextureRect.new()                             # TUNA1: a small tuna beside the season while they run
+	tuna_pic.name = "TunaRun"
+	tuna_pic.texture = icon("tuna")
+	tuna_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tuna_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tuna_pic.custom_minimum_size = Vector2.ONE * float(cfg.speed.tuna)
+	tuna_pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
+	tuna_pic.visible = false
+	row.add_child(tuna_pic)
 	_speed_row(row)
 
 

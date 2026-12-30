@@ -17,8 +17,6 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **Another land.** **Menu**, **New game: Vernazza** begins on the real ground of Vernazza. The game closes and opens again by itself. **New game: Capraia** brings you back. Each saved town opens on its own land.
 
-**Hints.** A new game shows small notes with an arrow when you do not get on. A click takes one away for good. **Menu**, **Hints** switches them on or off, **Show them all again** starts them anew. A town saved before has none. Their words and times are in `godot/data/hints.json`.
-
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
@@ -96,6 +94,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |
 | **Weeks in a season** (one sunrise is a week) | `real_carry.json` | `"per_season": 4,` | Up: longer summers and winters. The date in a running town jumps | 2 to 8 |
+| **How many tuna a tartana brings** while the tuna run | `trades.json` | `"weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}}` | Season, week, tuna a day for each tartana. In all other weeks it is 5 | 6 to 30 |
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
@@ -106,7 +105,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 
 ### A red cross on GitHub after your change
 
-When you push, GitHub runs 208 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
+When you push, GitHub runs 229 small checks, the rule tests. They know the old numbers by heart, so some complain when you change one. **That is fine if the game plays well**; tell your next helper which number you changed.
 
 - No complaints: `crowd_extra`, a building's price, how fast families come, music, sounds, camera.
 - One to three complain: full tax, coin at the start, trading ship, fastest speed, building time.

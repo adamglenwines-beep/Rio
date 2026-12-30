@@ -1058,7 +1058,7 @@ func seller_line(s: Dictionary) -> String:
 ## W1: the card of a quay, pier or breakwall still being built.
 func _fill_site_popup(s: Dictionary, body: Label) -> void:
 	var b := Towns.book(int(s.get("town", 0)))
-	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town")
+	body.text = HarbourSite.card(s.site, str(Households.cfg.services[s.kind].name), str(b.name) if str(b.name) != "" else "the town", HarbourSite.left_words(s))
 	picker_box.add_child(body)
 	_carry_rows(s)
 	GameUI.style_button(_button(picker_box, " Delete (%s back) " % _back_words(s), "Gives it up; part of what was put in so far comes back.", func():
@@ -1482,8 +1482,9 @@ func card_facts(h: Dictionary) -> Dictionary:
 		var T = Trades.cfg.trades.get(use, null)
 		if T is Dictionary and T.has("good") and T.has("feeds"):
 			gives.goods[str(T.good).replace("_", " ")] = (Trades.supplies(use, h.near) if Trades.planted(use) and h.has("near") else int(T.feeds)) * int(gives.families)      # (O13: half of it on yellow ground)
-		var ea: Dictionary = Trades.fleet_of(use, level).get("extra", {})
-		var eb: Dictionary = Trades.fleet_of(use, level + 1).get("extra", {})
+		var tuna: Dictionary = TunaRun.for_day(Records.today).get("run", {})   # TUNA1: what a tartana brings today, not the everyday 5, while the tuna run
+		var ea: Dictionary = Trades.fleet_of(use, level, -1, tuna).get("extra", {})
+		var eb: Dictionary = Trades.fleet_of(use, level + 1, -1, tuna).get("extra", {})
 		for g in eb:
 			gives.goods[str(g).replace("_", " ")] = int(eb[g]) - int(ea.get(g, 0))
 		inp["gives"] = gives
