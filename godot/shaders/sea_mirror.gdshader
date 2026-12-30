@@ -52,6 +52,17 @@ uniform vec2 mir_edge = vec2(0.12, 0.10);
 uniform float mir_side = 0.006;
 uniform float mir_blur = 0.12;
 uniform float mir_streak = 0.008;
+uniform float mir_fine = 0.4;
+uniform float mir_lamps = 3.0;
+uniform float mir_lamp_from = 0.5;
+uniform float mir_lamp_long = 0.05;
+uniform float mir_dark = 0.0;                 // 1 = night
+
+vec3 lamp(vec2 at) {
+	vec3 c = textureLod(picture, at, 2.0).rgb;
+	float most = max(c.r, max(c.g, c.b));
+	return c * min(max(most - mir_lamp_from, 0.0), 2.0) / max(most, 0.001);
+}
 
 const int STEPS = 20;
 const int CLOSER = 5;
@@ -95,7 +106,7 @@ void fragment() {
 	vec2 gu = vec2(uv.x * glitter_turn.x - uv.y * glitter_turn.y, uv.x * glitter_turn.y + uv.y * glitter_turn.x);
 	vec2 g2 = texture(ripple_tex, gu * glitter_ratio / ripple_tile + vec2(roll_time * 0.041, -roll_time * 0.029)).rg - 0.5;
 	vec2 fine = vec2(g2.x * glitter_turn.x + g2.y * glitter_turn.y, -g2.x * glitter_turn.y + g2.y * glitter_turn.x) * (1.0 - smoothstep(0.03, 0.12, px));
-	vec2 rip = ((r1 * chop_amount + fine * glitter_amount) * ripple_amount * mix(0.35, 1.0, blow) - chop.xy * open_slope * 0.25 * ruffled) * (0.45 + 0.55 * rc) * mix(live_still, 1.0, comes);
+	vec2 rip = ((r1 * chop_amount + fine * glitter_amount * mir_fine) * ripple_amount * mix(0.35, 1.0, blow) - chop.xy * open_slope * 0.25 * ruffled) * (0.45 + 0.55 * rc) * mix(live_still, 1.0, comes);
 
 	// the look, thrown back by the water: in the world, and as the picture sees it
 	vec3 rw = reflect(-to_eye, normalize(vec3(rip.x * mir_ripple, 1.0, rip.y * mir_ripple)));
@@ -206,6 +217,16 @@ void fragment() {
 	float lod = clamp(log2(1.0 + t_hit * mir_blur), 0.0, 3.0);
 	vec2 up = vec2(0.0, mir_streak * min(1.0, 2.0 * t_hit / (t_hit + away)));
 	vec3 seen = textureLod(picture, at, lod).rgb * 0.4 + textureLod(picture, at + up, lod).rgb * 0.3 + textureLod(picture, at - up, lod).rgb * 0.3;
+	if (mir_dark > 0.0) {
+		// after dark: every ripple a little nearer or farther throws the same window to the eye, so it lies on the water as a long streak
+		float far = mir_lamp_long * min(1.0, 2.0 * t_hit / (t_hit + away));
+		vec3 glow = vec3(0.0);
+		for (int k = 1; k <= 4; k++) {
+			float y = float(k) * 0.25;
+			glow += (lamp(at + vec2(0.0, far * y)) + lamp(at - vec2(0.0, far * y))) * (1.15 - y);
+		}
+		seen += glow * mir_lamps * 0.25 * mir_dark;
+	}
 	// the sky that the sea shows today, by the sea's own sum: it gives way
 	float lie = smoothstep(0.55, 0.12, to_eye.y);
 	float past = 1.0 - clamp(to_eye.y + dot(rip, to_eye.xz) * (1.0 + y4_sky.z * lie), 0.0, 1.0);
