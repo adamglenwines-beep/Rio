@@ -1,0 +1,353 @@
+class_name Hints
+extends RefCounted
+## HELP1 (30 Dec 2026): small hints at the moment they are needed. The rules: which need there is now, and where its thing is. Words, order and times: data/hints.json. Drawing, placing and the click: cards/hint_view.gd.
+## The goal box (goal_box.gd) says WHAT comes next, from the finder of the first cause; a hint shows WHERE. Nothing here changes the game, and nothing runs once every hint has been seen or the switch is off.
+##   Hints.needs(field, rows, homes, slow)  -> {id: {"step": which of its words, "what": fills in {what}, "pic": instead of the data's, "at": place}}; rows = the goal box's, homes = the bar's facts about new homes
+##   a step "busy": the need is still there, but he is at a card: nothing is said meanwhile
+##   a place: {"card": a button of the open card}, {"tool": id} a button of the tool bar, {"round": name} one of the round buttons by a shape, {"bar": id} an item of the top bar, {"map": Vector2, "up": metres over the ground}
+##   Hints.did(field, id)                   -> the player has done it by himself: it need never be said
+
+static var cfg := {}
+static var by_itself := false                                  # a game opened as he opens it: hints come in a new game. Scripted games and tests get none, unless they say --hints (main.gd)
+static var on := false
+static var done := {}                                          # id -> true: seen and gone, clicked away, or never needed
+static var _slow := {}                                         # the needs that take a look at every family, kept for a few seconds
+
+
+static func ready() -> void:
+	if cfg.is_empty():
+		cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/hints.json"))
+
+
+## A new game: all of them once more, unless he has switched them off.
+static func reset() -> void:
+	ready()
+	on = by_itself and wanted()
+	done = {}
+	_slow = {}
+
+
+static func live() -> bool:
+	return on and done.size() < (cfg.hints as Array).size()
+
+
+static func to_save() -> Dictionary:
+	return {"on": on, "done": done.keys()}
+
+
+## A town saved before there were hints has none, and it gets none by itself.
+static func from_save(d) -> void:
+	on = d is Dictionary and bool(d.get("on", false))
+	done = {}
+	for id in (d.get("done", []) if d is Dictionary else []):
+		done[str(id)] = true
+
+
+## The switch in the Menu. It counts for this town, and for new games from now on.
+static func switch_to(v: bool) -> void:
+	on = v
+	var f := FileAccess.open(str(cfg.file), FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify({"on": v}))
+
+
+static func wanted() -> bool:
+	if not FileAccess.file_exists(str(cfg.file)):
+		return true
+	var kept = JSON.parse_string(FileAccess.get_file_as_string(str(cfg.file)))
+	return not kept is Dictionary or bool(kept.get("on", true))
+
+
+static func again() -> void:
+	done = {}
+
+
+static func of(id: String) -> Dictionary:
+	for h in cfg.hints:
+		if str(h.id) == id:
+			return h
+	return {}
+
+
+static func words(id: String, N: Dictionary) -> String:
+	return str(of(id).words[N.step]).replace("{what}", str(N.get("what", "")))
+
+
+# ---------------------------------------------------------------- what is needed
+
+static func did(f, id: String) -> bool:
+	var tid: int = Towns.active
+	match id:
+		"well":
+			return not Towns.wells(f.services).is_empty()
+		"road":
+			return not f.plots.paths.is_empty()
+		"plots":
+			return GoalBox._planned(-1) > 0 or _homes(tid) > 0
+		"approve":
+			return _homes(tid) > 0
+		"work":
+			return f.plots.houses.any(func(h): return str(h.get("use", "home")) != "home" and str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid)
+	return false
+
+
+## Homes with a family, or approved and waiting for one.
+static func _homes(tid: int) -> int:
+	return Play.families(tid) + int(Play.waiting_by.get(tid, 0)) + int(Play.room_by.get(tid, 0))
+
+
+static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
+	var out := {}
+	var tid: int = Towns.active
+	var ids := {}
+	for r in rows:
+		ids[str(r.id)] = r
+	var free: bool = f.tool == "select" or f.tool == "use"         # (a click on a house opens it)
+	if ids.has("well"):
+		if f.tool == "place" and Towns.is_well(str(f.place_kind)):
+			out["well"] = {"step": "spot", "at": {"springs": _springs(f)}}
+		else:
+			out["well"] = {"step": "tool", "at": {"tool": "place"}}
+	if ids.has("road"):
+		if f.tool != "draw":
+			out["road"] = {"step": "tool", "at": {"tool": "draw"}}
+		elif f.drawing.is_empty():
+			out["road"] = {"step": "spot", "at": {"map": _by_piazza(f, tid), "up": 0.3}}
+	if ids.has("tick") and _homes(tid) == 0:
+		out["plots"] = {"step": "tick", "at": {"round": "Zone_tick"}}
+	elif ids.has("plots"):
+		if f.tool != "zone":
+			out["plots"] = {"step": "tool", "at": {"tool": "zone"}}
+		elif PlotDraw.drawing.is_empty():
+			var g = _ground(f)
+			if g != null:
+				out["plots"] = {"step": "spot", "at": {"map": g, "up": 0.3}}
+	if ids.has("hammer"):
+		if f.tool != "zone":
+			out["approve"] = {"step": "tool", "at": {"tool": "zone"}}
+		elif PlotDraw.zones.has(PlotDraw.picked):
+			out["approve"] = {"step": "button", "at": {"round": "Zone_hammer_all"}}
+		else:
+			out["approve"] = {"step": "spot", "at": {"map": _middle(PlotDraw.zones[GoalBox._zone(f)].poly), "up": 1.0}}
+	if ids.has("woods") and (ids.woods.go as Dictionary).get("at") is Vector2:
+		out["woods"] = {"step": "spot", "at": {"map": ids.woods.go.at, "up": 1.0}}
+	var picked: bool = f.picker != null and f.picker.visible
+	var at_it := {"step": "card", "at": {"card": "Work"}} if f.tool == "select" and f.picker_box.has_node("HomeCard") else {"step": "busy"}   # (a card is open: on a house's own the work is chosen; else he is at something)
+	if Play.families(tid) > 0 and not did(f, "work"):
+		var h = _home_for(f, tid, rows)
+		if h != null:
+			out["work"] = at_it if picked else {"step": "spot", "at": {"map": h.m, "up": _roof(h)}} if free else {"step": "tool", "at": {"tool": "use"}}
+	if not (homes.get("need", {}) as Dictionary).is_empty() and not bool(homes.waits):
+		var G: Dictionary = homes.get("go", {})
+		var use := str(G.get("use", ""))
+		var at = G.at if str(G.get("do", "")) == "use" else null
+		if str(G.get("do", "")) == "work":
+			var h = WhyGo.free_home(f, tid, use)
+			at = h.m if h != null else null
+		if at is Vector2:
+			var good := ""
+			for g in homes.need:
+				if WhyGo.maker_of(str(g)) == use:
+					good = str(g)
+			if good != "":
+				out["homes"] = {"step": "busy"} if picked else {"step": "spot", "at": {"map": at, "up": 8.0}, "what": Records.name_of(good), "pic": good} if free else {"step": "tool", "at": {"tool": "use"}, "pic": good}
+	_later(f, tid, rows, picked, free, out)
+	return out
+
+
+## What takes a look at every family, heap or house: only every few seconds.
+static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dictionary) -> void:
+	var now := Time.get_ticks_msec()
+	if _slow.is_empty() or int(_slow.tid) != tid or now - int(_slow.ms) > int(float(cfg.slow_s) * 1000.0):
+		_slow = {"tid": tid, "ms": now}
+		if not done.has("stall"):
+			_slow["stall"] = _stall(f, tid)
+		if not done.has("far"):
+			_slow["far"] = _far(f, tid)
+		if not done.has("steps") and f.town_has_carts(tid):
+			_slow["steps"] = _steps(f, tid)
+		if not done.has("grow"):
+			_slow["grow"] = _grow(f, tid)
+	var st: Dictionary = _slow.get("stall", {})
+	if not st.is_empty():
+		if picked:
+			out["stall"] = {"step": "busy"}
+		elif f.tool == "place" and str(f.place_kind) == str(st.kind):
+			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {}
+		elif free:
+			out["stall"] = {"step": "house", "at": {"map": st.at, "up": st.up}, "pic": st.kind}
+		else:
+			out["stall"] = {"step": "tool", "at": {"tool": "place"}, "pic": st.kind}
+		if (out.stall as Dictionary).is_empty():
+			out.erase("stall")
+	for id in ["far", "steps", "grow"]:
+		if not (_slow.get(id, {}) as Dictionary).is_empty() and not picked and (free or id != "grow"):
+			out[id] = _slow[id]
+
+
+# ---------------------------------------------------------------- where
+
+static func _springs(f) -> Array:
+	return f.springs().filter(func(q): return not f.services.any(func(s): return (s.at as Vector2).distance_to(q) < 4.0))
+
+
+## The edge of the piazza on the side where the ground is flattest: a road begins there.
+static func _by_piazza(f, tid: int) -> Vector2:
+	var c: Vector2 = Towns.book(tid).at
+	var best := c
+	var least := INF
+	for k in 12:
+		var a := TAU * k / 12.0
+		var q := c + Vector2.from_angle(a) * (Towns.rim(c, a) + 0.5)
+		var out := c + Vector2.from_angle(a) * (Towns.rim(c, a) + 12.0)
+		var y: float = PlotField.height(out.x, out.y)
+		var bad: float = absf(y - PlotField.height(q.x, q.y)) + (100.0 if y < float(cfg.grass.dry) else 0.0)
+		if bad < least:
+			least = bad
+			best = q
+	return best
+
+
+## Free, dry, fairly level ground beside a road, the nearest to the well: null = there is none.
+static func _ground(f):
+	var C: Dictionary = cfg.grass
+	var well: Vector2 = Towns.book().at
+	var best = null
+	var least := float(C.well_m)
+	for ln in f.plots.lines:
+		var pts: PackedVector2Array = ln.pts
+		for i in range(4, pts.size() - 4, 6):
+			var d := pts[i].distance_to(well)
+			if d >= least or d < Towns.radius_at(well) + 12.0:
+				continue
+			var n := (pts[i + 1] - pts[i - 1]).normalized().orthogonal()
+			for side in [1.0, -1.0]:
+				var q: Vector2 = pts[i] + n * side * float(C.out[0])
+				var far: Vector2 = pts[i] + n * side * float(C.out[1])
+				var y0 := PlotField.height(pts[i].x, pts[i].y)
+				var y1 := PlotField.height(far.x, far.y)
+				if y1 < float(C.dry) or absf(y1 - y0) > float(C.slope) * float(C.out[1]) or float(f.plots.nearest(far).dist) < float(C.out[1]) - 1.5 or Island.which(far.x, far.y) < 0:
+					continue
+				least = d
+				best = q
+	return best
+
+
+static func _middle(poly) -> Vector2:
+	return PlotDraw._bb(PackedVector2Array(poly)).get_center()
+
+
+static func _roof(h: Dictionary) -> float:
+	return float(maxi(1, int(h.get("floors", 2)))) * 3.0 + 1.5
+
+
+static func _homes_of(f, tid: int) -> Array:
+	return f.plots.houses.filter(func(h): return str(h.get("kind", "")) != "annex" and int(h.get("town", 0)) == tid and int(Play.homes.get(Play.plot_id(h), 0)) > 0)
+
+
+## A family for the first work: the one that can best do what the goal box asks for, else the first that came.
+static func _home_for(f, tid: int, rows: Array):
+	for r in rows:
+		if str((r.go as Dictionary).get("do", "")) == "work":
+			var h = WhyGo.free_home(f, tid, str(r.go.use))
+			if h != null:
+				return h
+	var L := _homes_of(f, tid)
+	return L[0] if not L.is_empty() else null
+
+
+## A catch that lies at its fisher's, and no stall in the town takes it: {"kind", "at", "up", "ground"}.
+static func _stall(f, tid: int) -> Dictionary:
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	if T.is_empty():
+		return {}
+	for h in _homes_of(f, tid):
+		var use := str(h.get("use", "home"))
+		if use == "home" or not (WhyGo.cfg.get("food_trades", []) as Array).has(use):
+			continue
+		var good := str(Trades.cfg.trades[use].get("good", ""))
+		var kinds := HomeFacts.kinds_for("", good)
+		if good == "" or kinds.is_empty() or f.services.any(func(s): return kinds.has(str(s.kind)) and int(s.get("town", 0)) == tid) or not _lies(T, good):
+			continue
+		var kind := WhyGo.seller(f, "", good)
+		if f.service_order().has(kind):
+			return {"kind": kind, "at": h.m, "up": _roof(h), "ground": _near_piazza(f, tid, kind)}
+	return {}
+
+
+## Has a boat brought this in today (LiveFish: a landing of the day that is over)?
+static func _lies(T: Dictionary, good: String) -> bool:
+	return ((T.get("plan", {}) as Dictionary).get("landings", []) as Array).any(func(L): return bool(L.get("landed", false)) and str(L.get("good", "fish")) == good and int(L.get("n", 0)) > 0)
+
+
+## Where that building may stand, near the well.
+static func _near_piazza(f, tid: int, kind: String):
+	var well: Vector2 = Towns.book(tid).at
+	for i in 40:
+		var q: Vector2 = f.place_spot(kind, well + Vector2.from_angle(i * 0.7) * (8.0 + i * 0.5))
+		if f.place_service(kind, q, false, true) == "":
+			return q
+	return null
+
+
+## The first family that has a way to what it needs, but too long a one.
+static func _far(f, tid: int) -> Dictionary:
+	for fam in f.fams_by.get(tid, []):
+		for need in fam.needs:
+			var e: Dictionary = fam.needs[need]
+			if bool(e.met) or float(e.reach) <= 0.0 or is_inf(float(e.effort)) or float(e.effort) <= float(e.reach):
+				continue
+			var kind := WhyGo.seller(f, str(need), "")
+			var h = _house(f, str(fam.house))
+			if kind != "" and h != null:
+				return {"step": "spot", "at": {"map": h.m, "up": _roof(h)}, "what": WhyGo.place_name(kind), "pic": kind}
+	return {}
+
+
+static func _house(f, id: String):
+	for h in f.plots.houses:
+		if str(h.get("kind", "")) != "annex" and f.house_id(h) == id:
+			return h
+	return null
+
+
+## A way that has goods and people on it, but a cart cannot take it: the first steps on it.
+static func _steps(f, tid: int) -> Dictionary:
+	var P: Dictionary = (LiveFish.towns.get(tid, {}) as Dictionary).get("plan", {})
+	var spots: Dictionary = P.get("spots", {})
+	for L in P.get("links", []):
+		if bool(L.get("cart", true)) or is_inf(float(L.get("eff", INF))) or not spots.get(str(L.from)) is Vector2 or not spots.get(str(L.to)) is Vector2 or f.late(spots[str(L.from)], spots[str(L.to)]):
+			continue
+		var way: PackedVector2Array = f.track_way(spots[str(L.from)], spots[str(L.to)])
+		for q in way:
+			var at = _step_at(f, q)
+			if at != null:
+				return {"step": "spot", "at": {"map": at, "up": 0.5}}
+	return {}
+
+
+## The stepped piece of a lane beside this point of a way (null = the lane is smooth there).
+static func _step_at(f, q: Vector2):
+	for li in mini(f.plots.lines.size(), f.lane_ys.size()):
+		var ln: Dictionary = f.plots.lines[li]
+		if bool(ln.get("cart", false)):
+			continue
+		var pts: PackedVector2Array = ln.pts
+		for i in pts.size() - 1:
+			if pts[i].distance_to(q) < 1.5 and absf(float(f.lane_ys[li][i + 1]) - float(f.lane_ys[li][i])) > PlotField.STEP_GRADE * maxf(pts[i].distance_to(pts[i + 1]), 0.01) and not f.ramps().is_ramp(li, i):
+				return pts[i]
+	return null
+
+
+## A house that may move up, and the town can pay it now ("ready" alone meant nothing to four newcomers: they looked at red crosses).
+static func _grow(f, tid: int) -> Dictionary:
+	for id in Upgrades.ready:
+		if int(f.house_town.get(id, 0)) != tid or BuildingWorks.has(str(id)):
+			continue
+		var P: Dictionary = f.upgrade_price(str(id), int(Upgrades.ready[id].level))
+		if str(P.short) != "" or not WhyGo.lacking(P.cost, Towns.book(tid).stock, int(P.coin), int(Towns.book(tid).purse)).is_empty():
+			continue
+		var h = _house(f, str(id))
+		if h != null:
+			return {"step": "spot", "at": {"map": h.m, "up": _roof(h)}}
+	return {}
