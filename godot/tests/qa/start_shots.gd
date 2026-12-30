@@ -55,10 +55,17 @@ func _DAYONE() -> void:
 ## The new town's site on the old town's own island, half full: its heap, its stack of timber and its card.
 func _SITE() -> void:
 	m.get_viewport().disable_3d = true
+	f.new_game()
+	await _frames(20)
+	f.place_service("fountain", Vector2(66, -66))
+	Towns.book(0).purse = 200
 	var why := "no spring"
 	for sp in f.springs():
-		if Towns.wells(f.services).all(func(w): return (w.at as Vector2).distance_to(sp) > 150.0):
-			why = f.place_service("fountain", sp)
+		if Towns.wells(f.services).all(func(w): return (f.services[int(w)].at as Vector2).distance_to(sp) > 150.0):
+			for k in 9:                                           # (on the spring or a few metres beside it)
+				why = f.place_service("fountain", sp + (Vector2.ZERO if k == 0 else Vector2.from_angle(TAU * k / 8.0) * 5.0))
+				if why == "":
+					break
 			if why == "" and not f.town_sites().is_empty():
 				break
 	check(not f.town_sites().is_empty(), "a site for a new town: %s" % why)
