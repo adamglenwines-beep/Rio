@@ -192,8 +192,7 @@ func promised_places(tid: int) -> Array:
 		out.append({"at": sv.at, "cost": HarbourSite.lacks(sv.site)})   # (O11 step 6: what is set aside for it is not owed any more)
 	for sv in services:
 		if Founding.is_site(sv) and int(sv.site.get("from", -1)) == tid:
-			var sw := Founding.wants(sv.site)
-			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(sw.stone) - int(sv.site.get("coming", {}).get("stone", 0))), "wood": maxi(0, int(sw.wood) - int(sv.site.get("coming", {}).get("wood", 0)))}})
+			out.append({"at": sv.at, "cost": {"stone": maxi(0, int(Founding.wants(sv.site).stone) - int(sv.site.get("coming", 0)))}})
 	return out
 
 
