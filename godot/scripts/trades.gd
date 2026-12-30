@@ -36,6 +36,20 @@ static func no_ground(trade: String, near: Dictionary) -> bool:
 	return planted(trade) and float(near.get(cfg.trades[trade].near, INF)) > float(cfg.trades[trade].near_within)
 
 
+## GROW1: a grower whose trees stand near enough but bear nothing yet: {d, left (sunrises until the first harvest), what}; {} = he is none. Until then he carries for the town, like a
+## family without a trade.
+static func growing(trade: String, near: Dictionary) -> Dictionary:
+	if not no_ground(trade, near):
+		return {}
+	var G: Dictionary = (near.get("growing", {}) as Dictionary).get(cfg.trades[trade].near, {})
+	return G if float(G.get("d", INF)) <= float(cfg.trades[trade].near_within) else {}
+
+
+static func growing_words(trade: String, near: Dictionary) -> String:
+	var G := growing(trade, near)
+	return "" if G.is_empty() else str(cfg.grow.words[0 if int(G.left) == 1 else 1]).format({"what": G.what, "n": G.left})
+
+
 ## K7: what is wrong with the planted terrace near this house that feeds nobody ({} = there is none in reach): {d, why, area, least, what} (Terraces.lacks).
 static func lack(trade: String, near: Dictionary) -> Dictionary:
 	if not no_ground(trade, near):
@@ -59,6 +73,8 @@ static func can(trade: String, shore: float, near := {}) -> String:
 	var T: Dictionary = cfg.trades[trade]
 	if T.has("near"):                                        # woods or stone (A1): `near` = {kind: metres from the edge of the nearest such area}
 		var d := float(near.get(T.near, INF))
+		if not growing(trade, near).is_empty():               # GROW1: he may take it up while they grow
+			return ""
 		if bool(T.get("planted", false)) and d > float(T.near_within):
 			var lack_ := lack_words(trade, near)
 			if lack_ != "":
@@ -83,8 +99,7 @@ static func can(trade: String, shore: float, near := {}) -> String:
 ## "leudo_sail": leudos crewed, "gozzo_crews": gozzos it wants from the town, "extra": {good: units a day
 ## beyond the trade's own good, from the crewed leudos}, "extra_crew": the families who eat of the extra
 ## themselves (the whole house: none of them buys it back)}. {} for a trade with no table, or the table off.
-## TUNA1: run = {good: what one tartana brings of it while it runs (TunaRun)}: never less than the everyday number.
-static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Dictionary:
+static func fleet_of(trade: String, level: int, families := -1) -> Dictionary:
 	ready()
 	if fleet_off or not cfg.trades.has(trade) or not (cfg.trades[trade] is Dictionary):
 		return {}
@@ -100,7 +115,7 @@ static func fleet_of(trade: String, level: int, families := -1, run := {}) -> Di
 	var extra := {}
 	for g in F.catch.get("tartana", {}):
 		if g != str(cfg.trades[trade].good) and sail_l > 0:
-			extra[g] = sail_l * maxi(int(F.catch.tartana[g]), int(run.get(g, 0)))
+			extra[g] = sail_l * int(F.catch.tartana[g])
 	return {"boats": boats, "leudo_sail": sail_l, "gozzo_crews": gz, "extra": extra, "extra_crew": fam if not extra.is_empty() else 0}
 
 
@@ -174,6 +189,8 @@ static func supplies(trade: String, near := {}) -> int:
 		return int(T.feeds_no_dock)                          # beached boat, catch carried by hand (B1)
 	if not T.has("full_within"):
 		return int(T.feeds)
+	if near.has("growing") and not growing(trade, near).is_empty():      # GROW1
+		return 0
 	var d := float(near.get(T.near, INF))
 	var t := clampf((d - float(T.full_within)) / maxf(0.001, float(T.near_within) - float(T.full_within)), 0.0, 1.0)
 	return int(round(lerpf(float(T.feeds), float(T.least), t) * Fertility.harvest(str(T.near), near)))      # O13: half of it on yellow ground
@@ -479,7 +496,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var limited: bool = town.has("carry")
 	var porters := 0
 	for h in houses if limited else []:
-		if str(h.get("function", "home")) == "home" and not busy.has(h.id):
+		if (str(h.get("function", "home")) == "home" or not growing(str(h.function), h.get("near", {})).is_empty()) and not busy.has(h.id):      # GROW1: and who waits for his trees
 			porters += int(h.get("home_floors", 1))
 	var queue_in: Dictionary = town.get("carry", {}).get("queue", {})
 	var hulls_left: Dictionary = (town.get("hulls", {}) as Dictionary).duplicate()   # S3
@@ -495,12 +512,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 	var passes := []                                         # F2: a house is worked once for its trade, and once more for a second catch (the leudo crews' tuna)
 	for h0 in houses:
 		passes.append({"h": h0})
-		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)), town.get("run", {}))
-		if not (fl.get("extra", {}) as Dictionary).is_empty():   # TUNA1
-			(out.get_or_add("tartanas_out", {}) as Dictionary)[h0.id] = int(fl.leudo_sail)
-			for g2 in town.get("run", {}):
-				out["run"] = town.run
-				out.why.append({"good": str(g2), "reason": "tuna_run", "n": int(fl.extra_crew), "at": h0.at, "id": h0.id, "soft": true, "words": str(town.run_words)})
+		var fl := fleet_of(str(h0.get("function", "home")), int(h0.get("level", h0.get("home_floors", 1))), int(h0.get("home_floors", 1)))
 		for g2 in fl.get("extra", {}):
 			var T0: Dictionary = cfg.trades[str(h0.function)]
 			passes.append({"h": h0, "n": int(fl.extra_crew), "f0": int(h0.get("home_floors", 1)) - int(fl.extra_crew), "total": int(fl.extra[g2]),
@@ -546,6 +558,10 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if fishers > 0:                                     # P3: who makes what, and where
 				out.makers.append({"good": str(T.makes), "stored": true, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": amount, "could": fishers * each})
 		if not T.has("feeds"):
+			continue
+		if h.has("near") and not growing(fn, h.near).is_empty():      # GROW1: his trees bear nothing yet: he carries meanwhile
+			if fishers > 0:
+				out.why.append({"good": str(T.good), "reason": "growing", "n": fishers, "at": h.at, "id": h.id, "soft": true, "sunrises": int(growing(fn, h.near).left), "words": growing_words(fn, h.near)})
 			continue
 		if h.has("near") and no_ground(fn, h.near):             # K7: his terrace was pulled down or planted with something else
 			out.goods[T.good].makers += fishers
@@ -664,8 +680,9 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		if each < int(T.feeds) + perk_more and not hp.has("T") and fishers > 0:   # P1: working, but making less than it could
 			var beached: bool = T.has("feeds_no_dock") and each - perk_more == int(T.feeds_no_dock)
 			var poor := Fertility.harvest(str(T.get("near", "")), near_of) < 1.0      # O13
-			var less := "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
-			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
+			var young: Dictionary = (near_of.get("part", {}) as Dictionary).get(str(T.get("near", "")), {})      # GROW1: vines in their second and third year
+			var less := str(cfg.grow.young[0 if int(young.left) == 1 else 1]).format({"what": Terraces.crop_of(str(T.near)).what, "n": young.left}) if not young.is_empty() else "no slipway or dock, the boat is beached" if beached else str(Fertility.cfg.say.less) if poor else "far from the %s" % str(T.get("near_name", "source")).trim_prefix("a ").trim_prefix("the ")
+			out.why.append({"good": str(T.good), "reason": "no_boat" if beached else "young" if not young.is_empty() else "poor_ground" if poor else "out_of_reach", "n": fishers, "at": h.at, "id": h.id, "soft": true,   # soft = working, only less
 				"words": "%d %s famil%s make%s less (%d each, not %d): %s" % [fishers, job, "y" if fishers == 1 else "ies", "s" if fishers == 1 else "", each, int(T.feeds) + perk_more, less]})
 		if T.has("boats_per_family") and fishers > 0:
 			out.boats[h.id] = fishers * int(T.boats_per_family)
@@ -1016,6 +1033,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has no seller: no plain home within reach of it%s" % [sname, (" (%s for %d families unsold)" % [str(cfg.goods[st.good].get("name", st.good)), int(st.stock)]) if int(st.stock) > 0 else ""]})
 		elif int(st.stock) == 0 and not (direct and int(out.goods[st.good].get("door", 0)) > 0):   # A2: not an alarm while the makers' doors are selling it
+			var wait := INF                                      # GROW1: the trees for it are planted, but bear nothing yet: no alarm, only how long
+			for y in out.why:
+				if str(y.reason) == "growing" and str(y.good) == str(st.good):
+					wait = minf(wait, float(y.sunrises))
+			if wait < INF:
+				out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "soft": true, "at": services[st.service].at, "id": "service %d" % int(st.service),
+					"words": str(cfg.grow.stall[0 if wait == 1.0 else 1]).format({"stall": sname, "good": str(cfg.goods[st.good].get("name", st.good)), "n": int(wait)})})
+				continue
 			out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has nothing to sell: nobody carries %s to it" % [sname, str(cfg.goods[st.good].get("name", st.good))]})
 	# K3: what each store has left of each good: what it holds with no stall to pass it to, and

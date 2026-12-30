@@ -174,11 +174,12 @@
   "no_carrier": "waiting for a carrier",
   "out_of_reach": "out of reach",
   "poor_ground": "half a harvest: yellow ground",
-  "tuna_run": "the tuna are here",
   "nothing_to_sell": "nothing to sell",
   "no_coin": "no coin",
   "no_press": "no olive press",
   "no_terrace": "no planted terrace near that is big enough",
-  "no_hull": "no boat to fish from"
+  "no_hull": "no boat to fish from",
+  "growing": "the trees are still growing",
+  "young": "the vines are still young"
  }
 }

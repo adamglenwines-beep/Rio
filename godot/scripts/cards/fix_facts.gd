@@ -3,6 +3,7 @@ class_name FixFacts
 ## kind of line, no new words. Where the finder is not sure, the line of before stays, unless it is plainly wrong: "Add fishers" where last night food enough was left over, "Build a salting house" where one stands.
 ## Which line belongs to which cause: cards.json production.mend_by. A cause without a line of its own there leaves the old one.
 
+static var grows := Callable()                                 # GROW1: (town, good) -> WhyGo.grows; given by the field
 static var facts := Callable()                                 # town -> what the finder looks at (WhyFacts.of); given by the field, asked only when a good is looked at
 
 
@@ -88,6 +89,8 @@ static func line(ids: Array, R: Dictionary, A: Dictionary, old: Dictionary) -> D
 		return old
 	if why in ["add", "nobody", "bring"]:
 		return ProdFacts.more_of(ids, R)
+	if why == "growing":                                        # GROW1
+		return ProdFacts.growing(ids, str(R.key))
 	var W: Dictionary = M[why]
 	var words := str(W.words)
 	var pic := str(W.get("pic", R.key))

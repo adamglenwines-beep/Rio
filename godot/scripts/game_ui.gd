@@ -189,6 +189,7 @@ func _ready() -> void:
 	production.field = field
 	add_child(production)
 	ProdFacts.held = _held_now                             # WHY2
+	FixFacts.grows = func(tid: int, g: String) -> Dictionary: return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}      # GROW1
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -1074,9 +1075,6 @@ func _words_update() -> void:
 func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
-		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
-		if tuna_pic.visible:
-			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1193,7 +1191,7 @@ func _fill_strip() -> void:
 		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
 			for kind in Terraces.cfg.crops.order:
 				var C := Terraces.crop_of(str(kind))
-				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
+				var cb := _button(strip_box, str(C.name), wrap_tip(TerraceTool.tip(str(kind))), func():
 					field.terraces().choose(str(kind))
 					update())
 				cb.name = "Terrace_" + str(C.name)
@@ -1867,7 +1865,6 @@ func _bar_row(row: HBoxContainer) -> void:
 ## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
-var tuna_pic: TextureRect
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1892,16 +1889,6 @@ func _clock_plate() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
-	tuna_pic = TextureRect.new()                             # TUNA1: a small tuna beside the season while they run
-	tuna_pic.name = "TunaRun"
-	tuna_pic.texture = icon("tuna")
-	tuna_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tuna_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tuna_pic.custom_minimum_size = Vector2.ONE * float(cfg.speed.tuna)
-	tuna_pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
-	tuna_pic.visible = false
-	row.add_child(tuna_pic)
 	_speed_row(row)
 
 
