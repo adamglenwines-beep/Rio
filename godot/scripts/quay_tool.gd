@@ -494,8 +494,9 @@ func build(P: Dictionary) -> String:
 	var placed := {"kind": "quay", "at": mid, "y": 0.0, "y_deck": deck(), "dir": fr[1], "pts": (P.pts as Array).duplicate(), "turns": (P.turns as Array).duplicate(), "poly": (P.poly as Array).duplicate(), "far": far, "area": P.area, "town": tid, "level": 1}
 	if P.has("bare"):                                           # KA4
 		placed["bare"] = P.bare
-	if short(P) != "":                                          # W1: marked out now, and finished as the stone comes
-		placed["site"] = HarbourSite.begin(c)
+	var pace := HarbourSite.pace("quay", Quay.length(P.pts))
+	if pace > 0.0 or short(P) != "":                                          # W1: marked out now, and finished as the stone comes (HARB1: and as the masons get on)
+		placed["site"] = HarbourSite.begin(c, pace)
 		var store := f.works_spot(tid)
 		if QuayLaying.on():
 			HarbourSite.lay_from(placed.site, 0.0)

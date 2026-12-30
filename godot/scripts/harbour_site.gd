@@ -8,6 +8,10 @@ extends RefCounted
 ## "coin": what was put in so far, "stone_from": where that stone is from (Origins), "days", "came": yesterday's load, "why": why
 ## nothing came, "why_who": what had it instead, "why_n": how much is kept}. A town being founded has a "site" too, without a "price": every rule that leaves out a site leaves out both, and
 ## what is meant for new towns alone asks Founding.is_site.
+##
+## HARB1 (30 Dec 2026, Adam: "I want it to take a long time to build the harbour and breakwall etc"): every quay, pier and breakwall is a site now, also when all its stone
+## lies in store. Its "pace" = how much of the whole the masons lay in one sunrise; they go on through the daylight as long as they have stone and wood (laid()). What is
+## carried to it lies in the roped yard beside it (BuildLive's crates, "yard": where), and goes in ("stone", "wood") only as the masons fetch it. "at" = the works are at this spot, "m" its metres.
 
 const GOODS := ["stone", "wood"]             # what may come later; coin is paid when it is begun
 
@@ -28,9 +32,137 @@ static func is_one(s: Dictionary) -> bool:
 	return s.has("site") and (s.site as Dictionary).has("price")
 
 
-static func begin(price: Dictionary) -> Dictionary:
-	return {"price": {"stone": int(price.get("stone", 0)), "wood": int(price.get("wood", 0)), "coin": int(price.get("coin", 0))},
+static func begin(price: Dictionary, pace_ := 0.0) -> Dictionary:
+	var out := {"price": {"stone": int(price.get("stone", 0)), "wood": int(price.get("wood", 0)), "coin": int(price.get("coin", 0))},
 		"stone": 0, "wood": 0, "coin": int(price.get("coin", 0)), "since": now(), "stone_from": {}, "days": 0, "came": {}, "why": ""}
+	if pace_ > 0.0:
+		out.merge({"pace": pace_, "was": 0.0, "t0": now()})
+	return out
+
+
+## ---- HARB1: how long the masons take
+
+## Metres of a quay (along its edge), a pier (its deck) or a breakwall.
+static func metres(s: Dictionary) -> float:
+	match str(s.kind):
+		"quay": return Quay.length(s.pts)
+		"breakwall": return Breakwall.length(s.pts)
+		"pier": return Piers.length(int(s.get("n", 1)))
+	return 0.0
+
+
+## How much of a whole one of so many metres they lay in one sunrise, 0 to 1. 0 = this kind has no pace (all that is brought is laid the same day, as before).
+static func pace(kind: String, long: float) -> float:
+	ready()
+	var per := float(cfg.masons.metres.get(kind, 0.0)) if bool(cfg.masons.on) else 0.0
+	return 0.0 if per <= 0.0 else minf(1.0 / float(cfg.masons.least), per / maxf(0.1, long))
+
+
+## Sunrises for a whole one of so many metres, if stone and wood never run out. 0 = it has no pace.
+static func sunrises(kind: String, long: float) -> int:
+	var p := pace(kind, long)
+	return 0 if p <= 0.0 else maxi(1, ceili(1.0 / p - 0.2))
+
+
+static func paced(site: Dictionary) -> bool:
+	return float(site.get("pace", 0.0)) > 0.0
+
+
+## Sunrises until it is finished, if stone and wood come in time.
+static func left(s: Dictionary) -> int:
+	return maxi(1, ceili((1.0 - float(laid(s)[0])) / float(s.site.pace) - 0.02))
+
+
+## "3 sunrises"
+static func sunrise_words(n: int) -> String:
+	ready()
+	return str(cfg.words.sunrise) if n == 1 else str(cfg.words.sunrises) % n
+
+
+## Have they nothing left to lay (and it is not finished)?
+static func idle(s: Dictionary) -> bool:
+	var L := laid(s)
+	return float(L[0]) < 1.0 and float(L[0]) >= float(L[1]) - 0.0001
+
+
+## {good: n} they need so that `share_` of it can be laid, less what they have.
+static func need_for(site: Dictionary, share_: float) -> Dictionary:
+	var out := {}
+	for g in GOODS:
+		var n := ceili(float(int(site.price.get(g, 0))) * minf(1.0, share_) - 0.0001) - int(site.get(g, 0))
+		if n > 0:
+			out[g] = n
+	return out
+
+
+## What is to be carried to it now: of a long work only what the masons lay in the next sunrises (`ahead`), so that the town keeps its stone and its carriers for the rest.
+static func asks(s: Dictionary) -> Dictionary:
+	var short_ := lacks(s.site)
+	if not paced(s.site):
+		return short_
+	var out := {}
+	var next_ := need_for(s.site, float(laid(s)[0]) + float(cfg.masons.ahead) * float(s.site.pace))
+	for g in next_:
+		var n := mini(int(short_.get(g, 0)), int(next_[g]) - on_way(s.site, g))
+		if n > 0:
+			out[g] = n
+	return out
+
+
+## What the masons fetch from the yard now, of what lies there: {good: n}. A little at a time, so that what is not laid is still there to be given back.
+static func fetches(s: Dictionary, lies: Dictionary) -> Dictionary:
+	var out := {}
+	var L := laid(s)
+	var a := float(cfg.masons.fetch) * float(s.site.pace)
+	if float(L[1]) - float(L[0]) > a * 0.5:                    # (they have enough by them)
+		return out
+	var n := need_for(s.site, float(L[0]) + a)
+	for g in n:
+		if int(lies.get(g, 0)) > 0:
+			out[g] = mini(int(n[g]), int(lies[g]))
+	return out
+
+
+## The share of its length that is finished from side to side, and works: 0 to 1. The last metres before that are where they are at work.
+static func ready_share(s: Dictionary) -> float:
+	if not is_one(s) or not paced(s.site):
+		return 0.0 if s.has("site") else 1.0
+	var x := float(laid(s)[0])
+	match str(s.kind):
+		"breakwall":
+			var lead := WallLaying.lead_of(metres(s))
+			return clampf((x - lead) / (1.0 - lead), 0.0, 1.0)
+		"quay":
+			QuayLaying.ready()
+			var R: Array = QuayLaying.cfg.ready
+			return clampf((x - float(R[0])) / (float(R[1]) - float(R[0])), 0.0, 1.0)
+	return 0.0
+
+
+## The same in stretches of some metres (masons.stretch): what the calm behind it goes by, so that this is not worked out again for every stone.
+static func ready_stretch(s: Dictionary) -> float:
+	ready()
+	var x := ready_share(s)
+	var n := maxf(1.0, roundf(metres(s) / float(cfg.masons.stretch)))
+	return floorf(x * n + 0.0001) / n
+
+
+## What of it calms the water: itself when finished, the finished stretch while it is being built, or {}.
+static func calms(s: Dictionary) -> Dictionary:
+	if not s.has("site"):
+		return s
+	if not is_one(s) or not paced(s.site) or not str(s.kind) in ["breakwall", "quay"]:
+		return {}
+	var x := ready_stretch(s)
+	if x <= 0.0:
+		return {}
+	var out := s.duplicate()
+	out.erase("site")
+	if str(s.kind) == "breakwall":
+		out["pts"] = cut_line(s.pts, x)
+	else:
+		out.merge(cut_quay(s, x, bool(s.site.get("far_end", false))), true)
+	return out
 
 
 ## ---- N11 (28 Dec 2026, Adam: "It takes one game day from the moment its goods are there"): a boat ramp. It is paid for when it is placed, so nothing is
@@ -174,6 +306,12 @@ static func laid(s: Dictionary) -> Array:
 		var long := maxf(1.0, light(t0 + float(s.site.secs)) - light(t0))
 		var on_ := clampf((light(now()) - light(t0)) / long, 0.0, 1.0)
 		return [on_, 1.0, 1.0 / long, 0.0, on_]
+	if is_one(s) and paced(s.site):                            # HARB1: so much each hour of daylight, until what they have is laid
+		var have := share(s.site)
+		var stood := minf(float(s.site.was), have)
+		var per := float(s.site.pace) / (float(QuayLaying.cfg.day_share) * float(Coin.cfg.day.night_from) * float(Coin.cfg.rent.every_seconds))
+		var is_ := clampf(stood + per * (light(now()) - light(float(s.site.t0))), stood, have)
+		return [is_, have, per, stood, 1.0 if have - stood < 0.000001 else (is_ - stood) / (have - stood)]
 	var L: Dictionary = s.site if is_one(s) else s.get("laying", {})
 	if L.is_empty():
 		return [1.0, 1.0, 1.0, 1.0, 1.0]
@@ -220,7 +358,8 @@ static func kept(houses: Dictionary, keeps: Dictionary) -> Dictionary:
 ## Each site's "came" and "why" are set. Returns one {good: n} for each site.
 ## why: "" / "no_stock" / "houses" / "keeps" / "first", for the first material it wants. names = what each is called: the card says
 ## which of them had the material that day. kept_ = kept(): the materials the player's own reserve holds back.
-static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], kept_ := {}) -> Array:
+## want_ = for each what it is to have now ({} = all it lacks). HARB1: what lies in a yard and waits for the masons is no load of today's carriers.
+static func day(sites: Array, stock: Dictionary, left_: Dictionary, names := [], kept_ := {}, want_ := []) -> Array:
 	ready()
 	var out := []
 	var may := {}
@@ -228,22 +367,22 @@ static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], 
 	for g in GOODS:
 		may[g] = int(cfg.a_day)
 		for site in sites:                                       # (O11 step 6: what was set aside before and is not built in yet counts)
-			may[g] = maxi(0, int(may[g]) - on_way(site, g))
+			may[g] = maxi(0, int(may[g]) - on_way(site, g) + (int(site.get("lies", {}).get(g, 0)) if paced(site) else 0))
 	for i in sites.size():
 		var site: Dictionary = sites[i]
 		site.days = int(site.get("days", 0)) + 1
 		site["came"] = {}
 		site["why"] = ""
 		site.erase("why_who")
-		var want := lacks(site)
+		var want: Dictionary = lacks(site) if want_.is_empty() else want_[i]
 		for g in want:
-			var n := mini(int(want[g]), mini(int(left[g]), int(may[g])))
+			var n := mini(int(want[g]), mini(int(left_[g]), int(may[g])))
 			var why := ""
 			if n <= 0:
 				why = "first" if gone.has(g) else ("no_stock" if int(stock.get(g, 0)) <= 0 else ("keeps" if kept_.has(g) else "houses"))
 			if n > 0:
 				site.came[g] = n
-				left[g] = int(left[g]) - n
+				left_[g] = int(left_[g]) - n
 				may[g] = int(may[g]) - n
 				var who: Array = gone.get(g, [])
 				if i < names.size() and not who.has(names[i]):
@@ -262,11 +401,15 @@ static func day(sites: Array, stock: Dictionary, left: Dictionary, names := [], 
 	return out
 
 
-## What comes back when it is taken away unfinished: the usual share of what was put in.
+## What comes back when it is taken away unfinished: the usual share of what was put in. HARB1: what the masons have not laid yet comes back whole.
 static func back(site: Dictionary, part: float) -> Dictionary:
 	var out := {}
 	for g in ["wood", "stone", "coin"]:
-		out[g] = floori(int(site.get(g, 0)) * part)
+		var all := int(site.get(g, 0))
+		var in_ := all
+		if paced(site) and g != "coin":
+			in_ = mini(all, ceili(float(int(site.price.get(g, 0))) * float(laid({"site": site})[0]) - 0.0001))
+		out[g] = floori(in_ * part) + all - in_
 	return out
 
 

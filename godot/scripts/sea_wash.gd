@@ -48,7 +48,7 @@ static func build(tree: SceneTree, services: Array, rect: Vector4, to_map: Calla
 	for b in boulders:
 		_round(d, w, h, o, to_map.call(b[0]), float(b[1]) * 0.85)
 	for n in tree.get_nodes_in_group("sea_pile"):
-		if (n as Node3D).is_inside_tree() and not n.is_queued_for_deletion():
+		if (n as Node3D).is_inside_tree() and (n as Node3D).visible and not n.is_queued_for_deletion():      # (HARB1: a pile of a pier being built is there from its turn on)
 			var p: Vector3 = (n as Node3D).global_position
 			_round(d, w, h, o, to_map.call(Vector2(p.x, p.z)), 0.16, 1.6)
 	for sv in services:
