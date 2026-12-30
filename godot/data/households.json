@@ -904,7 +904,7 @@
   },
   "lemon_stall": {
    "name": "lemon stall",
-   "serves": "lemons and vegetables (two more foods), if lemon growers or gardens in reach bring some and a plain home in reach gives a seller",
+   "serves": "lemons (another food), if lemon growers in reach bring fruit and a plain home in reach gives a seller",
    "needs_spring": false,
    "props": [
     {
@@ -952,18 +952,6 @@
       0.35
      ],
      "yaw": 20
-    },
-    {
-     "about": "VEG1: a crate beside it while there are vegetables to sell",
-     "prop": "vegetable_crate",
-     "at": [
-      -1.32,
-      0,
-      0.4
-     ],
-     "yaw": 12,
-     "from_stock": 1,
-     "good": "vegetables"
     }
    ],
    "box": [

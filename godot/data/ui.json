@@ -164,7 +164,7 @@
   "order": ["paused", "slow", "fast", "fastest"],
   "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
   "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
-  "plate": 38, "width": 38,
+  "plate": 38, "tuna": 26, "width": 38,
   "gap": 2,
   "key": "Space",
   "paused": "Paused (Space goes on)"
@@ -293,7 +293,7 @@
  },
  "need_help": {
   "water": "Water comes from a fountain or well on a spring (a blue ring), within reach of the door along the lanes.",
-  "food": "Food is fish, shellfish, lemons or vegetables: give a house the function (fishing near the shore, shellfish by the beds, lemon grower near a terrace planted with lemons) and place the stall for what it brings. A plain home near each stall gives its seller. Level-2 families want two kinds of food the same day, level-3 families three.",
+  "food": "Food is fish, shellfish or lemons: give a house the function (fishing near the shore, shellfish by the beds, lemon grower near a terrace planted with lemons) and place the stall for what it brings. A plain home near each stall gives its seller. Level-2 families want two kinds of food the same day, level-3 families three.",
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
@@ -387,7 +387,7 @@
    "key": "U",
    "icon": "res://ui/tools/gap.svg",
    "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people."
+   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden."
   },
   {
    "id": "logistics",
