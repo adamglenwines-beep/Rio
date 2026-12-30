@@ -1,5 +1,5 @@
-AT='/home/user/wt/deco2'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-deco2'
-LIMIT=2400
+AT='/home/user/wt/tuna1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-tuna1'
+LIMIT=3420
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/deco2/pa1/log.txt' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '960x540' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/decor_parts.gd' '--qasave=town270' '--secs=15' '--rounds=3')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3400' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.log' 'bash' '/tmp/claude-0/s/694582732614/scratchpad/tuna1/four.sh')
