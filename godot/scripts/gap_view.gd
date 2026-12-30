@@ -583,7 +583,7 @@ func panel(tool, g: Dictionary) -> void:
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
 	var was: Dictionary = g if g.has("fill") else {}
-	for fill in tool.offers(float(g.area), mid):
+	for fill in tool.offers(float(g.area), mid, bool(g.get("shore", false))):
 		var F: Dictionary = C.fills[fill]
 		var P := Fills.price(fill, float(g.area))
 		var short: String = tool.short_of(fill, float(g.area), mid, was)
