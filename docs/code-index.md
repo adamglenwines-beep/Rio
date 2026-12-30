@@ -2346,7 +2346,7 @@ godot/scripts/field/field_boats.gd:1274 func boats_catch(good: String) -> Array
 ```
 
 ## godot/scripts/field/field_buildings.gd
-74.2 KB, 1493 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
+74.1 KB, 1492 lines. The field: the buildings, drawn (S2, out of field_drawing.gd). Houses and what they are built from, building sites and scaffolding, placed buildings, shop fronts, yards.
 ```
 godot/scripts/field/field_buildings.gd:21 func _draw_water() -> void
 godot/scripts/field/field_buildings.gd:42 func town_cobble(s: Dictionary) -> Material
@@ -2379,23 +2379,23 @@ godot/scripts/field/field_buildings.gd:516 func _stonework_mats() -> Dictionary
 godot/scripts/field/field_buildings.gd:532 func services_changed() -> void
 godot/scripts/field/field_buildings.gd:644 func _breath() -> bool
 godot/scripts/field/field_buildings.gd:651 func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D
-godot/scripts/field/field_buildings.gd:827 func _draw_dressing() -> void
-godot/scripts/field/field_buildings.gd:889 func _draw_empty() -> void
-godot/scripts/field/field_buildings.gd:918 func _draw_trade_props() -> void
-godot/scripts/field/field_buildings.gd:955 func _before_a_door(h: Dictionary, p: Vector2) -> bool
-godot/scripts/field/field_buildings.gd:964 func _works_top(h: Dictionary) -> float
-godot/scripts/field/field_buildings.gd:971 func _draw_works() -> void
-godot/scripts/field/field_buildings.gd:1035 func _draw_life() -> void
-godot/scripts/field/field_buildings.gd:1144 func _sync_houses() -> void
-godot/scripts/field/field_buildings.gd:1245 func window_facts(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1251 func window_facts_all() -> void
-godot/scripts/field/field_buildings.gd:1258 func _drop_sites() -> void
-godot/scripts/field/field_buildings.gd:1271 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
-godot/scripts/field/field_buildings.gd:1284 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
-godot/scripts/field/field_buildings.gd:1357 func door_ground(p: Vector2) -> float
-godot/scripts/field/field_buildings.gd:1374 func no_wide_door(h: Dictionary) -> Array
-godot/scripts/field/field_buildings.gd:1402 func _house_stage(h: Dictionary, key: String) -> void
-godot/scripts/field/field_buildings.gd:1422 func _cottage_node(h: Dictionary) -> Node3D
+godot/scripts/field/field_buildings.gd:826 func _draw_dressing() -> void
+godot/scripts/field/field_buildings.gd:888 func _draw_empty() -> void
+godot/scripts/field/field_buildings.gd:917 func _draw_trade_props() -> void
+godot/scripts/field/field_buildings.gd:954 func _before_a_door(h: Dictionary, p: Vector2) -> bool
+godot/scripts/field/field_buildings.gd:963 func _works_top(h: Dictionary) -> float
+godot/scripts/field/field_buildings.gd:970 func _draw_works() -> void
+godot/scripts/field/field_buildings.gd:1034 func _draw_life() -> void
+godot/scripts/field/field_buildings.gd:1143 func _sync_houses() -> void
+godot/scripts/field/field_buildings.gd:1244 func window_facts(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1250 func window_facts_all() -> void
+godot/scripts/field/field_buildings.gd:1257 func _drop_sites() -> void
+godot/scripts/field/field_buildings.gd:1270 func _neighbour_shade(h: Dictionary, key: String, want: Dictionary) -> int
+godot/scripts/field/field_buildings.gd:1283 func house_spec(h: Dictionary, key: String, avoid := -1) -> Dictionary
+godot/scripts/field/field_buildings.gd:1356 func door_ground(p: Vector2) -> float
+godot/scripts/field/field_buildings.gd:1373 func no_wide_door(h: Dictionary) -> Array
+godot/scripts/field/field_buildings.gd:1401 func _house_stage(h: Dictionary, key: String) -> void
+godot/scripts/field/field_buildings.gd:1421 func _cottage_node(h: Dictionary) -> Node3D
 ```
 
 ## godot/scripts/field/field_cards.gd
@@ -2913,7 +2913,7 @@ godot/scripts/field/field_piazzas.gd:1057 func _well_floor_mat(lvl: int, s: Dict
 ```
 
 ## godot/scripts/field/field_placing.gd
-70.5 KB, 1421 lines. The field: placing and taking away (S2, out of plot_field.gd). Buildings and their ghost, piazzas and their levels, piazzettas, the olive press, and the boats' ways that come with them.
+70.4 KB, 1421 lines. The field: placing and taking away (S2, out of plot_field.gd). Buildings and their ghost, piazzas and their levels, piazzettas, the olive press, and the boats' ways that come with them.
 ```
 godot/scripts/field/field_placing.gd:14 func fishing_day() -> FishingDay
 godot/scripts/field/field_placing.gd:24 func boat_ways() -> BoatWays
@@ -6256,7 +6256,7 @@ godot/scripts/place_ground.gd:567 func free_at(at: Vector2, own: Callable) -> bo
 ```
 
 ## godot/scripts/place_help.gd
-25.4 KB, 627 lines. PL1 (28 Dec 2026, Adam): three helps with the Build tool. Drawing, clicks and keys only; what may be chosen, what it costs and which are "the others" is PlaceRules. Numbers: data/place_help.json.
+24.3 KB, 605 lines. PL1 (28 Dec 2026, Adam): three helps with the Build tool. Drawing, clicks and keys only; what may be chosen, what it costs and which are "the others" is PlaceRules. Numbers: data/place_help.json.
 ```
 godot/scripts/place_help.gd:30 func _init(field_ = null) -> void
 godot/scripts/place_help.gd:36 func forget() -> void
@@ -6264,31 +6264,30 @@ godot/scripts/place_help.gd:61 func choosing() -> bool
 godot/scripts/place_help.gd:65 func pick(level: int) -> void
 godot/scripts/place_help.gd:76 func _unhandled_key_input(e: InputEvent) -> void
 godot/scripts/place_help.gd:87 func level_row(row: HBoxContainer) -> void
-godot/scripts/place_help.gd:167 func on_card(b: Button, kind: String) -> void
-godot/scripts/place_help.gd:178 func visit(kind: String, b: Button = null) -> void
-godot/scripts/place_help.gd:203 func _badge(b: Button) -> void
-godot/scripts/place_help.gd:228 func _shake(b: Button) -> void
-godot/scripts/place_help.gd:239 func _process(delta: float) -> void
-godot/scripts/place_help.gd:286 func _begun() -> bool
-godot/scripts/place_help.gd:291 func _find(at: Vector2) -> void
-godot/scripts/place_help.gd:307 func _polys(o: Dictionary) -> Array
-godot/scripts/place_help.gd:321 func _up(q, least: float) -> PackedVector3Array
-godot/scripts/place_help.gd:331 func frame() -> Array
-godot/scripts/place_help.gd:356 func _make() -> void
-godot/scripts/place_help.gd:378 static func _col(c: Array, a := 1.0) -> Color
-godot/scripts/place_help.gd:382 func _px(q: PackedVector3Array) -> PackedVector2Array
-godot/scripts/place_help.gd:390 func _draw() -> void
-godot/scripts/place_help.gd:407 func _glow(polys: Array, c: Color, big := 1.0) -> void
-godot/scripts/place_help.gd:416 func _arrows() -> void
-godot/scripts/place_help.gd:495 func _edge(from: Vector2, to: Vector2, r: Rect2) -> Vector2
-godot/scripts/place_help.gd:505 func _tag() -> void
-godot/scripts/place_help.gd:549 func _init() -> void
-godot/scripts/place_help.gd:552 func look(f, kind_: String) -> void
-godot/scripts/place_help.gd:574 func _levels() -> int
-godot/scripts/place_help.gd:578 func _price() -> Dictionary
-godot/scripts/place_help.gd:589 func _side() -> float
-godot/scripts/place_help.gd:592 func _wide(t: String) -> float
-godot/scripts/place_help.gd:595 func _draw() -> void
+godot/scripts/place_help.gd:153 func on_card(b: Button, kind: String) -> void
+godot/scripts/place_help.gd:164 func visit(kind: String, b: Button = null) -> void
+godot/scripts/place_help.gd:189 func _badge(b: Button) -> void
+godot/scripts/place_help.gd:214 func _shake(b: Button) -> void
+godot/scripts/place_help.gd:225 func _process(delta: float) -> void
+godot/scripts/place_help.gd:272 func _begun() -> bool
+godot/scripts/place_help.gd:277 func _find(at: Vector2) -> void
+godot/scripts/place_help.gd:293 func _polys(o: Dictionary) -> Array
+godot/scripts/place_help.gd:307 func _up(q, least: float) -> PackedVector3Array
+godot/scripts/place_help.gd:317 func frame() -> Array
+godot/scripts/place_help.gd:342 func _make() -> void
+godot/scripts/place_help.gd:364 static func _col(c: Array, a := 1.0) -> Color
+godot/scripts/place_help.gd:368 func _px(q: PackedVector3Array) -> PackedVector2Array
+godot/scripts/place_help.gd:376 func _draw() -> void
+godot/scripts/place_help.gd:393 func _glow(polys: Array, c: Color, big := 1.0) -> void
+godot/scripts/place_help.gd:402 func _arrows() -> void
+godot/scripts/place_help.gd:481 func _edge(from: Vector2, to: Vector2, r: Rect2) -> Vector2
+godot/scripts/place_help.gd:491 func _tag() -> void
+godot/scripts/place_help.gd:535 func _init() -> void
+godot/scripts/place_help.gd:538 func look(f, kind_: String) -> void
+godot/scripts/place_help.gd:560 func _levels() -> int
+godot/scripts/place_help.gd:564 func _price() -> Dictionary
+godot/scripts/place_help.gd:574 func _wide(t: String) -> float
+godot/scripts/place_help.gd:577 func _draw() -> void
 ```
 
 ## godot/scripts/place_player.gd
@@ -6311,26 +6310,24 @@ godot/scripts/place_player.gd:218 func _file(n: String, goes_round: bool) -> Aud
 ```
 
 ## godot/scripts/place_rules.gd
-6.8 KB, 179 lines. PL1 (28 Dec 2026, Adam): what the Build tool knows about levels, and about the others of a kind. Rules only: no drawing, no mouse. Numbers: data/place_help.json.
+6.2 KB, 165 lines. PL1 (28 Dec 2026, Adam): what the Build tool knows about levels, and about the others of a kind. Rules only: no drawing, no mouse. Numbers: data/place_help.json.
 ```
 godot/scripts/place_rules.gd:13 static func ready() -> void
 godot/scripts/place_rules.gd:18 static func reset() -> void
 godot/scripts/place_rules.gd:25 static func most(kind: String) -> int
-godot/scripts/place_rules.gd:37 static func looks(kind: String) -> Array
-godot/scripts/place_rules.gd:43 static func look_of(s: Dictionary) -> Dictionary
-godot/scripts/place_rules.gd:48 static func picked(kind: String) -> int
-godot/scripts/place_rules.gd:53 static func pick(kind: String, level: int) -> bool
-godot/scripts/place_rules.gd:61 static func steps(kind: String, level: int) -> Dictionary
-godot/scripts/place_rules.gd:77 static func price(kind: String, level: int, footing := 0) -> Dictionary
-godot/scripts/place_rules.gd:87 static func price_words(kind: String, level: int, footing := 0) -> String
-godot/scripts/place_rules.gd:97 static func held(book: Dictionary, good: String) -> int
-godot/scripts/place_rules.gd:102 static func lacks(kind: String, level: int, book: Dictionary, footing := 0) -> Array
-godot/scripts/place_rules.gd:108 static func short(kind: String, level: int, tid: int) -> String
-godot/scripts/place_rules.gd:119 static func pay_steps(kind: String, level: int, tid: int) -> void
-godot/scripts/place_rules.gd:133 static func others(services: Array, houses: Array, kind: String, tid: int) -> Array
-godot/scripts/place_rules.gd:148 static func middle(s: Dictionary) -> Vector2
-godot/scripts/place_rules.gd:160 static func nearest(list: Array, at: Vector2, n: int) -> Array
-godot/scripts/place_rules.gd:167 static func tour(list: Array, from: Vector2) -> Array
+godot/scripts/place_rules.gd:34 static func picked(kind: String) -> int
+godot/scripts/place_rules.gd:39 static func pick(kind: String, level: int) -> bool
+godot/scripts/place_rules.gd:47 static func steps(kind: String, level: int) -> Dictionary
+godot/scripts/place_rules.gd:63 static func price(kind: String, level: int, footing := 0) -> Dictionary
+godot/scripts/place_rules.gd:73 static func price_words(kind: String, level: int, footing := 0) -> String
+godot/scripts/place_rules.gd:83 static func held(book: Dictionary, good: String) -> int
+godot/scripts/place_rules.gd:88 static func lacks(kind: String, level: int, book: Dictionary, footing := 0) -> Array
+godot/scripts/place_rules.gd:94 static func short(kind: String, level: int, tid: int) -> String
+godot/scripts/place_rules.gd:105 static func pay_steps(kind: String, level: int, tid: int) -> void
+godot/scripts/place_rules.gd:119 static func others(services: Array, houses: Array, kind: String, tid: int) -> Array
+godot/scripts/place_rules.gd:134 static func middle(s: Dictionary) -> Vector2
+godot/scripts/place_rules.gd:146 static func nearest(list: Array, at: Vector2, n: int) -> Array
+godot/scripts/place_rules.gd:153 static func tour(list: Array, from: Vector2) -> Array
 ```
 
 ## godot/scripts/place_sound.gd
@@ -6478,7 +6475,7 @@ godot/scripts/plot_edit.gd:551 static func from_save(d: Dictionary) -> void
 ```
 
 ## godot/scripts/plot_field.gd
-71.8 KB, 1673 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
+71.6 KB, 1673 lines. The town (at first, v1.18, a field for trying out paths): draws the lanes, yards and houses that scripts/plots.gd
 ```
 godot/scripts/plot_field.gd:23 func _ready() -> void
 godot/scripts/plot_field.gd:111 func refresh_soon(replan := false) -> void

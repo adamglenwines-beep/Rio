@@ -14,7 +14,6 @@ extends RefCounted
 
 ## 1. What the rules scripts remember.
 static func forget() -> void:
-	GameStart.reset()                                         # START1: as this game was asked for, never as the last one (first: the first town's store hangs on it)
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
@@ -51,6 +50,7 @@ static func forget() -> void:
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached
+	Hints.reset()                                             # HELP1: every hint may come once more
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps

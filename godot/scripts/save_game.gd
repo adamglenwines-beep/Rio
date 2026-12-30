@@ -82,7 +82,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"town_names": Towns.ids().map(func(t): return str(Towns.book(t).name)),
 		"families": Play.arrived,
 		"land": PlotField.land,
-		"start": GameStart.to_save(),                          # START1: Calm, Normal, Hard or his own
 		"home": Lands.home,                                    # CT1: Capraia, or another land in its place
 		"hill": PlotField.hill,
 		"paths": Plots.saved,
@@ -111,6 +110,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"suggest": Suggest.to_save(),
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
+		"hints": Hints.to_save(),                               # HELP1
 		"building_works": BuildingWorks.to_save(),
 		"live_fish": LiveFish.to_save(),
 		"records": {"days": Records.days, "today": Records.today, "last": Records._last, "open": Records._open, "foods_seen": Records.foods_seen},
@@ -304,11 +304,6 @@ static func head(slot: String) -> Dictionary:
 static var _heads := {}              # slot -> [when its file was written, head()]
 
 
-## START1: is there any saved town?
-static func any() -> bool:
-	return SLOTS.any(func(s): return not head(s).is_empty())
-
-
 ## What is in a slot, for the menu: "day 12, Porto Vecchio, 14 families (13 Dec, 19:40)", or "" if it is empty.
 static func inside(slot: String) -> String:
 	var d := head(slot)
@@ -375,7 +370,6 @@ static func load_into_statics(slot: String) -> bool:
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
 	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
-	GameStart.from_save(d.get("start"))                        # START1
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play
@@ -424,6 +418,7 @@ static func load_into_statics(slot: String) -> bool:
 	Records._last = d.records.last
 	Records._open = d.records.open
 	LiveFish.from_save(d.get("live_fish", null))              # L2: an old save starts with full larders and no loads out
+	Hints.from_save(d.get("hints"))                            # HELP1 (a town saved before has none, and gets none)
 	BuildingWorks.from_save(d.get("building_works", null))    # U1: houses being made bigger (an old save has none)
 	Suggest.from_save(d.get("suggest", null), (Towns.books as Dictionary).keys())   # P1: an old save keeps its suggestions until cleared
 	if (d.records as Dictionary).has("foods_seen"):           # live goods L1b; an older save works it out from its days and stock

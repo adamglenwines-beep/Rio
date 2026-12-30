@@ -5,25 +5,16 @@
   "boatyard": 2,
   "lighthouse": 2
  },
- "looks": {
-  "about": "SHR1 (30 Dec 2026, Adam): kinds that come in several looks at one price: the player picks one where others have levels. Kept with the placed thing as `look` (1 = the first, and not written), never as a level. kit and node: the piece in data/kit.json. pic: its small picture.",
-  "shrine": [
-   {"name": "stone and brick", "kit": "shrine_stone", "node": "ShrineStone", "pic": "res://ui/looks/shrine_1.png"},
-   {"name": "blue tiles", "kit": "shrine_tiles", "node": "ShrineTiles", "pic": "res://ui/looks/shrine_2.png"},
-   {"name": "iron gate", "kit": "shrine_gate", "node": "ShrineGate", "pic": "res://ui/looks/shrine_3.png"}
-  ]
- },
  "size": {
   "about": "How high each level is, in metres (from the models), for the thin frame over the green ground. sides = [half the width, from, to] for a kind whose model does not stand on its marked ground: the boatyard's shed lies behind the water's edge (minus = inland).",
   "dockhouse": {"high": [7.2, 8.6, 11.8, 12.7, 19.9]},
   "store_house": {"high": [3.7, 3.7]},
   "lighthouse": {"high": [12.0, 19.4]},
-  "shrine": {"high": [3.1, 2.6, 2.7]},
   "boatyard": {"high": [4.2, 5.0], "sides": [[3.3, -13.0, -8.0], [4.3, -13.5, -7.5]]}
  },
  "tag": {
-  "about": "The small numbers beside the building in hand: side = a square's side (side_look: of one with a picture in it), gap = between two, away = from the building, font and price_font = letters, icon = the pictures of the price; all in points of a 1600 x 900 screen.",
-  "side": 24, "side_look": 56, "gap": 4, "away": 22, "font": 16, "price_font": 17, "icon": 22
+  "about": "The small numbers beside the building in hand: side = a square's side, gap = between two, away = from the building, font and price_font = letters, icon = the pictures of the price; all in points of a 1600 x 900 screen.",
+  "side": 24, "gap": 4, "away": 22, "font": 16, "price_font": 17, "icon": 22
  },
  "arrows": {
   "about": "The green arrows to the others of the same kind in this town: at most `most` of them, the nearest. wide = how thick, dash = how long a dash is, head = the tip, start and stop = how far they keep from the pointer and from the building, edge = how far from the edge of the picture one stops whose building is out of view (top, side and bottom), font = its distance. fast = the pointer's speed (points a second) from which they fade, gone = the speed at which only `faint` of them is left, ease = how quickly they fade.",
@@ -42,7 +33,6 @@
   "short": "Level %d costs %d %s and %s has %d.",
   "good": {"coin": "coin", "stone": "stone", "wood": "timber", "lime": "lime"},
   "placed": "Placed a %s, level %d.",
-  "placed_look": "Placed a %s: %s.",
   "metres": "%d m"
  }
 }
