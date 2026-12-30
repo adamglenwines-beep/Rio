@@ -764,6 +764,7 @@ func _process(delta: float) -> void:
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
+	MapLayers.in_hand(tool, place_kind, brush_use)         # RINGS1: and what this tool needs to be seen
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
 	FreezeLog.part("marks on the map", _fz)
