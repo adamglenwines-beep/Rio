@@ -3,11 +3,11 @@ const QA := preload("res://tests/qa/qa.gd")
 ## START1: the pictures of the screen a new game begins with (ui/start/), taken in the game itself: the first town's well with a small, a middling and a big store beside it, and each land from the air.
 ##   ... -- --play --plotdraw --askplots [--land=<land>] --qa=res://tests/qa/start_cards.gd --out=<dir> [--only=cards,land] [--yaws=270] ; then tools/start/pictures.py cuts them to size
 
-const LAND := {"capraia": [Vector3(20, 8, -10), 62.0, -34.0, 400.0], "vernazza": [Vector3(-10, 8, 20), 322.0, -36.0, 400.0], "manarola": [Vector3(-10, 12, 40), 232.0, -34.0, 420.0], "riomaggiore": [Vector3(-10, 12, 20), 330.0, -34.0, 420.0]}
-const STORE := {"hard": [["TimberStack", -1.2, 3.4, 8.0], ["StoneStack", 1.6, 3.8, 20.0]],
-	"normal": [["TimberStack", -2.6, 3.0, 8.0], ["TimberStack", -2.5, 4.7, 4.0], ["StoneStack", 1.8, 3.2, 20.0], ["StoneStack", 3.4, 4.2, -14.0]],
-	"calm": [["TimberStack", -2.6, 2.6, 8.0], ["TimberStack", -2.5, 4.3, 4.0], ["TimberStack", -5.0, 3.0, -6.0], ["TimberStack", -4.9, 4.7, 2.0], ["StoneStack", 1.8, 2.8, 20.0], ["StoneStack", 3.4, 3.8, -14.0], ["StoneStack", 2.0, 4.6, 60.0], ["StoneStack", 4.9, 2.8, 5.0]]}
-const HOURS := {"calm": 9.5, "normal": 15.5, "hard": 18.3}
+const LAND := {"capraia": [Vector3(20, 8, -10), 62.0, -34.0, 290.0], "vernazza": [Vector3(-10, 8, 20), 322.0, -34.0, 450.0], "manarola": [Vector3(-10, 12, 40), 232.0, -34.0, 450.0], "riomaggiore": [Vector3(-10, 12, 20), 330.0, -34.0, 450.0]}
+const STORE := {"hard": [["TimberStack", -1.5, 2.2, 8.0], ["StoneStack", 1.7, 2.4, 20.0]],
+	"normal": [["TimberStack", -2.3, 1.6, 8.0], ["TimberStack", -2.2, 3.3, 4.0], ["StoneStack", 1.9, 1.6, 20.0], ["StoneStack", 2.6, 3.2, -14.0]],
+	"calm": [["TimberStack", -2.3, 0.6, 8.0], ["TimberStack", -2.2, 2.0, 4.0], ["TimberStack", -2.4, 3.4, 7.0], ["TimberStack", -2.2, 4.8, 2.0], ["StoneStack", 1.9, 1.0, 20.0], ["StoneStack", 3.6, 1.7, -14.0], ["StoneStack", 2.0, 2.9, 12.0], ["StoneStack", 3.4, 3.9, 5.0]]}
+const HOURS := {"calm": 9.5, "normal": 15.0, "hard": 17.2}
 
 
 func run(m) -> void:
@@ -19,7 +19,9 @@ func run(m) -> void:
 	if "land" in only:
 		QA.prep(m, 10.5)
 		m.field.springs_mi.visible = false
-		MapLayers.set_clean(true)
+		MapLayers.ready()
+		MapLayers.on["resources"] = false                         # (no signs over it)
+		MapLayers.on["springs"] = false
 		for i in 40:
 			await m.get_tree().process_frame
 		var v: Array = LAND[Lands.home]
@@ -45,7 +47,8 @@ func run(m) -> void:
 				for s in STORE[k]:
 					var p := at + side * float(s[1]) + back * float(s[2])
 					PropKit.add(root, "site_props", Vector3(p.x, f._ground_y(p), p.y), float(yaw) + float(s[3]), str(s[0]))
-				QA.look(m, Vector3(at.x, y + 1.2, at.y), float(yaw), -13.0, 15.0, 40.0)
+				var to := at + back * 2.4
+				QA.look(m, Vector3(to.x, y + 0.5, to.y), float(yaw), -14.0, 14.0, 40.0)
 				await QA.snap(m, "%s/card_%s_%s.png" % [out, k, yaw], 5)
 				root.queue_free()
 	print("Start cards: done")

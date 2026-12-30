@@ -8,7 +8,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 godot = os.path.join(here, "..", "..", "godot")
 sizes = json.load(open(os.path.join(godot, "data", "game_start.json")))["sizes"]
 # what is cut out, in shares of the picture taken: middle across, middle down, how much of its width
-CUT = {"card": (0.5, 0.56, 0.72), "land": (0.5, 0.52, 0.94)}
+CUT = {"card": (0.5, 0.43, 0.6), "land": (0.5, 0.52, 0.94)}
 out = os.path.join(godot, "ui", "start")
 os.makedirs(out, exist_ok=True)
 for f in sorted(os.listdir(sys.argv[1])):
