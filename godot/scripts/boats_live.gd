@@ -1001,9 +1001,11 @@ static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 
 ## A route's load is in the other town.
 static func _there(f, r: Dictionary, n: int, parts := {}) -> void:
+	var to := int(r.to)
+	if on(to) and not f.town_sites().has(to) and (n > 0 or not Routes.is_land(r)):
+		Routes.brought(r, n)                                    # IDLE1
 	if n <= 0:
 		return
-	var to := int(r.to)
 	if on(to) and not f.town_sites().has(to):
 		land(f, to, str(r.good), n, "route_in", parts, str(r.get("to_store", "")))
 		return

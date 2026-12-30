@@ -31,7 +31,7 @@ static func routes(f, tid: int) -> Array:
 		var k := Routes.key_of(r)
 		if not by.has(k):
 			by[k] = {"key": k, "routes": [], "to": int(r.to), "good": str(r.good), "boat": str(r.boat), "land": Routes.is_land(r), "every": Routes.every(r), "paused": Routes.paused(r), "stuck": "", "load": 0, "hold": 0, "name": str(names.get(int(r.to), "?")),
-				"last": 0, "aboard": 0, "waiting": 0, "short": 0, "costs": 0, "there": "", "from_store": str(r.get("from_store", "")), "to_store": str(r.get("to_store", ""))}
+				"last": 0, "aboard": 0, "waiting": 0, "short": 0, "costs": 0, "there": "", "trips": 0, "brought": 0, "from_store": str(r.get("from_store", "")), "to_store": str(r.get("to_store", ""))}
 			out.append(by[k])
 		var g: Dictionary = by[k]
 		g.routes.append(r)
@@ -39,6 +39,9 @@ static func routes(f, tid: int) -> Array:
 		g.waiting += int(r.get("waiting", 0))
 		g.short += int(r.get("short", 0))
 		g.costs += Routes.route_upkeep(r)
+		var L := Routes.lately(r)                                # IDLE1
+		g.trips += int(L[0])
+		g.brought += int(L[1])
 		if g.land:
 			g.hold = -1
 			g.load += int(r.get("last", 0))
@@ -115,6 +118,27 @@ static func here_now(f, tid: int, g: String) -> int:
 	return n if n < 1 << 29 else -1
 
 
+## IDLE1: what this town went short of on its last day, of the goods a route can bring, the worst first: [[good, families without it, makers idle for want of it]]; [0, 0] = no new home can be built for want of it.
+static func lacks(f, tid: int) -> Array:
+	var days: Array = Records.days.get(tid, [])
+	var idle := {}
+	for w in Records.latest_idle([tid]):
+		if str(w.get("input", "")) != "" and not bool(w.get("soft", false)):
+			idle[str(w.input)] = int(idle.get(str(w.input), 0)) + maxi(1, int(w.get("n", 1)))
+	var homes: Array = f.home_lack(tid).get("goods", [])
+	var out := []
+	for g in Routes.cfg.goods:
+		if Routes.is_coin(str(g)):
+			continue
+		var key := Records.day_key(str(g)) if ProdFacts.other(str(g)) and str(g) != "wood" else str(g)   # (wood here is timber: what families want of it is firewood)
+		var n := ceili(ProdFacts.without(days[-1], key)) if not days.is_empty() else 0
+		var i := int(idle.get(str(g), 0))
+		if n > 0 or i > 0 or homes.has(g):
+			out.append([str(g), n, i])
+	out.sort_custom(func(a, b): return [-a[1] - a[2], a[0]] < [-b[1] - b[2], b[0]])
+	return out
+
+
 ## What the box for a new route offers, and what stands in the way. P = field.route_pick, put right here where it no longer fits.
 ## {"others", "names", "building", "goods": [[good, why]], "boats": [[kind, why]], "land": {"can", "effort", "why"}, "from": [[key, name]], "into": [[key, name]],
 ##  "days": the fewest between two sailings, "opts": for Routes.add, "why": why not as it stands (short), "whole": the same in the rules' own words, "wants": {good: n} of a town being built}
@@ -132,6 +156,7 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 	var site: bool = f.town_sites().has(to)
 	O["building"] = site
 	O["wants"] = f.site_wants_left(to) if site else {}
+	O["lacks"] = lacks(f, to) if not site else []
 	if site and day_good(str(P.good)):
 		P.good = "stone"                                       # N37: what it wants first; nobody lives there yet to eat fish
 	# the way by land

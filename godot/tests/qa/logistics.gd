@@ -192,3 +192,138 @@ func _town_near() -> void:
 			await frames(40)
 			await shot("signs")
 			return
+
+
+# ---------------------------------------------------------------- the dock's routes
+
+func _DOCK() -> void:
+	var tid := int(Towns.active)
+	var mine := Routes.from_town(tid)
+	print("Logistics: %d routes: %s" % [mine.size(), mine.map(func(r): return [r.id, r.good, r.boat, Routes.is_land(r)])])
+	if QA.arg("days") != "":
+		var want := {}
+		for d in int(QA.arg("days")):
+			await until(12.0)
+			await until(5.9)
+		for r in mine:
+			want[int(r.id)] = Routes.lately(r)
+			print("Logistics: route %d %s: %s, %s" % [r.id, r.good, r.get("log"), Routes.lately(r)])
+			ok((r.get("log", []) as Array).size() <= int(Routes.cfg.log_days), ".four weeks at most are kept")
+		ok(mine.any(func(r): return int(Routes.lately(r)[1]) > 0), "crates were brought")
+	else:                                                     # (a picture without waiting for days)
+		for r in mine:
+			r["log"] = [[int(Records.today), 3, 41 + int(r.id)]]
+	var box: Control = (ui.bar_items.gozzo as Control)
+	await click(box)
+	await frames(20)
+	var C := f.picker_box.find_child("DockCard", true, false) as DockCard
+	ok(C != null, "the dock card is open")
+	if C == null:
+		return
+	if str(f.dock_tab) != "routes":
+		for t in C.find_children("*", "Button", true, false):
+			if str(t.name).to_lower().contains("routes"):
+				await click(t)
+				break
+	await frames(20)
+	for g in DockFacts.routes(f, tid):
+		var row := C.list.get_node_or_null("Route_%d" % int(g.routes[0].id))
+		ok(row != null and row.find_child("Did", true, false) != null, ".route to %s says its trips and crates: %d, %d" % [g.name, g.trips, g.brought])
+	await shot("routes")
+	if DockFacts.no_new(f, tid) != "":                          # (four is the most: one goes, so that there is room for a new one)
+		f.end_route(Routes.from_town(tid)[-1])
+		await frames(40)
+	await click(C.under_list.get_node("RouteNew"))
+	await frames(20)
+	var N := C.over.find_child("NewRoute", true, false)
+	ok(N != null, "New route is open")
+	if N == null:
+		return
+	var P: Dictionary = f.route_pick
+	print("Logistics: to %s, which is short of %s" % [f.town_names().get(int(P.to)), str(DockFacts.lacks(f, int(P.to)))])
+	for b in N.find_children("RouteGood_*", "Button", true, false):
+		var g := str(b.name).trim_prefix("RouteGood_")
+		var l := b.find_child("Here", true, false) as Label
+		var n := DockFacts.here_now(f, tid, g)
+		ok((l == null) == (n < 0) and (l == null or l.text == TownBar.short(n)), ".%s: %s lie here" % [g, n])
+	await shot("new")
+	var L := N.find_child("RouteLacks", true, false)
+	ok((L != null) == (not DockFacts.lacks(f, int(P.to)).is_empty()), "what the other town is short of stands there")
+	if L != null:
+		var b := L.get_child(1) as Button
+		var g := str(b.name).trim_prefix("Lack_")
+		await click(b)
+		await frames(5)
+		ok(str(f.route_pick.good) == g, "a click on %s takes it" % g)
+		await shot("new-picked")
+
+
+# ---------------------------------------------------------------- places that keep still
+
+func _PICK() -> void:
+	var tid := int(Towns.active)
+	var s := {}
+	for sv in f.services:
+		if str(sv.kind) in ["store_house", "dockhouse"] and int(sv.get("town", 0)) == tid and not sv.has("site") and (s.is_empty() or StoreFacts.options(f, sv, "to").size() > 2):
+			s = sv
+	f.open_store_card(s)
+	await frames(30)
+	var C := f.picker_box.find_child("StoreCard", true, false) as StoreCard
+	ok(C != null, "the store house's card is open")
+	if C == null:
+		return
+	C.pick_on_map("to")
+	for i in 200:
+		await frames(1)
+		if f.deliver_view.is_open():
+			break
+	var V = f.deliver_view
+	ok(V.is_open(), "Deliver to is open on the map, %d places" % V.items.size())
+	await frames(2)
+	var at := {}
+	for it in V.items:
+		at[it.id] = it.tile.position
+	await shot("map-1")
+	await frames(90)
+	var far := 0.0
+	for it in V.items:
+		far = maxf(far, (at[it.id] as Vector2).distance_to(it.tile.position))
+	ok(far < 0.5, "after a second and a half no sign has moved (%.1f)" % far)
+	var picked := 0
+	for it in V.items:                                         # click three signs, each where it stood at the beginning
+		if str(it.id) == "" or str(it.why) != "" or not it.seen or picked >= 3:
+			continue
+		var p: Vector2 = at[it.id] + it.size * 0.5
+		await move(p)
+		await press(p)
+		await frames(20)
+		ok(StoreFacts.picks(Towns.book(tid), "to", StoreFacts.name_of(s)).has(str(it.id)), "a click on the sign of %s takes that place" % it.id)
+		picked += 1
+	far = 0.0
+	for it in V.items:
+		far = maxf(far, (at[it.id] as Vector2).distance_to(it.tile.position))
+	ok(far < 0.5, "and still none has moved (%.1f)" % far)
+	await shot("map-2")
+	StoreFacts.clear(f, s, "to")
+	V.finish()
+	await frames(30)
+	# the card's own list
+	C = f.picker_box.find_child("StoreCard", true, false) as StoreCard
+	ok(C != null, "the card is back")
+	for side in ["from", "to"]:
+		C.beside({"what": "route", "side": side, "key": "*"})
+		await frames(20)
+		var names: Array = C.D[side].map(func(p): return p.name)
+		print("Logistics: %s: %s" % [side, names])
+		for i in names.size():
+			var b := C.side.find_child("Only_%d" % i, true, false) as Button
+			if b == null or i > 3:
+				continue
+			var y := b.global_position.y
+			await click(b)
+			await frames(15)
+			ok(C.D[side].map(func(p): return p.name).slice(0, names.size()) == names, "%s: every row is where it was" % side)
+			var o := C.side.find_child("Off_%d" % i, true, false) as Button
+			ok(o != null and absf(o.global_position.y - y) < 1.0 and C.D[side][i].picked and StoreFacts.picks(Towns.book(tid), side, StoreFacts.name_of(s)).has(names[i]), "%s: a click on row %d picked that place, and its button stands where it stood" % [side, i])
+		await shot("card-" + side)
+		StoreFacts.clear(f, s, side)

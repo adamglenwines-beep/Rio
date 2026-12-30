@@ -19,6 +19,9 @@ var _here: Label
 var _next := 0.0
 var _point := {}                        # the round picture the mouse is on: its route is drawn
 var _mouse := Vector2(-1, -1)
+var _slots := {"from": [], "to": []}    # IDLE1: the places in the order in which they stand on the card, and
+var _rounds := {"from": [], "to": []}   # the round pictures in theirs ("" = one that is gone): nothing changes its place under the mouse while he chooses
+var _chose := false                     # he has picked something, or taken it off, on this card
 
 
 static func open(field, parent: Control, sv: Dictionary) -> StoreCard:
@@ -46,7 +49,7 @@ func C() -> Dictionary:
 
 func _build() -> void:
 	var wide := float(C().width)
-	D = StoreFacts.of(f, s)
+	_ask()
 	arcs = StoreArcs.new(f, s.at)
 	f.add_child(arcs)
 	var p := PanelContainer.new()
@@ -248,8 +251,27 @@ func _input(e: InputEvent) -> void:
 		_mouse = e.position
 
 
-func _look() -> void:
+## What there is to say now. IDLE1: each place keeps its row: one that is supplied no longer since he picked another stays there ("gone"), with a + to take it as well.
+func _ask() -> void:
 	D = StoreFacts.of(f, s)
+	for k in ["from", "to"]:
+		var now := {}
+		for p in D[k]:
+			now[p.name] = p
+		var L := []
+		for p in _slots[k]:
+			if now.has(p.name):
+				L.append(now[p.name])
+				now.erase(p.name)
+			elif _chose:
+				L.append((p as Dictionary).merged({"picked": false, "stop": false, "why": "", "gone": true}, true))
+		L.append_array(now.values())
+		_slots[k] = L
+		D[k] = L
+
+
+func _look() -> void:
+	_ask()
 	for g in D.goods:
 		if not _tiles.has(g.good) and has_node("/root"):
 			_order.append(g.good)
@@ -265,8 +287,8 @@ func _show() -> void:
 	(_parts.Warn[0] as Control).visible = not (D.warn as Array).is_empty()
 	var anew := false
 	for k in ["from", "to"]:
-		var R := _groups(D[k])
-		if _new("Routes_" + k, str(R.map(func(q): return [q.key, q.places.size(), q.state]))):
+		var R := _in_place(k, _groups(D[k]))
+		if _new("Routes_" + k, str(R.map(func(q): return [q.key, q.n, q.state] if not q.is_empty() else []))):
 			_routes(_parts["Routes_" + k][0], k, R)
 			anew = true
 	if _new("Crew", str(D.crew)):
@@ -309,7 +331,7 @@ func _town() -> void:
 func _town_now() -> void:
 	var E := []
 	var add := func(p: Dictionary, k: String) -> void:
-		if not p.get("stop", false):
+		if not p.get("stop", false) and not p.get("gone", false):
 			E.append({"at": p.at, "side": k, "why": p.why, "metres": arcs.metres(p) if str(p.why) == "" else 0})
 	var show_: Dictionary = _point if not _point.is_empty() else open_
 	for k in ["from", "to"]:
@@ -319,7 +341,7 @@ func _town_now() -> void:
 					if (p.goods as Array).has(show_.good):
 						add.call(p, k)
 				"route":
-					if show_.side == k and (show_.key == "*" or _group_key(p) == show_.key):
+					if show_.side == k and _in_group(p, str(show_.key)):
 						add.call(p, k)
 				"warn":
 					if str(p.why) != "":
@@ -338,6 +360,35 @@ func _town_now() -> void:
 
 # ---- where from and where to ----
 
+## Does this place belong to the round picture with this name? One that was picked out of a sort stays in the sort's list too (IDLE1).
+static func _in_group(p: Dictionary, key: String) -> bool:
+	return key == "*" or str(p.name) == key or "%s|%s" % [p.pic, p.title] == key
+
+
+## The round pictures where they stood: a new one takes the first place that is empty, else it comes last. {} = an empty place.
+func _in_place(k: String, R: Array) -> Array:
+	var by := {}
+	for q in R:
+		by[q.key] = q
+	var L: Array = _rounds[k]
+	for i in L.size():
+		if not by.has(L[i]):
+			L[i] = ""
+	if not _chose:
+		L = L.filter(func(x): return x != "")
+	for q in R:
+		if not L.has(q.key):
+			var i := L.find("")
+			if i >= 0:
+				L[i] = q.key
+			else:
+				L.append(q.key)
+	while not L.is_empty() and L[-1] == "":
+		L.pop_back()
+	_rounds[k] = L
+	return L.map(func(x): return by.get(x, {}))
+
+
 ## One round picture stands for all the places of a sort that the town uses by itself; what he has picked has a picture each.
 static func _group_key(p: Dictionary) -> String:
 	return str(p.name) if p.picked or p.get("stop", false) or str(p.why) != "" else "%s|%s" % [p.pic, p.title]
@@ -348,8 +399,9 @@ static func _groups(L: Array) -> Array:
 	for p in L:
 		var k := _group_key(p)
 		if not by.has(k):
-			by[k] = {"key": k, "pic": p.pic, "title": p.title, "places": [], "state": "not" if str(p.why) != "" or p.get("stop", false) else "met" if p.picked else "plain"}
+			by[k] = {"key": k, "pic": p.pic, "title": p.title, "places": [], "state": "not" if str(p.why) != "" or p.get("stop", false) else "met" if p.picked else "plain", "n": 0}
 		by[k].places.append(p)
+		by[k].n += 0 if p.get("gone", false) else 1
 	var out := by.values()
 	out.sort_custom(func(x, y): return [["not", "met", "plain"].find(x.state), x.key] < [["not", "met", "plain"].find(y.state), y.key])
 	return out
@@ -363,7 +415,13 @@ func _routes(box: Control, k: String, R: Array) -> void:
 	var most := int(C().rounds)
 	for i in mini(R.size(), most if R.size() <= most else most - 1):
 		var q: Dictionary = R[i]
-		var b := CardKit.round_pic(h, "%s_%d" % [k, i], q.pic, q.state, func() -> void: beside({"what": "route", "side": k, "key": q.key}), str(q.places.size()) if q.places.size() > 1 else "")
+		if q.is_empty():
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(46, 46)
+			h.add_child(gap)
+			continue
+		var b := CardKit.round_pic(h, "%s_%d" % [k, i], q.pic, q.state, func() -> void: beside({"what": "route", "side": k, "key": q.key}), str(q.n) if q.n > 1 else "")
+		b.modulate.a = 1.0 if q.n > 0 else 0.4                    # (nothing goes there any more since he picked others)
 		CardKit.tip(b, str(q.title))
 		b.mouse_entered.connect(func() -> void:
 			_point = {"what": "route", "side": k, "key": q.key}
@@ -475,8 +533,8 @@ func _beside() -> void:
 			if (D.warn as Array).is_empty():
 				open_ = {}
 		"route":
-			var L: Array = D[open_.side].filter(func(p): return open_.key == "*" or _group_key(p) == open_.key)
-			said += str(L.map(func(p): return [p.name, p.picked, p.why, p.get("stop", false), p.goods]))
+			var L: Array = D[open_.side].filter(func(p): return _in_group(p, str(open_.key)))
+			said += str(L.map(func(p): return [p.name, p.picked, p.why, p.get("stop", false), p.get("gone", false), p.goods]))
 			if L.is_empty():
 				open_ = {}
 		"crew":
@@ -581,7 +639,7 @@ func _far(p: Dictionary) -> String:
 
 func _side_route(v: Control) -> void:
 	var k: String = open_.side
-	var L: Array = D[k].filter(func(p): return open_.key == "*" or _group_key(p) == open_.key)
+	var L: Array = D[k].filter(func(p): return _in_group(p, str(open_.key)))
 	_side_top(v, str(L[0].title) if open_.key != "*" else CardKit.say("store." + k))
 	CardKit.rule(v, true)
 	var sc := ScrollContainer.new()
@@ -594,6 +652,7 @@ func _side_route(v: Control) -> void:
 		var p: Dictionary = L[i]
 		var h := CardKit.row(b, 4)
 		h.custom_minimum_size.y = 44
+		h.modulate.a = 0.6 if p.get("gone", false) else 1.0
 		for g in (p.goods as Array).slice(0, 3):
 			CardKit.picture(h, str(g), 36)
 		CardKit.label(h, CardKit.say("store.never_goes") if p.get("stop", false) else CardKit.say("store.why." + str(p.why)) if str(p.why) != "" else _far(p), 20, "700", "bad" if str(p.why) != "" or p.get("stop", false) else "ink")
@@ -613,6 +672,7 @@ func _side_route(v: Control) -> void:
 
 
 func _then(do: Callable) -> void:
+	_chose = true
 	do.call()
 	_look()
 

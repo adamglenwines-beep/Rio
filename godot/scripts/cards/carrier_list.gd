@@ -125,7 +125,7 @@ func look() -> void:
 	for k in _heads:
 		var c := _count(k)
 		var n: Label = _heads[k][1]
-		n.text = "%d/%d" % [int(c[1]) - int(c[0]), int(c[1])]
+		n.text = "%d/%d" % [int(c[0]), int(c[1])]                 # (free of all, as in the top bar)
 		(_heads[k][0] as Button).add_theme_stylebox_override("normal", CardKit.box_style("picked" if only == k else ""))
 		(_heads[k][0] as Control).modulate.a = 1.0 if int(c[1]) > 0 else 0.45
 	var R := rows()
@@ -327,7 +327,7 @@ class Weeks extends Control:
 		return CarrierList.W("week") % [int(weeks[i][0]), int(weeks[i][1])] if i >= 0 and i < weeks.size() else ""
 
 	func _draw() -> void:
-		var most := 1
+		var most := int(RealCarry.cfg.waits.short.crates)         # (a bar is not high for one crate: from so many on it is too few carriers)
 		for w in weeks:
 			most = maxi(most, int(w[1]))
 		var high := float(CarrierList.C().graph)
@@ -346,5 +346,5 @@ class Weeks extends Control:
 			b.corner_radius_top_left = 4
 			b.corner_radius_top_right = 4
 			b.draw(get_canvas_item(), Rect2(x + s * 0.2, foot - h, s * 0.6, h))
-			if last or int(weeks[i][1]) == most and most > 1:
+			if last or int(weeks[i][1]) == most:
 				draw_string(CardKit.font("800"), Vector2(x, foot - h - 4.0), str(int(weeks[i][1])), HORIZONTAL_ALIGNMENT_CENTER, s, 16, CardKit.col("ink"))

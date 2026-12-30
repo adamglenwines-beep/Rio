@@ -189,6 +189,8 @@ static func _pace(p: String) -> String:
 
 
 func _make_nodes() -> void:
+	_new = true
+	_held = []
 	_wash = CanvasLayer.new()
 	_wash.layer = -1                                           # over the town, under everything written on the screen
 	_rect = ColorRect.new()
@@ -547,6 +549,9 @@ func _place(cam: Camera3D, see: Vector2) -> void:
 			n += 1
 	mid /= maxf(1.0, n)
 	var on := items.filter(func(it): return it.seen)
+	if _still(on, see):                                        # IDLE1: the view stands still: so do the signs (they went on making room for each other, and wandered from under the mouse)
+		_lay()
+		return
 	for it in on:
 		var d: Vector2 = (it.p - mid) * Vector2(1.0, 0.7)
 		var way := (d.normalized() if d.length() > 4.0 else Vector2.ZERO) + Vector2(0.0, -0.8)
@@ -558,7 +563,28 @@ func _place(cam: Camera3D, see: Vector2) -> void:
 		fixed.append(Rect2(it.p - Vector2(12, 12), Vector2(24, 24)))
 	var bar := float(GameUI.cfg.sizes.bar_height)
 	var low := 0.0 if job.is_empty() else 46.0                 # (UI4: below the Done button)
-	SpreadBoxes.step(on, fixed, Rect2(8.0, bar + 50.0 + low, see.x - 16.0, see.y - bar - 160.0 - low), float(cfg.tile.gap))
+	for i in (int(cfg.tile.settle) if _new else 1):              # (at the first look at once as far as they would go by and by)
+		SpreadBoxes.step(on, fixed, Rect2(8.0, bar + 50.0 + low, see.x - 16.0, see.y - bar - 160.0 - low), float(cfg.tile.gap))
+	_new = false
+	_lay()
+
+
+var _held := []                           # IDLE1: [the screen, and where each place stood on it when the signs were last laid out]
+var _new := true
+
+## Does everything stand on the screen where it stood when the signs were laid out last?
+func _still(on: Array, see: Vector2) -> bool:
+	var now := [see, on.size()]
+	var same: bool = not _new and _held.size() == on.size() + 2 and _held[0] == see and int(_held[1]) == on.size()
+	for i in on.size():
+		now.append(on[i].p)
+		same = same and (_held[i + 2] as Vector2).distance_to(on[i].p) < float(cfg.tile.still)
+	if not same:
+		_held = now
+	return same
+
+
+func _lay() -> void:
 	for it in items:
 		it.tile.visible = it.seen
 		if it.seen:

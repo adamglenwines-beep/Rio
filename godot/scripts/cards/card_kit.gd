@@ -69,6 +69,7 @@ static func mark(name: String, colour: String, px: int) -> Texture2D:
 			"moon": "<path d='M20 14.5A8.6 8.6 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z' fill='C' stroke-width='1.4'/>",
 			"light": "<path d='M9.2 21l1.3-11h3l1.3 11zM8.5 21h7M10.2 9.8h3.6M10.6 9V6.6h2.8V9M12 6.4V4.6M7.6 7.6L3.6 6.4M7.6 9.2l-4 1.6M16.4 7.6l4-1.2M16.4 9.2l4 1.6' stroke-width='1.7'/>",   # LH1: a lit lighthouse
 			"half_load": "<path d='M4 6v14h16V6' stroke-width='2.4'/><path d='M5 14h14v5H5z' fill='C' stroke-width='0'/>",   # IDLE1: a crate half full
+			"trips": "<path d='M4 9h14M14 4.5L18.5 9 14 13.5M20 16H6M10 11.8L5.5 16 10 20.2' stroke-width='2.3'/>", "crate": "<path d='M4 6h16v13H4zM4 12.5h16M9.3 6v13M14.7 6v13' stroke-width='1.9'/>",
 			"lock": "<path d='M5.5 11h13v9.5h-13z' fill='C' stroke-width='1.4'/><path d='M8 11V8a4 4 0 0 1 8 0v3' stroke-width='2.4'/>",
 			"nothing": "<path d='M4.5 7.5h15v12h-15z' stroke-width='2.2' stroke-dasharray='3.2 3.4'/>",
 			"no_room": "<path d='M4 12v8.5h16V12' stroke-width='2.4'/><path d='M5 14h14v6H5z' fill='C' stroke-width='0'/><path d='M8 3.5l8 6M16 3.5l-8 6' stroke-width='2.4'/>",
