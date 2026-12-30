@@ -978,9 +978,14 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		var order := StockLive.by_way(plan.stores.keys().map(func(k): return [k, at_key[k]]), from, func(x, y): return _way_eff(x, y, eff), "", 3)
 		if plan.has("book"):
 			order = order.filter(func(o): return Choices.allows(b, str(li.goods[0]), CarryNow.by_spot(str(li.from), from), name_[o[0]]))
+		if li.has("serve"):                                      # TRADE1: what the trading ship sold: a store house that sends it on to a stall
+			order = order.filter(func(o): return (li.serve as Array).has(str(o[0])))
 		if order.is_empty():
 			continue
 		var pick: Array = StoreRules.choose(T, plan, there, order, str(li.goods[0]), true)
+		for o in plan.links:
+			if o.has("spill") and str(o.from) == str(li.from) and str(o.goods[0]) == str(li.goods[0]):
+				o.spill = str(pick[0])
 		StoreRules.comes(plan, str(pick[0]), str(li.goods[0]))
 		if pick[0] != str(li.to):
 			li.to = pick[0]
@@ -1433,8 +1438,13 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 	F.idle = F.idle.filter(func(q): return str(q.reason) != "nothing_to_sell" or not q.has("at") or not F.hauls.any(func(h): return (h.path[-1] as Vector2).distance_to(q.at) < 1.0))   # (the day's sum gave this stall nothing, but the carriers do bring it some: no red mark)
 
 
+## TRADE1: what the trading ship would sell this town if it came now: {good: units} (TradePost.basket).
+func ship_brings(tid: int) -> Dictionary:
+	return TradePost.basket(TradePost.of(Towns.book(tid)), int(Towns.book(tid).purse), BoatsLive.not_needed(tid, trade_by.get(tid, {})))
+
+
 ## O11 step 8: what boats will land here by tomorrow's end and nobody carries yet: a line from the quay to each place the plan has for it, n = what the boat has aboard, else what it
-## brought the last time (a ship: what is ordered of it).
+## brought the last time (the trading ship: ship_brings).
 func lands_soon(tid: int, key: String) -> Array:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var P: Dictionary = T.get("plan", {})
@@ -1448,7 +1458,7 @@ func lands_soon(tid: int, key: String) -> Array:
 		elif bool(r.get("sails", true)) and Routes.every(r) - gone <= 1:
 			n += int(r.get("last", 0))
 	if P.has("ship") and int(P.ship.day) <= int(T.day) + 1:
-		n += int((Towns.book(tid).get("post", {}) as Dictionary).get("import", {}).get(key, 0))
+		n += int(ship_brings(tid).get(GoodsLive.sum_name(key) if not Routes.stored(key) else key, 0))
 	if n <= 0:
 		return []
 	var ways: Array = P.get("links", []).filter(func(li): return BoatsLive.is_landed(str(li.from)) and (li.get("goods", []) as Array).has(key) and not is_inf(float(li.eff)))
