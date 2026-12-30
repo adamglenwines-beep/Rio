@@ -1319,7 +1319,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 			ok = ok and hop_ok
 		else:
 			print("Fresh start: no dry spot on the shore 150 m from the dock was found for the short hop")
-			ok = false
+			ok = ok and bool(cfg.get("all_cliffs", false))         # (CT2: a land that has none)
 	if Haul.docks_on:                                          # X1: the dockhouse and what it saves on a full boat of stone
 		var lv0: int = field.dockhouse_level(int(towns[0]))
 		var tb := Haul.by_sea(hold, 400.0, hold, true, true, 0, 0, "stone")
