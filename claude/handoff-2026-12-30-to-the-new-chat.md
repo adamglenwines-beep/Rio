@@ -12,6 +12,13 @@ v1.577 gulls · v1.578 the map of light (off at first) · v1.579 fog of war over
 **v1.586** harbour works (HARB1), **v1.587** the lighthouse (LH1), **v1.588** the feast, rounds 3 and 4 (FEAST2). v1.587 and v1.588 passed every part of the whole check. The stories run of v1.586 by itself hung on GitHub's machine and never ended; the same harbour works passed all 14 stories inside v1.587 and v1.588. v1.588 is the newest.
 The scripted game's words, in order: v1.584 `3b7d28ba...` / `ed2148b1...`; v1.586 `f01aa924...`; v1.587 and v1.588 `74ff3072...`; with GROW1 `0cdbcfeb...`. Where the houses stand is the same in all.
 
+## Added the same evening (30 Dec): v1.589 to v1.594 are out
+v1.589 GROW1 · v1.590 PHOTO1 · v1.591 store houses and "Fill a gap" up to the sea · v1.592 COMING1 · v1.593 RINGS1 · v1.594 NEIGH1 (the look; on by default, switch in Menu, Graphics). v1.594 passed the whole check: 236 rule tests, 14 stories, 36 changes with 0 faults, a clean new game, the scripted game (words `6451d5a7...`, houses `ed2148b1...`). v1.591 to v1.593 were checked only inside v1.594.
+- **Next: MIRROR1, then SMOOTH1.** One job a chat: Adam watches his usage.
+- **Not known:** the neighbour town, the camera's large picture and the row beside the clock are not timed on his PC. The neighbour town is heavy from close by.
+- Checks on GitHub from his PC (no `gh` there): a branch `pictures/NAME` with `.pictures/request.sh` and `run.sh`; results are said as notices and read without signing in, 60 questions an hour. Ask once for all runs, not once for each.
+- The branches `pictures/*` of this evening are only checks. Adam said "Do not delete anything", so they still stand.
+
 ## Parked jobs: one side branch each, all pushed
 Nothing half done is on `godot-v1` or `main`. For each job the helper's notes, the README text and the publishing texts lie in `claude/parked-2026-12-30/` (`NAME-NOTES.md`, `readme-NAME.md`, `NAME-pub.env`, `NAME-hand.1/2/3`). The version numbers in them are guesses: put in the real ones. The first four are joined on top of one another, so take them in this order.
 
