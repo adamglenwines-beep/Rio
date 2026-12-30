@@ -46,15 +46,6 @@ static func stored(good: String) -> bool:
 	return cfg.goods.has(good) and bool(cfg.goods[good].get("stored", false))
 
 
-## TRADE1: the goods for the families that this town has the ship bring, for the day's sum (Trades.work asked_only): {good: true}. Not food (whoever eats it is fed) and not what lies in the town's stock.
-static func asked_only(book: Dictionary) -> Dictionary:
-	var out := {}
-	for g in (book.get("post", {}) as Dictionary).get("import", {}):
-		if not stored(g) and str(Trades.cfg.goods[g].get("need", "food")) != "food":
-			out[g] = true
-	return out
-
-
 ## Switch exporting of a good on or off. Returns the new setting.
 static func toggle_export(post: Dictionary, good: String) -> bool:
 	if not can_export(good):
@@ -65,7 +56,6 @@ static func toggle_export(post: Dictionary, good: String) -> bool:
 		post.waiting.erase(good)
 		return false
 	post.export[good] = true
-	post.import.erase(good)                                   # TRADE1: what it sells it does not buy
 	return true
 
 
@@ -78,9 +68,6 @@ static func change_import(post: Dictionary, good: String, steps: int) -> int:
 		post.import.erase(good)
 	else:
 		post.import[good] = n
-		if post.export.has(good):                                # TRADE1: what it buys it does not sell (what lies on the quay for the ship is fetched back: BoatsLive.tidy)
-			post.export.erase(good)
-			post.waiting.erase(good)
 	LastActs.did("trade post: import %s, %d" % [good, n])
 	return n
 
@@ -99,30 +86,12 @@ static func day(post: Dictionary, left: Dictionary) -> bool:
 	return int(post.days) >= int(cfg.ship.every_days)
 
 
-## TRADE1: what the ship would sell this town now: {good: units}, in import_order, up to its hold and what `purse` pays for in whole coin.
-## less = {good: units} not needed of what he asked for, as they are there already or are made here (BoatsLive.not_needed).
-static func basket(post: Dictionary, purse: int, less := {}) -> Dictionary:
-	ready()
-	var out := {}
-	var room := int(cfg.ship.hold)
-	for g in cfg.import_order:
-		var price := int(cfg.goods[g].buy)
-		var n := mini(maxi(0, int(post.import.get(g, 0)) - int(less.get(g, 0))), room)
-		n = mini(n, purse / price if price > 0 else n)
-		if n > 0:
-			out[g] = n
-			room -= n
-			purse -= n * price
-	return out
-
-
 ## The ship calls. It buys the exports (day goods that wait, and stored goods above what the
 ## town keeps), up to its hold; then sells the imports asked for, up to its hold and while
 ## the purse lasts. Changes book.purse, book.stock and the post. Returns
 ## O11 step 7: took = {good: what it has taken off the quay} (nothing is taken from the stock then), landed(good, n): what it sells is laid on the quay.
 ## {"sold": {good: units}, "bought": {good: units}, "earned": coin, "spent": coin}.
-## TRADE1: less = {good: units} of the order that the town does not need this time (basket). The answer also has "no_coin" = {good: units} the purse did not reach for.
-static func visit(book: Dictionary, took = null, landed := Callable(), less := {}) -> Dictionary:
+static func visit(book: Dictionary, took = null, landed := Callable()) -> Dictionary:
 	ready()
 	var post := of(book)
 	var out := {"sold": {}, "bought": {}, "earned": 0, "spent": 0}
@@ -154,25 +123,23 @@ static func visit(book: Dictionary, took = null, landed := Callable(), less := {
 	out.earned = int(floor(earned + 0.0001))
 	book.purse = int(book.purse) + int(out.earned)
 	Records.note(int(book.get("id", 0)), "coin", "sold", int(out.earned))
-	var B := basket(post, int(book.purse), less)              # imports, while the purse lasts
-	var all := basket(post, 1 << 30, less)
-	for g in B:
-		var n := int(B[g])
+	room = int(cfg.ship.hold)
+	for g in cfg.import_order:                                # imports, while the purse lasts
+		var want := mini(int(post.import.get(g, 0)), room)
 		var price := int(cfg.goods[g].buy)
+		var n := mini(want, int(book.purse) / price if price > 0 else want)
+		if n <= 0:
+			continue
 		book.purse = int(book.purse) - n * price
 		if landed.is_valid():
 			landed.call(g, n)
-		elif not stored(g):                                    # (a town without carriers: the day's sum puts it on its stall tomorrow, as what a boat brings: Routes.used)
-			(book.get_or_add("landed", {}) as Dictionary)[g] = int(book.get("landed", {}).get(g, 0)) + n
 		else:
 			Stock.put(book, g, n, "ship_in", "plain")           # M1: the ship's stone is of no known quarry
 			Records.note(int(book.get("id", 0)), g, "ship_in", n)
 		Records.note(int(book.get("id", 0)), "coin", "imports", n * price)
+		room -= n
 		out.bought[g] = n
 		out.spent += n * price
-	for g in all:
-		if int(all[g]) > int(B.get(g, 0)):
-			(out.get_or_add("no_coin", {}) as Dictionary)[g] = int(all[g]) - int(B.get(g, 0))
 	if took == null:
 		post.days = 0
 	post.last = out
@@ -207,16 +174,14 @@ static func words(result: Dictionary) -> String:
 	var bought := []
 	for g in result.get("bought", {}):
 		bought.append("%d %s" % [int(result.bought[g]), str(cfg.goods[g].name)])
-	var poor := (result.get("no_coin", {}) as Dictionary).keys().map(func(g): return "%d %s" % [int(result.no_coin[g]), str(cfg.goods[g].name)])   # TRADE1
-	var lack := " Too little coin for %s." % ", ".join(PackedStringArray(poor)) if not poor.is_empty() else ""
 	if sold.is_empty() and bought.is_empty():
-		return "The trading ship called and found nothing to buy or sell." if lack == "" else "The trading ship called." + lack
+		return "The trading ship called and found nothing to buy or sell."
 	var t := "The trading ship called."
 	if not sold.is_empty():
 		t += " Sold %s for %d coin." % [", ".join(PackedStringArray(sold)), int(result.earned)]
 	if not bought.is_empty():
 		t += " Bought %s for %d coin." % [", ".join(PackedStringArray(bought)), int(result.spent)]
-	return t + lack
+	return t
 
 
 ## The panel's lines for a town's post.
