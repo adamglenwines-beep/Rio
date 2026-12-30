@@ -180,7 +180,7 @@ func _sign(i: int) -> Button:
 	CardKit.label(t, CardKit.say("found.sites") if int(s.site) >= 0 else (DockFacts.isle_words(str(s.isle)) if str(s.isle) != "" else ""), 17, "500", "wait" if int(s.site) >= 0 else "ink")
 	var n := CardKit.row(v, 8)
 	CardKit.label(n, CardKit.say("found.needs"), 18, "500", "quiet")
-	for g in ["stone", "coin"]:
+	for g in Founding.GOODS:
 		if int(s.need[g]) > 0:
 			CardKit.picture(n, g, 40)
 			CardKit.label(n, str(int(s.need[g])), 22, "800").name = "Needs_" + g
