@@ -155,6 +155,11 @@ func _family() -> void:
 	ok("no lemons are made", (out.makers as Array).is_empty() and not out.idle.has("lemon_grower"), str(out.makers))
 	var why: Array = out.why.filter(func(y): return y.id == "a")
 	ok("and it says why, without alarm", why.size() == 1 and why[0].reason == "growing" and why[0].soft and int(why[0].sunrises) == 9, str(why))
+	var shop := {"kind": "lemon_stall", "at": HOME + Vector2(4, 3), "y": 0.0}
+	var lane := {"pts": PackedVector2Array([HOME + Vector2(-20, 2), HOME + Vector2(20, 2)]), "cum": PackedFloat32Array([0.0, 40.0]), "width": 2.5}
+	out = Trades.work({"houses": houses, "services": [shop], "lanes": [lane], "piazzas": [], "carry": {"mules": 0, "carts": 0, "queue": {}}}, hh)
+	var bare: Array = out.why.filter(func(y): return y.reason == "nothing_to_sell")
+	ok("his stall says how long, and is no alarm", bare.size() == 1 and bare[0].get("soft", false) and bare[0].words.contains("9 sunrises"), str(out.why))
 	Records.today = 16
 	houses[0].near = near()
 	out = Trades.work({"houses": houses, "services": [], "lanes": [], "piazzas": [], "carry": {"mules": 0, "carts": 0, "queue": {}}}, hh)

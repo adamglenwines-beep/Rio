@@ -1033,6 +1033,14 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			out.why.append({"good": str(st.good), "reason": "no_workers", "n": int(st.stock), "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has no seller: no plain home within reach of it%s" % [sname, (" (%s for %d families unsold)" % [str(cfg.goods[st.good].get("name", st.good)), int(st.stock)]) if int(st.stock) > 0 else ""]})
 		elif int(st.stock) == 0 and not (direct and int(out.goods[st.good].get("door", 0)) > 0):   # A2: not an alarm while the makers' doors are selling it
+			var wait := INF                                      # GROW1: the trees for it are planted, but bear nothing yet: no alarm, only how long
+			for y in out.why:
+				if str(y.reason) == "growing" and str(y.good) == str(st.good):
+					wait = minf(wait, float(y.sunrises))
+			if wait < INF:
+				out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "soft": true, "at": services[st.service].at, "id": "service %d" % int(st.service),
+					"words": str(cfg.grow.stall[0 if wait == 1.0 else 1]).format({"stall": sname, "good": str(cfg.goods[st.good].get("name", st.good)), "n": int(wait)})})
+				continue
 			out.why.append({"good": str(st.good), "reason": "nothing_to_sell", "n": 0, "at": services[st.service].at, "id": "service %d" % int(st.service),
 				"words": "The %s has nothing to sell: nobody carries %s to it" % [sname, str(cfg.goods[st.good].get("name", st.good))]})
 	# K3: what each store has left of each good: what it holds with no stall to pass it to, and
