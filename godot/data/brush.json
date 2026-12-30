@@ -16,8 +16,8 @@
  },
  "fade": {
   "about": "far off the marks are finer than a dot of the screen. When a dot covers 'from' metres of the wall they begin to fade, from 'to' on they are gone and are not worked out any more. At the usual height (60 m) a dot covers about 0.045 m.",
-  "from": 0.025,
-  "to": 0.055
+  "from": 0.03,
+  "to": 0.06
  },
  "house": {
   "about": "every house its own hand, always the same one, from its seed. way: how far the strokes slant from level, in degrees, to the left or to the right by chance. cross: how many degrees further the second way of brushing lies. size: how broad the brush was. shared: how the wall is shared out between the two ways (0.47 = half and half, 0.2 = nearly all the one, 0.75 = nearly all the other). fresh, worn: how deep the marks are on a wall without wear and on a quite worn one (a rich family's wall has a wear of about 0.1, a poor one's 0.75). vary: and by chance this much more or less.",
@@ -25,8 +25,8 @@
   "cross": [65, 110],
   "size": [0.8, 1.25],
   "shared": [0.3, 0.64],
-  "fresh": 0.6,
-  "worn": 1.25,
+  "fresh": 0.9,
+  "worn": 1.45,
   "vary": 0.2
  },
  "placed": {
