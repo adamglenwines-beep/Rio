@@ -113,7 +113,7 @@ func _N34() -> void:
 		check(await _explore(isle), "the button that sends a boat to Gorgona")
 		var said := _toast()
 		print("  the message: %s" % said)
-		check(said.contains("There today, about "), "the message says when it is there")
+		check(said.contains("There today, about ") or UnknownSea.on() and said.contains("Home "), "the message says when it is there, or under the fog (FOG1) when it is home (%s)" % said)
 		check(Chart.trips.size() == 1, "a boat is on its way")
 		await _panel("n34-message")
 		if Chart.trips.is_empty():
@@ -135,7 +135,7 @@ func _N34() -> void:
 	await _secs(float(t2.secs) - float(t2.gone) - 2.0)
 	check(not Chart.known(isle), "two seconds before its time the island is not charted yet")
 	await _secs(4.0)
-	check(Chart.known(isle) and _toast().contains("Gorgona"), "then it is, and the game says so at once (%s)" % _toast())
+	check(Chart.known(isle) and (_toast().contains("Gorgona") or preload("res://scripts/land_ahoy.gd").told(isle)), "then it is, and the game says so at once, in words or with its round button (AHOY1) (known %s, %s)" % [Chart.known(isle), _toast()])
 	await _panel("n34-there")
 	await _secs(Chart.whole(t2) - float(t2.gone) - 2.0)
 	check(Chart.trips.size() == 1, "not home yet")
