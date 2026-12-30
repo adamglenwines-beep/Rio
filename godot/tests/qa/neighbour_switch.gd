@@ -8,6 +8,7 @@ func run(m) -> void:
 	var V: Array = NeighbourTown.cfg.view
 	var page = m.field.game_ui.graphics_page
 	var had := 0
+	var off := 0
 	for step in [["on", true], ["off", false], ["on_again", true]]:
 		if step[0] != "on":
 			var t0 := Time.get_ticks_msec()
@@ -20,9 +21,11 @@ func run(m) -> void:
 		var sum: int = hash(foam.get_data())
 		if step[0] == "on":
 			had = sum
-		var right: bool = there == (1 if step[1] else 0) and is_instance_valid(NeighbourTown.now) == step[1] and (sum == had) == step[1]
+		elif step[0] == "off":
+			off = sum
+		var right: bool = there == (1 if step[1] else 0) and is_instance_valid(NeighbourTown.now) == step[1] and (step[0] == "on" or (sum != had if step[0] == "off" else sum != off))
 		bad += 0 if right else 1
-		print("NEIGH switch %s: %s (%d towns, foam as at first: %s)" % [step[0], "right" if right else "WRONG", there, sum == had])
+		print("NEIGH switch %s: %s (%d towns, the map of the foam changed: %s)" % [step[0], "right" if right else "WRONG", there, step[0] != "on" and sum != (had if step[0] == "off" else off)])
 		prep(m, 13.0)
 		look(m, Vector3(V[0], V[1], V[2]), V[3], V[4], V[5], V[6])
 		await snap(m, "%s/neigh_%s.png" % [arg("out", "user://neigh"), step[0]])

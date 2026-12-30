@@ -1174,14 +1174,14 @@
   {
    "do": "place_over_water",
    "town": 0,
-   "kind": "osteria",
+   "kind": "store_house",
    "at": [
     96,
     -60
    ],
    "step": 2.0,
-   "rings": 40,
-   "say": "X4: an osteria out over the water near the cove (a store house until v1.590)"
+   "rings": 16,
+   "say": "X4: a store house out over the water by the cove (for this game only: a player builds it on dry ground)"
   },
   {
    "do": "brush",

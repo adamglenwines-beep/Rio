@@ -430,6 +430,9 @@ func _do(s: Dictionary) -> String:
 			var poor_w := Coin.cannot_afford(str(s.kind), tid)
 			if poor_w != "":
 				return poor_w
+			WaterBuild.ready()                                 # (a player's store house stands on dry ground since v1.591; here it still tries out the building over the water)
+			var kinds: Array = WaterBuild.cfg.kinds
+			WaterBuild.cfg.kinds = kinds + [str(s.kind)]
 			var why_w := "no spot by the water was found"
 			var at0 := _v(s.at, str(s.get("island", "")))
 			for ring in range(0, int(s.get("rings", 14)) + 1):
@@ -441,10 +444,12 @@ func _do(s: Dictionary) -> String:
 						if sv.has("over_water") and int(sv.get("town", tid)) == tid:
 							_say("%s builds a %s out over %.1f m of water at %s (footing %d stone); purse now %d" % [str(b.name), str(s.kind), float(sv.over_water.depth), sv.at, int(sv.over_water.stone), int(b.purse)])
 							_mark("over_water")
+							WaterBuild.cfg.kinds = kinds
 							return ""
 						field.remove_service(sv.at)
 					elif w.contains("stone more"):
 						why_w = w
+			WaterBuild.cfg.kinds = kinds
 			return "waiting: %s" % why_w
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
