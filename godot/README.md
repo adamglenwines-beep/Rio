@@ -2121,6 +2121,92 @@ After a load the picture stood still about four seconds into play: two seconds o
 
 - **On Adam's PC (test 080, late town, High, 1x):** the longest stop after the load fell from 2.47 to 0.48 seconds; the boats' share of it from 2.0 to 0.04. After the first minute neither version stood still for over 140 ms in seven minutes; the usual picture was 40.1 ms before and 41.0 after, one run each.
 
+## v1.577 · Gulls behind the boats
+- **Gulls follow the fishing boats.** Three to seven fly behind a boat that has fish aboard, more the fuller it is. They come one after the other, go with it to the quay, and when the fish is ashore they break off one by one and fly out over the sea.
+- They fly as gulls do: long glides and a few beats, leaning into the turn. Now and then one hangs in the wind beside the mast, and now and then one drops to the water and is up again.
+- Only the three boats nearest to what you look at have them. A boat that comes home with nothing has none. A man who lands fish on the beach has two.
+- **A few sit about the harbour:** on the rail posts of docks and piers, on the outer edge of breakwalls, and on two or three ridges near the fish stall. They look round, take a turn in the air now and then, and fly up when somebody comes too close or a boat passes. If their house is changed, they are up and look for another place.
+- None at night: the first are there soon after six in the morning, the last leave around six in the evening.
+- They fly round sails, masts, houses and hills. In a pause they stand still with the water.
+- **One old fault went with it:** gulls cried when bread, lemons or wine came ashore too. Now they cry only for fish, so where you hear them over a landing, there are gulls to see.
+- All gulls are one drawing and their wings are moved on the graphics card. From high above there are none and nothing is worked out.
+- Numbers: `data/gulls.json` (how many, how large, how fast, where they sit; "on": false takes them all away). `--nogulls` starts the game without them.
+- Checks: `tests/gulls_test.gd`; in a saved town `tests/qa/gulls.gd` with `--check`, `--cost` or `--gullpics=<folder>`; the bird alone `tests/qa/gulls_bench.gd`.
+
+## v1.578 · The map of light, to try
+- **A map of light, to try: Test tools, Look, "Map of light".** It is off when the game opens; the light you know stays as it was.
+- With it on, shade knows where it is. For every metre round the town the game works out how much sky can be seen from there, and how much sunlight comes back from the ground and the walls.
+- Look for it in a lane at noon: the shaded wall across from a sunlit one gets warm light from it. Lanes the sun does not reach are a little darker than before, open shade a little lighter.
+- The grey seams round windows, corner stones and arches are gone, because the "dark corners" are not drawn meanwhile. The price: close by, there is less shade under a balcony or a cornice.
+- It comes with a slow fade, after a short wait. When something is built, only the part round it is worked out again; when the sun has moved, the sunlight part.
+- By day only: evening, night, lamps and the sea are as before.
+- It should be faster at High too, but that is still to be timed on your PC.
+- It is not kept: the next time the game opens it is off again.
+- For us: `scripts/shade_map.gd`, numbers in `data/shade_map.json`, rules in `tests/shade_map_test.gd`; `tests/qa/shade_map.gd` takes the pictures, `shade_map_ways.gd` goes through building, another town, a load and a new game, `shade_map_time.gd` measures.
+
+## v1.579 · Unknown sea lies under a cover
+**The unknown sea is covered (FOG1).** You no longer see where the islands are before a boat of yours has been there.
+
+- **In the world:** a plain, calm grey-blue cover with a soft edge lies over all the sea nobody has seen, as in other strategy games. The islands under it are not drawn at all, so nothing pokes out, from any height. Your island and about 110 metres of water round it are open. At night the cover is dark like the rest.
+- **Your boats open it.** Every boat of yours (exploring, on a route, fishing, founding) clears about 50 to 100 metres round it, so an exploring boat draws a track into the cover. When it gets there, the island and its waters open from the boat outward in about a quarter of a minute. What was seen once stays open and is saved with the town. The trading ship opens nothing: it comes out of the cover and goes back into it.
+- **When every island is known** the whole cover goes, and it costs nothing more.
+- **Nothing tells where they lie.** The old sea chart shows bare paper there, with "Terra incognita" written loosely and four sea monsters anywhere in the unknown (no longer beside the islands). The dock's map has the same cover. Until a boat arrives an island is called by its side of the sea: "the north-east". What grows there and when the boat will arrive are not told either; when it is home again is.
+- **The small map** has no buttons for unknown islands, the number keys do not fly there, no surf is heard, and no sign stands there.
+- A click on the cover says how to explore it. Prices, hours and what boats can do have not changed.
+- **Switch:** Test tools, Look, "Cover over the unknown sea". Off = as in v1.567. Numbers: `godot/data/unknown_sea.json`.
+- A town saved before this keeps its islands open, with a way to each.
+
+## v1.580 · Chapel, store house and cottage on a plot of four corners
+**Three placed buildings can lie on a plot of their own (YARD1, built in the project chat).** Adam: "id like a version of some placed buildings to test doing in 4 corner plot version".
+
+- **How:** Build, then the chapel, the store house or the cistern. Two pictures stand over the bar: the building only, as always, or on a plot of four corners. Four clicks draw the plot; before the fourth you see the building, the walls, the steps, all that gets in, the size and the whole price.
+- **The bigger the plot, the more gets in.** Chapel: a paved forecourt, benches, cypresses, urns, lemon trees. Store house: a wide gate, crates, barrels, logs, stacks. Cottage with its own cistern: rows of vegetables with basil next to the house, lemon, fig and olive trees.
+- **The cottage** only goes where no well reaches; its cistern is for that home alone, and it stops at level 2.
+- **On a slope** the plot is cut into terraces with steps between them. Very steep ground is refused, and it says so.
+- A plot costs a little coin and stone for each square metre; half comes back when it is deleted, all of it with Ctrl+Z.
+- **Mended:** a store house taken away while goods were on their way to it stopped the picture of the carriers.
+- Numbers: `data/own_plots.json`. Notes: `claude/yard1-notes.md`.
+
+## v1.581 · The game tells how smooth it runs
+The game now writes down how smooth it runs. A published study found that the usual picture says little about that, and the slowest 5% of the pictures nearly all.
+
+- **The counter** in Menu, Graphics shows both: `24 a second · slowest 5%: 18`. The second number is the one you feel. It is good when it is at least four fifths of the first.
+- **The freeze log** (`freeze_logs` in the game's folder) writes down every stop from a tenth of a second on; it was a quarter. A stop that comes a few seconds after its cause now says what happened last ("0.3 s after: a building placed").
+- Every minute it writes the usual picture, the slowest 5% and the number of stops. When another town is loaded, a new game begins or the game closes, a line `SUM` follows for each speed, and one that says what the stops were made of. So every evening of play becomes a measurement.
+- What was "the rest" is now two things: work that had waited for the next picture (people looking for their ways, for one), and what is left.
+- Loading is told apart, and pictures with another window in front are not counted. The counting costs two or three thousandths of a millisecond a picture (cloud).
+- A fixed round of five and a half minutes for Adam's PC, always the same: `docs/reports/smooth.md` says what is in it.
+- Nothing in the game itself changes. The stops are mended in the next step, longest first.
+- New check: `tests/smooth_test.gd`.
+
+## v1.582 · A new town begins with a small store
+Every new town begins with a small store: 8 stone and 12 wood. You see it in the top bar on the first day.
+
+- **The first town simply has it.** The well costs what it did, and the first six homes are still free. The store pays for six more homes, so twelve can stand before you need a woodcutter.
+- **A later town gets it from the old town,** together with the well's stone, by lane or by boat. Founding now takes 16 stone, 12 wood and 50 coin in all, and more stone where the ground slopes. By lane it takes at least four days (before: two), because the carriers bring 4 stone and 4 wood a day.
+- **By boat you usually need one gozzo more,** or one tartana. The page "New town" at the dock shows wood as a row of its own.
+- **If the old town has no wood, the site waits and says so:** "The new town's site waits: Porto Vecchio has no wood." The trading ship sells wood.
+- **Nothing is lost.** Take the site away and all that was brought comes back. Before, 15 coin came back on top, out of nowhere; that is mended.
+- **The trading ship never buys the first store:** it always leaves 8 stone and 12 wood in a town (before: 6 and 6).
+- **How much easier it gets,** in a test town near the woods: twelve families on day 5 instead of day 8. On Vernazza: 20 families on day 8 instead of 12.
+- **Wood still matters.** If no home is near the woods, the town now stops at twelve families instead of six. The box under the goal warns until then, and says how many more homes the wood pays for.
+- Your numbers: `store` and `wood_per_day` in `data/towns.json`.
+- For checks: the game's flag `--nostore` begins without the store, as before. New: `tests/qa/start_store.gd` (the start, day by day) and `tests/qa/start_shots.gd` (the pictures).
+
+## v1.583 · The decorations as on your sheet: lamps, bunting, lights, pots
+- The ten decorations that are not trees are made anew after the sheet Adam had refined. What stands in a town stays where it is: names, sizes, places and hanging points are the same.
+- Lamps: cast-iron posts with a stepped foot, a fluted lower part and collars; scroll work on the arms; lanterns with a curved roof, a finial and small feet. Their glass is pale amber by day and shows the bulb and the bars behind it. It burns only from dusk.
+- The plain wall lamp has a riveted plate, a strut and a ring. (The houses' own wall lamps are the old ones still.)
+- Bunting: woven cloth with a hem and a sewn sleeve round the line, a tassel at each tip, and a cord tied at both ends. The pale one has a scalloped edge.
+- String of lights: dark sockets and thin glass bulbs with a wire inside.
+- Lemon and bay: a thicker pot rim with lime stains, larger leaves, a softly bent stem, more lemons. The same two pots stand in yards and gaps, so they change there too.
+- Wooden post: grain along the post, iron pins, wire round its head.
+- Each lamp is one surface now (three before). From about 17 metres Godot takes a simpler copy, from about 45 metres a simpler one still (`kit/props/decor/decor_import.gd` says from where).
+- Putting one more piece no longer stops the game. The search for a free spot asks the cheap questions first and looks at the heights last; lines, pools of light and shines are drawn anew only near the new piece; and the models are fetched when the tool is opened.
+- At night the ten real lights reach 7 metres instead of 8: hardly to be seen, and less for the graphics card to do.
+- Models: `tools/kit/props/decor.py` (the pots: `tools/kit/props/plants.py`), shaders `decor_iron`, `decor_flag`, `decor_glass`, `decor_bulb`, `decor_rope`, colours in `data/decorations.json`. No new textures.
+- Checks: `tests/qa/decor_click.gd` (what a click costs), `tests/qa/decor_parts.gd` (what each part costs at night).
+
 ## v1.499 · Potted plants with real leaves and flowers
 - **Potted plants with real leaves and flowers:** geraniums, petunias, daisies, marigolds, basil, rosemary, lavender, ivy, agave, and the lemon and bay trees in pots. The leaves and flowers are cut out of the pictures you made with Gemini.
 - **Everywhere they stand:** single pots, groups of pots, urns, window boxes, balcony boxes, pots on sills, steps, balconies, walls and at doors. Same places and about the same sizes as before.

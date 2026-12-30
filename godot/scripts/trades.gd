@@ -206,6 +206,7 @@ static var stock: Dictionary:
 static func reset() -> void:
 	for id in Towns.ids(false):
 		Stock.clear(id)
+	Founding.first_store(Towns.book(0))                       # START1: the first town begins with a small store
 
 
 ## The end of a day in one town: what its trades made goes into its stock. `w` = that town's
