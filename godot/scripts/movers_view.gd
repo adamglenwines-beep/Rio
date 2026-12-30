@@ -633,6 +633,8 @@ func _walk_all(_delta: float) -> void:
 			if out_by < 0.0:                                    # (PAIR1)
 				room = w.room[0 if bool(w.back) else 1]
 				out_by = maxf(out_by, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+		if g.has("past"):                                      # FEAST2: round the people of the evening
+			out_by += Walker.past_at(g.past, float(w.walked))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var f := 0
 		var look: Color = g.look
