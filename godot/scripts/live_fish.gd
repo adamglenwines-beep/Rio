@@ -1033,6 +1033,8 @@ static func wanted(T: Dictionary, e: LiveDay.Way, D: LiveDay) -> int:
 		n += there.get(g, 0) - e.leave - (int(T.waiting.get(e.from + "|" + g, 0)) if e.fill >= 0 else 0)   # (step 7: what the neighbours or a shopper on the way have a claim to)
 	if n <= 0:
 		return 0
+	if e.spill != "" and StoreRules.room(T, D, e.spill, e.good, true) > 0:   # TRADE1: straight from the quay to a stall only while the store house on the way has no room
+		return 0
 	if e.limited:                                              # SH1: from a quay, the heap, a building site to a store house
 		n = mini(n, StoreRules.room(T, D, e.to, e.good, true))
 		if n <= 0:
@@ -1559,7 +1561,7 @@ static func balance(T: Dictionary) -> Dictionary:
 
 
 ## O5 (28 Dec 2026): what became of each food since the town's last day was written down: T.told = {food: {reason: crates}}, the reasons being those of
-## data/records.json (made, route_in, eaten, bought, salting, route_out, spoiled). A crate a family has fetched counts as bought and is followed no further.
+## data/records.json (made, route_in, ship_in, eaten, bought, salting, route_out, spoiled). A crate a family has fetched counts as bought and is followed no further.
 static func _tell(T: Dictionary, reason: String, items: Array, sign := 1) -> void:
 	for b in items:
 		_tell_n(T, reason, food_of(b), int(b[0]) * sign)
@@ -1598,7 +1600,7 @@ static func there(T: Dictionary) -> Dictionary:
 
 ## O5: a town's day is over (called at dawn, after what is too old has spoiled): what became of each food, for the records, and the count starts again.
 ## kept_in = what was there when the last day was written down, kept_out = what is there now, so for each food
-## kept_in + made + route_in = eaten + bought + salting + route_out + spoiled + kept_out, to the last crate.
+## kept_in + made + route_in + ship_in = eaten + bought + salting + route_out + spoiled + kept_out, to the last crate.
 ## Returns {"whole": false when the count began in the middle of the day (a town saved before O5), "goods": {food: {reason: n}}, "of": {landing: true} (whose goods
 ## the count has seen)}.
 static func close_day(T: Dictionary) -> Dictionary:
