@@ -2,4 +2,6 @@ AT='/home/user/wt/light-house'
 DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
 LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/light-house5-play.log' 'godot' '--headless' '--path' 'godot' '--' '--play' '--plotdraw' '--askplots' '--playtimes=late')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/logs/light-house5-tests.log' 'bash' 'tools/run/tests.sh')
+export LOGS='/tmp/claude-0/s/694582732614/scratchpad/logs/t-light-house5'
+export J='4'
