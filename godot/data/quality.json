@@ -133,8 +133,8 @@
    }
   },
   "counter": {
-   "about": "The small number of pictures a second. every: seconds between two looks at it.",
-   "word": "Counter", "tip": "Shows how many pictures a second the game draws.",
+   "about": "The small number of pictures a second. every: seconds between two looks at it. SMOOTH1: beside it the pace of the slowest 5% of the last pictures (data/freeze_log.json: counter_pictures).",
+   "word": "Counter", "tip": "Shows how many pictures a second the game draws, and how many when it is slowest (the slowest 5%). The second number is the one you feel.",
    "choices": {
     "now": {"word": "Off", "cost": "", "do": {"on": false, "every": 0.5}},
     "on": {"word": "On", "cost": "", "do": {"on": true, "every": 0.5}}
@@ -143,7 +143,7 @@
  },
  "words": {
   "menu": "Graphics: %s", "menu_tip": "How finely the picture is drawn. Remembered for next time.", "title": "Graphics", "own": "My own", "close": "Close", "back": "Back to as now",
-  "back_tip": "Every graphics setting as when the game was first opened.", "counter": "%d a second"
+  "back_tip": "Every graphics setting as when the game was first opened.", "counter": "%d a second · slowest 5%%: %d"
  },
  "costs_about": "The colour of each cost word (names from data/ui.json colours).",
  "costs": {"heavy": "short", "medium": "quiet", "light": "good"},
