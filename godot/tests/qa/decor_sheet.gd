@@ -46,21 +46,11 @@ func _go() -> void:
 	cam.fov = 24.0
 	root.add_child(cam)
 	cam.make_current()
-	var floor_ := MeshInstance3D.new()                                 # (what stands on the ground goes a little into it: the ground is there, of the colour of the paper)
-	floor_.mesh = PlaneMesh.new()
-	(floor_.mesh as PlaneMesh).size = Vector2(40, 40)
-	var paper := StandardMaterial3D.new()
-	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paper.albedo_color = env.background_color
-	floor_.material_override = paper
-	root.add_child(floor_)
 	var only := _arg("only")
 	var view: View = View.new(null)
 	root.add_child(view)
-	for w in ["bulb", "glass", "glow", "pool"]:
-		View.mat(w)
-	View.own("LampPost")
-	View.burn(lit)
+	for w in ["bulb", "glow", "pool"]:
+		(View.mat(w) as ShaderMaterial).set_shader_parameter("lit", lit)
 	for k: String in (Decor.cfg.order as Array) + ["pole", "tab"]:
 		if only != "" and not k in only.split(","):
 			continue
@@ -69,17 +59,13 @@ func _go() -> void:
 		view._ghost_of = 0
 		var K := Decor.kind(k)
 		var box := AABB()
-		floor_.visible = not clear and (k == "pole" or str(K.get("how", "")) == "ground")
 		if k == "tab":                                             # the button of the tab: flags over a lamp
 			view.show_ghost({"id": 1, "k": "bunting", "a": {"on": "none", "p": Vector3(-0.95, 1.2, 0)}, "b": {"on": "none", "p": Vector3(0.95, 1.2, 0)}, "look": 0}, true)
 			var held := view.ghost.get_children()
 			view._ghost_of = 0
 			var lamp := Node3D.new()
 			root.add_child(lamp)
-			var l := MeshInstance3D.new()
-			l.mesh = View.own("LampPost")
-			l.position = Vector3(0, -3.3, 0.1)
-			lamp.add_child(l)
+			PropKit.add(lamp, "lamp_post", Vector3(0, -3.3, 0.1))
 			await _shot(cam, AABB(Vector3(-0.95, -0.35, -0.2), Vector3(1.9, 1.7, 0.4)), k)
 			lamp.queue_free()
 			assert(not held.is_empty())
@@ -88,11 +74,11 @@ func _go() -> void:
 			var n := MeshInstance3D.new()
 			n.mesh = View.small("pole")
 			view.ghost.add_child(n)
-			box = AABB(Vector3(-0.17, 0.0, -0.1), Vector3(0.34, 4.18, 0.2))
+			box = AABB(Vector3(-0.1, -0.5, -0.1), Vector3(0.2, 4.65, 0.2))
 		elif str(K.how) == "line":
 			var half := 0.72 if clear else 1.5
 			view.show_ghost({"id": 1, "k": k, "a": {"on": "none", "p": Vector3(-half, 0.15, 0)}, "b": {"on": "none", "p": Vector3(half, 0.15, 0)}, "look": 0}, true)
-			box = AABB(Vector3(-half, -0.52, -0.02), Vector3(half * 2.0, 0.69, 0.04))
+			box = AABB(Vector3(-half, -0.45, -0.02), Vector3(half * 2.0, 0.62, 0.04))
 		else:
 			view.show_ghost({"id": 1, "k": k, "at": Vector2.ZERO, "yaw": 0.0, "size": 1.0, "look": 0} if str(K.how) == "ground" else {"id": 1, "k": k, "p": Vector3.ZERO, "o": Vector2(0, 1)}, true)
 			for n in view.ghost.get_children():
@@ -105,8 +91,6 @@ func _go() -> void:
 					if n.name.contains("far"):
 						n.visible = false
 					var b: AABB = n.transform * (n as MultiMeshInstance3D).multimesh.get_aabb()
-					if str(K.how) == "ground" and b.position.y < 0.0:
-						b = AABB(Vector3(b.position.x, 0.0, b.position.z), Vector3(b.size.x, b.end.y, b.size.z))
 					box = b if box.size == Vector3.ZERO else box.merge(b)
 			if K.has("tree"):                                       # (its leaves for far away stand in the same place)
 				view.ghost.get_child(2).visible = false
@@ -116,6 +100,8 @@ func _go() -> void:
 
 ## The whole of it in the middle, from the front, a little to the left and from above.
 func _shot(cam: Camera3D, box: AABB, k: String, yaw := -32.0) -> void:
+	for g in PropKit.lamp_glow + [View.glass()]:                     # (by day only a warm glass)
+		g.emission_energy_multiplier = lerpf(0.45, 6.0, 1.0 if _arg("lit") != "" else 0.0)
 	var dir := Basis(Vector3.UP, deg_to_rad(yaw)) * Basis(Vector3.RIGHT, deg_to_rad(-14.0)) * Vector3(0, 0, 1)
 	cam.look_at_from_position(box.get_center() + dir, box.get_center())
 	var inv := cam.global_transform.affine_inverse()

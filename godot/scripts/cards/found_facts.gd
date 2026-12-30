@@ -2,7 +2,7 @@ class_name FoundFacts
 extends RefCounted
 ## UI6 (28 Dec 2026): what the New town page of the dock card says, read from the game and the plan (field.fleet_plan, found_fleet.gd). No drawing. Asked only while the page is open.
 
-const ROWS := ["stone", "wood", "coin", "settlers", "food"]
+const ROWS := ["stone", "coin", "settlers", "food", "wood"]
 
 static var _mix_for := ""                                      # the mixes that carry this load, kept while nothing about it changes
 static var _mix := {}
@@ -25,7 +25,7 @@ static func still_good(f, tid: int) -> bool:
 	if not Founding.is_site(w):                                # (founded meanwhile: what is left in the plan stays at home)
 		return false
 	var left: Dictionary = f.site_wants_left(int(w.town))
-	P.need = {"stone": int(left.get("stone", 0)), "wood": int(left.get("wood", 0)), "coin": int(left.get("coin", 0))}
+	P.need = {"stone": int(left.get("stone", 0)), "coin": int(left.get("coin", 0))}
 	P.plots = 0
 	P.name = f.site_name(int(w.town))
 	return true

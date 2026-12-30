@@ -288,9 +288,6 @@ A **Manor Lords-style hybrid**:
 - **The houses' foot, second part (Y3, 26 Dec 2026; Adam agreed with the direction, his look at v1.433 in the game is still to come).** Adam, with a target picture: no drawn line where wall and ground meet; an uneven stain of damp, small weeds, sand between the outer stones. The damp is a hand high at most places and
   knee-high at some. Where paving ends at open ground, the trodden ground itself lies in the joints, then over the low stones. Lanes with edging stones keep them; piazzas, quays and steps stay clean. `scripts/sand_edge.gd`, `data/soft_foot.json`.
 - **The hill is dry grass, spiky shrubs and half-buried stones** (v1.325), thick near the camera and painted further off. **Plaster is weathered** (v1.326), most on the poor houses.
-- **Painted walls show the brush** (BRUSH1, 30 Dec 2026; a priority of Adam's: he called the trial "absolutely amazingly incredible"). Strokes of a broad lime brush laid criss-cross, and a wall that is not quite even; a little lighter where the lime
-  lies thick. Every house has its own hand from its seed: which way, how broad, how deep, how the two ways are shared out; deeper on worn walls, finer on rich ones. On side walls, chimneys, chapel, churches, stable, lighthouses, boatyard and dockhouse
-  too; not on stone, brick, frames or corner stones. Colours and the wall's light on the whole stay as they were. One baked picture, looked at twice; gone where a dot of the screen covers 6 cm. `scripts/brush.gd`, `data/brush.json`; Test tools "Brush marks".
 - **The people are Adam's man and woman** (v1.335): one model each, dyed in six colours of cloth. Children are the same figures, smaller. Beyond 20 m a light copy is drawn.
 
 Built in **stages**, each unlocking bigger boats:
@@ -896,11 +893,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
   it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
   missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
-- **Every new town begins with a small store: 8 stone and 12 wood** (START1, 30 Dec 2026). The first town simply has it. A later town gets it from the old
-  one, with the well's stone, the same way and at the same pace, by lane or by boat: founding takes 16 stone, 12 wood and 50 coin in all (more stone
-  on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
-  brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
-  The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,

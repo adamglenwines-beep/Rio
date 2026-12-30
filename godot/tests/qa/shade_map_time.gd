@@ -108,7 +108,7 @@ func _making() -> void:
 		t = t0
 		map.switch(true)
 		var last: String = "switch"
-		while (map.step != "ready" or map.weight < 1.0 or by.get("ready", []).size() < (3 if short else 200)) and Time.get_ticks_usec() - t0 < (900 if short else 90) * 1000000:
+		while (map.step != "ready" or map.weight < 1.0 or by.get("ready", []).size() < (3 if short else 200)) and Time.get_ticks_usec() - t0 < (900 if short else 400) * 1000000:
 			await tree.process_frame
 			var t2 := Time.get_ticks_usec()
 			if not by.has(last): by[last] = []; order.append(last)

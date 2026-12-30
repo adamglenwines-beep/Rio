@@ -87,7 +87,6 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How long a day lasts,** in seconds at 1x | `real_carry.json` | `"seconds": 720.0,` | Up: a longer day, more time to carry things; families arrive more slowly to match | 600 to 1200 |
 | **The fastest speed** | `play.json` | `"fastest": 10.0` | Up: faster than 10x, if your PC can keep up. The button goes on saying 10x | 5 to 15 |
 | **How fast people walk,** metres a second | `real_carry.json` | `"person": 1.4,` | Up: goods arrive sooner, and it looks hurried | 1.2 to 1.8 |
-| **What a new town has in store on its first day** | `towns.json` | `"store": {"stone": 8, "wood": 12},` | Up: an easier beginning, but a later town costs the old one as much more. A home takes 1 stone and 2 wood; the first six are free | 0 to 12 stone, 0 to 20 wood |
 | **How often the trading ship calls,** in days | `trade_post.json` | `"every_days": 2,` | Up: fewer visits, so you sell less and buy less. It does not tame the coin: in the test game even more piled up | 1 to 4 |
 | **What the trading ship asks for its goods,** here wine | `trade_post.json` | `"buy": 3` in the line `"wine"` | Up: dearer to buy. Whole coin, and always above `sell`, or a town could earn by buying and selling in a circle | 2 to 6 |
 | **What a mule carries** | `real_carry.json` | `"mule": 12,` | Up: fewer trips, fewer stables needed | 8 to 20 |
@@ -97,7 +96,6 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
-| **How deep the brush marks on painted walls are** | `brush.json` | `"strength": 1.0,` | Up: rougher walls, the sun catches them more. 0 = smooth, as before. To compare in the game: Menu, Test tools, **Brush marks** | 0.5 to 1.6 |
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
 
