@@ -14,7 +14,6 @@ extends RefCounted
 
 ## 1. What the rules scripts remember.
 static func forget() -> void:
-	GameStart.reset()                                         # START1: as this game was asked for, never as the last one (first: the first town's store hangs on it)
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave

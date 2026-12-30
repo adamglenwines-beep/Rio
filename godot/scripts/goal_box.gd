@@ -127,12 +127,11 @@ static func _zone(f) -> int:
 	return best
 
 
-## A town's first homes are free, the later ones take wood, and wood comes only from a home near the woods. When all of them stand too far away nobody in this town can ever cut any (tests/qa/no_wood.gd): so it is said
-## while more homes can still come without it: the free ones, and those the first store pays for (START1).
+## A town's first homes are free, the later ones take wood, and wood comes only from a home near the woods. When all the free ones stand too far away nobody in this town can ever cut any (tests/qa/no_wood.gd): so it is said
+## while there are still free homes to come.
 static func _woods(f, tid: int, has: int, room: int) -> Dictionary:
 	var free := int(Play.cfg.home_cost.free_families)
-	var more := without_wood(tid, has)
-	if f.land != "island" or has >= free + Founding.store_homes(tid) or more <= 0 or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
+	if f.land != "island" or has >= free or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
 		return {}
 	for h in f._usable:
 		if str(h.get("kind", "")) != "annex" and (Play.is_approved(h) or h.has("zone")) and _cuts(h.m):
@@ -142,15 +141,8 @@ static func _woods(f, tid: int, has: int, room: int) -> Dictionary:
 			if _cuts(PlotDraw.zones[z].houses[pid].m):
 				return {}
 	var s := _step("woods", _to_woods(f, tid), false)
-	s.tip = str(cfg.tips.woods) % [int(Trades.cfg.trades.woodcutter.near_within), more]
+	s.tip = str(cfg.tips.woods) % int(Trades.cfg.trades.woodcutter.near_within)
 	return s
-
-
-## START1: how many more homes can come to this town before anybody has cut wood: the free ones left, and what lies in store pays for.
-static func without_wood(tid: int, has: int) -> int:
-	var free := int(Play.cfg.home_cost.free_families)
-	var each := int(Towns.trim(Play.home_cost(free), tid).get("wood", 0))
-	return maxi(0, free - has) + (int(Towns.book(tid).stock.get("wood", 0)) / each if each > 0 else 0)
 
 
 static func _cuts(at: Vector2) -> bool:
@@ -218,12 +210,6 @@ static func _homes(f, tid: int, homes: Dictionary) -> Dictionary:
 				return out
 		out = _step("no_woods", {"do": "place", "kind": "fountain", "at": null}, f.tool == "place" and Towns.is_well(str(f.place_kind)))   # nobody can: only another town has wood
 		out.tip = str(cfg.tips.no_woods) % int(Trades.cfg.trades.woodcutter.near_within)
-		var takes := int(Founding.needs().wood)
-		if int(Towns.book(tid).stock.get("wood", 0)) < takes:       # START1: a second town takes wood too, so here only the trading ship is left
-			var post: bool = f.services.any(func(s): return str(s.kind) == "trade_post" and int(s.get("town", 0)) == tid)
-			var kind := "trade_post" if f._dock_of(tid) != null else "dock"
-			out = _step("buy_wood", {} if post else {"do": "place", "kind": kind, "at": null}, not post and f.tool == "place" and str(f.place_kind) == kind)
-			out.tip = str(cfg.tips.buy_wood) % [int(Trades.cfg.trades.woodcutter.near_within), takes]
 	return out
 
 

@@ -92,10 +92,6 @@
    "side": "in",
    "words": "bought from the trading ship"
   },
-  "first_store": {
-   "side": "in",
-   "words": "the store the town began with"
-  },
   "founding_in": {
    "side": "in",
    "words": "landed by a founding boat"
@@ -178,6 +174,7 @@
   "no_carrier": "waiting for a carrier",
   "out_of_reach": "out of reach",
   "poor_ground": "half a harvest: yellow ground",
+  "tuna_run": "the tuna are here",
   "nothing_to_sell": "nothing to sell",
   "no_coin": "no coin",
   "no_press": "no olive press",

@@ -550,6 +550,12 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Tartanas and tuna (v1.212; tartana since v1.249).** A fishing house reaches level 4 at most. Its boats follow its families:
   1 gozzo, 2 gozzos, 1 gozzo and 1 tartana, 2 tartanas. A tartana catches 10 fish and 5 tuna; tuna is its own
   food, sold at the fish stall. `fleet` in `data/trades.json`.
+- **The tuna run (30 Dec 2026, TUNA1).** In spring weeks 2, 3 and 4 and in the first week of summer a tartana brings 7, 10, 10 and
+  7 tuna a day, because off Liguria nearly all tuna come from April to June (a published count at the net of Camogli:
+  `docs/research/README.md`, 4). It is a gift, never a loss: in every other week it is 5 as before, and nothing else depends on the
+  season because of it. A small tuna stands beside the season in the top bar, and the town's book tells it once a year.
+  `fleet.run` in `data/trades.json`, rules in `scripts/tuna_run.gd`.
+  First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
   for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
@@ -884,17 +890,6 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   **By a fleet (UI6, 28 Dec 2026):** first the spring is chosen in the world, then what to take, then any mix of boats that carries
   it; they are loaded at the quay, leave one after another, sail as a group and stay with the new town. Too few boats: order the
   missing ones, free a busy one, or send what fits now and the rest later. Until a boat casts off it can be called off.
-- **Every new town begins with a small store: 8 stone and 12 wood** (START1, 30 Dec 2026). The first town simply has it. A later town gets it from the old
-  one, with the well's stone, the same way and at the same pace, by lane or by boat: founding takes 16 stone, 12 wood and 50 coin in all (more stone
-  on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
-  brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
-  The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
-- **A new game begins with a screen of choices** (START1, 30 Dec 2026, Adam: "Game settings at start, similar to how manor lords does it"). The land, then one of three
-  cards: Calm, Normal, Hard; one click and Start. Under "Change" stand rows of small picture buttons; changing one makes it "My own". A row stands there only when
-  what it changes is in the game. Today: the first town's store (little 4 stone and 6 wood, normal, double; Hard, Normal and Calm differ only by it; a later town's store is always
-  the same) and wells (on springs only, or anywhere: his wish of 27 Nov). **Wells anywhere:** a well also stands on other ground that is dry, falls no more than 6 m across
-  its piazza, lies 30 m from another well and is free; near a free spring it still goes to the spring. All else about a town stays as it is, the question "a second well or a
-  new town?" too. The choice belongs to one game: saved with it, shown in the Menu, never carried over. Numbers: `godot/data/game_start.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -937,7 +932,7 @@ The plan and its rules are in `claude/island-run-plan.md`.
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
 - **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
-  the other three islands stay round it. It is chosen on the screen a new game begins with; a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
+  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

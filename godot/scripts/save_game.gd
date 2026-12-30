@@ -82,7 +82,6 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"town_names": Towns.ids().map(func(t): return str(Towns.book(t).name)),
 		"families": Play.arrived,
 		"land": PlotField.land,
-		"start": GameStart.to_save(),                          # START1: Calm, Normal, Hard or his own
 		"home": Lands.home,                                    # CT1: Capraia, or another land in its place
 		"hill": PlotField.hill,
 		"paths": Plots.saved,
@@ -303,11 +302,6 @@ static func head(slot: String) -> Dictionary:
 static var _heads := {}              # slot -> [when its file was written, head()]
 
 
-## START1: is there any saved town?
-static func any() -> bool:
-	return SLOTS.any(func(s): return not head(s).is_empty())
-
-
 ## What is in a slot, for the menu: "day 12, Porto Vecchio, 14 families (13 Dec, 19:40)", or "" if it is empty.
 static func inside(slot: String) -> String:
 	var d := head(slot)
@@ -374,7 +368,6 @@ static func load_into_statics(slot: String) -> bool:
 	PlotField.land = str(d.land)
 	PlotField.hill = bool(d.hill)
 	NewGame.forget()                                          # A3 (v1.342): nothing of the town played before stays; then what the save holds
-	GameStart.from_save(d.get("start"))                        # START1
 	Plots.saved = d.paths
 	PlotField.saved_services = d.services
 	var P: Dictionary = d.play

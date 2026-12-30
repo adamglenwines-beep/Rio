@@ -53,7 +53,6 @@ var map_tip: Label                 # v1.141: the save and load buttons in the me
 var menu_btn: Button
 var picture_btn: Button              # Menu, Graphics
 var graphics_page: GraphicsPage      # GS1
-var this_game: HBoxContainer              # START1: the Menu's line on how this game was begun
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -287,17 +286,15 @@ func _top_bar() -> void:
 	menu.add_theme_stylebox_override("panel", panel_style())
 	menu.visible = false
 	add_child(menu)
-	GameStart.ready()
 	var mb := VBoxContainer.new()
 	menu.add_child(mb)
-	_button(mb, "New game", "Choose a land and how to begin. Nothing is lost before you press Start.", func():   # START1: which land, and Calm, Normal or Hard, are chosen on a screen of its own
+	_button(mb, "New game", "Start again: removes every lane and placed thing, and every family.", func():
 		menu.visible = false
-		StartScreen.open(self)).name = "NewGame"
-	this_game = HBoxContainer.new()                          # START1: what this game was begun with
-	this_game.name = "ThisGameRow"
-	this_game.add_theme_constant_override("separation", 8)
-	this_game.tooltip_text = str(GameStart.cfg.words.menu_tip)
-	mb.add_child(this_game)
+		ask_new_game()).name = "NewGame"
+	for L in Lands.others():                                 # CT1: the same on another land
+		_button(mb, str(L[1]), str(L[2]), func():
+			menu.visible = false
+			_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0])))).name = "NewGame_" + str(L[0])
 	# T1: Test tools lives in the Menu
 	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
@@ -457,13 +454,6 @@ func _credits_panel() -> PanelContainer:
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
-func open_menu() -> void:
-	menu.visible = true
-	fault_btn.text = FaultReport.menu_words()
-	StartScreen.summary(this_game)                           # START1
-	_fill_saves()
-
-
 func _fill_saves() -> void:
 	for c in saves_box.get_children():
 		saves_box.remove_child(c)
@@ -513,8 +503,8 @@ func _fill_saves() -> void:
 
 ## N32: New game and loading a save ask first, for the game as it is would be lost: save it first, go on without, or cancel. Not while there is
 ## nothing yet to lose.
-func leave_for_new(go: Callable) -> void:
-	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", go)
+func ask_new_game() -> void:
+	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): field.new_game())
 
 
 func ask_load(slot: String) -> void:
@@ -720,8 +710,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	v.add_child(row)
 	var held: Dictionary = Towns.book().stock
 	var nt := Founding.by_well(k)                            # N37c: a new town's well: what its site wants
-	var site := Founding.needs()                               # (START1: with the new town's first store)
-	var bits := [["stone", int(site.stone), int(held.get("stone", 0))], ["wood", int(site.wood), int(held.get("wood", 0))], ["coin", int(site.coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
+	var bits := [["stone", int(Founding.cfg().stone), int(held.get("stone", 0))], ["coin", int(Founding.cfg().coin), int(Towns.book().purse)]] if nt else [["coin", Coin.cost(k), int(Towns.book().purse)], ["stone", Coin.cost_stone(k), int(held.get("stone", 0))], ["lime", Coin.cost_lime(k), int(held.get("lime", 0))]]
 	if not nt and not Coin.price(k).begins_with("%d coin" % Coin.cost(k)) or not nt and Coin.cost(k) + Coin.cost_stone(k) + Coin.cost_lime(k) <= 0:   # a price in words ("free: founds a new town", a pier by its length)
 		bits = []
 		var w := style_label(Label.new(), "quiet")
@@ -1015,7 +1004,7 @@ func detail(id: String) -> String:
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
-	t2 += "\n" + (str(GameStart.cfg.anywhere.hint) if id == "water" and GameStart.anywhere() else str(cfg.need_help[id]))
+	t2 += "\n" + str(cfg.need_help[id])
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
 		if field.other_food_lines() != "":
@@ -1085,6 +1074,9 @@ func _words_update() -> void:
 func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
+		if tuna_pic.visible:
+			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1859,10 +1851,10 @@ func _bar_row(row: HBoxContainer) -> void:
 	for id in TownBar.cfg.right:
 		_bar_item(right, str(id))
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
+		menu.visible = not menu.visible
 		if menu.visible:
-			menu.visible = false
-		else:
-			open_menu())
+			fault_btn.text = FaultReport.menu_words()
+			_fill_saves())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
 		map_panel.visible = not map_panel.visible
@@ -1875,6 +1867,7 @@ func _bar_row(row: HBoxContainer) -> void:
 ## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
+var tuna_pic: TextureRect
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1899,6 +1892,16 @@ func _clock_plate() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
+	tuna_pic = TextureRect.new()                             # TUNA1: a small tuna beside the season while they run
+	tuna_pic.name = "TunaRun"
+	tuna_pic.texture = icon("tuna")
+	tuna_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tuna_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tuna_pic.custom_minimum_size = Vector2.ONE * float(cfg.speed.tuna)
+	tuna_pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
+	tuna_pic.visible = false
+	row.add_child(tuna_pic)
 	_speed_row(row)
 
 
@@ -1972,7 +1975,7 @@ func speed_show(afresh := false) -> void:
 			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(k, col("panel"))
 		b.queue_redraw()
-	paused_lbl.visible = GameClock.paused() and not has_node("StartScreen")   # (START1: under that screen the clock stands still by itself)
+	paused_lbl.visible = GameClock.paused()
 	if paused_lbl.visible:
 		paused_lbl.reset_size()
 		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, _under_track())

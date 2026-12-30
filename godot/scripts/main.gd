@@ -226,8 +226,6 @@ func _ready() -> void:
 	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
 		field.load_game(Lands.to_open())
 		return
-	if opening and field != null and field.game_ui != null and StartScreen.wanted():
-		StartScreen.open(field.game_ui, true)                      # START1: a player opens the game: which land, Calm, Normal or Hard
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -1217,6 +1215,19 @@ func _ui() -> void:
 				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
+	var tun := Button.new()                                   # TUNA1
+	TunaRun.ready()
+	tun.name = "TunaRunSwitch"
+	tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+	tun.tooltip_text = str(TunaRun.C().words.button_tip)
+	tun.focus_mode = Control.FOCUS_NONE
+	tun.pressed.connect(func():
+		TunaRun.next_mode()
+		tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+		if field != null:
+			field._live_sig = ""
+			field.refresh(false))
+	row.add_child(tun)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"
