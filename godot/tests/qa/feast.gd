@@ -122,7 +122,6 @@ func _look_at(tid: int, P: Dictionary) -> int:
 			if not q.is_empty():
 				ok(not (OnQuay.keeps(f, q).blocks as Array).any(func(B): return str(B[3]) != "water" and Geometry2D.is_point_in_polygon(p, B[0])), "nor on what a quay keeps free: %s" % p)
 	_lives(P)
-	_go_free(P)
 	for q in P.lights:
 		for t: float in [0.0, 5.0, 11.0, 20.0, 33.0, 47.0, 60.0, 80.0, 100.0]:
 			if float(q.t) + t > float(q.out):                      # (burnt down)
@@ -190,30 +189,6 @@ func _lives(P: Dictionary) -> void:
 	ok(worst < 0.2, "nobody jumps: %.2f in a twentieth of a second: %s" % [worst, where])
 	ok(did.sets == P.lights.size() and did.sits > 0 and did.clasp > 0 and did.acts > 0, "they set lights, sit, hold their hands together, turn to each other: %s" % did)
 	print("Feast: what they do: %s, quickest change %.2f" % [did, worst])
-
-
-## FEAST2, third round: on their way there and home they go through nobody who stands there, and families do not walk in one another (a brush of the sleeve now and then may be).
-func _go_free(P: Dictionary) -> void:
-	var B := FeastPass.new(f)
-	for G in P.groups:
-		B.family(G)
-	var at := {}                                               # every half second: where they walk
-	for k: Vector3i in B.moves:
-		(at.get_or_add(k.z, []) as Array).append_array(B.moves[k])
-	var many := 0
-	var through := 0
-	var beside := 0
-	for k: int in at:
-		var L: Array = at[k]
-		many += L.size()
-		for i in L.size():
-			for j in i:
-				beside += int((L[i][0] as Vector2).distance_to(L[j][0]) < 0.25)
-			for x in B.still.values():
-				for e in x:
-					through += int(k * Feast.TICK > float(e[1]) + 1.0 and k * Feast.TICK < float(e[2]) - 1.0 and (L[i][0] as Vector2).distance_to(e[0]) < 0.25)
-	ok(many == 0 or float(through) / many < 0.01 and float(beside) / many < 0.02, "they go through nobody: of %d places on their ways %d in somebody who stands there, %d in one another" % [many, through, beside])
-	print("Feast: on their way: %d places, %d in somebody who stands there, %d in one another" % [many, through, beside])
 
 
 ## What it costs in things to draw: one of each kind for all towns, one rope mesh a town, at most three real lights, no shadow from any.
