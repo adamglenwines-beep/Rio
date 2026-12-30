@@ -1,8 +1,11 @@
 extends RefCounted
 ## YARD1: buildings on plots of four corners (the chapel, the store house, the cottage with its cistern), built as Adam does it: the Build menu, the picture button over the tool bar, four clicks
-## on the ground. Lines begin with "Plots4".
-##   --play --plotdraw --askplots --qa=res://tests/qa/own_plots.gd --qasave=late            (without a window)
-##   --find = only say where such plots fit; --out=<dir> = pictures too; --tries=N = places looked at (900); --kinds=chapel,cistern
+## on the ground. Lines begin with "Plots4"; the last one counts what was wrong.
+##   --play --plotdraw --askplots --qa=res://tests/qa/own_plots.gd        (without a window; it begins a new town of its own)
+##   --kinds=chapel,cistern and --sizes=S,M,L,steep: only these. --tries=N: places looked at for each (400). --lanes=N: lanes drawn across each plot (5)
+##   --save=<slot>, and then --qasave=<slot> --loaded: is all of it there again after a load?
+##   --out=<dir>: pictures too (PC renderer); --tool: also of the tool in hand; --near: also close by; --hour=11, --round=25: the hour, and from which side
+##   Each of these alone: --clicks: what a click costs in real play, beside the same building without a plot (with --qasave=<slot> in that town). --find: only say where such plots fit. --tune=<kind> --wide= --deep= --most=: plans only
 const QA := preload("res://tests/qa/qa.gd")
 var m
 var f
@@ -233,7 +236,10 @@ func run(m_) -> void:
 		print("Plots4 done, %d wrong" % bad)
 		m.get_tree().quit(1 if bad > 0 else 0)
 		return
-	country()
+	if QA.has("clicks") and QA.arg("qasave") != "":
+		rich()
+	else:
+		country()
 	await frames(4)
 	if QA.arg("tune") != "":                                     # what gets in where: many plans of one kind, looked at by part (with --partsay)
 		var L := find(QA.arg("tune"), float(QA.arg("wide", "15")), float(QA.arg("deep", "18")), tries)
@@ -243,6 +249,11 @@ func run(m_) -> void:
 			R.plan(QA.arg("tune"), G.C)
 			print("Plots4: %.1f ms" % ((Time.get_ticks_usec() - t0) / 1000.0))
 		m.get_tree().quit()
+		return
+	if QA.has("clicks"):
+		await clicks_cost(kinds, tries)
+		print("Plots4 done, %d wrong" % bad)
+		m.get_tree().quit(1 if bad > 0 else 0)
 		return
 	var built := []
 	for kind in kinds:
@@ -307,8 +318,6 @@ func run(m_) -> void:
 				V._things()
 				print("Plots4: drawn: %d pieces of edge %.0f ms, floor and walls %.0f ms, things %.0f ms" % [edges.size(), (t2 - t1) / 1000.0, (t3 - t2) / 1000.0, (Time.get_ticks_usec() - t3) / 1000.0])
 				node.free()
-	if QA.has("clicks"):
-		await clicks_cost(kinds)
 	f.set_tool("select")
 	if out != "":                                               # (a family for each cottage, so that it stands in the pictures)
 		Play.waiting_by[0] = 40
@@ -451,42 +460,56 @@ func loaded() -> void:
 			say(f.cottages_of(s).size() == 1, "loaded: its cottage stands")
 
 
-## What a click costs in real play, where the town follows a little in each picture: the click itself, and the longest pictures after it.
-func clicks_cost(kinds: Array) -> void:
+## What a click costs in real play, where the town follows a little in each picture: the click itself, and the longest pictures after it. Then the same building on the same spot without a plot.
+func clicks_cost(kinds: Array, tries: int) -> void:
 	for kind in kinds:
-		var L := find(kind, 20.0, 21.0, 300, 77).filter(func(G): return G.lane < 1.0)
-		if L.is_empty():
-			continue
+		var L := find(kind, 20.0, 21.0, tries, 77).filter(func(G): return G.lane < 1.0 or kind == "cistern")
 		PlotField.spread = true
 		tool(kind)
 		await frames(60)                                           # (its models are fetched meanwhile)
-		for g in L:
+		for g in L.slice(0, 30):
 			clicks(g.C.slice(0, 3))
 			f._hover = g.C[3].p
 			var t1 := Time.get_ticks_usec()
 			f._update_ghost()
 			f._draw_preview()
 			var first := (Time.get_ticks_usec() - t1) / 1000.0
-			var longest := 0.0
-			for i in 60:
-				t1 = Time.get_ticks_usec()
-				await m.get_tree().process_frame
-				longest = maxf(longest, (Time.get_ticks_usec() - t1) / 1000.0)
+			var longest: int = (await _longest(60))[0]
 			if O.now.get("why", "?") != "":
 				O.again()
 				continue
-			var n: int = f.services.size()
-			t1 = Time.get_ticks_usec()
-			f._click()
-			var ms := (Time.get_ticks_usec() - t1) / 1000.0
-			var after := []
-			for i in 400:
-				t1 = Time.get_ticks_usec()
-				await m.get_tree().process_frame
-				after.append((Time.get_ticks_usec() - t1) / 1000.0)
-			after.sort()
-			after.reverse()
-			say(f.services.size() == n + 1, "%s, %d m2: pulling the corner %.1f ms at once and at most %.1f ms in a picture after it; the click %.0f ms; the longest pictures then %s ms" % [kind, g.area, first, longest, ms, str(after.slice(0, 5).map(func(x): return roundi(x)))])
+			var at: Vector2 = O.now.at
+			var a: Array = await _one_click()
+			say(a[2], "%s, %d m2: pulling the corner %.1f ms at once and at most %d ms in a picture after it; the click %.0f ms; the longest pictures then %s ms" % [kind, g.area, first, longest, a[0], str(a[1])])
+			O.take_back()
+			await _longest(400)
+			f.finish_steps()
+			O.pick(kind, false)
+			f._hover = at
+			f._hover_ok = true
+			f._update_ghost()
+			a = await _one_click()
+			print("Plots4:   without a plot, on the same spot: %s; the click %.0f ms; the longest pictures then %s ms" % ["built" if a[2] else "it cannot stand there", a[0], str(a[1])])
 			break
 		PlotField.spread = false
 		f.finish_steps()
+
+
+## [ms of the click, the five longest pictures of the next 400, was it built?]
+func _one_click() -> Array:
+	var n: int = f.services.size()
+	var t := Time.get_ticks_usec()
+	f._click()
+	var ms := (Time.get_ticks_usec() - t) / 1000.0
+	return [ms, await _longest(400), f.services.size() == n + 1]
+
+
+func _longest(n: int) -> Array:
+	var all := []
+	for i in n:
+		var t := Time.get_ticks_usec()
+		await m.get_tree().process_frame
+		all.append(roundi((Time.get_ticks_usec() - t) / 1000.0))
+	all.sort()
+	all.reverse()
+	return all.slice(0, 5)
