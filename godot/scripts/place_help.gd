@@ -316,11 +316,6 @@ func _up(q, least: float) -> PackedVector3Array:
 ## The frame of the building in hand: [its corners on the ground, how high it is], or [] for a kind without levels.
 func frame() -> Array:
 	var g: Dictionary = field._ghost
-	if g.has("title"):                                         # YARD1: with a plot of its own: also what has no levels
-		var high := PropKit.size(str(Households.cfg.services[str(g.kind)].props[0].prop)).y
-		if PlaceRules.cfg.size.has(str(g.kind)):
-			high = float(PlaceRules.cfg.size[str(g.kind)].high[PlaceRules.picked(str(g.kind)) - 1])
-		return [_up(PlotField.service_solid(g), float(g.get("deck_y", -99.0))), high]
 	if g.is_empty() or not choosing() or not PlaceRules.cfg.size.has(str(g.kind)):
 		return []
 	var S: Dictionary = PlaceRules.cfg.size[str(g.kind)]
@@ -528,8 +523,6 @@ class Tag extends Control:
 	var kind := ""
 	var book := {}
 	var foot := 0
-	var more := {}                            # YARD1: what its plot costs, and how large that is, in words
-	var title := ""
 	var _key := []
 
 	func _init() -> void:
@@ -540,36 +533,17 @@ class Tag extends Control:
 		book = Towns.book(tid if tid >= 0 else Towns.active)
 		kind = kind_
 		foot = int(f._ghost.get("footing", 0))
-		more = f._ghost.get("more", {})
-		title = str(f._ghost.get("title", ""))
-		var key := [kind, PlaceRules.picked(kind), foot, book.id, book.purse, book.stock.get("stone", 0), book.stock.get("wood", 0), book.stock.get("lime", 0), more, title]
+		var key := [kind, PlaceRules.picked(kind), foot, book.id, book.purse, book.stock.get("stone", 0), book.stock.get("wood", 0), book.stock.get("lime", 0)]
 		if key == _key:
 			return
 		_key = key
 		var T: Dictionary = PlaceRules.cfg.tag
-		var P := _price()
+		var P := PlaceRules.price(kind, PlaceRules.picked(kind), foot)
 		var wide := _wide(str(GameUI.cfg.bar.free)) if P.is_empty() else -10.0
 		for g in P:
 			wide += float(T.icon) + 14.0 + _wide(str(int(P[g])))
-		var top := _levels() * (float(T.side) + float(T.gap)) - float(T.gap)
-		if title != "":
-			top += _wide(title) + 10.0
-		size = Vector2(maxf(top, wide) + 16.0, float(T.side) + float(T.icon) + 22.0)
+		size = Vector2(maxf(PlaceRules.most(kind) * (float(T.side) + float(T.gap)) - float(T.gap), wide) + 16.0, float(T.side) + float(T.icon) + 22.0)
 		queue_redraw()
-
-	func _levels() -> int:
-		return PlaceRules.most(kind) if PlaceRules.most(kind) > 1 or title == "" else 0
-
-	## The whole price: the building at its level, and (YARD1) the ground it gets with it.
-	func _price() -> Dictionary:
-		var P := PlaceRules.price(kind, PlaceRules.picked(kind), foot)
-		if more.is_empty():
-			return P
-		P = P.duplicate()
-		for g in more:
-			if int(more[g]) > 0:
-				P[g] = int(P.get(g, 0)) + int(more[g])
-		return P
 
 	func _wide(t: String) -> float:
 		return get_theme_default_font().get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceRules.cfg.tag.price_font)).x
@@ -580,16 +554,14 @@ class Tag extends Control:
 		var side := float(T.side)
 		var font := get_theme_default_font()
 		draw_style_box(DeliverView.box(DeliverView.panel(), 7), Rect2(Vector2.ZERO, size))
-		if title != "":
-			draw_string(font, Vector2(8.0 + _levels() * (side + float(T.gap)), 8.0 + side * 0.5 + 6.0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, int(T.price_font), GameUI.col("text"))
-		for lv in range(1, _levels() + 1):
+		for lv in range(1, PlaceRules.most(kind) + 1):
 			var r := Rect2(Vector2(8.0 + (lv - 1) * (side + float(T.gap)), 8.0), Vector2(side, side))
 			var can: bool = PlaceRules.lacks(kind, lv, book, foot).is_empty()
 			var lit := lv == now
 			draw_style_box(DeliverView.box(GameUI.col("accent") if lit else GameUI.col("raised"), 5), r)
 			draw_string(font, Vector2(r.position.x, r.position.y + side * 0.5 + 6.0), str(lv), HORIZONTAL_ALIGNMENT_CENTER, side, int(T.font), GameUI.col("panel") if lit else GameUI.col("text", 1.0 if can else 0.4))
-		var P := _price()
-		var no := PlaceRules.lacks(kind, now, book, foot) if more.is_empty() else P.keys().filter(func(g): return int(P[g]) > PlaceRules.held(book, str(g)))
+		var P := PlaceRules.price(kind, now, foot)
+		var no := PlaceRules.lacks(kind, now, book, foot)
 		var x := 8.0
 		var y := side + 14.0
 		var line := y + float(T.icon) * 0.5 + 6.0

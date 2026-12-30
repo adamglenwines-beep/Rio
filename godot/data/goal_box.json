@@ -17,7 +17,6 @@
   "come": {"words": "The first family is on its way", "pic": "families"},
   "woods": {"words": "No home near the woods: nobody can cut wood", "pic": "wood"},
   "no_woods": {"words": "The woods are too far from every home", "pic": "wood"},
-  "buy_wood": {"words": "The woods are too far: buy wood", "pic": "wood"},
   "waiting": {"words": "%d waiting for a home: draw plots", "pic": "families"},
   "full": {"words": "Every home is taken: draw more plots", "pic": "res://ui/tools/plots.svg"},
   "terrace": {"words": "All well. Next, a terrace on the hill", "pic": "res://ui/tools/terraces.svg"},
@@ -25,8 +24,7 @@
  },
  "tips": {
   "no_woods": "A woodcutter must live within %d m of the woods, and every home here is farther away. The six free homes of a second town can stand near the woods: put its well on another spring.",
-  "buy_wood": "A woodcutter must live within %d m of the woods, and every home here is farther away. The trading ship sells wood: build a dock and a trade post, and ask for wood there. A second town near other woods takes %d wood from here.",
-  "woods": "A woodcutter must live within %d m of the woods. The free homes and the wood in store are enough for %d more: one of them should stand there, as every later home costs wood."
+  "woods": "A woodcutter must live within %d m of the woods. Later homes cost wood, so one of the first ones should stand there."
  },
  "needs": {"food": "food", "water": "water", "fuel": "fuel", "faith": "faith"},
  "short": "%s: %d of %d families",

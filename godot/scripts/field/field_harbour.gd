@@ -1078,16 +1078,6 @@ func gaps() -> GapTool:                                         # N14, N15: the 
 	return _gaps
 
 
-const OwnPlotTool := preload("res://scripts/own_plot_tool.gd")
-var _own_plots: OwnPlotTool = null
-
-
-func own_plots() -> OwnPlotTool:                                # YARD1: a placed building on a plot of four corners
-	if _own_plots == null:
-		_own_plots = OwnPlotTool.new(self)
-	return _own_plots
-
-
 const DecorTool := preload("res://scripts/decor_tool.gd")
 var _decor: DecorTool = null
 
@@ -1578,7 +1568,7 @@ func pier_plan(first: Vector2, to: Vector2) -> Dictionary:
 	out["cost"] = Piers.cost(n, parent == null and wall == null)
 	var L := {"at": at, "dir": dir, "walk": n * Piers.unit(), "len": Piers.length(n)}
 	if land == "island" and not charted_at(at):
-		out.why = UnknownSea.no()
+		out.why = "That island is not charted yet: send a boat to explore it (click a dock, Boats)."
 		return out
 	if parent == null and wall == null and dir.dot(sea) < 0.2:                  # along the shore or inland
 		out.why = str(Z.words.land)

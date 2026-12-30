@@ -46,7 +46,7 @@ func _init(field: PlotField) -> void:
 ## Does this one get its ground? (Not on a quay: that is paved already, and too near to the water.)
 static var off := false                      # (for a picture of the town as it was before)
 static func knows(s: Dictionary) -> bool:
-	return not off and (cfg.kinds as Dictionary).has(str(s.kind)) and not s.has("on_quay") and not s.has("over_water") and not s.has("site") and not s.has("dir") and not s.has("own_plot")      # (YARD1: that has its ground)
+	return not off and (cfg.kinds as Dictionary).has(str(s.kind)) and not s.has("on_quay") and not s.has("over_water") and not s.has("site") and not s.has("dir")
 
 
 # ------------------------------------------------------------------ keeping it up to date

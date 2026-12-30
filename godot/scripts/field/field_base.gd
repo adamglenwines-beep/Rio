@@ -349,7 +349,6 @@ var _ways_wanted := []
 @abstract func wall_calm(s: Dictionary) -> String
 @abstract func _live_marks(F: Dictionary, tid: int, key := "fish") -> void
 @abstract func gatherers(tid: int) -> Array
-@abstract func way_wanted(a: Vector2, b: Vector2, cart: bool) -> Array
 @abstract func way_ahead(a: Vector2, b: Vector2, breathe: Callable) -> void
 @abstract func ways_missing(who: Callable) -> Array
 @abstract func when_known(id: String, who: Callable, then: Callable) -> void
@@ -565,8 +564,6 @@ static func service_shapes(s: Dictionary, extra := 0.0) -> Array:
 		return SaltPans.shapes_of(s, extra)
 	if not (s.get("land", []) as Array).is_empty():           # G5: the slope from the land up to a breakwall
 		return [service_shape(s, extra), s.land]
-	if s.has("own_plot"):                                     # YARD1: with all its plot
-		return [service_shape(s, extra)] + Geometry2D.decompose_polygon_in_convex(s.own_plot.poly).map(func(q): return Array(q))
 	return [service_shape(s, extra)]
 
 
