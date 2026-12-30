@@ -431,7 +431,8 @@ func _turns(key: String, dt: float) -> void:
 			var bow: Vector2 = F.bow
 			for i in 5:
 				var q := -bow * (float(K.hull[0]) + rng.randf_range(cfg.dip.behind[0], cfg.dip.behind[1])) + Vector2(bow.y, -bow.x) * rng.randf_range(-5.0, 5.0)
-				if low(F.at + q) < 0.6 and _held(Vector3(F.at.x + q.x, 0.4, F.at.y + q.y), 1.0) == Vector3.ZERO:
+				var down := Vector3(F.at.x + q.x, 0.4, F.at.y + q.y)
+				if low(F.at + q) < 0.6 and [0.0, 0.2, 0.4, 0.6].all(func(u: float) -> bool: return _held(down.lerp(b.pos, u), 1.5) == Vector3.ZERO):      # (no other boat there, nor on the way down)
 					b.goal = Vector3(q.x, 0.0, q.y)
 					b.mode = "dip"
 					b.t = 7.0
@@ -631,6 +632,9 @@ func _hold_off(b: Bird, dt: float, came: Vector3) -> void:
 	var out := _held(b.pos, 0.0, b.near)
 	if out != Vector3.ZERO:
 		pushed += 1
+		if b.mode == "dip":                                       # (another boat lies in its way: not this time)
+			b.mode = "loop"
+			b.t = 0.0
 		var deep := out.length()
 		b.pos += out.limit_length(clampf(deep * 14.0, 5.0, 9.0) * dt + maxf(0.0, -came.dot(out / deep)))
 

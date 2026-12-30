@@ -23,6 +23,13 @@ func run(main) -> void:
 		await m.get_tree().process_frame
 	G = m.find_children("Gulls", "Node3D", true, false)
 	G = G[0] if not G.is_empty() else null
+	if QA.arg("wall") != "":                                      # a breakwall and a pier for the picture, where the town has none
+		var w := QA.arg("wall").split(",")
+		var pts := []
+		for i in range(0, w.size(), 2):
+			pts.append(Vector2(float(w[i]), float(w[i + 1])))
+		f.services.append({"kind": "breakwall", "at": pts[0], "y": 0.0, "pts": pts, "side": f.wall_side(PackedVector2Array(pts)), "town": int(f.services[0].get("town", 0)), "level": 1})
+		f.services_changed()
 	Growth.speed = "slow"
 	if QA.has("check"):
 		await _check()
@@ -248,13 +255,6 @@ func _pictures() -> void:
 	QA.prep(m, 10.0)
 	QA.look(m, Vector3(78, 1, -86), 25.0, -38.0, 100.0)
 	hour_to(9.0)
-	if QA.arg("wall") != "":                                      # a breakwall and a pier for the picture, where the town has none
-		var w := QA.arg("wall").split(",")
-		var pts := []
-		for i in range(0, w.size(), 2):
-			pts.append(Vector2(float(w[i]), float(w[i + 1])))
-		f.services.append({"kind": "breakwall", "at": pts[0], "pts": pts, "town": 0, "level": 1})
-		f.services_changed()
 	for i in 20:
 		await m.get_tree().process_frame
 	var b = null
@@ -273,11 +273,16 @@ func _pictures() -> void:
 		QA.look(m, at, 25.0, -36.0, 70.0)
 		await _wait(60)
 		await _snap("boat70")
-		QA.look(m, at + Vector3(0, 2, 0), 40.0, -20.0, 32.0)
+		G.set_process(false)                                      # the same without them
+		G.mi.visible = false
+		await _snap("boat70_before")
+		G.mi.visible = true
+		G.set_process(true)
+		QA.look(m, at + Vector3(0, 2, 0), 175.0, -20.0, 32.0)
 		await _wait(20)
 		for i in 12:                                                # the film sheet: four pictures a second
 			b = boat() if not is_instance_valid(b) else b
-			QA.look(m, b.position + Vector3(0, 3, 0), 40.0, -18.0, 34.0)
+			QA.look(m, b.position + Vector3(0, 3, 0), 175.0, -18.0, 34.0)
 			await _wait(5)
 			await _snap("film%02d" % i)
 	for want in ["hang", "touch"]:

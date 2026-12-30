@@ -471,8 +471,9 @@ func _on_wall(s: Dictionary) -> Array:
 		var p := BreakwallWay.at(pts, m)
 		var d := (BreakwallWay.at(pts, m + 0.3) - BreakwallWay.at(pts, m - 0.3)).normalized()
 		var q := p + Vector2(-d.y, d.x) * -side * (half - 0.25)      # (Vector2(-y, x) is to the right on the map, where z runs south)
-		var y := W.y_at(q)
-		spots.append(Vector3(q.x, y + 0.03 if y > -INF else float(Breakwall.cfg.above_water), q.y))
+		var y := maxf(W.y_at(q), W.y_at(p))                      # (its very edge may lie beside what counts as its paving)
+		if y > -INF:
+			spots.append(Vector3(q.x, y + 0.03, q.y))
 		m -= 1.1
 	return _pick(spots, _between(Gulls.cfg.sit.wall, s.at), pts[-1], s.at)
 
