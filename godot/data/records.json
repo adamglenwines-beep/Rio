@@ -92,6 +92,10 @@
    "side": "in",
    "words": "bought from the trading ship"
   },
+  "first_store": {
+   "side": "in",
+   "words": "the store the town began with"
+  },
   "founding_in": {
    "side": "in",
    "words": "landed by a founding boat"
