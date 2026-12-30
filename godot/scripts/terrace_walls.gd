@@ -260,6 +260,20 @@ func own_vines_up(id: int, keys: Dictionary) -> void:
 				keys["vines:" + key] = true
 
 
+## GROW1: a day has gone by: the leaves of what still grows are as big as they are now.
+func own_vines_grow(w: Dictionary, keys: Dictionary) -> void:
+	var all := Terraces.size_at(w, Vector2.ZERO) if (w.get("older", []) as Array).is_empty() else -1.0      # (one age: worked out once)
+	for key in own.get(w.id, {}).get("vines", {}):
+		var m: Dictionary = own[w.id].vines[key]
+		for i in m.at.size():
+			var c: Color = m.col[i]
+			var s := all if all >= 0.0 else Terraces.size_at(w, m.at[i])
+			if absf(c.a - s) > 0.001:
+				c.a = s
+				m.col[i] = c
+				keys["vines:" + key] = true
+
+
 func _keys_of(id: int, keys: Dictionary) -> void:
 	for sort in ["many", "vines"]:
 		for key in own.get(id, {}).get(sort, {}):
@@ -800,7 +814,7 @@ func _plants(a: Vector2, b: Vector2, tm: Vector2, dn: Vector2, slope: float, tst
 				_vmany[key] = {"xf": [], "at": PackedVector2Array(), "col": PackedColorArray()}
 			_vmany[key].xf.append(Transform3D(Basis(bx, Vector3.UP, out).rotated(Vector3.UP, turn).scaled(Vector3(s, s * rng.randf_range(0.9, 1.1), s)), Vector3(at.x, PlotField.height(at.x, at.y) - 0.03, at.y)))
 			_vmany[key].at.append(at)
-			_vmany[key].col.append(Color(tone * warm, tone, tone * (2.0 - warm)))
+			_vmany[key].col.append(Color(tone * warm, tone, tone * (2.0 - warm), 1.0 if _wall.is_empty() else Terraces.size_at(_wall, at)))      # (GROW1: alpha = how big its leaves are; the stake stands from the first day)
 			count.vines += 1
 		d += float(V.gap)
 

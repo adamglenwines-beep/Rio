@@ -442,8 +442,37 @@ func _find(p: Vector2) -> Dictionary:
 		return {}
 	var round_it := Quay.box_of(loop).grow(1.5)
 	_w["close"] = _w.solid.filter(func(s): return round_it.intersects(s[0]))
+	if here == SHORE:
+		_pools(loop)
 	_w["half"] = [p, loop, part, here == SHORE]
 	return {"wait": true}
+
+
+## Water that lies inside the outline of a gap on the shore (a cove's end, a pool between rocks): it is cut out like a thing that stands there.
+func _pools(loop: PackedVector2Array) -> void:
+	var c := float(cfg.find.cell)
+	var n: int = _w.n
+	var from: Vector2 = _w.from
+	var map: PackedByteArray = _w.map
+	var B := Quay.box_of(loop)
+	var wet := {}
+	for iz in range(maxi(1, int((B.position.y - from.y) / c)), mini(n - 1, int((B.end.y - from.y) / c) + 1)):
+		for ix in range(maxi(1, int((B.position.x - from.x) / c)), mini(n - 1, int((B.end.x - from.x) / c) + 1)):
+			if map[iz * n + ix] == SEA and Geometry2D.is_point_in_polygon(from + Vector2(ix + 0.5, iz + 0.5) * c, loop):
+				wet[iz * n + ix] = true
+	while not wet.is_empty():
+		var one := {}
+		var queue := [wet.keys()[0]]
+		while not queue.is_empty():
+			var i: int = queue.pop_back()
+			if not wet.has(i):
+				continue
+			wet.erase(i)
+			one[i] = true
+			queue.append_array([i + 1, i - 1, i + n, i - n])
+		var q := _outline(one, n, c, from)
+		if q.size() > 3:
+			_w.close.append([Quay.box_of(q), q, 3, null])
 
 
 ## The second half of it: cut exactly.
@@ -460,6 +489,11 @@ func _find_rest() -> Dictionary:
 	var area := Suits.size_of(poly)
 	if area < float(F.least):
 		return {}
+	if shore:                                                    # (whatever the cutting did: no edge of it in the water)
+		var quay := _quay_here()
+		for e in _edge_points(poly, 0.5):
+			if PlotField.height_raw(e[0].x, e[0].y) <= 0.0 and not (quay.is_valid() and quay.call(e[0])):
+				return {"sea": true}
 	var held := 0.0                                              # how much of its edge is a wall
 	var round_ := 0.0
 	var rim := _edge_points(poly, 1.2)
