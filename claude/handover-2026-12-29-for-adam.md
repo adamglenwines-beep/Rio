@@ -655,4 +655,6 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.571 | The trading post's card | [old and new](../docs/progress/adam-feedback-2026-12-30/trade1-card.jpg) | A small picture of what the ship takes away |
 | v1.572 | The evening of lights | [people](../docs/progress/adam-feedback-2026-12-30/feast2-1-people.jpg), [old and new](../docs/progress/adam-feedback-2026-12-30/feast2-1-people-old-new.jpg), [the lights drift](../docs/progress/adam-feedback-2026-12-30/feast2-2-lights-drifting.jpg), [the last light](../docs/progress/adam-feedback-2026-12-30/feast2-2-the-last-light.jpg) | Sitting down softer; workers go round the people |
 | v1.573 | The goal box | [before and now](../docs/progress/adam-feedback-2026-12-30/goal-box.jpg) | The message away from the big hammer |
+| v1.574 | Where the wells reach, and where a cistern goes | [plots](../docs/progress/adam-feedback-2026-12-30/cot2-plots-no-well.jpg), [cistern](../docs/progress/adam-feedback-2026-12-30/cot2-cistern.jpg) | The grey softer far from any lane |
+| v1.575 | Land ahoy! | [the button](../docs/progress/adam-feedback-2026-12-30/ahoy1.jpg) | A small sway in its first second |
 <!-- looks rows end -->
