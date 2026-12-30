@@ -7,7 +7,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["CARD", "DAYONE"]
+	return ["CARD", "SITE", "DAYONE"]
 
 
 func _CARD() -> void:
@@ -50,3 +50,29 @@ func _DAYONE() -> void:
 	print("  the well's price now: %s" % Coin.price("fountain"))
 	await _frames(20)
 	await _shot("start1-well")
+
+
+## The new town's site on the old town's own island, half full: its heap, its stack of timber and its card.
+func _SITE() -> void:
+	m.get_viewport().disable_3d = true
+	var why := "no spring"
+	for sp in f.springs():
+		if Towns.wells(f.services).all(func(w): return (w.at as Vector2).distance_to(sp) > 150.0):
+			why = f.place_service("fountain", sp)
+			if why == "" and not f.town_sites().is_empty():
+				break
+	check(not f.town_sites().is_empty(), "a site for a new town: %s" % why)
+	if f.town_sites().is_empty():
+		return
+	var s: Dictionary = f.town_sites().values()[0]
+	s.site.stone = 12
+	s.site.wood = 12
+	s.site.coin = 25
+	f.refresh(false)
+	await pt._in_look(s.at, 26.0)
+	m.sun_follows = false
+	m._set_time(14.0)
+	await pt._in_click(pt._in_at(s.at))
+	await _frames(10)
+	print("  it wants %s" % Founding.list_words(Founding.wants(s.site)))
+	await _shot("start1-site")
