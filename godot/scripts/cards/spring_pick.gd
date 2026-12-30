@@ -202,6 +202,15 @@ func near(at: Vector2) -> void:
 	var s := _nearest(at)
 	if not s.is_empty() and (s.at as Vector2).distance_to(at) <= float(Voyages.cfg.fleet.spring_near):
 		choose(s)
+	elif GameStart.anywhere():                                  # START1: wells anywhere: any good ground of an island somebody has been to
+		var chk := Households.place_check(str(Towns.cfg.well), at, f.springs(), f.services)
+		var one := FoundFleet.spot(f, tid, chk.at) if bool(chk.ok) else {}
+		if one.is_empty():
+			var why: String = str(chk.why) if not bool(chk.ok) else FoundFleet._may(f, tid, chk.at, true)
+			if why != "" and f.game_ui != null:
+				f.game_ui.toast(why)
+		else:
+			choose(one)
 
 
 func _process(_delta: float) -> void:

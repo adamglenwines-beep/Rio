@@ -165,6 +165,9 @@ func run(m) -> void:
 	f.set_tool("place")
 	await m.get_tree().process_frame
 	ok(not sign.visible, "it is not in the way while a building is placed")
+	f.set_tool("zone")
+	await m.get_tree().process_frame
+	ok(not sign.visible, "nor does it take the clicks of the Plots tool")
 	f.set_tool("select")
 	sign.pressed.emit()
 	ok(f.tool == "use" and f.game_ui.function_menu.asked == "quarry", "a click on it opens a home with the quarry square marked: %s, %s" % [f.tool, f.game_ui.function_menu.asked])

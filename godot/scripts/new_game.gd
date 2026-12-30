@@ -14,6 +14,7 @@ extends RefCounted
 
 ## 1. What the rules scripts remember.
 static func forget() -> void:
+	GameStart.reset()                                         # START1: as this game was asked for, never as the last one (first: the first town's store hangs on it)
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
@@ -38,7 +39,6 @@ static func forget() -> void:
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
-	WorksYard.reset()                                         # HARB1
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	Trodden.reset()                                           # GROUND5: the pictures of where people walk on each piazza
