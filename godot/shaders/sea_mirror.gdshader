@@ -120,6 +120,7 @@ void fragment() {
 	float u_was = 0.0;
 	float t_was = 0.0;
 	vec2 s_was = SCREEN_UV;
+	float gap_was = 0.0;
 	float hit = 0.0;
 	float t_hit = 0.0;
 	vec2 at = vec2(0.0);
@@ -134,7 +135,9 @@ void fragment() {
 		vec2 s = c.xy / c.w * 0.5 + 0.5;
 		float gap = c.w - 1.0 / (textureLod(far_off, s, 0.0).r * da.x + da.y);
 		float deep = abs(dc.w) * (t - t_was);
-		if (gap > 0.0 && gap < mir_thick + 1.7 * deep) {
+		float t_now = t;
+		vec2 s_now = s;
+		if (gap > 0.0 && gap < mir_thick + 1.7 * deep && !(gap_was > 0.0 && gap > gap_was * 0.6)) {      // (the last: still behind the same thing)
 			vec2 sa = s_was;
 			float a = u_was;
 			float b = u;
@@ -170,10 +173,14 @@ void fragment() {
 			if (++tries > 2) {
 				break;
 			}
+		} else if (gap > 0.0 && gap_was <= 0.0 && beside.x < 0.0) {
+			beside = s_was;
+			t_beside = t_was;
 		}
+		gap_was = gap;
 		u_was = u;
-		t_was = t;
-		s_was = s;
+		t_was = t_now;
+		s_was = s_now;
 	}
 	if (hit <= 0.0) {
 		// hidden behind a boat or a pier: what lies just beside it is the best guess (a bright hole of sky would be the worst)
