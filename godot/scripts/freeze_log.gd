@@ -109,11 +109,11 @@ static func under(boxes: PackedInt32Array, n: int, share: float) -> float:
 	return BOXES * float(cfg.box_ms)
 
 
-## "a usual picture 41.0 ms (24 a second), the slowest 5% over 52.0 (19 a second, 79% of the usual pace), 3 stops over 100 ms"
+## "a usual picture 41.0 ms (24 a second), the slowest 5% over 52.0 (19 a second, 79% of the usual pace), stops over 100 ms: 3"
 static func how_smooth(boxes: PackedInt32Array, n: int, stops: int) -> String:
 	var u := under(boxes, n, 0.5)
 	var s := under(boxes, n, 0.95)
-	return "a usual picture %.1f ms (%.0f a second), the slowest 5%% over %.1f (%.0f a second, %.0f%% of the usual pace), %d stops over %d ms" % [u, 1000.0 / u, s, 1000.0 / s, 100.0 * u / s, stops, int(cfg.limit_ms)]
+	return "a usual picture %.1f ms (%.0f a second), the slowest 5%% over %.1f (%.0f a second, %.0f%% of the usual pace), stops over %d ms: %d" % [u, 1000.0 / u, s, 1000.0 / s, 100.0 * u / s, int(cfg.limit_ms), stops]
 
 
 ## The slowest 5% of the last pictures, as pictures a second (0 = nothing counted yet): the counter in Menu, Graphics. Asked twice a second, and only while the counter is shown.

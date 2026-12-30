@@ -43,7 +43,7 @@ func _initialize() -> void:
 	var L := FreezeLog._lines
 	for l in L:
 		print("  " + l)
-	ok(L.size() == 4 and L[0].contains("1x") and L[0].contains("10 stops over 100 ms") and L[1].contains("10x") and L[3].find("yards") < L[3].find("fishing"), "a line for each speed, and what the stops were made of, longest first")
+	ok(L.size() == 4 and L[0].contains("1x") and L[0].contains("stops over 100 ms: 10") and L[1].contains("10x") and L[3].find("yards") < L[3].find("fishing"), "a line for each speed, and what the stops were made of, longest first")
 	ok(FreezeLog._of.is_empty() and FreezeLog.slowest_now() == 0, "then it begins again")
 	FreezeLog.sum("test")
 	ok(FreezeLog._lines.size() == 4, "nothing played, no sum")
