@@ -25,7 +25,7 @@
   "book_first": "Save a picture first, then you can put it in the town's book",
   "book_none": "This town's book has not begun yet",
   "book_done": "This picture is in the town's book",
-  "back": "Back to the town, just as it was (Esc)",
+  "back": "Everything back as it was (Esc)",
   "saving": "Saving …",
   "saved": "Saved: {file}",
   "in_book": "It is in the book of {town}",
