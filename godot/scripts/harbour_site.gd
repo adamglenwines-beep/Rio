@@ -11,7 +11,7 @@ extends RefCounted
 ##
 ## HARB1 (30 Dec 2026, Adam: "I want it to take a long time to build the harbour and breakwall etc"): every quay, pier and breakwall is a site now, also when all its stone
 ## lies in store. Its "pace" = how much of the whole the masons lay in one sunrise; they go on through the daylight as long as they have stone and wood (laid()). What is
-## carried to it lies in the roped yard beside it (BuildLive's crates, "yard": where), and goes in ("stone", "wood") only as the masons fetch it. "at" = the works are at this spot, "m" its metres.
+## carried to it lies in the roped yard beside it (BuildLive's crates, "yard": where), and goes in ("stone", "wood") only as the masons fetch it. "was", "t0" = so much was laid at that moment, "due", "fast" = where they would be had they never waited, and whether they hurry.
 
 const GOODS := ["stone", "wood"]             # what may come later; coin is paid when it is begun
 

@@ -5,8 +5,6 @@ extends RefCounted
 ## Where it is stays with the work: site.yard = [x, z, the way its long side runs (x, z), half its length, half its depth]; [] = there was no room for one: then the goods lie round a spot, as before.
 ## The crates in it are BuildLive's (scripts/site_piles.gd draws them). Here: where it goes, its pegs, and the masons who walk between it and the work. Numbers: data/harbour_site.json yard.
 
-const Sites := preload("res://scripts/harbour_site_view.gd")
-
 
 static func cfg() -> Dictionary:
 	HarbourSite.ready()
@@ -32,9 +30,11 @@ static func find(f: PlotField, s: Dictionary) -> Array:
 				and not yards.any(func(y): return Geometry2D.is_point_in_polygon(q, y)) \
 				and not others.any(func(o): return (o.at as Vector2).distance_to(q) < (Towns.radius_at(o.at) + 0.6 if Towns.has_piazza(str(o.kind)) else float(C.off_building)))
 		return known[q]
-	for steep: float in C.steep:
-		for size: Array in C.sizes:
-			for far: float in C.off:
+	for group: Array in C.steep:                               # (near and a little steep before far and flat)
+		for far: float in C.off:
+			for one: Array in group.map(func(x): return C.sizes.map(func(z): return [x, z])).reduce(func(a, x): return a + x, []):
+				var steep: float = one[0]
+				var size: Array = one[1]
 				for turn: float in [180.0, 150.0, 210.0, 120.0, 240.0, 90.0, 270.0]:
 					var c := from + on.rotated(deg_to_rad(turn)) * (far + float(size[1]))
 					if not free.call(c) or HarbourSiteView.fall(c).length() > steep:

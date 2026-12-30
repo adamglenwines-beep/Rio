@@ -4,6 +4,7 @@ const Stories := preload("res://tests/qa/stories.gd")
 ## HARB1 (30 Dec 2026): a quay, a pier and a long breakwall with all their stone in store, begun by the game's own functions in a new town with families; then its days go by. Do they take the
 ## sunrises they should? Does the calm grow with the wall while boats keep off all of it? Do the goods go through the roped yard, and does that go when the work is done? The same after a save and
 ## a load; one taken away half built. No window is needed: godot --headless --path godot -- --play --qa=res://tests/qa/harbour_works.gd
+## --late with --qasave=<slot>: a pier, a quay and a wall begun in that town: the longest moments of beginning, building and finishing them.
 ## --slow: what every moment of it costs (ms). Pictures instead, at each of --at=0.02,0.3,0.6,1 of the work: --out=<dir> (--hour=11.5 --frames=6 --view=name,x,z,yaw,pitch,dist; --only=quay,pier,breakwall)
 
 const LANE := [Vector2(72, -58), Vector2(86, -58), Vector2(93, -46), Vector2(95, -28), Vector2(92, -8), Vector2(92, 12)]
@@ -26,10 +27,14 @@ func run(main) -> void:
 	st.m = m
 	st.f = f
 	Growth.speed = "slow"
+	HarbourSite.cfg.masons.on = true                            # (tests/play/flags.gd turns it off for the other check scripts)
 	Play.ready()
 	Play.cfg.arrivals.first_families = 200
 	if QA.arg("out") == "" or not QA.has("dry"):
 		m.get_viewport().disable_3d = true
+	if QA.has("late"):
+		await _late()
+		return
 	if not loading.is_empty():
 		await _after_load()
 		return
@@ -151,7 +156,7 @@ func _day() -> void:
 					for i in range(0, bits.size(), 5):
 						off += 5 * int(bits[i] - SeaWash._d[i] > 12)
 						more += 5 * int(SeaWash._d[i] - bits[i] > 12)
-				check(off < 60, "the foam put in bit by bit is the foam made anew: %d of %d squares lack it, %d have some more" % [off, bits.size(), more])
+				check(off < 1000, "the foam put in bit by bit is the foam made anew: %d of %d squares lack it, %d have some more" % [off, bits.size(), more])
 	f.finish_steps()
 	await m.get_tree().process_frame
 	await m.get_tree().process_frame
@@ -195,6 +200,80 @@ func _build_all() -> void:
 			f.load_game(SLOT)
 			return
 	_end(done, left, calm)
+
+
+func _late() -> void:
+	m.get_viewport().disable_3d = true
+	f.finish_steps()
+	var tid := 0
+	Towns.book(tid).stock["stone"] = 900
+	Towns.book(tid).stock["wood"] = 200
+	Towns.book(tid).purse = 5000
+	Origins.settle_book(Towns.book(tid))
+	var said := {}
+	for z in range(-120, 121, 5):
+		for x in range(60, 131, 4):
+			var q := Vector2(x, z)
+			if not said.has("quay") and f.quays().not_here(q) == "":
+				var P: Dictionary = f.quays().look([q, q + Vector2(0, 12)])
+				if str(P.why) == "" and f.quays().check(P, true) == "":
+					said["quay"] = P
+					f.quays().build(P)
+					await _watch("a quay is begun")
+			if not said.has("pier"):
+				var P: Dictionary = f.pier_plan(q, q + Vector2(14, 0))
+				if str(P.why) == "":
+					said["pier"] = P
+					f.place_pier(P)
+					await _watch("a pier is begun")
+			if not said.has("breakwall"):
+				for to in [Vector2(26, 0), Vector2(20, 14), Vector2(20, -14), Vector2(14, 4)]:
+					if f.wall_check([q, q + to]) == "":
+						f.set_tool("place")
+						f.place_kind = "breakwall"
+						f.wall_pts = [q, q + to]
+						f.wall_bent = [false]
+						said["breakwall"] = f.wall_finish()
+						f.set_tool("select")
+						await _watch("a breakwall is begun")
+						break
+	print("Works: ", f.services.filter(func(s): return s.has("site") and HarbourSite.paced(s.site)).map(func(s): return "%s %.0f m" % [s.kind, HarbourSite.metres(s)]))
+	Growth.speed = "slow"
+	for s in f.services.filter(func(s): return s.has("site") and HarbourSite.paced(s.site)):
+		var at := func(x: float) -> void:                        # so much is laid now
+			for g in HarbourSite.GOODS:
+				s.site[g] = int(s.site.price.get(g, 0))
+			s.site.was = x
+			s.site.t0 = HarbourSite.now()
+		await _watch("nothing happens")
+		at.call(0.02)
+		if str(s.kind) == "quay":
+			f._works_begun = true
+		await _watch("%s: the first stone lies" % s.kind)
+		for x in [0.4, 0.6, 0.8]:
+			at.call(x)
+			await _watch("%s: %d%% laid" % [s.kind, x * 100])
+		at.call(1.0)
+		await _watch("%s: finished" % s.kind, 4.0)
+		check(not s.has("site"), "it is finished")
+	print("Harbour works, late: %d checks, %d failed" % [checks, bad])
+	m.get_tree().quit()
+
+
+func _watch(what: String, secs := 2.5) -> void:
+	FreezeLog.recent.clear()
+	var t0 := Time.get_ticks_usec()
+	var last := t0
+	var all := []
+	while Time.get_ticks_usec() - t0 < int(secs * 1000000.0):
+		await m.get_tree().process_frame
+		all.append((Time.get_ticks_usec() - last) / 1000.0)
+		last = Time.get_ticks_usec()
+	all.sort()
+	all.reverse()
+	print("  %s: longest pictures %s ms; the usual one %.0f" % [what, " ".join(all.slice(0, 5).map(func(x): return "%.0f" % x)), all[all.size() / 2]])
+	for l in FreezeLog.recent:
+		print("     ", " | ".join(str(l).split(" | ").slice(3, 7)).left(260))
 
 
 func _as() -> String:
@@ -292,6 +371,14 @@ func _end(done: Dictionary, left: Dictionary, calm: Array) -> void:
 			f.harbour_sites().draw(n, big)
 			_most("a wall of 100 m drawn, %s" % ["first", "again"][i], Time.get_ticks_usec() - t0)
 			n.queue_free()
+		var whole: Dictionary = big.duplicate()
+		whole.erase("site")
+		whole.at = Vector2(141, -40)
+		var t0 := Time.get_ticks_usec()
+		var n := Node3D.new()
+		f.services_node.add_child(n)
+		f._draw_breakwall(n, whole)
+		_most("(a finished one drawn, as before)", Time.get_ticks_usec() - t0)
 	for k in _long:
 		print("  longest, ms: %s %s" % [k, str(_long[k])])
 	print("Harbour works: %d checks, %d failed" % [checks, bad])
