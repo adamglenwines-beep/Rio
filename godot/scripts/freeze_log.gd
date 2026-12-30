@@ -50,6 +50,8 @@ static var _last_at := 0
 static var _last_full := false
 static var away := false                    # another window is in front (main.gd says so): such pictures say nothing about how the game feels
 static var _sum_from := ""
+static var _lately := ""                    # what happened last, and when: work that is spread over the next seconds stops the game long after its cause
+static var _lately_t := 0
 
 
 static func ready() -> void:
@@ -144,6 +146,10 @@ static func sum(version: String) -> void:
 	_sum_from = Time.get_time_string_from_system()
 
 
+static func _since_lately() -> bool:
+	return _lately != "" and Time.get_ticks_msec() - _lately_t < int(cfg.lately_s) * 1000
+
+
 ## One picture, counted.
 static func _count(ms: float, speed: String) -> void:
 	if away:
@@ -179,6 +185,8 @@ static func _count(ms: float, speed: String) -> void:
 ## Something happened that may make this frame slow ("end of day", "a plot approved", ...).
 static func cause(what: String) -> void:
 	if on:
+		_lately = what
+		_lately_t = Time.get_ticks_msec()
 		_causes[what] = int(cfg.get("cause_frames", 3))
 
 
@@ -284,7 +292,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 		plist.append("the rest (input, the engine, waiting) %.0f" % maxf(0.0, ms - summed))
 		plist.append("(the graphics card's own time, alongside: %.0f)" % card_ms)
 		last_line = "%s | %s | day %d, speed %s | FREEZE %.0f ms | set off by: %s | redraws %d (%d planned the plots again) | %s | %s" % [
-			Time.get_time_string_from_system(), version, day, speed, ms, " + ".join(PackedStringArray(_causes.keys())) if not _causes.is_empty() else "not known",
+			Time.get_time_string_from_system(), version, day, speed, ms, " + ".join(PackedStringArray(_causes.keys())) if not _causes.is_empty() else "not known" + (", %.1f s after: %s" % [(Time.get_ticks_msec() - _lately_t) / 1000.0, _lately] if _since_lately() else ""),
 			_redraws, _replans, ", ".join(plist), _counts()]
 		if away:
 			last_line += ", another window in front"
@@ -294,7 +302,7 @@ static func frame(day: int, speed: String, version: String, delta: float) -> voi
 			for p in plist:                                      # (the last one is the card's own time, alongside)
 				if not p.begins_with("(") and (most == "" or float(p.get_slice(" ", p.get_slice_count(" ") - 1)) > float(most.get_slice(" ", most.get_slice_count(" ") - 1))):
 					most = p
-			most = most.left(most.rfind(" ")) + (" (%s)" % " + ".join(PackedStringArray(_causes.keys())) if not _causes.is_empty() else "")
+			most = most.left(most.rfind(" ")) + (" (%s)" % " + ".join(PackedStringArray(_causes.keys())) if not _causes.is_empty() else " (after: %s)" % _lately if _since_lately() else "")
 			var y: Array = _made_of.get_or_add(most, [0, 0.0])
 			y[0] += 1
 			y[1] += ms
