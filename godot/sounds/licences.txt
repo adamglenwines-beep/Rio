@@ -122,3 +122,8 @@ bell_church.ogg (54.85 to 67.0 s)
   Noon on the Piazza del Popolo, Montalcino, Italy
   by unxpctd, July 14th, 2025. CC0 1.0. https://freesound.org/people/unxpctd/sounds/816058/
   The maker says: Noon at the Piazza del Popolo in Montalcino, Italy: indistinct conversations and bird sounds; the bells strike noon (12 times); then bells ring for about two minutes. Recorded with Zoom H1.
+
+bell_ship.ogg (12.2 to 16.6 s; AHOY1, looked up on 30 Dec 2026)
+  S29-12 Ship's time bells.wav
+  by craigsmith, February 15th, 2023. CC0 1.0. https://freesound.org/people/craigsmith/sounds/675694/
+  The maker says: Ship's time bells
