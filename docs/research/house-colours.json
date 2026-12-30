@@ -1,5 +1,5 @@
 {
- "about": "House colours of the Cinque Terre, for the trades in godot/data/trades.json (colours). NOT A GO until Adam says so: he has a mock-up of his own town in them (30 Dec 2026).",
+ "about": "House colours of the Cinque Terre, for the trades in godot/data/trades.json (colours). Job COLOUR1. Adam has seen his own town in them (30 Dec 2026).",
  "source": "Grandin and Centauro, 2010, Figure 5: colour cards held against house fronts of the Cinque Terre. https://flore.unifi.it/retrieve/e398c378-b2c5-179a-e053-3705fe0a4cff/Arkos_23_centauro.pdf . The paper prints no numbers for them; these were read from the printed pictures (30 Dec 2026), the light of the photographs taken out with the white plaster in the same picture (set to 0.85). So they are near, not exact.",
  "how": "red, green, blue from 0 to 1, as trades.json has them. trades: five shades each, the first one is the colour that was measured, the others are the same with more lime, or a little deeper. They want colours.soften = {strength 1, bright_mix 0} and colours.vary = {hue 0.005, sat [0.94, 1.04], val [0.95, 1.03]}, because they are weathered already. The rule stays: the trade sets the colour of the wall.",
  "catch": "Trades are harder to tell apart: three oranges, three pinks, four tans. Mint, lime green, violet and strong blue have no match on the real houses.",
