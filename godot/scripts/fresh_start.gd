@@ -54,6 +54,7 @@ var main: Node = null             # C1: main.gd, for the real mouse and keys (hi
 var drawn := false                # C1: his way: plots are drawn with the Plots tool
 var hand = null                   # C1: what draws them (fresh_plots.gd)
 var _more_day := {}               # C1: town id -> the day he last drew more shapes because that town had no room
+var _trees_from := 0             # GROW1: the day from which only his young trees were waited for; 0 = never
 var _no_ground := ""              # C1: why the last shapes did not give the free places he wanted
 var day := 0
 var step_i := 0
@@ -1161,6 +1162,9 @@ func run(f: PlotField, days_most := -1) -> bool:
 		_record()
 		if day % 26 == 0:                                        # (half a year: a day of the game is a week)
 			_food_day()
+		if _trees_from == 0 and step_i < plan.size() and bool(plan[step_i].get("trees", false)):      # GROW1: from here on he only waits for his trees
+			_trees_from = day
+			_say("everything is done but what his young trees must bear first")
 		if step_i >= plan.size():
 			after += 1
 			if after > int(cfg.coin.days_after) + play_on:
@@ -1213,12 +1217,16 @@ func _report(ms: int, plan_done: bool) -> bool:
 	var line := PackedStringArray()
 	var top := 0
 	var over := 0
+	var waited := 0                                          # GROW1: and on so many days more while he only waited for his trees
 	for row in curve:
 		if row.towns.has(home):
 			var p := int(row.towns[home].purse)
 			top = maxi(top, p)
 			if p > int(C.pile_above):
-				over += 1
+				if _trees_from == 0 or int(row.day) <= _trees_from + int(C.days_after):
+					over += 1
+				else:
+					waited += 1
 			if int(row.day) % int(C.print_every) == 0 or int(row.day) == 1:
 				line.append("d%d %d" % [int(row.day), p])
 	print("Fresh start: coin curve of %s (purse at the end of the day): %s" % [str(Towns.book(home).name), ", ".join(line)])
@@ -1252,7 +1260,7 @@ func _report(ms: int, plan_done: bool) -> bool:
 	var trade_day := 0.0
 	if plan_done and curve.size() > int(C.days_after) + 1:
 		trade_day = (float(curve[-1].towns[home].purse) - float(curve[-1 - int(C.days_after)].towns[home].purse)) / float(C.days_after)
-	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)" % [top, int(C.pile_above), over, int(C.pile_days_most)])
+	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)%s" % [top, int(C.pile_above), over, int(C.pile_days_most), "" if waited == 0 else ", and on %d more while he only waited for his trees to bear" % waited])
 	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
 	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
 	# K2: every boat course of the game keeps to the water
