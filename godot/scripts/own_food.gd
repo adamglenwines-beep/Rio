@@ -65,6 +65,12 @@ static func share(T: Dictionary, L: Dictionary) -> void:
 	for f in L.get("swap", {}):
 		if (L.own as Array).has(f) and not keeps(T, str(f), str(L.get("good", "fish")), int(L.swap[f])):
 			gave.append(f)
+	if L.has("garden"):                                       # VEG1: beside its own trade a family can have more than it eats: with a full larder this crate goes on too (or, where nobody fetches it, is not picked)
+		var full := (L.own as Array).filter(func(f): return not gave.has(f) and LiveFish._larder_n(T, str(f)) >= LiveFish.larder_size())
+		if not full.is_empty() and str(L.get("to", "")) == "":
+			L["own"] = (L.own as Array).filter(func(f): return not full.has(f))
+		else:
+			gave.append_array(full)
 	if gave.is_empty():
 		return
 	L["own"] = (L.own as Array).filter(func(f): return not gave.has(f))

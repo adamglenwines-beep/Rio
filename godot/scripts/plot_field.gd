@@ -77,7 +77,6 @@ func _ready() -> void:
 	add_child(one_day)
 	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
 	add_child(feast)
-	add_child(LighthouseView.new(self))                       # LH1: the lighthouses' light, and the lamps of the boats that wait outside
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -1168,6 +1167,13 @@ func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
+		var gd := Gardens.at(_hover) if near == null and _hover_ok else {}      # VEG1: a vegetable garden, his own filled gap or a cottage's
+		if not gd.is_empty():
+			picked = null
+			note = ""
+			open_garden(gd)
+			_status()
+			return
 		if near == null and _hover_ok:
 			for s in services:
 				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):
@@ -1219,6 +1225,9 @@ func _back_words(s: Dictionary) -> String:
 		"quay": back = Quay.back(s.get("paid", {}), share)
 		"pier": back = Piers.back(s.get("paid", {}), share)
 		"breakwall": back = Breakwall.back(s.get("paid", {}), share)
+	if Founding.is_site(s):                                  # START1: a new town's site gives back all that was brought, and nothing else
+		for g in Founding.GOODS:
+			back[g] = int(s.site.get(g, 0))
 	if s.has("site"):                                        # O11 step 8: and all that was put by for it, is on its way or lies there
 		var rest := CarryNow.given_up(str((s.site as Dictionary).get("key", "")))
 		for g in rest:
