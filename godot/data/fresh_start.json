@@ -751,6 +751,13 @@
    "say": "O16: a furniture maker, now that there are houses at level 3: without furniture none of them moves up to level 4"
   },
   {
+   "do": "limit",
+   "town": 0,
+   "good": "wood",
+   "reserve": 10,
+   "say": "GROW1: the workshops leave 10 wood: in one game the furniture makers took every piece for fifty days and no boat could be built"
+  },
+  {
    "do": "lane",
    "free": 8,
    "town": 0,
