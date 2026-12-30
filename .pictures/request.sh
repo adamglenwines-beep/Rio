@@ -1,6 +1,5 @@
-AT='/home/user/wt/top20'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-top20'
-LIMIT=3300
+AT='/home/user/wt/deco2'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-deco2'
+LIMIT=1500
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '3300' '/tmp/claude-0/s/694582732614/scratchpad/top20/pics0.log' 'xvfb-run' '-a' '-s' '-screen 0 1920x1080x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '480x360' '--' '--play' '--plotdraw' '--askplots' '--qasave=town270' '--qa=res://tests/qa/top20_pics.gd' '--out=/tmp/claude-0/s/694582732614/scratchpad/top20/pics' '--half=0')
-export QUIET='900'
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '1500' '/tmp/claude-0/s/694582732614/scratchpad/deco2/t2/log.txt' 'xvfb-run' '-a' '-s' '-screen 0 1600x900x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '1600x900' '--' '--play' '--plotdraw' '--askplots' '--qa=res://tests/qa/decor_shots.gd' '--qasave=late' '--out=/tmp/claude-0/s/694582732614/scratchpad/deco2/t2' '--only=day,close' '--kinds=lamp_post,lamp_arm,lamp_wall,lamp_wall_long,bunting,bunting_pale,bulbs,pot_lemon,pot_bay')
