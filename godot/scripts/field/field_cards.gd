@@ -643,6 +643,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 	for gd in (Gardens.list if s.has("own_plot") else []):    # VEG1: the garden on its plot
 		if gd.cottage and (gd.m.of as Vector2).distance_squared_to(s.at) < 0.01:
 			_picture_lines(garden_lines(gd), "GardenLine", Gardens.words("size") % roundi(float(gd.area)))
+	if str(s.kind) == Goats.KIND and s.has("own_plot") and not s.has("site"):      # GOAT1
+		body.text = ""
+		_picture_lines(goat_lines(s), "GoatLine", Goats.words("tip") % roundi(float(s.own_plot.area)))
 	if s.has("pools"):                            # O14
 		body.text = ""
 		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
@@ -1191,6 +1194,18 @@ func garden_lines(g: Dictionary) -> Array:
 			sold = sold or str(tr.id) == home and str(tr.good) == Gardens.good() and not tr.has("home")
 		out.append({"icon": "lemon_stall", "words": Gardens.words("sells" if sold else "no_stall"), "bad": not sold})
 	return out
+
+
+## GOAT1: a goat pen's card: its goats, whose they are, and the cheese.
+func goat_lines(s: Dictionary) -> Array:
+	var tid := int(s.get("town", 0))
+	var houses: Array = plots.houses.filter(func(h): return h.kind != "annex" and str(h.get("use", "home")) == Goats.TRADE and int(h.get("town", 0)) == tid).map(func(h):
+		return {"id": house_id(h), "at": h.m, "function": Goats.TRADE, "home_floors": int(h.get("families", 1))})
+	var id := Goats.worker(s, houses)
+	var n := Goats.crates(Goats.goats_of(s))
+	return [{"icon": Goats.KIND, "words": Goats.words("goats") % Goats.goats_of(s), "bad": false},
+		{"icon": "families", "words": "%s %s" % [Goats.words("tended"), HomeFacts.surname(id, 0)] if id != "" else Goats.words("nobody"), "bad": id == ""},
+		{"icon": Goats.TRADE, "words": "%s: %s" % [Goats.words("rate" if NewTime.on else "rate_day"), Chain.num(n) if id != "" else "0"], "bad": id == ""}]
 
 
 ## Lines of a card with a small picture before each: [{icon, words, bad}].

@@ -79,7 +79,7 @@ static func for_town(tid: int) -> Dictionary:
 	return {} if own.is_empty() else {"herds": own}
 
 
-## Who has work: {house id: {"n": how many of its families, "made": crates a sunrise}}. One family to a pen; the house nearest to one comes first.
+## Who has work: {house id: {"n": how many of its families, "made": crates a sunrise, "pens": which of `herds`}}. One family to a pen; the house nearest to one comes first.
 static func share(houses: Array, herds: Array) -> Dictionary:
 	ready()
 	Trades.ready()
@@ -97,11 +97,22 @@ static func share(houses: Array, herds: Array) -> Dictionary:
 	room.fill(int(cfg.pen.families))
 	var out := {}
 	for q in pairs:
-		var had: Dictionary = out.get(q[1], {"n": 0, "made": 0})
+		var had: Dictionary = out.get(q[1], {"n": 0, "made": 0, "pens": []})
 		if room[q[2]] > 0 and int(had.n) < int(q[3]):
 			room[q[2]] -= 1
-			out[q[1]] = {"n": int(had.n) + 1, "made": int(had.made) + int(herds[q[2]][2])}
+			out[q[1]] = {"n": int(had.n) + 1, "made": int(had.made) + int(herds[q[2]][2]), "pens": had.pens + [q[2]]}
 	return out
+
+
+## Whose pen is this? The id of the house whose family works it, "" = nobody's. houses: as for `share`, those of its town.
+static func worker(s: Dictionary, houses: Array) -> String:
+	var own := list.filter(func(o) -> bool: return int(o.get("town", 0)) == int(s.get("town", 0)))
+	var k := own.find_custom(func(o) -> bool: return is_same(o, s) or (o.at as Vector2).distance_squared_to(s.at) < 0.01)
+	var by := share(houses, own.map(func(o) -> Array: return [middle(o), reach(o), crates(goats_of(o))]))
+	for id in by:
+		if k in by[id].pens:
+			return str(id)
+	return ""
 
 
 static func words(k: String) -> String:

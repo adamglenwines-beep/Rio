@@ -7,11 +7,17 @@ render_mode cull_disabled;
 
 uniform vec3 first[8] : source_color;
 uniform vec3 second[8] : source_color;
-uniform vec3 horn : source_color = vec3(0.20, 0.17, 0.14);
+uniform vec3 third[8] : source_color;
+uniform vec4 where_[8];                     // how much of the third colour: the face, the flanks, the lower legs, the belly
+uniform vec3 horn : source_color = vec3(0.36, 0.31, 0.25);
+uniform vec3 hoof : source_color = vec3(0.13, 0.11, 0.10);
 uniform float clock = 0.0;                  // seconds, standing still in a pause
 uniform float swing = 0.34;                 // how far a leg swings (radians)
 varying flat int coat;
 varying vec4 mask;
+varying vec3 rest;                          // where this spot is on a goat that stands still
+varying float head;
+varying flat float who;
 
 vec2 turn(vec2 p, float a) {                 // (y, z): a leg that hangs down goes forward for a > 0
 	float s = sin(a);
@@ -30,6 +36,9 @@ float hash(float x) {
 
 void vertex() {
 	mask = CUSTOM0;
+	rest = VERTEX;
+	head = UV2.y > 0.5 ? 0.0 : clamp(UV2.x - 1.0, 0.0, 1.0);
+	who = hash(float(INSTANCE_ID) * 3.7 + 0.31);
 	coat = int(floor(INSTANCE_CUSTOM.w + 0.01));
 	float lie = clamp((INSTANCE_CUSTOM.w - float(coat)) / 0.9, 0.0, 1.0);
 	float walk = INSTANCE_CUSTOM.y;
@@ -86,9 +95,34 @@ void vertex() {
 	COLOR = vec4(1.0);
 }
 
+float noise(vec3 p) {
+	vec3 i = floor(p);
+	vec3 f = p - i;
+	f = f * f * (3.0 - 2.0 * f);
+	vec4 a = i.x + i.y * 57.0 + i.z * 113.0 + vec4(0.0, 57.0, 113.0, 170.0);
+	vec4 l = fract(sin(a * 0.1031) * 43758.5453);
+	vec4 r = fract(sin((a + 1.0) * 0.1031) * 43758.5453);
+	vec4 m = mix(l, r, f.x);
+	vec2 q = mix(m.xz, m.yw, f.y);
+	return mix(q.x, q.y, f.z);
+}
+
 void fragment() {
+	vec4 w = where_[coat];
+	// the edge of a patch is never a straight line; each goat has its own
+	float edge = noise(rest * 17.0 + who * 40.0) * 0.6 + noise(rest * 41.0) * 0.4 - 0.5;
 	vec3 c = mix(second[coat], first[coat], smoothstep(0.25, 0.75, mask.r));
-	c = mix(c, horn, clamp(mask.g, 0.0, 1.0));
+	float white = w.x * head * smoothstep(0.008, -0.008, abs(rest.x) - 0.020 - edge * 0.016) * step(rest.y, 0.965);
+	vec3 f = vec3(0.0, rest.y - 0.56 - 0.10 * (who - 0.5), rest.z + 0.05 - 0.16 * (rest.x > 0.0 ? who : 1.0 - who));
+	white = max(white, step(0.02, w.y) * smoothstep(0.02, -0.02, length(f.yz * vec2(1.0, 0.85)) - (0.05 + 0.13 * w.y) - edge * 0.13) * step(rest.z, 0.32));
+	white = max(white, w.z * smoothstep(0.02, -0.02, rest.y - 0.25 - edge * 0.14));
+	white = max(white, w.w * smoothstep(0.02, -0.02, rest.y - 0.43 - edge * 0.07) * step(0.32, rest.y));
+	c = mix(c, third[coat], clamp(white, 0.0, 1.0));
+	// a short rough coat: strands that hang down
+	float strand = noise(vec3(rest.x * 60.0, rest.y * 14.0, rest.z * 95.0)) * 0.6 + noise(rest * vec3(130.0, 34.0, 190.0)) * 0.4;
+	c *= 0.80 + 0.40 * strand;
+	c *= 0.92 + 0.16 * who;
+	c = mix(c, rest.y > 0.80 ? horn * (0.82 + 0.30 * step(0.5, fract(length(rest.yz - vec2(0.97, 0.51)) * 38.0))) : hoof, clamp(mask.g, 0.0, 1.0));
 	ALBEDO = c * mask.b;
 	ROUGHNESS = mix(0.92, 0.25, step(0.5, mask.a));
 	SPECULAR = mix(0.15, 0.5, step(0.5, mask.a));

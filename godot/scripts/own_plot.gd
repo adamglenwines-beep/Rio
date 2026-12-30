@@ -281,9 +281,9 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 			continue
 		# the gate: in the side at the lane, where the way in is free
 		var G := {}
-		for u: float in [0.5, 0.35, 0.65, 0.2, 0.8]:
+		for u: float in [0.5, 0.42, 0.58, 0.35, 0.65, 0.27, 0.73, 0.2, 0.8, 0.12, 0.88]:
 			var q := ga.lerp(gb, u) + gn * 0.6
-			if not Geometry2D.is_point_in_polygon(q, P) or Terraces.on_rock(q) or Terraces.on_rock(q + gn * 1.5):
+			if not Geometry2D.is_point_in_polygon(q, P) or Terraces.on_rock(q) or Terraces.on_rock(q + gn * 1.5) or _edge_in(q - gn * 1.5, q + gn * 1.5, land):
 				continue
 			var g := _gate(P, q, -gn, float(K.gate))
 			if g.is_empty() or Suits.meet(Ground._strip(g.at, -(g.out as Vector2), float(C.gate_free), float(g.half) + 0.3), F):
@@ -312,6 +312,18 @@ func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVe
 		_pen_things(out, K, S, F, G, y, t, n, land)
 		return out
 	return out
+
+
+## Does the ground break off on the straight way from a to b (a wall of a terrace, a cliff's edge), so that nobody could walk it?
+static func _edge_in(a: Vector2, b: Vector2, land: Callable) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / 0.15))
+	var was: float = land.call(a)
+	for i in range(1, n + 1):
+		var y: float = land.call(a.lerp(b, float(i) / n))
+		if absf(y - was) > 0.3:
+			return true
+		was = y
+	return false
 
 
 ## The share of a plot's ground where it breaks off too steeply (a cliff, a terrace's wall): more than `most` metres up for one along. most < 0: the share under a cliff's rock.
@@ -351,7 +363,7 @@ func _pen_things(out: Dictionary, K: Dictionary, S: Dictionary, F: PackedVector2
 	for e in C.before:
 		var s := PropKit.size(str(e.p), "") if str(e.p) != "hay" else Vector3(1.6, 1.2, 1.35)
 		var at: Vector2 = (S.at as Vector2) + t * sd * float(e.side) * (float(h[0]) + float(C.beside) - s.x * 0.5 * float(e.s) - 0.1) + out_ * (float(h[1]) + float(C.apron) - s.z * 0.5 * float(e.s) - 0.12)
-		things.append({"p": str(e.p), "v": "", "at": at, "y": y, "yaw": rad_to_deg(atan2(out_.x, out_.y)), "s": float(e.s)})
+		things.append({"p": str(e.p), "v": str(e.get("v", "")), "at": at, "y": y, "yaw": rad_to_deg(atan2(out_.x, out_.y)), "s": float(e.s)})
 	var R: Dictionary = C.rocks
 	var taken := [F, Ground._strip(G.at, -(G.out as Vector2), float(C.gate_free), float(G.half) + 0.8)]
 	var B := Quay.box_of(out.poly)

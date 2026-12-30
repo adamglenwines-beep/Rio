@@ -3,7 +3,7 @@ extends RefCounted
 ## GOAT1 (30 Dec 2026): what the goats of one pen do. Rules only, no drawing: where each one stands, which way it looks, how it moves. They graze, walk about, climb on a rock, lie down at
 ## noon and spend the night in the shed. Never saved: a herd is worked out from its pen and the hour whenever somebody looks at it (settle). Numbers: data/goats.json `day`, `go`.
 ##
-## The pen: `poly` (its plot), `floor` (the small level floor with the shed on it: {"poly", "y"}), `shed` (the shed's outline), `solid` (what else stands there), `rocks` ([{"at", "r", "top"}]),
+## The pen: `poly` (its plot), `floor` (the small level floor with the shed on it: {"poly", "y"}), `shed` (the shed's outline), `solid` (what else stands there), `rocks` ([{"at", "r", "top", "steps": [[which way, how far off its middle, how high], ...]}]; steps: where a goat can put its front feet),
 ## `gate` ([its middle, the way out]). Everywhere else the ground is as the hill has it. Between the hill and the floor a goat hops, at the place where the two are nearest to each other.
 
 var poly: PackedVector2Array
@@ -47,9 +47,15 @@ func _init(pen: Dictionary, n: int, of_seed: int, height: Callable) -> void:
 	_find_hop()
 	_find_beds()
 	var L: Array = cfg().look.often
+	var order := range(n)                                         # (a small herd is mixed too: the coats are dealt out, not thrown for)
+	for i in range(n - 1, 0, -1):
+		var j := _rng.randi() % (i + 1)
+		var was = order[i]
+		order[i] = order[j]
+		order[j] = was
 	for i in n:
 		var coat := 0
-		var u := _rng.randf()
+		var u := (float(order[i]) + _rng.randf()) / n
 		for k in L.size():
 			u -= float(L[k])
 			if u <= 0.0:
@@ -348,8 +354,10 @@ func _climb(g: Dictionary) -> bool:
 	if rocks.is_empty():
 		return false
 	var R: Dictionary = rocks[_rng.randi() % rocks.size()]
-	if goats.any(func(o): return not is_same(o, g) and (o.get("on", {}) == R or o.get("to", Vector2.INF) == R.at)):
+	if goats.any(func(o): return not is_same(o, g) and (o.get("on", {}).get("at") == R.at or o.get("to", Vector2.INF) == R.at or o.does == "go" and o.get("_rock", {}).get("at") == R.at)):
 		return false
+	if not (R.get("steps", []) as Array).is_empty() and _rng.randf() < float(cfg().day.feet) and _feet_up(g, R):
+		return true
 	for k in 10:
 		var foot := (R.at as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * (float(R.r) + float(cfg().go.room) * 0.75)
 		if not open_at(foot, float(cfg().go.pass)) or absf(height(foot) - float(R.top)) > float(cfg().go.jump):
@@ -369,8 +377,47 @@ func _climb(g: Dictionary) -> bool:
 	return false
 
 
+const HIND := 0.32                        # its hind feet are so far behind its middle, its front feet so far before it (metres, tools/kit/goat/goat.py)
+const FORE := 0.25
+
+## Only its front feet on a low edge of the rock: it stands before it and looks over it.
+func _feet_up(g: Dictionary, R: Dictionary) -> bool:
+	var S: Array = R.steps
+	var from := _rng.randi() % S.size()
+	for k in mini(S.size(), 8):
+		var e: Array = S[(from + k * 5) % S.size()]
+		var d := Vector2.from_angle(float(e[0]))
+		var s := float(g.size)
+		var at: Vector2 = (R.at as Vector2) + d * (float(e[1]) + FORE * s)
+		var foot: Vector2 = (R.at as Vector2) + d * (float(R.r) + float(cfg().go.room) * 0.75)
+		if foot.distance_to(R.at) < at.distance_to(R.at) + 0.1:
+			foot = at + d * 0.1
+		var hind := height(at + d * HIND * s)
+		var rise := float(e[2]) - hind
+		if rise < 0.16 or rise > 0.46 or not open_at(foot, float(cfg().go.pass)) or absf(height(at + d * HIND * s) - height(at)) > 0.22:
+			continue
+		var W := _way(g.at, foot)
+		if W.is_empty():
+			continue
+		var up := _piece(foot, at, "hop")
+		up[3][1] = hind + rise * HIND / (HIND + FORE)
+		g.way = W + [up]
+		g.w = 0.0
+		g["to"] = at
+		g["next"] = "rock"
+		g["_rock"] = {"at": R.at, "back": foot, "y": up[3][1], "lean": -d * rise / ((HIND + FORE) * s)}
+		g.does = "go"
+		return true
+	return false
+
+
 func _off(g: Dictionary, to: Vector2) -> Array:
 	var R: Dictionary = g.on
+	if R.has("back"):                                             # (only its front feet are up: back it goes)
+		var W := _way(R.back, to) if (R.back as Vector2).distance_to(to) > 0.1 else [[]]
+		var b := _piece(g.at, R.back, "hop")
+		b[3][0] = float(R.y)
+		return [] if W.is_empty() else ([b] + W).filter(func(e): return not e.is_empty())
 	for k in 12:
 		var foot := (R.at as Vector2) + ((to - (R.at as Vector2)).normalized()).rotated((k + 1) / 2 * 0.5 * (1 if k % 2 == 0 else -1)) * (float(R.r) + float(cfg().go.room) * 0.75)
 		if not open_at(foot, float(cfg().go.pass)) or absf(height(foot) - float(R.top)) > float(cfg().go.jump):
@@ -424,6 +471,8 @@ func step(dt: float, hour: float, fast := 1.0) -> void:
 		g.walk = lerpf(g.walk, 0.0, ease_ * 1.5)
 		g.head = lerpf(g.head, 1.0 if g.does == "graze" else 0.0, ease_ * 0.6)
 		g.lie = lerpf(g.lie, 1.0 if g.does == "lie" or g.does == "night" and i % 3 != 1 else 0.0, ease_ * 0.5)
+		if g.has("on") and (g.on as Dictionary).has("lean"):
+			g.slope = (g.slope as Vector2).lerp(g.on.lean, minf(1.0, dt * quick * 3.0))
 		g.left = float(g.left) - dt * quick
 		if g.does == "night":
 			if now != "night":                                       # up, and out
@@ -526,6 +575,7 @@ func _walk(g: Dictionary, far: float, dt: float) -> void:
 			g.slope = _slope(g.at)
 			g.left = _rng.randf_range(4.0, 14.0)
 	g.erase("next")
+	g.erase("_rock")
 
 
 ## For the checks: what is wrong with where they are (in a wall, in the shed's wall, outside the pen).

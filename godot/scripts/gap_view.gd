@@ -423,7 +423,7 @@ static func pieces(id: String, variant: String, colours: Dictionary) -> Array:
 		return _pieces[key]
 	var out := []
 	if id == "hay":                                             # FS1
-		out.append([Plants.hay(), Transform3D.IDENTITY, ""])
+		out.append([Plants.hay() if variant != "plain" else Plants.hay_plain(), Transform3D.IDENTITY, ""])
 	elif id.begins_with("tree:"):
 		var M := IslandTrees.meshes(id.trim_prefix("tree:"))
 		for part in ["trunk", "leaves", "far"]:

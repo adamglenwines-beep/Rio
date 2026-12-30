@@ -2,7 +2,7 @@ extends "res://tests/qa/own_plots.gd"
 ## GOAT1 (30 Dec 2026): a goat pen in a real town, built with four clicks as Adam does it: on steep ground the other three refuse, a family makes cheese, the town eats it, no goat is in a wall.
 ##   --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/goats.gd        lines begin with "Plots4" or "Goats", the last one counts what was wrong
 ##   --save=<slot>: saved at the end; then --qasave=<slot> --loaded: is all of it there after a load?      --days=5: how long the town lives with it
-##   --out=<dir>: pictures too (PC renderer): from the usual height, near, at noon, at night, the tool in hand. --all: of every pen, not only the first.      --tries=N places looked at
+##   --out=<dir>: pictures too (PC renderer): from the usual height, near, at noon, at night, the tool in hand. --all: of every pen, not only the first. --looks: only the pictures, no day of goats watched before; --pen=1: with --loaded, of which pen      --tries=N places looked at
 
 
 func goats_view() -> Node3D:
@@ -25,9 +25,10 @@ func run(m_) -> void:
 			await stands(s, "loaded")
 		say(not Goats.list.is_empty(), "loaded: %d pens" % Goats.list.size())
 		say(f.plots.houses.any(func(h): return str(h.get("use", "")) == "cheesemaker"), "loaded: the cheesemaker's house is one still")
-		await hours(Goats.list[0])
+		if not QA.has("looks"):
+			await hours(Goats.list[0])
 		if out != "":
-			await looks(Goats.list[0], out)
+			await looks(Goats.list[int(QA.arg("pen", "0"))], out)
 		print("Goats done, %d wrong" % bad)
 		m.get_tree().quit(1 if bad > 0 else 0)
 		return
@@ -49,6 +50,10 @@ func run(m_) -> void:
 			print("Goats: %s: anywhere, then" % S[3])
 		L.sort_custom(func(a, b): return a.fall < b.fall)
 		if S[3] == "steep":                                          # where the other three find it too steep
+			var few := []                                             # (every one of them asked three more times takes a minute: forty of them, from all over)
+			for k in range(0, L.size(), maxi(1, L.size() / 40)):
+				few.append(L[k])
+			L = few
 			var only := L.filter(func(G): return ["store_house", "chapel", "cistern"].all(func(k): return str(R.plan(k, G.C).why) == "steep"))
 			print("Goats: %d of %d places are too steep for the other three" % [only.size(), L.size()])
 			if not only.is_empty() or QA.has("land"):
@@ -65,7 +70,10 @@ func run(m_) -> void:
 	await frames(10)
 	for s in built:
 		await stands(s, "built")
-		await hours(s)
+		if not QA.has("looks"):
+			await hours(s)
+	if out != "" and QA.arg("save") != "":
+		SaveGame.save(f, QA.arg("save"))
 	if not built.is_empty() and out == "" and not QA.has("land"):
 		await cheese(built)
 		if QA.arg("save") != "":
