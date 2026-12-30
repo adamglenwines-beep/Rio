@@ -47,7 +47,6 @@ static func forget() -> void:
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	preload("res://scripts/decor.gd").reset()                  # DECO1
-	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps

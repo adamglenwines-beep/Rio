@@ -241,23 +241,6 @@ static func go(f, G: Dictionary) -> void:
 		"plots":
 			f.close_picker()
 			f.set_tool("zone")
-			if G.has("zone") and PlotDraw.zones.has(int(G.zone)):   # GOAL1: with its big hammer beside it
-				PlotDraw.picked = int(G.zone)
-				PlotDraw.version += 1
-				var z: PackedVector2Array = PackedVector2Array(PlotDraw.zones[int(G.zone)].poly)
-				at = PlotDraw._bb(z).get_center() if not z.is_empty() else null
-			_jump(f, at)
-		"tool":                                                   # GOAL1
-			f.close_picker()
-			f.set_tool(str(G.tool))
-		"use":                                                    # GOAL1: this very house, with the square of that work marked
-			f.close_picker()
-			f.set_tool("use")
-			_jump(f, at)
-			_open(f, at)
-			f.note = str(cfg.words.choose) % family_name(str(G.use))
-			if ui:
-				ui.function_menu.asked = str(G.use)
 		"place":
 			f.close_picker()
 			f.place_kind = str(G.kind)
