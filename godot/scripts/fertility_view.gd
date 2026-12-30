@@ -358,7 +358,7 @@ func _isle_signs() -> void:
 	for i in Island.isles.size():
 		var dark := not Chart.known(str(Island.isles[i].name))      # (not yet charted: no wash there, so the layer shows its icons from near, too)
 		var look := 1.0 if layer and dark else far
-		var show := on and (dark or not layer) and not lived.has(i) and look > 0.004
+		var show := on and (dark or not layer) and not lived.has(i) and look > 0.004 and not (dark and UnknownSea.on())      # (FOG1: no sign over the fog)
 		if not show and not _signs.has(i):
 			continue
 		if not _signs.has(i):

@@ -11,9 +11,11 @@ const KEPT := {
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
+		"unknown_sea cfg", "unknown_sea w", "unknown_sea h", "unknown_sea _reach", "unknown_sea _rings", "unknown_sea version", "unknown_sea before", "sea_chart _veil", "sea_chart _veil_for", "SeaFog: _version", "SeaFog: _look", "SeaFog: _then",    # (FOG1: the numbers, how far the coasts lie, which never change; a number that goes up when something of the map is opened, and the pictures and timers that follow it)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
 		"own_stairs cfg",    # (N5)
+		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
 		"Sea: _w_dir", "Sea: _w_off", "Sea: _w_high", "Sea: _w_long", "Sea: _w_pace", "Sea: _w_from", "Sea: _w_sets", "Sea: _w_of", "Sea: _waves_told", "Sea: _calm_now",    # (FPS2: the waves of data/water.json written out for quick sums)
@@ -32,6 +34,7 @@ const KEPT := {
 		"stands cfg", "on_quay cfg", "on_quay _offs", "house_floor _cfg", "site_ground _mat",
 		"fault_report cfg", "fault_report delivered", "last_acts list",    # (FR1: its numbers, the switches as delivered, and what he did in the last ten minutes, a new game too)
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
+		"shade_map cfg", "shade_map wanted", "shade_map _left", "shade_map _globals", "shade_map _copies", "shade_map _none",    # (LIGHT2: numbers from the file, the button, the shaders' second copies)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",

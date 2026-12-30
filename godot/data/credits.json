@@ -42,7 +42,7 @@
    "licence": "CC0"
   },
   {"kind": "picture", "in_game": true, "what": "Leaves, flowers and vegetables of the potted plants", "who": "Adam, with Gemini", "work": "36 pictures made for Borgo, December 2026"},
-  {"kind": "map", "in_game": true, "what": "The lie of the land of Vernazza", "who": "Regione Liguria", "work": "DTM - Modello Digitale del Terreno - Liguria ed. 2023; changed for the game", "url": "https://geoportal.regione.liguria.it", "licence": "CC BY 4.0"},
+  {"kind": "map", "in_game": true, "what": "The lie of the land of Vernazza, Manarola and Riomaggiore", "who": "Regione Liguria", "work": "DTM - Modello Digitale del Terreno - Liguria ed. 2023; changed for the game", "url": "https://geoportal.regione.liguria.it", "licence": "CC BY 4.0"},
   {"kind": "picture", "in_game": true, "what": "The stone of the sea cliffs", "who": "Amal Kumar", "work": "marble_cliff_04, marble_cliff_05 and marble_cliff_06 (Poly Haven)", "url": "https://polyhaven.com/a/marble_cliff_05", "licence": "CC0"},
   {
    "kind": "picture",
@@ -95,6 +95,7 @@
   {"kind": "sound", "in_game": true, "what": "Gulls", "who": "plantmonkey", "work": "Gulls on The isles of Scilly", "url": "https://freesound.org/people/plantmonkey/sounds/377107/", "licence": "CC0"},
   {"kind": "sound", "in_game": true, "what": "A herring gull", "who": "Canardo55", "work": "Herring Gull 2.wav", "url": "https://freesound.org/people/Canardo55/sounds/538015/", "licence": "CC0"},
   {"kind": "sound", "in_game": true, "what": "The bell of a small chapel", "who": "unxpctd", "work": "Chapel bells Pistoia Italy", "url": "https://freesound.org/people/unxpctd/sounds/815855/", "licence": "CC0"},
-  {"kind": "sound", "in_game": true, "what": "The bell of a church at noon", "who": "unxpctd", "work": "Noon on the Piazza del Popolo, Montalcino, Italy", "url": "https://freesound.org/people/unxpctd/sounds/816058/", "licence": "CC0"}
+  {"kind": "sound", "in_game": true, "what": "The bell of a church at noon", "who": "unxpctd", "work": "Noon on the Piazza del Popolo, Montalcino, Italy", "url": "https://freesound.org/people/unxpctd/sounds/816058/", "licence": "CC0"},
+  {"kind": "sound", "in_game": true, "what": "A ship's bell", "who": "craigsmith", "work": "S29-12 Ship's time bells.wav", "url": "https://freesound.org/people/craigsmith/sounds/675694/", "licence": "CC0"}
  ]
 }

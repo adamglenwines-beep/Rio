@@ -111,7 +111,8 @@ func run(m) -> void:
 	Towns.book(0).level = 2
 	f.refresh(false)
 	f.game_ui.update()
-	ok(f.game_ui.toast_label.text.begins_with("Food ") and f.game_ui.toast_label.text.contains("% to "), "food falls, and it says so at that moment, with the cause: %s" % f.game_ui.toast_label.text)
+	ok(f.game_ui.toast_label.text.contains("% to ") and not f.game_ui.toast_label.text.begins_with("Food "), "what falls is said at that moment, with the cause; food does not (GOAL1: fish at home counts, a promise that ends is no fall): %s" % f.game_ui.toast_label.text)
+	ok(int(f.food_at_home(0)[0]) > 0 and f.game_ui.bar_parts.food.a.text != "0%", "the food number at the top does not fall to 0%% then: %s" % f.game_ui.bar_parts.food.a.text)
 	say("a hamlet")
 	ok(without("food").size() > before, "a town that grows to level 2: %d without food before, %d after" % [before, without("food").size()])
 	var told := without("food").map(func(q): return str(lines(card(str(q.house))).Food.text) if lines(card(str(q.house))).has("Food") else "nothing")
@@ -164,6 +165,9 @@ func run(m) -> void:
 	f.set_tool("place")
 	await m.get_tree().process_frame
 	ok(not sign.visible, "it is not in the way while a building is placed")
+	f.set_tool("zone")
+	await m.get_tree().process_frame
+	ok(not sign.visible, "nor does it take the clicks of the Plots tool")
 	f.set_tool("select")
 	sign.pressed.emit()
 	ok(f.tool == "use" and f.game_ui.function_menu.asked == "quarry", "a click on it opens a home with the quarry square marked: %s, %s" % [f.tool, f.game_ui.function_menu.asked])

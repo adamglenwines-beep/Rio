@@ -648,7 +648,7 @@ func owner_town(at: Vector2, with_sites := false) -> int:
 
 
 ## The same for a loop over many spots: call walk_map() once before it.
-func town_on_map(at: Vector2, with_sites := false) -> int:
+func town_on_map(at: Vector2, with_sites := false, hks = null) -> int:      # (hks: its ways on to the lanes, if they are known already)
 	var cands := []
 	for s in services:
 		if Towns.is_well(str(s.kind)) and (with_sites or not s.has("site")):
@@ -661,7 +661,7 @@ func town_on_map(at: Vector2, with_sites := false) -> int:
 		for s in services:
 			if Towns.is_well(str(s.kind)):
 				_own_maps[int(s.get("town", 0))] = households.effort_map([str(s.kind)], [s])
-	var a: Array = households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
+	var a: Array = hks if hks != null else households.hooks(at, height(at.x, at.y) if hill else 0.0)   # R3: on to every lane network in reach
 	var best := -1
 	var bd := INF
 	if not a.is_empty():
@@ -852,7 +852,7 @@ func _ground_under(pos: Vector2) -> bool:
 		if rd.y < -0.01:
 			p = ro + rd * (ro.y / -rd.y)
 	_hover = Vector2(p.x, p.z)
-	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0)   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
+	_hover_ok = (absf(p.x) < 380.0 and absf(p.z) < 380.0) or (land == "island" and Island.which(p.x, p.z) >= 0 and not UnknownSea.hides(_hover))   # Adam's bug: Palmaria and Giannutri lie beyond 380 m
 	return _hover_ok
 
 
@@ -1171,8 +1171,8 @@ func _click_use() -> void:
 			_fill_service_popup(near)
 			_status()
 			return
-		if _hover_ok and land == "island" and not charted_at(_hover):   # overnight 4: the old chart of an island no boat has reached
-			note = str(Founding.cfg().get("how", {}).get("uncharted", "Not charted: send a boat from a dock (Boats page)."))
+		if cam.call("ground_under", _click_pos) != null and land == "island" and not charted_at(_hover):   # (FOG1: anywhere in the fog) overnight 4: the old chart of an island no boat has reached
+			note = str(UnknownSea.cfg.quarters.note) if UnknownSea.on() else str(Founding.cfg().get("how", {}).get("uncharted", "Not charted: send a boat from a dock (Boats page)."))
 			var dk2 = _dock_of(Towns.active)
 			if dk2 != null:                                    # and the dock's Boats page, where the explorers are sent from
 				dock_tab = "boats"
@@ -1634,6 +1634,9 @@ func set_tool(t: String) -> void:
 		_zd_draw_all()
 	_draw_edit()
 	_draw_water()
+	if well_view == null and well_shown() != "" and game_ui:   # COT2
+		well_view = WellGroundView.new()
+		well_view.setup(self)
 	draw_btn.text = " » Draw paths " if tool == "draw" else " Draw paths "
 	delete_btn.text = " » Delete a path " if tool == "delete" else " Delete a path "
 	use_btn.text = " » Choose a function " if tool == "use" else " Choose a function "

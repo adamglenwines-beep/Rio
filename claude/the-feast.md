@@ -1,8 +1,8 @@
-# The evening of lights on the water (FEAST1, 29 Dec 2026; FEAST2, 30 Dec 2026, three rounds)
+# The evening of lights on the water (FEAST1, 29 Dec 2026; FEAST2, 30 Dec 2026)
 
 Claude's own project; Adam has said yes to it. It is Claude's to shape: this page says what it wants to be and what was decided, so that a later
 session does not turn it into something else. Rules `godot/scripts/feast.gd` and what each of them does there `godot/scripts/feast_life.gd`, drawing
-`godot/scripts/feast_view.gd` and the people who stand there `godot/scripts/feast_folk.gd`, how whoever still works gets past them `godot/scripts/feast_pass.gd`, numbers and what each means
+`godot/scripts/feast_view.gd` and the people who stand there `godot/scripts/feast_folk.gd`, numbers and what each means
 `godot/data/feast.json`, tests `godot/tests/feast_test.gd` (rules) and `godot/tests/qa/feast.gd` (a whole evening in a real town).
 
 ## What it is
@@ -69,31 +69,9 @@ was not what could be added but what was missing. What it must not become is in 
 - **Boats:** none drifts into a boat that lies there, and when one comes in or goes out at night they part before it and lie beside it.
 - **They do not all burn alike:** about one in seven burns down early, after half a minute or less. Each flickers before it goes out. And **one burns longest**, one of those far out, alone on the dark water until just before dawn. Nothing says so.
 
-**Round 3: nobody walks through anybody.** It was the plainest fault, and it was not quite what it seemed. Counted through the whole evening, nearly all who walked through the people standing by
-the water were people of the evening themselves, on the way to their places (all of 169 meetings in `late`, 233 of 236 in `town270`). Workers met mostly those who were still walking.
-- **Places in the order of arrival.** Each family that comes gets places to which a straight free way leads from the lane, past all who stand there already. Who comes last goes home first, so the way
-  back is free as well. (So a family with a child does not go first any more.) Who lives near stays longest, up to two minutes after the bell; everybody is home before dawn.
-- **Nobody stands on a lane** or where the families come down (0.9 m), as long as there are places enough elsewhere.
-- **Families do not walk in one another:** each sets out, and goes home, a few seconds earlier or later when another one would be on the same bit of lane.
-- **Whoever still works goes round them,** the ones who stand and the ones who walk, with or without a load, mules and carts too. When he sets out it is known where everybody will be when he comes by, so
-  he begins to go to the side three and a half metres before and comes back softly after. At most 1.4 m; never where there is a wall, a boat, water, a quay's edge or a step. **Only the figure does it:** his way, his hours
-  and his load are the rules' and are not touched. Whoever is passed closely turns the head.
-- **Sitting down:** the back stays up, one hand goes to the ground and takes the weight; on a quay one leg goes over the edge before the other. It takes 3.4 seconds instead of 2.6.
-- **Nobody goes down a wall to the water.** Seen on the pictures: where a harbour's paved ground ends in a wall, who set a light stepped a metre down through it (since the second round). Now they stop at the edge.
-
-@COUNT@
-
-**Round 4, a very little light in the dark ends: tried, looked at, kept.** No lamp was added. Whoever has small lights on the water before them, or a lantern in the hand of somebody beside them, is a little warmer on
-the side that looks there (`look.face` 0.12, `look.face_m` 6 in `godot/data/feast.json`; 0 = off). The ground, the walls and the water stay as dark as they were, so the evening is deeper and not brighter. A lantern behind
-somebody leaves their face dark. It is a commit of its own and can be taken out alone.
-
 ## What it costs
 
-**After the third round** (30 Dec 2026, `late`, 64 people, old and new taking turns twice on one of GitHub's machines, without a graphics card): 1.1 thousandths of a second a picture instead of 1.0;
-the dearest of eight looks 1.3. (That machine is quicker than the one of the second round, so only old against new counts.) The plan of the evening is made in about 400 small pieces before the bell instead of 330, 0.4 of a
-second in all instead of 0.3, spread over many pictures, the longest piece 20 thousandths of a second as before.
-
-**After the second round** (30 Dec 2026, `late`, 64 people, old and new taking turns twice on one of GitHub's machines):
+**After FEAST2** (30 Dec 2026, `late`, 64 people, old and new taking turns twice on one of GitHub's machines):
 
 - **On the evening** the processor needs 1.4 to 1.5 thousandths of a second a picture instead of 0.8 to 0.9: the people 1.0 to 1.1 (before 0.3), the lights and lanterns 0.4 to 0.5
   (before 0.55 to 0.6). So 0.6 to 0.7 more. Who only looks about is worked out in every second picture, farther off in every third.
@@ -115,13 +93,12 @@ second in all instead of 0.3, spread over many pictures, the longest piece 20 th
 
 ## What could be better
 
-- **Now and then two still brush each other:** in a narrow lane where a worker meets a family that walks two abreast there is no room to go round, and where a family leaves the lane for its places.
-- Whoever goes round somebody keeps his pace; a person would slow down a little.
-- **People in the dark part of a harbour are still dark shapes** when they have no light before them. That is meant.
-- **Fewer people find a place in some harbours,** for nobody may stand where others have to pass (@FEWER@).
-- On a quay two who sit down side by side are close.
+- **Whoever still works walks past, and now and then through, the people who stand there,** as if it were any evening. A next round could lead them round, in the drawing alone.
+- **People in the dark part of a harbour are hardly seen:** only two places have a real light. A next round could give those ends a little light of their own; it must stay dark.
+- Sitting down and getting up is a straight change from one posture to the next: seen from close by, a man bends down very low on the way. On a quay two who sit down side by side are close.
 - Sitting on a quay is rare: only who stands right at a free edge can, two or three in `town270` and nobody in `late`, where they stand on the beach. The forearms on the knees are rarer still, and no picture shows them yet.
+- Up to 66 people come down a few lanes within a minute; near a narrow door or stair some walk close to each other or through each other.
 - A lantern on a boat is only a picture on its foredeck; nobody is aboard.
 - Clicking somebody (One person's day) does not work for the people of this evening.
 
-Pictures of the second go: `docs/progress/adam-feedback-2026-12-30/feast2-*.jpg`, of the third and fourth: `feast3-*.jpg` there.
+Pictures of the second go: `docs/progress/adam-feedback-2026-12-30/feast2-*.jpg`.
