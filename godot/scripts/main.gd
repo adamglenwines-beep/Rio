@@ -221,6 +221,7 @@ func _ready() -> void:
 		preload("res://scripts/news_buttons.gd").start(field.game_ui)   # AHOY1: good news at the edge of the screen
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
+	PhotoView.start(self, field)                               # PHOTO1: the camera button (after the ones above: it hears the keys before them)
 	FaultReport.start(self, field)                             # FR1: the last child of all
 	if FaultReport.open_from_start(self, field):
 		return
