@@ -1055,7 +1055,7 @@ func _click() -> void:
 		note = place_service(place_kind, spot, again)         # a second click on the same spot agrees to give the plots up (F3)
 		_ghost = {}
 		if note == "":
-			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
+			note = "Placed a %s." % Households.cfg.services[place_kind].name if PlaceRules.picked(place_kind) == 1 and PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed_look) % [Households.cfg.services[place_kind].name, PlaceRules.looks(place_kind)[PlaceRules.picked(place_kind) - 1].name] if not PlaceRules.looks(place_kind).is_empty() else str(PlaceRules.cfg.words.placed) % [Households.cfg.services[place_kind].name, PlaceRules.picked(place_kind)]
 		_status()
 		return
 	if tool == "spring":                                       # UI6
@@ -1169,13 +1169,6 @@ func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
-		var gd := Gardens.at(_hover) if near == null and _hover_ok else {}      # VEG1: a vegetable garden, his own filled gap or a cottage's
-		if not gd.is_empty():
-			picked = null
-			note = ""
-			open_garden(gd)
-			_status()
-			return
 		if near == null and _hover_ok:
 			for s in services:
 				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):

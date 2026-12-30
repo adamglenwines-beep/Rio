@@ -265,10 +265,7 @@ A **Manor Lords-style hybrid**:
   cut away there and a small bank of its own earth, 0.65 to 1.7 m wide, runs from the ends of the steps up to it, with gravel in the seam, a few loose stones and dry tufts. The ends of the steps are a little uneven. Narrower or none
   where a house, yard, wall or paving is near. It never lies on a tread, nothing grows on it, and a terrace wall cannot be built on it. Looks only (`scripts/steps_bank.gd`, `data/steps_bank.json`).
 - **Bare ground between houses is filled by the player** (N14, N15, Adam, 28 Dec 2026): a small pocket with pots and a bench, fishing gear or a lemon tree; a larger gap with a cobbled court, a lemon garden or a
-  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks, except the vegetable plots (next point). What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
-- **Vegetable gardens feed people** (VEG1, 30 Dec 2026): every vegetable plot in a gap and the garden of the cottage with its cistern. The cottage's family tends its own; a plot in a gap is tended by the nearest home,
-  beside its own trade, one garden to a home; with nobody near there is no harvest. A crate a sunrise for every 60 m², two at most, half in winter. The family eats first, the rest is sold at the lemon stall.
-  Fish stays the backbone: with every gap filled vegetables were 4 to 7% of the food eaten (measured in two large towns); they should never be more than about a third. Numbers: `gardens.json`.
+  vegetable plot. Nothing within 6 m of the sea or down at its height (Adam, 28 Dec). Only for the looks: nothing grows or is sold there. What stands round the gap decides what is offered first and which pieces are used. The game makes the level floors, low walls and steps.
 - **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
   stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
@@ -901,6 +898,12 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   on a slope), and the store lies in the new town's own stock on its first day. Nothing comes out of nowhere; a site given up gives back all that was
   brought. With its six free homes the store pays for six more, so twelve homes can stand before a woodcutter is needed. After that wood matters as before.
   The trading ship never buys this store. Numbers: `store` and `wood_per_day` in `godot/data/towns.json`.
+- **A new game begins with a screen of choices** (START1, 30 Dec 2026, Adam: "Game settings at start, similar to how manor lords does it"). The land, then one of three
+  cards: Calm, Normal, Hard; one click and Start. Under "Change" stand rows of small picture buttons; changing one makes it "My own". A row stands there only when
+  what it changes is in the game. Today: the first town's store (little 4 stone and 6 wood, normal, double; Hard, Normal and Calm differ only by it; a later town's store is always
+  the same) and wells (on springs only, or anywhere: his wish of 27 Nov). **Wells anywhere:** a well also stands on other ground that is dry, falls no more than 6 m across
+  its piazza, lies 30 m from another well and is free; near a free spring it still goes to the spring. All else about a town stays as it is, the question "a second well or a
+  new town?" too. The choice belongs to one game: saved with it, shown in the Menu, never carried over. Numbers: `godot/data/game_start.json`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -948,8 +951,11 @@ The plan and its rules are in `claude/island-run-plan.md`.
   woods (a tinted area on the inland slopes; trees are parked), fishing grounds off the east coves (the data
   leaves room for kinds of catch); vines, lemons and olives only on terraces the player builds. Each has a sign, except what can
   be seen without one. Places and sizes are in `godot/data/islands/capraia.json`.
-- **A second home ground: Vernazza** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, at its real size, in Capraia's place;
-  the other three islands stay round it. It is chosen in the Menu ("New game: Vernazza"); a new game otherwise stays Capraia. Its back is made up. `tools/island/VERNAZZA.md`.
+- **Three more home grounds: Vernazza, Manarola and Riomaggiore** (30 Dec 2026, Adam: "Copy cinque terre town topography"). The real lie of the land of the town, in Capraia's
+  place; the other three islands stay round it. It is chosen on the screen a new game begins with; a new game otherwise stays Capraia. Vernazza and Manarola have their real size,
+  Riomaggiore is shrunk to 70% each way. The back is made up. `tools/island/VERNAZZA.md`.
+- **On those three the ground itself is the limit** (Adam, 30 Dec): small towns, where the player chooses his buildings with care. The shores differ on purpose: many boats can be drawn up
+  at Vernazza, two or three at Manarola, one or two at Riomaggiore. Flat ground is not widened to be kind.
 
 ## Terraces built by the player (K7, 26 Dec 2026)
 Adam: "Draw one wall at a time. The walls are all standard height, so it will level out uphill from the wall to that standard height and make things above it just

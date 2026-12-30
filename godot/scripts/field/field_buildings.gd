@@ -544,11 +544,7 @@ func services_changed() -> void:
 	osteria_looks = _osteria_looks()
 	# v1.274: a plain building or stall that looks as it did keeps its drawing; only the ones that changed are made again
 	var stocks := {}
-	var greens := {}
 	for st in trade.get("stalls", []):
-		if st.has("twin") and str(st.good) == Gardens.good():    # VEG1: is its crate of vegetables there?
-			greens[int(st.service)] = "|v" if int(st.stock) > 0 else ""
-			continue
 		stocks[int(st.service)] = int(st.stock)
 	var all := str(hash([pads_still(), hill, Palette.idx, str(mats.get("service_stone", "")), BeachHaul.on()]))
 	var piazzas := "%s|%d" % [all, ramps().made_key()]             # (R1: a piazza's stairs may have become a ramp) (N5c: and nothing else that stands is drawn anew for that)
@@ -570,7 +566,7 @@ func services_changed() -> void:
 				continue
 		if plain:
 			var left := int(stocks.get(si, 0))
-			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock") and not p.has("good")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))] + str(greens.get(si, ""))
+			key = "%s|%d|%d|%s|%s" % [all, si, (left if C.services[s.kind].get("props", []).any(func(p): return p.has("from_stock")) else (0 if left <= 0 else (1 if left < 8 else 2))), str(hash([s, building_colours(s)])), str(clay_colour(int(s.get("town", 0))))]
 			if was.has(key) and not _f2_checking and is_instance_valid(was[key][0]):
 				now[key] = was[key]
 				keep[was[key][0]] = true
@@ -730,7 +726,13 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 		var tl := float(s.get("base_low", s.get("low", 0.0))) - 0.8
 		var tt := float(s.y) - 0.08
 		var th := int(s.get("turn", 0)) % 2 if is_nan(yaw) else 0
-		mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2))), rb, Color.WHITE if s.has("base_low") else stone)
+		var tz := Vector3(float(S.get("half", [pad, pad])[th]) * 2.0 + float(S.get("base_margin", 1.2)), tt - tl, float(S.get("half", [pad, pad])[1 - th]) * 2.0 + float(S.get("base_margin", 1.2)))
+		if s.has("dir") and bool(S.get("own_base", false)):   # CT2: under a trade post, which looks at its dock: turned with it (it lay square to the map, a bare grey slab), of rough stone and paved
+			var tb := Basis(Vector3.UP, atan2((s.dir as Vector2).x, (s.dir as Vector2).y)) if is_nan(yaw) else rb
+			mb.box("rubble", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), tz, tb, Color.WHITE)
+			mb.box("cobble", Vector3(root.position.x, tt, root.position.z), Vector3(tz.x - 0.1, 0.1, tz.z - 0.1), tb, Color.WHITE)
+		else:
+			mb.box("rubble" if s.has("base_low") else "stone", Vector3(root.position.x, (tl + tt) * 0.5, root.position.z), tz, rb, Color.WHITE if s.has("base_low") else stone)
 	if s.has("over_water"):                                # X4: a stone footing from the sea bed up to the floor
 		var hw: Array = S.get("half", [pad, pad])
 		if int(s.get("turn", 0)) % 2 == 1 and is_nan(yaw):
@@ -795,14 +797,15 @@ func _draw_service(s: Dictionary, si: int, mb: MeshBuilder) -> Node3D:
 			continue
 		var off := Vector3(pr.at[0], pr.at[1], pr.at[2])
 		if pr.has("kit"):
-			var part := Kit.add(root, pr.kit, pr.node, Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
+			var lk := PlaceRules.look_of(s)                       # SHR1: the look he picked for it
+			var part := Kit.add(root, str(lk.get("kit", pr.kit)), str(lk.get("node", pr.node)), Transform3D(Basis(Vector3.UP, deg_to_rad(float(pr.get("yaw", 0)))), off), _service_km())
 			if part != null and part.layers == 1:
 				SunReach.twin(part)                              # V4: one piece for its shadow, once he is high up
 		else:
 			var variant: String = pr.get("variant", "")
 			var stock := 0
 			for st in trade.get("stalls", []):
-				if int(st.service) == si and str(pr.get("good", st.good)) == str(st.good) and not (st.has("twin") and not pr.has("good") and str(st.good) == Gardens.good()):      # (VEG1: a prop of the stall's second good looks at that one; the others not at the vegetables)
+				if int(st.service) == si:
 					stock = int(st.stock)
 			if stock < int(pr.get("from_stock", 0)):       # G1: a tray that is only on the table when there is that much to sell
 				continue

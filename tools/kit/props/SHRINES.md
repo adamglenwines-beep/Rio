@@ -50,3 +50,27 @@ Pictures: `godot/screenshots/shrines/` (Blender, and `godot-*.jpg` from Godot's 
 - Weak points: the painted saints are simple shapes, and the statues are simple (a lathed robe, a mantle, a head), fine from the game camera but plain close up.
   From the side, the gable shrine's tiles read a little as separate rods. The roadside shrine is the heaviest piece, at about
   20,000 triangles (a church is 19,000); Godot's automatic detail levels cut that by distance.
+
+# The placed shrines, three to choose from (SHR1, 30 Dec 2026). Approved by Adam the same day and built into the game
+
+| Node | What it is | Triangles | Draw pieces |
+|---|---|---|---|
+| `ShrineRoadside` (in the game until then; no longer used) | stone and brick | 20,584 | 18 |
+| `ShrineStone` | the same shrine, lighter | 1,066 | 1 |
+| `ShrineTiles` | lime plaster, round stone roof, blue and white tile picture | 702 | 1 |
+| `ShrineGate` | ochre plaster, curved shoulders, iron gate, slate roof | 1,354 | 1 |
+
+**How:** a detailed model is photographed on to a simple one (`shrines_placed.py`, about 6 minutes; pictures: `shrines_placed_render.py`). One colour picture with
+its contact shading and one normal map, 1024 dots each, inside each `.glb`. List: `godot/data/kit_shrines_placed.json`. The sheet for Gemini: `docs/mockups/shrines/`.
+
+**Looked at on Wikimedia Commons for ideas; nothing of them is copied into the game or this repo** (all three CC BY-SA 4.0):
+- Tiles: https://commons.wikimedia.org/wiki/File:Madonnetta_Raimondi.jpg (Bubici Paolo)
+- Gate, shape: https://commons.wikimedia.org/wiki/File:Carasco-ponte_vecchio-edicola_(2024).jpg (Dapa19)
+- Gate, worn plaster over rubble, roof and flowers: https://commons.wikimedia.org/wiki/File:Stràdda_a-a_Certôza_(Moìn,_Toiràn)_-_madonétta_(3).jpg (N.Longo)
+- The rest: https://commons.wikimedia.org/wiki/Category:Wayside_shrines_in_Liguria
+
+**In the game:** with a shrine in hand three small pictures stand where other buildings have their levels (click one, or keys 1 to 3); one price for all. The list is
+`godot/data/place_help.json`, `looks`: another look, or looks for another kind, is an entry there and a piece in `kit.json`. A placed one keeps `look` (never `level`).
+Shrines without a `look` are drawn as the first, so old towns get the lighter stone one. Test: `tests/qa/place_help.gd`, part LOOKS.
+**Not done:** the look of one that stands cannot be changed (take it away and place another). Not timed on Adam's PC. Gemini's sheet may still come back for better surfaces.
+**Weak:** the faces are plain close by; the round roof shows its flat pieces; thin lines where parts meet.

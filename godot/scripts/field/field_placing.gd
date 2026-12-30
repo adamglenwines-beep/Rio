@@ -497,6 +497,24 @@ func springs() -> Array:
 	return out
 
 
+## START1, wells anywhere: is the ground round `at` fit for a well and its piazza? A spring always is. "" or why not.
+func _well_ground(at: Vector2) -> String:
+	if springs().any(func(q): return at.distance_to(q) < 0.5):
+		return ""
+	var A: Dictionary = GameStart.cfg.wells_any
+	var hs := level_heights(at)
+	if hs.is_empty() or float(hs.min()) < float(A.above_sea):
+		return str(A.wet)
+	if float(hs.max()) - float(hs.min()) > float(A.drop):
+		return str(A.steep)
+	var own := PackedVector2Array(Towns.piazza(at))
+	for s in services:
+		for q in service_shapes(s):
+			if q.size() > 2 and not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty():
+				return str(A.full)
+	return ""
+
+
 ## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
 ## there. Returns "" or the reason it may not.
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
@@ -560,9 +578,13 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if Towns.is_second(kind):
 		second_of = second_town(at)
 		if second_of.is_empty():
-			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
+			return "A second well stands %swithin %d m of its town's well." % ["" if GameStart.anywhere() else "on a spring ", int(Towns.cfg.second_well.near)]
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.at_spring(at))
+		if GameStart.anywhere():                               # START1: ground that no spring vouches for
+			var bad := _well_ground(at)
+			if bad != "":
+				return bad
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
 		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
@@ -813,8 +835,8 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	placed.merge(extra)
 	if not own_plots().giving.is_empty():                     # YARD1: with its plot of four corners
 		placed["own_plot"] = own_plots().giving
-	if level > 1:                                             # PL1
-		placed["level"] = level
+	if level > 1:                                             # PL1 (SHR1: a look is not a level)
+		placed["level" if PlaceRules.looks(kind).is_empty() else "look"] = level
 	if kind == "slipway" and ramp_secs() > 0.0:                # N11: the masons lay it stone by stone
 		placed["site"] = HarbourSite.begin_timed({"coin": Coin.cost(kind), "stone": Coin.cost_stone(kind)}, ramp_secs())
 	if placed.has("pad_y"):
