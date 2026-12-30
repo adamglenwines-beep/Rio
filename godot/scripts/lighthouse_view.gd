@@ -93,7 +93,7 @@ func _lamp() -> Node3D:
 		m.mesh = st.commit()
 		var mat := ShaderMaterial.new()
 		mat.shader = load("res://shaders/light_beam.gdshader")
-		mat.set_shader_parameter("colour", c)
+		mat.set_shader_parameter("colour", Color(B.colour[0], B.colour[1], B.colour[2]))
 		mat.set_shader_parameter("wide", float(B.wide))
 		m.material_override = mat
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

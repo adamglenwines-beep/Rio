@@ -96,7 +96,7 @@ func run(m_) -> void:
 		await m.get_tree().process_frame
 	await shot("lit_far", g, yaw + 180.0, 40.0, 190.0)
 	V._turn += 1.2
-	await shot("lit_near", g, yaw + 180.0, 18.0, 60.0)
+	await shot("lit_near", g + Vector3(0.0, 3.0, 0.0), yaw + 25.0, 14.0, 48.0)
 	V._turn += 1.2
 	await shot("lit_sea", g, yaw, 12.0, 110.0)
 	f._fill_service_popup(L)
