@@ -1,6 +1,7 @@
-AT='/home/user/wt/gull1'
-DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-gull1'
-LIMIT=2400
+AT='/home/user/wt/ahoy1'
+DATA='/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare'
+LIMIT=2820
 ROOTS='/tmp/claude-0/s/694582732614/scratchpad'
-CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2400' '/tmp/claude-0/s/694582732614/scratchpad/gull1/cost.log' 'xvfb-run' '-a' '-s' '-screen 0 640x360x24' 'godot' '--path' 'godot' '--rendering-method' 'forward_plus' '--rendering-driver' 'vulkan' '--resolution' '640x360' '--' '--play' '--plotdraw' '--askplots' '--qasave=late' '--qa=res://tests/qa/gulls.gd' '--cost')
+CMD=('bash' '/tmp/claude-0/s/694582732614/scratchpad/g.sh' '2800' '/tmp/claude-0/s/694582732614/scratchpad/logs/ahoy-574-fresh.out' 'bash' 'tools/run/fresh_start.sh' '/tmp/claude-0/s/694582732614/scratchpad/logs/ahoy-574-fresh.log')
+export T='2600'
 export QUIET='1500'
