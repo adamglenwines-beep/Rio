@@ -69,7 +69,7 @@ func run(m_) -> void:
 		await _place(v, float(hours[0]))
 		var b := await _photo(shot, "")
 		var a: Image = first[v[0] + hours[0]]
-		print("Shade map: off again: %.3f %% of the dots differ%s" % [_other(a, b), "" if _other(a, b) == 0.0 else " (NOT AS IT WAS: the white dots in the picture 'apart'; trees just between their near and far picture may take either)"])
+		print("Shade map: off again: %.3f %% of the dots differ%s" % [_other(a, b), "" if _other(a, b) == 0.0 else " (NOT AS IT WAS: the white dots in the picture 'apart'; a boat at its mooring moves, and trees just between their near and far picture may take either)"])
 		var d := Image.create_empty(a.get_width(), a.get_height(), false, Image.FORMAT_RGB8)
 		for y in a.get_height():
 			for x in a.get_width():
