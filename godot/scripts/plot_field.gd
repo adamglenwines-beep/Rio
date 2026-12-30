@@ -525,7 +525,6 @@ func _rest_drawing(t0: int, t1: int) -> void:
 			_fill_picker()
 			_status(), "houses", "status"],
 		[func(): gaps().round.after(), "buildings", "doors at the ground round buildings"],     # FS1
-		[func(): decor().after(), "buildings", "decorations"],            # DECO1: last: the walls they hang on stand
 	]
 	if movers:
 		movers.dirty = true                                   # follow-on D: the day's trips follow the town
@@ -914,7 +913,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_click_pos = e.position
 			if e.button_index == MOUSE_BUTTON_RIGHT and (wall_finish() or quays().finish() or terraces().finish()):
 				pass                                                # L4: a right-click finishes the breakwall
-			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or decor().closes() or piazzetta_again() or pier_again()):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and (gaps().closes() or piazzetta_again() or pier_again()):
 				pass                                                # B5: a right-click starts the piazzetta (H1: the pier) again
 			elif e.button_index == MOUSE_BUTTON_RIGHT:
 				finish_path()
@@ -933,7 +932,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ESCAPE:
 				if one_day.let_go():                                  # DAY1: the camera stays, they go their way
 					return
-				if gaps().closes() or decor().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
+				if gaps().closes() or stairs().plan.closes() or wall_again() or quays().again() or terraces().again() or piazzetta_again() or pier_again():   # B5, H1, L4: the first Esc starts the piazzetta, pier or breakwall again, the next leaves the tool
 					return
 				cancel_path()
 				close_picker()
@@ -968,8 +967,6 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
-				if not (e.ctrl_pressed or e.meta_pressed) and decor().turned(1 if e.keycode == KEY_R else -1):      # DECO1
-					return
 				if tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
@@ -980,7 +977,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
 					quays().bend(not quays().curved)
 			KEY_Z:
-				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back() and not decor().take_back():   # K7: the last wall
+				if (e.ctrl_pressed or e.meta_pressed) and not terraces().take_back() and not stairs().take_back() and not gaps().take_back():   # K7: the last wall
 					undo_point()
 			KEY_S:
 				if (e.ctrl_pressed or e.meta_pressed):   # v1.141: quick save to slot 1
@@ -1011,9 +1008,6 @@ func _click() -> void:
 		return
 	if tool == "gaps":                                        # N14, N15
 		gaps().click()
-		return
-	if tool == "decor":                                       # DECO1
-		decor().click()
 		return
 	if tool == "terrace":                                     # K7: a wall along a height line: where it begins, and where it ends
 		terraces().click()
@@ -1057,8 +1051,6 @@ func _click() -> void:
 	if tool == "delete" and stairs().delete_click():           # N5
 		return
 	if tool == "delete" and gaps().delete_click():             # N14, N15
-		return
-	if tool == "delete" and decor().delete_click():            # DECO1
 		return
 	if tool == "delete" and ask_remove(_hover):
 		return
@@ -1625,7 +1617,6 @@ func set_tool(t: String) -> void:
 	press_house = null                                        # O2
 	stairs().on = false                                       # N5
 	gaps().last = []                                          # N14, N15
-	decor().picked(t)                                         # DECO1
 	if tool == "gaps":
 		gaps().ground.know_doors()
 	ramps().on = tool == "logistics"                          # R1: the one thing to do there is picked at once
