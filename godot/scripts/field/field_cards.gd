@@ -558,7 +558,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if not s.has("site"):
 		show_town(int(s.get("town", 0)))                       # the top bar shows the town of the thing clicked (F1)
 	var n: Array = shown().get("needs", {}).get(str(sc.serves), [0, 0])
-	body.text = "Serves: %s" % Households.serves(str(s.kind)) if not Households.for_looks(str(s.kind)) else Households.serves(str(s.kind)).capitalize()
+	body.text = "Serves: %s" % Households.serves(str(s.kind)) if not Households.for_looks(str(s.kind)) else HouseFacts.cap(Households.serves(str(s.kind)))
 	if int(n[1]) > 0:                                        # M4: only for a building that meets a need counted this way
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
