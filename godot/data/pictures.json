@@ -62,6 +62,7 @@
   ["textures/foam_age.png", "plain_exact"],
   ["textures/foam_front.png", "plain_exact"],
   ["textures/noise.png", "plain"],
+  ["textures/brush_marks.png", "plain_exact"],
   ["textures/milky_way.png", "plain"],
   ["textures/cloud_shadow.png", "plain"],
   ["textures/ripple_*.png", "plain"],
