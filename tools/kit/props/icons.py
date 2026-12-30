@@ -376,21 +376,6 @@ def b_mule():
     IM.mule()
 
 
-def b_cheese():
-    IM.cheese()
-
-
-def b_goat_pen():
-    IM.goat()
-
-
-def b_cheesemaker():
-    imp("props/buildings/cheese_crate.glb", rotz=-8)
-    before = set(bpy.data.objects)
-    IM.cheese()
-    IM._move_new(before, TR((0.02, -0.42, 0.0), (0, 0, 0.0), scale=0.62))
-
-
 def b_approval():
     IM.laurel_wreath()
 
@@ -579,9 +564,6 @@ ICONS = {
     "tuna": ("A", b_tuna, 0, 62, "A big plump tuna, dark blue with yellow fins", "new model: icon_models.tuna()",
              {"roll": -30}),
     "bread": ("A", b_bread, 20, 38, "A round loaf with three cuts, and a small roll", "new model: icon_models.bread()", {}),
-    "cheese": ("A", b_cheese, 20, 34, "GOAT1: a round goat cheese with a wedge cut out, on a leaf", "new model: icon_models.cheese()", {}),
-    "goat_pen": ("B", b_goat_pen, 62, 12, "GOAT1: a horned goat from the side behind a low dry-stone wall", "the game's own goat (tools/kit/goat/goat.py) and icon_models.goat()", {}),
-    "cheesemaker": ("B", b_cheesemaker, -28, 34, "GOAT1: a wooden tray of small round cheeses, a cut cheese in front", "godot/kit/props/buildings/cheese_crate.glb + icon_models.cheese()", {}),
     "fuel": ("A", b_fuel, 25, 24, "A small upright bundle of split firewood tied with two cords",
              "new model: icon_models.firewood_bundle()", {}),
     "faith": ("A", b_faith, 28, 14, "A stone roadside cross on a stepped plinth",

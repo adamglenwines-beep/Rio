@@ -192,33 +192,7 @@ func _edges(m: Dictionary, me := -1):
 				if what in [0, 1] and m.has("wall") and (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
 					what = 3                                                 # FS1: the low wall round a church's ground
 				out.append([p, q, gp, gq, k, what, o])
-	if m.has("ring"):                                          # GOAT1: a pen's wall goes round its plot on the hill as it is: each piece with the ground's height at both its ends
-		var P: PackedVector2Array = m.ring
-		var cw := -1.0 if Geometry2D.is_polygon_clockwise(P) else 1.0
-		for i in P.size():
-			if me >= 0 and f.pace.over() and await f.pace.gone("plots of buildings", me):
-				return null
-			var a := P[i]
-			var b := P[(i + 1) % P.size()]
-			var l := a.distance_to(b)
-			if l < 0.06:
-				continue
-			var o := Vector2(b.y - a.y, a.x - b.x) / l * cw
-			var n := maxi(1, roundi(l / float(G.step)))
-			for j in n:
-				var p := a.lerp(b, float(j) / n)
-				var q := a.lerp(b, float(j + 1) / n)
-				var mid := (p + q) * 0.5
-				if (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
-					out.append([p, q, _hill(p, o, float(m.thick)), _hill(q, o, float(m.thick)), 0, 3, o, [PlotField.height(p.x, p.y), PlotField.height(q.x, q.y)]])
-				else:
-					out.append([p, q, 0.0, 0.0, 0, 0, o])
 	return out
-
-
-## The lowest ground under a wall of this thickness.
-static func _hill(p: Vector2, o: Vector2, thick: float) -> float:
-	return minf(PlotField.height(p.x, p.y), PlotField.height(p.x + o.x * thick, p.y + o.y * thick))
 
 
 func _ground(m: Dictionary, p: Vector2, o: Vector2, lane: bool) -> float:
@@ -259,7 +233,7 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 			return null
 		var what: int = edges[i][5]
 		var j := i
-		while j + 1 < edges.size() and edges[j + 1][5] == what and edges[j + 1][4] == edges[i][4] and (edges[j + 1][0] as Vector2).distance_to(edges[j][1]) < 0.01 and edges[j + 1].size() == edges[i].size():
+		while j + 1 < edges.size() and edges[j + 1][5] == what and edges[j + 1][4] == edges[i][4] and (edges[j + 1][0] as Vector2).distance_to(edges[j][1]) < 0.01:
 			j += 1
 		if what != 0:
 			var y := float(m.floors[edges[i][4]].y)
@@ -270,10 +244,6 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 				var e: Array = edges[mini(k, j)]
 				var g: float = e[2] if k <= j else e[3]
 				line.append(e[0] if k <= j else e[1])
-				if e.size() > 7:                                      # GOAT1: on the hill
-					bot.append(g - float(G.under))
-					top.append(float(e[7][0 if k <= j else 1]) + float(m.high))
-					continue
 				bot.append(minf(g, y) - float(G.under) if what in [1, 3] else y - 0.02)
 				top.append(y if what == 1 else (y + float(m.high) if what == 3 else maxf(g, y) + float(G.over)))
 			var o: Vector2 = edges[i][6]
