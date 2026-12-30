@@ -383,7 +383,7 @@ in the pictures, and below as "No chapel yet", where a click takes it in hand.
 - *All is there after loading:* yes, three pens with walls, gates, goats, cards and the cheesemaker.
 - *The fresh start passes:* yes (117 days). It builds no pen itself.
 - All 14 plot stories pass. `redraw_check` on a town with three pens: 36 changes, 0 faults.
-- 57 rule tests pass. Three were brought up to date: nine foods, the map's cheese icon, and the cheesemaker as a "quiet" maker beside the fisher. `pictures_test` fails only while the `.import` files are as Godot rewrote them here.
+- 57 rule tests pass. Three were brought up to date: nine foods, the map's cheese icon, and the cheesemaker as a "quiet" maker beside the fisher. `pictures_test` passes once the `.import` files are put back (see the top).
 - **Twelve goats on this PC (GTX 1050 Ti, 1600 x 900):** 0.4 ms a picture more on the graphics card from near (16.5 to 16.9), 0.2 from 60 m, and 0.5 ms of movement.
 - Picture: `docs/progress/goat1-2026-12-31/pen.jpg`. There is none of the parked version to compare with.
 
