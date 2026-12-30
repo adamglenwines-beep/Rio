@@ -1,0 +1,155 @@
+{
+ "about": "NEIGH1, the look (30 Dec 2026): the neighbour town across the water. A picture of a town, not a town: no rule of the game reads any of it. at = the middle of its rock in the sea's metres (x east, z south). The finished pieces lie in kit/neighbour/town.res, made once by tests/qa/neighbour_make.gd from the plan below (the rock by tools/neighbour/rock.py); scripts/neighbour_town.gd only shows them. Change the plan: make both again.",
+ "on": true,
+ "at": [190, -193], "view": [108, 2, -104, 14, -33, 140, 44], "round": 34,
+ "draw": {
+  "about": "Metres from the camera to the middle of the town. roof_near: ridged tiles nearer than this, painted ones beyond; small: pots, washing, tables, stones of the walls; shade_all: every thin piece throws its shadow nearer than this, beyond only the plain shapes do; whole: the town itself; beyond that the plain far copy (one mesh); life: boats that ride the waves; people: when they are there.",
+  "stones": 112, "lod": 0.2, "lod_stones": 0.1, "roof_near": 90,
+  "small": 170,
+  "shade_all": 75,
+  "whole": 330,
+  "margin": 12,
+  "life": 240,
+  "people": 80
+ },
+ "night": {
+  "about": "Real lights without shadows: only at night and nearer than `from` + `over` metres; everything else that glows costs nothing.",
+  "from": 190,
+  "over": 50,
+  "energy": 1.5,
+  "colour": [1.0, 0.66, 0.34],
+  "attenuation": 1.25
+ },
+ "plan": {
+  "about": "In the rock's own metres (x east, z south, y up from the water).",
+  "levels": {
+   "quay": 1.5,
+   "lane": 6.6,
+   "church": 7.6
+  },
+  "depth": 6.2,
+  "lane_w": 2.6,
+  "depth_up": 5.8,
+  "front": [
+    [-11.0, 9.0],
+    [-12.2, 3.1],
+    [-10.4, -2.7],
+    [-8.3, -4.9],
+    [-2.7, -6.8],
+    [3.3, -7.0],
+    [9.0, -5.2]
+   ],
+  "gap": 2,
+  "seed": 11,
+  "houses_about": "In the order of the plan: first those round the piazza from the harbour's side round to the east, then the upper row from west to east. floors: 3 = house level 2, 4 = level 3. tint, shutter: colours of wall and shutters. face: what the front looks onto. Every wall not named is chosen by the game's own rules for facades, from seed.",
+  "houses": [
+    {"floors": 3, "tint": [0.87, 0.69, 0.42], "shutter": 0, "face": "harbour", "seed": 3101, "wealth": "middle", "work": "workshop"},
+    {"floors": 4, "tint": [0.8, 0.46, 0.42], "shutter": 1, "face": "piazza", "seed": 3112, "wealth": "rich"},
+    {"floors": 3, "tint": [0.9, 0.8, 0.63], "shutter": 0, "face": "piazza", "seed": 3127, "wealth": "rich"},
+    {"floors": 4, "tint": [0.82, 0.52, 0.36], "shutter": 0, "face": "piazza", "seed": 3139, "wealth": "rich", "work": "shop"},
+    {"floors": 3, "tint": [0.61, 0.71, 0.74], "shutter": 1, "face": "piazza", "seed": 3151, "wealth": "middle", "work": "shop"},
+    {"floors": 3, "tint": [0.88, 0.6, 0.53], "shutter": 1, "face": "lane", "seed": 3163, "wealth": "middle"},
+    {"floors": 4, "tint": [0.88, 0.71, 0.4], "shutter": 0, "face": "piazza", "seed": 3177, "wealth": "rich"},
+    {"floors": 3, "tint": [0.73, 0.76, 0.58], "shutter": 2, "face": "lane", "seed": 3181, "wealth": "middle"}
+   ],
+  "shutters": [
+    [0.17, 0.38, 0.23],
+    [0.2, 0.43, 0.25],
+    [0.38, 0.27, 0.2]
+   ],
+  "props_about": "[what (the prop kit's name), which variant, x, y (a level's name, or metres), z, turned by how many degrees, scale]. big: part of the town itself, seen from as far as the houses; small: seen from draw.small on.",
+  "fountain": [-0.6, 0.9],
+  "big": [
+    ["market_stall", "", 4.9, "quay", -2.9, -18, 1],
+    ["market_stall", "", 8.0, "quay", -0.6, -52, 1],
+    ["market_stall", "", 9.0, "quay", 3.2, -86, 1],
+    ["osteria_pergola", "", 0.4, "quay", -6.75, 0, 1]
+   ],
+  "small": [
+    ["osteria_table", "", -0.9, "quay", -4.7, 8, 1],
+    ["osteria_table", "", 1.9, "quay", -4.9, -6, 1],
+    ["cafe_set", "", -5.4, "quay", -3.6, 30, 1],
+    ["cafe_set", "", -3.6, "quay", -3.9, -20, 1],
+    ["display_vegetables", "Fill2", 4.9, "quay+0.84", -2.9, -18, 1],
+    ["display_fruit", "Fill2", 8.0, "quay+0.84", -0.6, -52, 1],
+    ["display_bread", "Fill2", 9.0, "quay+0.84", 3.2, -86, 1],
+    ["basket_stack", "", 6.6, "quay", -2.6, 20, 1],
+    ["barrel", "", -9.0, "quay", 7.4, 80, 1], ["barrel", "", -9.2, "quay", 8.1, 30, 1],
+    ["pot_cluster", "B", -10.0, "quay", 3.4, 100, 1],
+    ["urn_flowers", "Pink", 11.9, "quay", -1.2, 0, 1],
+    ["urn_flowers", "Lilac", 13.0, "quay", 3.2, 0, 1],
+    ["urn_flowers", "Pink", 11.7, "quay", 8.2, 40, 1],
+    ["pot_tree", "Lemon", -6.9, "quay", -4.3, 0, 1.05],
+    ["pot_tree", "Bay", -9.6, "quay", -1.9, 0, 1.05],
+    ["pot_tree", "Lemon", 3.0, "quay", -6.2, 0, 1.05],
+    ["pot_tree", "Bay", 8.5, "quay", -4.3, 0, 1.05],
+    ["bench_stone", "", 12.6, "quay", 0.6, -82, 1],
+    ["bench_stone", "", 12.5, "quay", 5.8, -105, 1],
+    ["osteria_bougainvillea", "", -11.45, "quay", 7.0, 101, 1.15],
+    ["osteria_bougainvillea", "", 8.35, "quay", -5.35, -18, 1.1],
+    ["net_rack", "", -15.6, "quay", 13.4, 4, 1],
+    ["net_heap", "", -13.9, "quay", 12.6, 40, 1],
+    ["lobster_pot", "", -12.0, "quay", 13.9, 0, 1],
+    ["lobster_pot", "", -11.6, "quay", 14.5, 30, 1],
+    ["lobster_pot", "", -11.9, "quay+0.45", 14.2, 60, 0.95],
+    ["fish_crate", "Full", -8.2, "quay", 12.6, 10, 1],
+    ["fish_crate", "Full", -8.3, "quay", 13.3, -14, 1],
+    ["fish_crate", "Empty", -8.25, "quay+0.16", 12.9, 5, 1],
+    ["crate_stack", "Fill1", -17.0, "quay", 11.9, 100, 1],
+    ["rope_coil", "", -8.7, "quay", 16.4, 0, 1],
+    ["bollard_stone", "Plain", -8.25, "quay", 15.2, 90, 1],
+    ["bollard_stone", "Plain", -8.35, "quay", 19.4, 90, 1],
+    ["bollard_stone", "Plain", -3.4, "quay", 10.6, 0, 1],
+    ["bollard_stone", "Plain", 3.6, "quay", 10.3, 0, 1],
+    ["handcart", "Loaded", -9.9, "quay", 12.0, 60, 1],
+    ["pot_cluster", "A", -13.2, "lane", -13.3, -20, 1],
+    ["urn_flowers", "Lilac", -17.2, "church", -8.6, 0, 1],
+    ["urn_flowers", "Pink", -13.3, "church", -12.6, 0, 1],
+    ["bench_wood", "", -15.2, "lane", -3.8, 100, 1],
+    ["pot_cluster", "C", 3.2, "lane", -15.35, 0, 1],
+    ["pot_tree", "Bay", -2.7, "lane", -15.2, 0, 1.05],
+    ["pot_tree", "Bay", 8.0, "lane", -14.6, 0, 1.05],
+    ["vegetable_crate", "", 14.3, 4.0, -8.2, 30, 1],
+    ["firewood_stack", "Fill2", 11.2, "quay", -4.0, 60, 1]
+   ],
+  "lamps_about": "[model of the decorations (decor.glb), x, level, z, turned]; the wall lamps: [front of house number, metres along it, height].",
+  "lamps": [
+    ["LampPost", -4.6, "quay", 5.6, 0],
+    ["LampPost", 5.4, "quay", 7.6, 0],
+    ["LampPost", -8.9, "quay", 20.3, 0],
+    ["LampPost", 11.6, "quay", 3.9, 0],
+    ["LampArm", -14.0, "lane", -7.4, 45],
+    ["LampPost", 11.6, "lane", -13.3, 0]
+   ],
+  "strings_about": "Strings of lights: from [x, y, z] to [x, y, z] in metres, y over the water; sag in metres.",
+  "strings": [
+    [[-10.55, 6.1, 4.6], [5.4, 5.0, 7.6], 0.9],
+    [[-9.9, 6.3, -2.2], [-4.6, 5.05, 5.6], 0.5],
+    [[-1.6, 6.2, -6.7], [-4.6, 5.05, 5.6], 0.8],
+    [[3.9, 6.2, -6.6], [5.4, 5.0, 7.6], 0.9],
+    [[8.4, 6.1, -5.1], [11.6, 5.0, 3.9], 0.5]
+   ],
+  "washing_about": "Lines of washing, as the strings.",
+  "washing": [
+    [[-10.2, 8.6, -3.3], [-7.6, 8.4, -5.6], 0.12],
+    [[12.4, 8.6, -12.4], [16.9, 7.6, -10.9], 0.25]
+   ],
+  "trees_about": "[kind, x, y, z, size, turned]",
+  "trees": [
+    ["stone_pine", 16.6, 3.7, -13.6, 0.82, 40],
+    ["cypress", -28.0, 6.4, -15.2, 0.78, 0],
+    ["cypress", -14.6, 6.6, -20.6, 0.86, 90],
+    ["cypress", -12.2, 6.2, -19.6, 0.66, 20],
+    ["lemon", 13.6, 4.0, -9.0, 0.72, 0],
+    ["lemon", 16.2, 4.0, -6.2, 0.66, 70],
+    ["oleander", 11.5, 1.4, -1.9, 0.42, 0]
+   ],
+  "boats_about": "[model, variant, x, z, turned, hull, trim]; y: afloat on the water, or a level's name for one hauled out.",
+  "boats": [
+    ["gozzo", "Afloat", -5.5, 14.2, 172, [0.16, 0.33, 0.5], [0.85, 0.8, 0.66], 0],
+    ["gozzo", "Afloat", -0.3, 13.6, 96, [0.86, 0.82, 0.7], [0.62, 0.2, 0.15], 0],
+    ["gozzo_vela", "Afloat", 7.2, 15.6, 64, [0.2, 0.42, 0.33], [0.88, 0.83, 0.7], 0],
+    ["gozzo", "Beached", -14.6, 11.9, 96, [0.62, 0.22, 0.17], [0.88, 0.83, 0.7], "quay"]
+   ]
+ }
+}

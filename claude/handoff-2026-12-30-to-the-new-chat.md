@@ -36,7 +36,7 @@ Done and in the handover: 086 to 092. Laid and not to be started without a new w
 ## Not begun: for the new chat
 **First: ARCH1** (added by the project chat, 30 Dec, 6:25 pm): finished jobs out of the list, into archive files. It stands near the top of the list. ARCH2, the code files, only after the parked branches are joined.
 
-SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. COMING1, NEIGH1 and RINGS1 are marked TAKEN: leave them alone (PHOTO1 is out as v1.590). Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
+SAIL1, SHIP1, FAIR1, MASON1, WINTER1, PICK1, SQUARE1, COLOUR1 with PAINT1, DECO1 round 2, DECO2's trees, WASH1, PLANT1, HOUSE1, ROUGH1, HARD1, SHAPE1, EXPLORE1, STATUE1, GLASS1, CHIM1, PLOT1, HEATHEN1, SHADOW1 (a boat's two shadows), KILN1. Out: PHOTO1 v1.590, COMING1 v1.592, RINGS1 v1.593, NEIGH1 (the look) v1.594. Waiting for his word: HI1 and FPS1 (High, offer A or B), TOP20's five suggestions (`docs/reports/top-20.md`).
 
 ## What he said in this chat that counts from now on
 - The shortest suitable trip for everybody; stairs only when that makes the trip shorter. Carts do not go over steps, mules climb.

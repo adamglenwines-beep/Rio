@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.593 · Rings only when they are wanted"
+const VERSION := "v1.594 · A neighbour town across the water"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -132,6 +132,7 @@ func _ready() -> void:
 		PlotField.land = "island" if Island.ready() and not OS.get_cmdline_user_args().has("--valley") else "valley"
 	views = PLOT_VIEWS
 	_plot_field(wall_shader)
+	NeighbourTown.start(self)                                # NEIGH1: the neighbour town on its rock across the water
 	_shore_bake()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
@@ -173,7 +174,7 @@ func _ready() -> void:
 		make.call_deferred()
 	if opening:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
-		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
+		var pv: Array = (NeighbourTown.cfg.view if NeighbourTown.on() else Island.cfg.start_view) if PlotField.land == "island" else Play.cfg.start_view
 		if PlotField.land == "island" and start_isle > 0:        # --isle=name / --playisland=name: open on that island
 			pv = Island.start_view(start_isle)
 		cam.set_view({"name": "play", "target": Vector3(pv[0], pv[1], pv[2]), "yaw": float(pv[3]), "pitch": float(pv[4]), "dist": float(pv[5]), "fov": float(pv[6])})
@@ -1074,6 +1075,8 @@ func graphics_changed(what: Array) -> void:
 		_apply_time()
 	if "small" in what:
 		_reach_told = []                                      # (_shadow_reach: the loose things the camera leaves out)
+	if "neighbour" in what:                                   # NEIGH1: the town across the water comes or goes
+		NeighbourTown.switched(self)
 	if "plants" in what and hill_grass:                       # L1: less grass on the lighter settings
 		hill_grass.take_colours()
 		hill_grass.clear()

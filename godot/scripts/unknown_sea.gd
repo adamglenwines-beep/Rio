@@ -161,6 +161,8 @@ static func along(way: PackedVector2Array) -> void:
 static func open_charted() -> Array:
 	ready()
 	var out := []
+	if NeighbourTown.can_be():
+		look_from(NeighbourTown.at())                              # NEIGH1: the neighbour's water lies open from the first day
 	if Island.isles.all(func(s): return given.has(str(s.name)) or not Chart.known(str(s.name))):
 		_fresh = false
 		return out

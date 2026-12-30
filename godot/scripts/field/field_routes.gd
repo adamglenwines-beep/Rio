@@ -196,7 +196,7 @@ func sea_path(a: Vector2, b: Vector2) -> PackedVector2Array:
 			var s: Dictionary = Island.isles[i]
 			var sq := Rect2((s.at as Vector2) - Vector2.ONE * float(s.half), Vector2.ONE * float(s.half) * 2.0)
 			r = sq if i == 0 else r.merge(sq)
-		SeaLanes.setup(PlotField.height, r)                    # (A4: kept until the game closes, so by its name)
+		SeaLanes.setup(NeighbourTown.floor_at if NeighbourTown.can_be() else PlotField.height, r)                    # (A4: kept until the game closes, so by its name)
 	_sync_pier_blocks()
 	return SeaLanes.path(a, b)
 
