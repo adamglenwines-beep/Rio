@@ -1,0 +1,55 @@
+#!/bin/bash
+# the whole check of PHOTO1, one part ($1); results are said as notices, 15 lines at most at the end
+L=/tmp/ph; mkdir -p $L; exec 3>&1; N=()
+note() { local t; t=$(echo "$2" | cut -c1-900 | tail -25 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}'); N+=("::notice title=$1::$t"); }
+X=(xvfb-run -a -s "-screen 0 1600x900x24")
+GL=(--rendering-driver opengl3 --rendering-method gl_compatibility --resolution 1600x900 --audio-driver Dummy)
+PC=(--rendering-driver vulkan --rendering-method forward_plus --resolution 1600x900 --audio-driver Dummy)
+P=(--play --plotdraw --askplots)
+errs() { echo "script errors: $(grep -ac 'SCRIPT ERROR\|Parse Error' $1)"; grep -a -A2 'SCRIPT ERROR\|Parse Error' $1 | head -9; }
+town() { T=2400 bash tools/run/fresh_start.sh $L/fresh.log --pdsave=late > $L/fresh.out 2>&1; note "scripted game" "$(grep -a 'Fresh start: PASS\|Fresh start: FAIL\|STUCK\|to compare two runs\|saved the town' $L/fresh.log)
+$(errs $L/fresh.log)"; }
+photo() { timeout ${3:-1200} "${X[@]}" godot --path godot "${R[@]}" -- "${P[@]}" --seachart --qasave=late --qa=res://tests/qa/photo.gd --parts=$1 $2 > $L/$1.log 2>&1; local c=$?; note "photo $1" "exit $c
+$(grep -a '^PHOTO' $L/$1.log)
+$(errs $L/$1.log)"; }
+sheet() { # name, bytes at most, size of one, files...: one picture, in pieces a notice can hold
+  python3 -c 'import PIL' 2>/dev/null || pip3 install -q --break-system-packages pillow > /dev/null 2>&1
+  python3 - "$@" > $L/$1.b64 <<'P'
+import sys,io,os,base64
+from PIL import Image
+n,most,size,*fs=sys.argv[1:]; W,H=map(int,size.split('x')); fs=[f for f in fs if os.path.exists(f)]
+cols=1 if len(fs)==1 else 2; S=Image.new('RGB',(W*cols,H*((len(fs)+cols-1)//cols)))
+for i,f in enumerate(fs):
+    im=Image.open(f).convert('RGB'); r=W/H; w,h=im.size
+    if n=='buttons': w2=int(w*.62); h2=int(w2/r); x=(w-w2)//2; y=(h-h2)//2; im=im.crop((x,y,x+w2,y+h2))
+    S.paste(im.resize((W,H),Image.LANCZOS),(i%cols*W,i//cols*H))
+q=88
+while True:
+    b=io.BytesIO(); S.save(b,'JPEG',quality=q)
+    if len(b.getvalue())<int(most) or q<12: break
+    q-=4
+print(base64.b64encode(b.getvalue()).decode())
+P
+  local k=0; for c in $(fold -w 3900 $L/$1.b64); do N+=("::notice title=PIC $1.$k::$c"); k=$((k+1)); done; }
+
+case $1 in
+rules) LOGS=$L/rules J=4 bash tools/run/tests.sh > $L/rules.txt 2>&1; note "rule tests" "$(grep -av '^ok ' $L/rules.txt)";;
+stories) LOG=$L/s.log T=1500 bash tools/run/stories.sh "" > $L/s.txt 2>&1; note stories "$(cat $L/s.txt)"
+  timeout 1500 godot --headless --path godot -- "${P[@]}" --qa=res://tests/qa/new_game.gd > $L/n.log 2>&1; note "clean start" "$(grep -a 'New game:\|left over:' $L/n.log | tail -9 | cut -c1-600)
+$(errs $L/n.log)";;
+photo) town; R=("${GL[@]}"); for p in back back2 back3 back4 back5 shoot; do photo $p; done;;
+late) town; LOG=$L/r.log bash tools/run/redraw_check.sh late > $L/r.txt 2>&1; note "picture check" "$(tail -8 $L/r.txt)"
+  timeout 1500 godot --headless --path godot -- "${P[@]}" --playtimes=late > $L/p.log 2>&1; note "late save in real frames" "exit $?
+$(errs $L/p.log)
+$(tail -4 $L/p.log)";;
+show) town; R=("${PC[@]}"); photo shoot "" 2400; mkdir -p shots; photo show "--samples=4 --out=$PWD/shots --hour=11 --hours=17.6 --book" 3000; note pictures "$(ls -la shots)";;
+shore|buttons) town; mkdir -p shots; timeout 4200 "${X[@]}" godot --path godot "${PC[@]}" -- "${P[@]}" --qasave=late --qa=res://tests/qa/shore_fill.gd --out=$PWD/shots > $L/sh.log 2>&1; c=$?
+ if [ $1 = shore ]; then note "shore" "exit $c
+$(grep -a '^Gaps' $L/sh.log | grep -a 'WRONG\|by the sea\|store\|built there')
+$(errs $L/sh.log)"; sheet shore 20000 400x225 shots/{nets-1,seats-1,gear-1,perch-1,nets-2,store}.png
+ else sheet buttons 20000 272x204 shots/{nets-1,seats-1,perch-1}.png; fi;;
+neigh) mkdir -p shots; timeout 2400 "${X[@]}" godot --path godot "${PC[@]}" -- "${P[@]}" --qa=res://tests/qa/neighbour_switch.gd --out=$PWD/shots > $L/ne.log 2>&1; note "neighbour" "exit $?
+$(grep -a '^NEIGH' $L/ne.log)
+$(errs $L/ne.log)"; sheet neigh 20000 480x270 shots/neigh_{on,off,close}.png;;
+esac
+echo; printf '%s\n' "${N[@]}"
