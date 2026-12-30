@@ -358,7 +358,9 @@ static func _boulders(root: Node3D, all: Array, tint: Color, lay: WallLaying = n
 	var by := {}
 	var when := {}
 	if lay != null:                                            # HARB1: in the order in which they are tipped in
-		all.sort_custom(func(a, b): return lay.rock(a) < lay.rock(b))
+		for B in all:
+			B["turn"] = lay.rock(B)
+		all.sort_custom(func(a, b): return a.turn < b.turn)
 	for B in all:
 		var mesh: Mesh = ms[B.kind]
 		var bb := mesh.get_aabb()
@@ -368,7 +370,7 @@ static func _boulders(root: Node3D, all: Array, tint: Color, lay: WallLaying = n
 			by[B.kind] = []
 			when[B.kind] = PackedFloat32Array()
 		if lay != null:
-			when[B.kind].append(lay.rock(B))
+			when[B.kind].append(B.turn)
 		var v: float = B.shade
 		var col := Color(v * (1.0 + B.warm), v, v * (1.0 - B.warm)).lerp(tint * (v / maxf(0.05, tint.get_luminance())), float(R.town))
 		by[B.kind].append([Transform3D(b, Vector3(B.p.x, B.y, B.p.y) - b * bb.get_center()), col])

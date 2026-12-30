@@ -622,13 +622,15 @@ func works_go_on() -> void:
 		return
 	for s in over:
 		_site_done(s)
-	if _works_begun and over.is_empty():
-		sync_pads()
-		_lane_heights()
 	_works_begun = false
 	_save_services()
 	_moored_sig = ""
-	refresh(false, _by_parts())
+	if _tick_whole or not soon():
+		sync_pads()
+		_lane_heights()
+		refresh(false, _by_parts())
+	else:                                                      # (as for one that is placed: a little in each picture)
+		refresh_soon()
 	if _sites_said != "" and not over.is_empty():
 		note = _sites_said
 		_sites_said = ""

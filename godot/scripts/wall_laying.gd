@@ -58,16 +58,21 @@ func rocks(mm: MultiMesh, turns: PackedFloat32Array) -> void:
 
 ## The rubble between its faces: the sea bed comes up to just under the paving. a, b = the two faces, high = the paving's height, point by point along them.
 func fill(root: Node3D, a: PackedVector2Array, b: PackedVector2Array, high: PackedFloat32Array, ground: Callable) -> void:
+	var had: Array[Array] = []                                   # each corner once
+	for i in a.size():
+		for k in 5:
+			var p := a[i].lerp(b[i], 0.05 + 0.9 * k / 4.0)
+			var top := high[i] - float(cfg.under)
+			var g := float(ground.call(p))
+			var from := top if g > top - 0.1 else g - 0.12
+			var k0 := turn(Vector3(p.x, from, p.y), FILL, 0.0)
+			var k1 := number(k0 + _lead * float(cfg.wall.fill))
+			had.append([Vector3(p.x, from, p.y), PackedFloat32Array([number(k0), maxf(number(k0) + 0.002, k1), from, top])])
 	for i in a.size() - 1:
 		for k in 4:
-			for q: Array in [[i, k], [i + 1, k], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i, k + 1]]:
-				var p := a[q[0]].lerp(b[q[0]], 0.05 + 0.9 * int(q[1]) / 4.0)
-				var top := high[q[0]] - float(cfg.under)
-				var g := float(ground.call(p))
-				var from := top if g > top - 0.1 else g - 0.12
-				var k0 := number(turn(Vector3(p.x, from, p.y), FILL, 0.0))
-				_vs.append(Vector3(p.x, from, p.y))
-				_ns.append_array(PackedFloat32Array([k0, maxf(k0 + 0.002, number(turn(Vector3(p.x, from, p.y), FILL, 1.0))), from, top]))
+			for q: int in [i * 5 + k, i * 5 + 5 + k, i * 5 + 6 + k, i * 5 + k, i * 5 + 6 + k, i * 5 + 1 + k]:
+				_vs.append(had[q][0])
+				_ns.append_array(had[q][1])
 	node = root
 	_put_fill()
 
