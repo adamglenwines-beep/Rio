@@ -27,6 +27,7 @@ static func forget() -> void:
 	Routes.reset()
 	Voyages.reset()
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
+	UnknownSea.reset()                                        # FOG1: nothing of the sea has been seen yet
 	preload("res://scripts/news.gd").reset()                   # AHOY1: the good news at the edge of the screen
 	BuildingWorks.reset()                                     # U1: houses being made bigger
 	LiveFish.reset()                                          # L2
@@ -142,6 +143,8 @@ static func strip(f: PlotField) -> void:
 	if f.is_inside_tree():
 		for wk in f.get_tree().root.find_children("Wakes", "Node3D", true, false):   # O11 step 9: the foam behind a boat that was under way: on pause it wears away no more
 			(wk as Wakes).clear()
+		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
+			(g as GullsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5
