@@ -125,8 +125,6 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Decorations (v1.570):** Build menu, the last tab. Hang a string of lights over a lane and wait for dusk. The two sheets for Gemini are in `docs/mockups/decorations/`.
 - **The trading post (v1.571):** click it, press + beside wine, and follow the crates when the ship has called.
 - **The evening of lights (v1.572):** Menu, Test tools, tab Look, "Lights on the water: this evening", clicked before the bell at 18:24. Stay until the last light has gone out.
-- **The goal box (v1.573):** start a new game and do only what the box says.
-- **Where the wells reach (v1.574):** take the plots tool: grey ground has no well in reach. Then a cistern: green, yellow.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -271,8 +269,6 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **DECO1:** the pale bunting and a wall lamp on an arm as second versions; lemon, olive, stone pine, cypress, oleander, palm, fig and carob as trees; a wooden post comes by itself on open ground; people do not walk round decorations, instead none can stand on a way in use today; at most ten real lights.
 - **TRADE1:** prices of what the ship sells: lemons 2, wine 3, pottery 4, oil 5, clothing 5, furniture 9 (about three times what it pays); a good is either sold or asked for; the ship brings only what is missing; up to 40 of a good (30 before). All in `godot/data/trade_post.json`.
 - **FEAST2:** in a family with a child the child sets the light; at most nine people of a town sit; about one light in seven burns out early, one burns until just before dawn. My own project, so these are my choices.
-- **GOAL1:** at most two lines; well, road, plots, tick, hammer, then what the town lacks; "~67%" for food that is only promised; no price or rule changed: a town whose six free homes all stand over 80 m from the woods can still get out by a second well (8 stone, 50 coin, about 14 days), and the box warns before that. Words: `godot/data/goal_box.json`.
-- **COT2:** yellow (too far from the market) warns and does not forbid, because no rule forbids it; the coloured lane edges show only with the Roads tool now; a cottage already at level 3 stays there. Words and colours: `godot/data/water_line.json`, `godot/data/cisterns.json`.
 
 ## 3. Not finished
 - **A mistake with something private (27 Dec):** one helper's test script went to GitHub with four picture runs. It holds five map points and three lane numbers from your town: no save, no picture, no name. It is in the history of the branch `pictures/run2`, which only our picture runs use. The script is taken out now, and the rule for the helpers is sharper. **To clear it: delete the branch `pictures/run2`** on github.com/adamglenwines-beep/rio/branches when no run is going; the next picture run makes it again. I left it, because you said none of your branches may be deleted.
@@ -424,9 +420,6 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **DECO1:** not timed on your PC yet; if people take a new way later, a piece already there stays; Ctrl+Z works only with the tool in hand; the bunting is a little clean and bright.
 - **TRADE1:** the ship calls every second day with a hold of 40 for everything, so 29 families had wine every other day only; the card no longer says what the last call bought and sold; buying while a second town has boat routes was not tried.
 - **FEAST2:** a man bends very low for a moment as he sits down (a short clip of you sitting down on a low edge and getting up, seen from the side, would help); workers walk through people who stand there; round 3 is for that.
-- **GOAL1:** firewood can still drop with a note when the town grows on day one (it is true); with the camera low a message can cover the big hammer.
-- **COT2:** green is no promise: of 7 cisterns tried on green in the big test town 5 got no cottage (of 16 in the other, 3), because cottages come by their own chance; taking the tool costs a few steps of 8 to 25 ms (cloud).
-- **COT2:** the old played test `--cisterntest` fails in v1.573 and v1.574 alike: it looks for old words on the house card. The cistern itself works.
 
 ## 4. Try this first
 Leave the game running a minute with the sound on: the first piece begins after about 20 seconds.
@@ -565,8 +558,6 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.570 | DECO1 | Opus 5.6, high | 20 / 72 | 2.4 | 1 | **365,000** |
 | v1.571 | TRADE1 | Opus 5.6, high | 13 / 50 | 2.1 | 2 | **363,000** |
 | v1.572 | FEAST2 | Opus 5.6, high | 15 / 83 | 2.2 | 1 | **365,000** |
-| v1.573 | GOAL1 | Opus 5.6, high | 17 / 98 | 2.9 | 1 | **367,000** |
-| v1.574 | COT2 | Opus 5.6, high | 15 / 111 | 2.1 | 3 | **366,000** |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.
@@ -660,6 +651,4 @@ From v1.484 on I publish the first version that works, and wait for your word be
 | v1.571 | The trading post's card | [old and new](../docs/progress/adam-feedback-2026-12-30/trade1-card.jpg) | A small picture of what the ship takes away |
 | v1.572 | The evening of lights | [people](../docs/progress/adam-feedback-2026-12-30/feast2-1-people.jpg), [old and new](../docs/progress/adam-feedback-2026-12-30/feast2-1-people-old-new.jpg), [the lights drift](../docs/progress/adam-feedback-2026-12-30/feast2-2-lights-drifting.jpg), [the last light](../docs/progress/adam-feedback-2026-12-30/feast2-2-the-last-light.jpg) | Sitting down softer; workers go round the people |
 | v1.573 | The goal box | [before and now](../docs/progress/adam-feedback-2026-12-30/goal-box.jpg) | The message away from the big hammer |
-| v1.574 | Where the wells reach, and where a cistern goes | [plots](../docs/progress/adam-feedback-2026-12-30/cot2-plots-no-well.jpg), [cistern](../docs/progress/adam-feedback-2026-12-30/cot2-cistern.jpg) | The grey softer far from any lane |
-| v1.575 | Land ahoy! | [the button](../docs/progress/adam-feedback-2026-12-30/ahoy1.jpg) | A small sway in its first second |
 <!-- looks rows end -->
