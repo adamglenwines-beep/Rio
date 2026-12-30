@@ -20,6 +20,7 @@ extends RefCounted
 ##   turn             the part of the day it takes to swing round at the other end before it comes home (0 or missing: it is not looked at)
 ##   waits            the part of the day it lies ready at home before it sails out (a boat that is not there before that)
 ##   gather           how much of each leg it gathers way, and again slows down (FishTrips.gone); 0 = as the others
+##   sails_out, _back SAIL1: a boat with a sail: how its way ends at home and at far on that leg, as SailPace.ends wants it
 ##   way_back         its course home, when that is another one (LH1: it ends at a place off the harbour); after: {"at", "yaw", "to"}: from its last leg on it lies there, until that part of the day (or the night long)
 ##   same             the name of the boat it is itself: two entries for one boat never meet (LH1: the one that comes in from there at first light)
 ##   lates_out, _back, sides_out, _back   instead of `lates` and `sides`, for one leg
@@ -503,10 +504,14 @@ func _leg(b: Dictionary, leg: String, way: PackedVector2Array, late: float) -> A
 	var plain := str(b.get("plain", ""))                       # (N35: the leg on which it comes in otherwise: up a beach or a ramp, or out to its fishing)
 	var turn := float(b.get("turns", 4.0))     # (boats on a sea lane swing their bow round over 8 m: SeaLanes.along)
 	var ends: Dictionary = b.bend.call(way, leg) if b.has("bend") and off.is_empty() else {}   # N35: the wide bend into its place
+	var sails := b.has("sails_" + leg)                        # SAIL1
+	var sail := SailPace.ends(way, b["sails_" + leg][0], b["sails_" + leg][1]) if sails else Vector2.ZERO
+	if leg == "back":
+		sail = SailPace.turned(sail)
 	for i in range(i0, i1 + 1):
 		var t := (float(i) / _n - from) / maxf(0.0001, to - from)
 		var t2 := lerpf(float(span[0]), float(span[1]), t)
-		var u := FishTrips.gone(t2, gather) if plain == leg or plain == "both" else ComesIn.behind(ends, t2, gather, whole, total, boat)   # N35
+		var u := SailPace.behind(ends, t2, gather, whole, total, boat, sail) if sails else FishTrips.gone(t2, gather) if plain == leg or plain == "both" else ComesIn.behind(ends, t2, gather, whole, total, boat)   # N35, SAIL1
 		if leg == "back":
 			u = 1.0 - u
 		var s := u * total

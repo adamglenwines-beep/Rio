@@ -59,6 +59,7 @@ static func forget() -> void:
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
+	Goats.list = []                                           # GOAT1
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	Levelling.stands = []                                     # N26
@@ -81,7 +82,7 @@ const FIELD := [
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
 	# open cards and what was said
-	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
+	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "market_at", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
 	"dock_tab", "dock_pick", "dock_box", "store_side", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
@@ -132,6 +133,7 @@ static func strip(f: PlotField) -> void:
 		f.place_help.forget()
 	f.own_plots().with_plot = {}                              # YARD1: (its corners went with the tool)
 	f.own_plots().rules.forget()
+	f.singles().away()                                        # PLOT1
 	if f.who_pills != null:
 		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
@@ -152,6 +154,8 @@ static func strip(f: PlotField) -> void:
 			(wk as Wakes).clear()
 		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
 			(g as GullsView).clear()
+		for g in f.get_tree().root.find_children("Goats", "Node3D", true, false):   # GOAT1
+			(g as GoatsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5

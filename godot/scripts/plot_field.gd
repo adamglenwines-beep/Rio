@@ -408,6 +408,7 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	Goats.know(services)                                       # GOAT1
 	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	_fn = FreezeLog.fine("terraces measured", _fn)
@@ -755,6 +756,9 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+		singles().tick()                                         # PLOT1
+	elif _singles != null:
+		_singles.away()
 	marks_held = Input.is_key_pressed(KEY_SHIFT) and not FaultReport.asking   # N6 (FR1: not while he types a capital)
 	if _ready_marks != null and _ready_marks.visible != marks_wanted():
 		_ready_marks.visible = marks_wanted()
@@ -1198,6 +1202,8 @@ func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
+		if near == null and _hover_ok:                         # GOAT1: anywhere in a goat pen
+			near = Goats.at(_hover)
 		var gd := Gardens.at(_hover) if near == null and _hover_ok else {}      # VEG1: a vegetable garden, his own filled gap or a cottage's
 		if not gd.is_empty():
 			picked = null

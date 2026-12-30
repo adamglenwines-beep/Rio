@@ -20,7 +20,7 @@ them: first a bare hill, then three houses, then a quay. The frame never moves. 
 - **One window for each town** (the brief allowed two). Two would need a choice each time one opens it. Old rows stay, each under its years ("first to third year").
 - **In the book, not beside it.** The bar at the top gets no new button. Whoever never opens the book never hears of it.
 - **The hour is the hour at which you choose.** What you see when you say yes is what you will see again: choose at dusk, and it is dusk in all of them.
-- **The same light.** The drifting shadows of clouds are left out of the picture. The sky's clouds go by the hour, so they are the same every time.
+- **The same light, whatever the season** (WINTER1, 31 Dec 2026: the sun sets earlier in winter). The picture is taken when the sun stands where it stood when you chose; on the clock that can be up to three hours earlier or later (`TownWindow.hour_on`). The drifting shadows of clouds are left out of the picture. The sky's clouds go by the hour, so they are the same every time.
 - **The first picture is taken at once;** then one on the first day of each season on which the hour comes about while the town lies there at rest: no tool in hand, no layer of the map, nothing half built up after
   loading. Else the next day of that season. A season without such a moment has no picture and leaves no hole.
 - **A lost or broken picture is an empty sheet** with its season and year under it.

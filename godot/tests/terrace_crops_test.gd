@@ -34,9 +34,54 @@ func _init() -> void:
 	_ways()
 	_growers()
 	_kept()
+	_soil()
 	Terraces.reset()
 	print("Terrace crops: %d checks, %d failed" % [good, fails])
 	quit(0 if fails == 0 else 1)
+
+
+## NUM1: a wall whose ground is wrong for what is planted there: that is what is said (never "make it longer"), with a crop that does grow there.
+func _soil() -> void:
+	Fertility.everywhere = false
+	Terraces.reset()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8
+	var kinds := Fertility.kinds().filter(func(k): return Terraces.is_crop(str(k)))
+	var n := 0
+	var some := 0
+	var bad := PackedStringArray()
+	for t in 4000:
+		if n >= 25:
+			break
+		var plan := plan_at(Vector2(rng.randf_range(-120, 120), rng.randf_range(-170, 170)), rng.randf_range(12, 34))
+		if not plan.ok or not Terraces.joins(plan).is_empty():
+			continue
+		var w := Terraces.add(plan, {"crop": str(kinds[t % kinds.size()])})
+		w["built"] = 1.0
+		if Terraces.area(w) < 30.0 or Terraces.sown_area(w) >= 1.0 or Terraces.workable(w):
+			if Terraces.lack(w) == "soil" and Terraces.sown_area(w) >= 1.0:
+				bad.append("said of good ground: %s" % w.crop)
+			Terraces.reset()
+			continue
+		n += 1
+		var L: Dictionary = Terraces.lacks(w.line[0]).get(str(w.crop), {})
+		var best := Terraces.best_crop(w)
+		some += 1 if best != "" else 0
+		if Terraces.lack(w) != "soil" or str(L.get("why", "")) != "soil":
+			bad.append("%s: %s" % [w.crop, Terraces.lack(w)])
+		if best != "" and (best == str(w.crop) or float(Fertility.of_wall(w, best).sown) < float(Terraces.cfg.crops.least_area)):
+			bad.append("%s instead of %s?" % [best, w.crop])
+		if best != "" and not str(L.get("best", "")).to_lower().contains(str(Terraces.crop_of(best).what)):
+			bad.append("does not name %s: %s" % [best, L])
+		var say := Trades.lack_words(str(Terraces.crop_of(str(w.crop)).trade), {"lacks": {str(w.crop): L}})
+		if say.contains("longer") or say.contains("{") or say == "":
+			bad.append(say)
+		if n == 1:
+			print("Wrong ground: ", say)
+		Terraces.reset()
+	print("Wrong ground: %d walls, on %d of them another crop grows" % [n, some])
+	ok("a crop that does not grow in the ground is said to be the reason", n >= 10 and some > 0 and bad.is_empty(), str(bad.slice(0, 4)))
+	Fertility.everywhere = true
 
 
 ## Trees on many walls all over the island: on the flat, clear of its edge and of the rise behind, and of each other.

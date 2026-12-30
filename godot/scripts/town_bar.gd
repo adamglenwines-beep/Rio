@@ -125,8 +125,8 @@ static func food_lines(fams: Array, groups: Array, foods: Array, seen: Dictionar
 	return out
 
 
-## TB1 (28 Dec 2026): "Needed per day: 120". wanted = the number the production screen calls wanted (the field asks for it there); feeds = for how many of
-## them what is there is enough: red when that is less than one day.
+## TB1 (28 Dec 2026): "Needed per day: 120". wanted = the number the production screen calls wanted (the field asks for it there); feeds = how much of
+## it is there: marked when that is less than one day.
 static func needed_line(wanted: int, feeds: int) -> Dictionary:
 	ready()
 	return {"text": str(cfg.words.needed) % wanted, "kind": "short" if feeds < wanted else "text", "needed": wanted}

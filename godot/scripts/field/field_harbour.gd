@@ -82,6 +82,8 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 			continue
 		if not out.has(r.kind) or d < float(out[r.kind]):
 			out[r.kind] = d
+			if r.has("herd"):                                     # GOAT1: how much cheese the nearest pen gives
+				out["herd"] = int(r.herd)
 	if not soil.is_empty():
 		out["soil"] = soil
 	if not part.is_empty():
@@ -1149,6 +1151,16 @@ func own_plots() -> OwnPlotTool:                                # YARD1: a place
 	if _own_plots == null:
 		_own_plots = OwnPlotTool.new(self)
 	return _own_plots
+
+
+const SinglePlotTool := preload("res://scripts/single_plot_tool.gd")
+var _singles: SinglePlotTool = null
+
+
+func singles() -> SinglePlotTool:                               # PLOT1: one plot with one house, drawn with the Plots tool
+	if _singles == null:
+		_singles = SinglePlotTool.new(self)
+	return _singles
 
 
 const DecorTool := preload("res://scripts/decor_tool.gd")

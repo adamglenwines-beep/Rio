@@ -486,6 +486,12 @@ static func level_for(counts: Dictionary, kinds: Dictionary) -> int:
 
 ## What is still missing for `level`, as plain lines (empty = everything is there).
 static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> Array:
+	return level_wants(level, counts, kinds).map(func(w): return w.words)
+
+
+## GOAL2: the same as numbers, one for each thing that is still missing: {"id", "have", "want", "words"}. id: "families", "l2" to "l5" (houses at that level or more), "piazza" (m²; "front": [share of its edge
+## built on, share asked], in hundredths, when that is short), "portoro", "landmark" ("kind": the building that is asked for). The town's panel and the goal box both read this.
+static func level_wants(level: int, counts: Dictionary, kinds: Dictionary) -> Array:
 	ready()
 	var L: Array = cfg.town_levels.levels
 	if level < 2 or level > L.size():
@@ -498,21 +504,37 @@ static func level_missing(level: int, counts: Dictionary, kinds: Dictionary) -> 
 		var have := int(counts.get(k[0], 0))
 		if have < want:
 			var plural := ("" if want == 1 else "s") if str(k[2]).begins_with("house") else ("y" if want == 1 else "ies")
-			out.append("%d %s (now %d)" % [want, str(k[2]) % plural, have])
-	if not piazza_counts(int(counts.get("piazza_area", 0)), float(counts.get("piazza_front", 0.0)), int(W.get("piazza", 0))):   # L2
+			out.append({"id": k[0], "have": have, "want": want, "words": "%d %s (now %d)" % [want, str(k[2]) % plural, have]})
+	var area := int(counts.get("piazza_area", 0))
+	var share := float(counts.get("piazza_front", 0.0))
+	if not piazza_counts(area, share, int(W.get("piazza", 0))):   # L2
+		var ask := int(round(float(cfg.piazza.front_share) * 100.0))
+		var built := int(round(share * 100.0))
+		var one := {"id": "piazza", "have": area, "want": int(W.piazza)}
+		if not piazza_counts(int(W.piazza), share, int(W.piazza)):   # (just short of it is never written as enough)
+			built = mini(built, ask - 1)
+			one["front"] = [built, ask]
 		if int(counts.get("piazzettas", 0)) > 0:               # B3: the total, and the main piazza's edge
-			out.append("%d m² of piazza in all, the main piazza %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+			one["words"] = "%d m² of piazza in all, the main piazza %d%% built round (now %d m², %d%%)" % [int(W.piazza), ask, area, built]
 		else:
-			out.append("a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), int(round(float(cfg.piazza.front_share) * 100.0)), int(counts.get("piazza_area", 0)), int(round(float(counts.get("piazza_front", 0.0)) * 100.0))])
+			one["words"] = "a piazza of %d m², %d%% built round (now %d m², %d%%)" % [int(W.piazza), ask, area, built]
+		out.append(one)
 	if int(W.get("portoro", 0)) > 0 and Origins.luxury_on() and int(counts.get("portoro", 0)) < int(W.portoro):   # X2
-		out.append("%d pieces of Portoro for the fountain (now %d)" % [int(W.portoro), int(counts.get("portoro", 0))])
-	if W.has("landmark"):
+		out.append({"id": "portoro", "have": int(counts.get("portoro", 0)), "want": int(W.portoro), "words": "%d pieces of Portoro for the fountain (now %d)" % [int(W.portoro), int(counts.get("portoro", 0))]})
+	if W.has("landmark") and not (bool(W.landmark.get("faith", false)) and GameStart.heathens()):   # HEATHEN1
 		var found := false
 		for kind in W.landmark.kinds:
 			found = found or kinds.has(kind)
 		if not found:
-			out.append(str(W.landmark.name))
+			out.append({"id": "landmark", "have": 0, "want": 1, "kind": str(W.landmark.kinds[0]), "words": str(W.landmark.name)})
 	return out
+
+
+## GOAL2: a town at the highest level with every goal reached: the day it came there, so that the goal box says so on that day only.
+static func note_top(b: Dictionary, goals: int, today: int) -> void:
+	ready()
+	if not b.has("top_day") and int(b.get("level", 1)) >= (cfg.town_levels.levels as Array).size() and int(b.get("goal", 0)) >= goals:
+		b["top_day"] = today
 
 
 ## Raise a town's book to the level it has earned (a town never drops a level). Each new level

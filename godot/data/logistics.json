@@ -1,0 +1,29 @@
+{
+ "about": "IDLE1 (31 Dec 2026, Adam: why the mules stand still, in the logistics view, never as text over the town): the list of everybody who carries, in Logistics (scripts/cards/carrier_list.gd), and the small pictures over those who stand (carrier_signs.gd). What it says comes from scripts/carriers_now.gd. Changing a number here changes only the look, never who carries what.",
+ "look_s": 0.5,
+ "list": {"about": "width = of the list, in dots; high = of a row; pic = the pictures in it; left and top = where it stands; graph = the height of the bars of the weeks; weeks = how many weeks they show.",
+  "width": 420, "high": 46, "pic": 36, "left": 12, "top": 14, "graph": 58, "weeks": 8},
+ "signs": {"about": "The pictures over those who stand: size in dots, above = so many metres over a building, boat = over a boat, far = none further away than so many metres.",
+  "size": 36, "badge": 20, "above": 6.5, "boat": 4.5, "far": 420, "gap": 6},
+ "reasons": {
+  "about": "Why somebody stands still. mark = the small picture (card_kit.gd mark), ink = its colour, words = in the row, more = one line more on pointing at the row ({d} = store_house.json loads wait_most_h, in the game's own days or weeks).",
+  "load": {"mark": "half_load", "ink": "wait", "words": "Waits for a full load", "more": "Goes when full, or after {d}."},
+  "own": {"mark": "up_house", "ink": "quiet", "words": "Its family fetches first", "more": "He helps a little later."},
+  "full": {"mark": "no_room", "ink": "bad", "words": "No room there", "more": "The store house is full."},
+  "rest": {"mark": "tick", "ink": "quiet", "words": "The store has enough", "more": "It fetches again when there is less."},
+  "no_way": {"mark": "no_way", "ink": "bad", "words": "No way there", "more": "Draw a lane to it."},
+  "steps": {"mark": "steps", "ink": "bad", "words": "Steps are in the way", "more": "A cart needs a ramp or a cart road."},
+  "beasts": {"mark": "nothing", "ink": "quiet", "words": "Only mules go there", "more": "It goes to another town."},
+  "kept": {"mark": "lock", "ink": "gold", "words": "Kept for this building", "more": "Nothing to carry there now."},
+  "nothing": {"mark": "nothing", "ink": "quiet", "words": "Nothing to fetch", "more": ""},
+  "night": {"mark": "moon", "ink": "quiet", "words": "Night", "more": "Sets out in the morning."},
+  "barred": {"mark": "cross", "ink": "bad", "words": "You forbade it", "more": "The picture beside the arrow says who may."},
+  "hour": {"mark": "clock", "ink": "quiet", "words": "Waits for its hour", "more": ""},
+  "loads": {"mark": "half_load", "ink": "wait", "words": "Is being loaded", "more": ""},
+  "paused": {"mark": "pause", "ink": "off", "words": "Route paused", "more": ""},
+  "stuck": {"mark": "cross", "ink": "bad", "words": "Cannot sail", "more": ""},
+  "workers": {"mark": "cross", "ink": "off", "words": "No workers", "more": ""}
+ },
+ "words": {"button": "Who carries", "tip": "Everybody who carries, and why somebody stands still.", "back": "Coming back", "from": "From", "to": "To", "for": "Kept for", "waited": "Left waiting at dusk", "week": "Week %d: %d crates", "no_weeks": "Nothing noted yet", "free": "%s: %d of %d stand still", "nobody": "Nobody here yet",
+  "kinds": {"porter": "Porters", "mule": "Mules", "cart": "Carts", "boat": "Boats"}}
+}

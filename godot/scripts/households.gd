@@ -1380,6 +1380,7 @@ func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dict
 func evaluate(town: Dictionary) -> Array:
 	var eff := house_efforts(town)
 	var supply: Dictionary = town.get("supply", {})
+	var asked := {}                                            # level -> its needs in this game (HEATHEN1)
 	var out := []
 	for h in town.get("houses", []):
 		var hl := house_level_of(str(h.id))
@@ -1387,12 +1388,13 @@ func evaluate(town: Dictionary) -> Array:
 			var key := "%s/%d" % [h.id, f]
 			var level: int = rung(hl, f)                         # overnight 1: the family's rung
 			levels[key] = level
-			var L: Dictionary = cfg.levels[str(level)]
+			if not asked.has(level):
+				asked[level] = asks(level)
 			var needs := {}
 			var lacks := []                                    # O16: needs that count apart (households.json needs.<need>.apart): no poorer without, but the house stays at its level
 			var of := 0
 			var met := 0
-			for need in L.needs:
+			for need in asked[level]:
 				var e: float = eff[need][h.id]
 				var reach := float(cfg.needs[need].reach)
 				var yes := e <= reach
@@ -1582,6 +1584,31 @@ static func set_needs_new(v: bool) -> void:
 		cfg.levels[lv] = cfg.levels_before[lv]
 		cfg.levels_before[lv] = was
 	cfg["_old_needs"] = not v
+
+
+## HEATHEN1: the needs a family at this level has in this game: those of households.json, without Faith's in a game begun as HEATHENS!
+static func asks(level: int) -> Array:
+	ready()
+	var all: Array = cfg.levels[str(level)].needs
+	return all.filter(func(n): return not drops(str(n))) if GameStart.heathens() else all
+
+
+## Is this a need nobody has in this game?
+static func drops(need: String) -> bool:
+	ready()
+	return GameStart.heathens() and (cfg.heathens.needs as Array).has(need)
+
+
+## Is this building there for its looks only in this game (a shrine, a chapel, a church among heathens)?
+static func for_looks(kind: String) -> bool:
+	ready()
+	return GameStart.heathens() and (cfg.heathens.needs as Array).any(func(n): return (cfg.needs[n].from as Array).has(kind))
+
+
+## What a building is for, in words.
+static func serves(kind: String) -> String:
+	ready()
+	return str(cfg.heathens.serves) if for_looks(kind) else str(cfg.services[kind].get("serves", ""))
 
 
 static func upgrade_cost(level: int) -> Dictionary:

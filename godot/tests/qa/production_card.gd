@@ -297,7 +297,7 @@ func _STATES() -> void:
 	await _frames(40)
 	P.refresh()
 	await _frames(2)
-	check(P.list.get_child_count() == 0 and P.chart.empty.contains("Nothing"), "nothing recorded yet: it says so")
+	check(P.list.get_child_count() == 0 and P.chart.empty.contains("not over yet"), "nothing recorded yet: it says so")
 	await _panel("state_nothing")
 	Records.days = all
 	# more towns than there is room for

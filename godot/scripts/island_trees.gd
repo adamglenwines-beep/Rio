@@ -544,6 +544,10 @@ func taken(p: Vector2) -> bool:
 				if SaltPans.covers(s, p, r):
 					return true
 				continue
+			if str(s.kind) == Goats.KIND and s.has("own_plot"):    # GOAT1: a pen, and a tree's crown off its wall
+				if PiazzaShape.edge_dist(PackedVector2Array(s.own_plot.poly), p) < r * 0.5:
+					return true
+				continue
 			var h: Array = PlotField.svc_half(str(s.kind))
 			if p.distance_to(s.at) < Vector2(float(h[0]), float(h[1])).length() + r:
 				return true

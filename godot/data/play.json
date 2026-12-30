@@ -195,6 +195,7 @@
   "potter",
   "furniture_maker",
   "baker",
+  "cheesemaker",
   "olive_grower",
   "salt_worker"
  ],
@@ -235,6 +236,7 @@
   "cistern",
   "cart_shed",
   "lime_kiln",
+  "goat_pen",
   "mill",
   "boatyard",
   "salting_house"

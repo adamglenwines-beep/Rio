@@ -76,6 +76,11 @@ static func wants(row: Dictionary, day: int) -> bool:
 	return not row.is_empty() and (row.pics.is_empty() or season_no(day) > season_no(int(row.pics[-1].d)))
 
 
+## The hour of the clock at which day `day` has the light this window was chosen in (WINTER1: the sun sets earlier in winter): the frame stands still, the light too.
+static func hour_on(r: Dictionary, day: int) -> float:
+	return DayLength.clock(DayLength.light(float(r.hour), int(r.from)), day)
+
+
 ## Whose picture is to be taken now (-1: nobody's)? hour: LiveFish's, from dawn on past midnight; soon: hours ahead (0 = the moment itself). A window just chosen has its first picture at once.
 static func due(ids: Array, day: int, hour: float, soon := 0.0) -> int:
 	for t in ids:
@@ -83,7 +88,7 @@ static func due(ids: Array, day: int, hour: float, soon := 0.0) -> int:
 		if wants(r, day):
 			if r.pics.is_empty() and int(r.from) == day and absf(hour - float(r.hour)) <= float(cfg.late):
 				return int(t)
-			var past := hour - float(r.hour)
+			var past := hour - hour_on(r, day)
 			if past >= -soon and past <= (float(cfg.late) if soon <= 0.0 else 0.0):
 				return int(t)
 	return -1

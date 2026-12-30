@@ -52,7 +52,7 @@ func _initialize() -> void:
 	ok(str(m.sources[1].who) == "Trading ship" and int(m.sources[1].stock.held) == 8 and int(m.sources[1].carried) == 3 and bool(m.sources[1].carried_ok), "the salt row: from the trading ship, 8 in storage, 3 taken")
 	ok(int(m.works.n) == 1 and int(m.works.can) == 20 and int(m.works.made) == 6 and bool(m.works.made_ok) and str(m.works.why) == "", "the salting house can make 20 and makes 6")
 	ok(not (m.sources[0].side as Dictionary).is_empty() and int(m.sources[0].side.carried) == 18 and bool(m.sources[0].side.ok), "families want fish too: its own way to the market carries the 18 bought")
-	ok((m.market as Array).size() == 2 and int(m.market[0].supply) == 18 and int(m.market[0].demand) == 18 and not bool(m.market[0].short), "the market's fish line: 18 supplied, 18 wanted there (24 less the 6 fed at home), nobody short")
+	ok((m.market as Array).size() == 2 and int(m.market[0].supply) == 30 and int(m.market[0].demand) == 30 and int(m.market[0].demand) == int(ProdFacts.rows([home], ["fish"])[0].want) and not bool(m.market[0].short), "NUM1: the market's fish line has the Production screen's numbers: 30 taken (24 eaten, 6 salted), 30 wanted, nobody short")
 	ok(int(m.market[1].supply) == 4 and (m.carriers as Dictionary).is_empty(), "the market's salted fish line: 4 sold; no carriers without a game")
 	# 3. no salt: the works stands idle and says why; fish is lost on the way to the market
 	Records.today = 2
@@ -135,7 +135,7 @@ func _initialize() -> void:
 	var ch := ChainUI.new()
 	root.add_child(ch)
 	ch.build()
-	ok(ch.span == 1 and str(Records.cfg.spans[1].name) == "Week", "the chain screen opens on the week")
+	ok(ch.span == 0 and str(Records.cfg.spans[0].name) == "1 day", "NUM1: the chain screen opens on the last day, as the list beside it")
 	ui.chain = ch
 	ui._sig = ""
 	ui.refresh()
@@ -143,7 +143,9 @@ func _initialize() -> void:
 	ok(cb != null, "the button to the chain")
 	cb.pressed.emit()
 	ok(ch.visible and not ui.visible and ch.good == "fish" and ch.title_l.text.begins_with("Fish chain"), "pressing it opens the fish chain and closes the graph")
-	ok(ch.span_box.get_child_count() == (Records.cfg.spans as Array).size() and ch.day_l.text.begins_with("Average per day over the last 2 days"), "it has the time spans and says what the figures cover: " + ch.day_l.text)
+	ok(ch.span_box.get_child_count() == (Records.cfg.spans as Array).size() and ch.day_l.text.begins_with("Figures are for day 2"), "it has the time spans and says what the figures cover: " + ch.day_l.text)
+	(ch.span_box.get_child(1) as Button).pressed.emit()
+	ok(ch.span == 1 and ch.day_l.text.begins_with("Average per day over the last 2 days"), "Week shows the average: " + ch.day_l.text)
 	(ch.span_box.get_child(0) as Button).pressed.emit()
 	ok(ch.span == 0 and ch.day_l.text.begins_with("Figures are for day 2"), "Day shows the last day alone")
 	# 7. the chain screen's colours stand out from the panel

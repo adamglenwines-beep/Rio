@@ -260,6 +260,9 @@ A **Manor Lords-style hybrid**:
 - **They sail (T2, 25 Dec 2026).** One wind for the whole game (`data/wind.json`), blowing the way the big waves run; everything that is to move in the wind asks `scripts/wind.gd`. Tied up = sail rolled up and nobody
   aboard, always. Under way the sail lies on the side away from the wind, the boat leans a few degrees, one man steers and one works the rope; a turn through the wind lets the sail hang slack and fill on the other side; a short wake
   of foam follows. Drawing only: courses, hours, loads and prices never ask the sail.
+- **Slow until the sail is up (SAIL1, 31 Dec 2026).** Adam: "ships are slow until sail unfurled". Pushed off or under oars a boat makes about a quarter of its speed; as the sail opens it gathers way; before its harbour the sail
+  comes in and it creeps to its place. Every kind with a sail, the sailing gozzo (whose sail now goes up and down too) and the trading ship as well. A trip takes as long as before, so the boat is a little faster under sail; on a very
+  short way it creeps less slowly. Numbers: `godot/data/sea_speeds.json` "sail"; rules: `scripts/sail_pace.gd`.
 - **Where lanes, piazzas, quays and steps meet** (KA3, 27 Dec 2026, being built). One record (`scripts/meets.gd`) knows every such place, so both sides see the same opening. A lane comes level by itself to a piazza, quay or
   lane it joins, up to 0.6 m; more than that is one flight of steps before the edge. A lane whose side only brushes past a piazza keeps its own height. **A house keeps the floor it was given when its plot was approved**, whatever the
   lane before it does later. Where two of them meet at one height nothing stands between them, no stones, no wall, and narrow slivers are paved over; a few fingers of difference is a flat slope. At a drop
@@ -567,7 +570,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   First built as 10, 15, 15 and 10: in the scripted game coin then lay about for 36 days (12 allowed), so it was made smaller.
 - **Fishing families feed themselves quietly (v1.211).** A gozzo's catch of 5 is what is left over for
   the stall; the family's own meal is caught and eaten besides and is not shown. The chain screen shows,
-  for every good, what is left over after the makers' own use. `own_quiet` in `data/trades.json`.
+  for every good, what is left over after the makers' own use (its market box counts them in since NUM1, as the Production list does). `own_quiet` in `data/trades.json`.
 - **Cliffs cannot be crossed by land (v1.210).** No lane can be drawn over ground steeper than 1.2 m up
   per metre, no land route or carrier's way crosses it, and a spring with no land way from the founding
   town is founded by boat, like one across the sea. So Gorgona's two plains are two towns that trade by
@@ -596,6 +599,16 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
   `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
   follow, or not, once Adam has tried these three.
+- **Goats and cheese (GOAT1, Adam, 30 Dec 2026: "CHEESE!!!").** The fourth building on four corners is a goat pen, and it has no other form. Its ground is **not**
+  levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate of slats that opens for whoever goes through; a low shed stands on a small
+  level floor with a trough and hay, and there are rocks to climb on. One goat for about every 40 m2, three to twelve: they graze, walk, climb, lie down at noon and spend the
+  night in the shed. A house within 70 m can be a **cheesemaker's**: one family to a pen, a crate each sunrise for every four goats, its own meal out of that. **Cheese** is one
+  more kind of food, sold at the bread stall; it never spoils, does as the delicacy of level 4, and the trading ship pays 1 coin for it. Numbers in `data/goats.json` and
+  `data/own_plots.json` (`goat_pen`); rules in `scripts/goats.gd`, `own_plot.gd` (`_pen`) and `goat_herd.gd`; drawing in `goats_view.gd`.
+  The look is Adam's sheet of 31 Dec 2026: four coats mixed in every herd (brown with dark legs and back, grey, cream, brown with white patches), a shed of rough honey stone with a
+  slate roof, a trough of one worn stone block, one plain heap of hay, pale round cheeses. Goats leave no bush and no tree in their pen, only short grass. No kids yet. The pen's
+  card says how many goats, whose they are and how much cheese.
+  A gate needs free ground behind it and never stands on a short jog of the plot's edge ("No room for a gate."); where a pen is cut in two by rock or a bank, the goats keep to the part that leads to the shed.
 - **The water line (v1.207).** Houses need water in reach, so the planner suggests plots only where a well
   or second well of the town is within the water need's reach along the lanes. Lanes may run further; they
   get no plots there. Built and approved houses are never removed. The lanes show the line while a road
@@ -660,6 +673,10 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   2.5 m), so nobody is ever given a house they cannot walk to; when a road comes, a house whose back faces it turns its
   door to it. With the switch on, Suggest plots is hidden and no plots appear by themselves; off, the game is as v1.230.
   Built and approved houses stay either way; zones not yet approved are dropped when it is switched off.
+  **One plot, one house (PLOT1, Adam, 31 Dec 2026):** the Plots tool has a second way beside this one: "ability to draw single plot. This would calculate the house that would fit the area as player
+  draws or resizes". Four clicks; from the second corner on the house that will be built stands there and follows the pointer, also when a corner of the plot is pulled later. Red with a few words when none
+  fits. What is shown and what is built come from the same search. A house is at most 9.6 m wide and 12 m deep; the rest of a larger plot stays free ground. R and T turn it to another front.
+  Rules `single_plot.gd`, tool `single_plot_tool.gd`, numbers `data/single_plot.json`.
   **Since the review of 23 Dec 2026 (v1.340 to v1.348):** Undo never takes a home with a family in it; it takes back the rest and says so. A point catches a lane from
   2.5 m at any zoom, and a shape where no house fits stays until the player bins it (both: Claude's picks, Adam has not answered). What is half drawn (a lane, a plot, a
   quay, a breakwall) goes away when another tool is picked.
@@ -710,6 +727,9 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   is spare (held less promised), a count of things that are stuck (hidden at zero), the clock, Menu and Map.
   Green = free; orange = short or missing. Each item has a short hover panel whose lines can be clicked to go
   to the cause. Test tools is in the Menu.
+  Two of them are doors (FIT1, 31 Dec 2026): the town's name opens the town's own panel, a boat's number opens the dock window at the nearest dock. The small arrow beside the name goes to the next town.
+- **Panels keep out of each other's way (FIT1, 31 Dec 2026).** No panel runs off the screen or lies under the tool bar; what is longer scrolls. The wheel over a panel is the panel's and never zooms the
+  world. Help stands above the buttons, so that no button moves when a line of it comes. `tests/qa/panels.gd` opens every panel and checks this: run it after any change to a panel.
 - **The coin explains itself (Y12, 26 Dec 2026).** Pointing at the coin shows what came in and what went out that day, line by line, town by town. What towns earn is unchanged.
 - **A town with no dock is reached by gozzo only (v1.185).** Where either end of a boat route has no dock the boat
   must be a gozzo, run up the beach and loaded by porters a few units a day. A tartana or a leudo needs a dock at
@@ -737,7 +757,7 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   pace follows how well the families already there have their needs met. A family stays in
   the house it settled in.
 - **Needs are met by reach along the lanes**: water (fountain, only on a spring), faith
-  (shrine), fuel (wood store), food.
+  (shrine; not in a game begun as HEATHENS!), fuel (wood store), food.
 - **Fishing is the first trade.** A house close to the sea can be made a fishing family: it is
   painted red and has a boat. Its catch feeds five families: itself, and the rest through a
   fish stall, which needs a seller from a plain home in reach and feeds only families in
@@ -745,6 +765,8 @@ The rules the game is played by today. Every number is a first guess, kept in `g
 - **Placed things cost coin; families pay rent** on rent day, more the better off they are.
 - **A short ladder of goals** gives something to aim at and pays a reward. Under the goal stands what to do next (GOAL1, 30 Dec 2026): the first steps one at a time, then what the town
   lacks now, taken from the finder of the first cause and nowhere else; the hill comes only when nothing basic is missing.
+  After the last goal the box names the town's next level and shows in pictures what it still wants, from the numbers of the town's own panel; a click opens that panel. At the highest level it says so for one day,
+  and from then on only what holds the families up (GOAL2, 31 Dec 2026).
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.
 
@@ -759,7 +781,10 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   top bar; the space bar stops the game and sets it going again. The rules go in equal steps of half a game second at every speed
   (`scripts/game_clock.gd`), so the same number of days gives the same town, whatever the speed. A computer that cannot keep up lets the clock go
   slower; nothing is skipped.
-- **A sunrise is a week; four are a month, and a month is a season** (the top bar names it; nothing else changes yet).
+- **A sunrise is a week; four are a month, and a month is a season** (the top bar names it).
+- **Dark earlier in winter, later in summer (WINTER1, 31 Dec 2026).** The sun sets at 16:30 all winter and at 19:30 all summer; in spring and autumn it glides from one to the other, 36 minutes a week. Mornings stay. Only the
+  light goes by it (lamps, windows, gulls and insects with it) and LH1's boats, which wait from the real dusk on. Working hours, spoiling and every other number stay with the clock, or winter would punish twice.
+  Rules `scripts/day_length.gd`, numbers `data/day_length.json`.
 - **Night is real but short:** no new trip after dusk, a trip under way finishes, everyone else is home by about 20:00.
   "Night: looks only" lets work go on. Anchovy boats leave halfway through the night. Fish spoils at 22:00 the day after landing.
 - **Light at night (v1.383):** the lamp beside a house door lights the wall and the paving round it from dusk to dawn, and the lime kiln's fire does the same. Lit windows only glow. The rock of every
@@ -800,7 +825,13 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   the houses' "Deliver to" (`choices.gd`), and several places can be picked; none picked = the nearest that can. Porters, mules and carts can be given to one
   store: then they work only for it. Level 2 costs 8 stone, 8 timber and 40 coin. Rules `store_rules.gd`, numbers `data/store_house.json`; the card (UI4)
   `store_facts.gd`, `cards/store_card.gd`, and in the town `cards/store_arcs.gd`. Not now (Adam): a button to empty a store, emptying it before Delete.
-- **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light. A free grown-up keeps the light, at night only.
+- **Why a carrier stands still (IDLE1, 31 Dec 2026, Adam: "in logistics view", never as text over the town).** Logistics lists every porter, mule, cart and boat of the town: his load, from where to where; or the reason he stands: waits
+  for a full load, kept for one building, nothing to fetch, no way there, night, no room and so on. Those who stand come first. While the list is open a small picture stands over each of them in the town, never words; with Logistics closed there
+  is nothing. Under the list: crates left waiting at dusk, the last eight weeks. **"Carriers busy" is said only when every one of them is out**; else the game says why the free ones do not take it. "Too few carriers" and "Cannot go on" count only
+  what nobody came for, not what waits for a full load. All of it only reads; who carries what is decided by `who_carries.gd` alone. Rules `carriers_now.gd`, words and sizes `data/logistics.json`.
+  In the dock window each route shows its trips and crates of the last four weeks (`routes.json` `log_days`), and "New route" shows how much of each good lies here and what the other town is short of.
+  Where the player chooses among pictures ("Supplied by", "Deliver to") they keep their places until he is done.
+- **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light (dusk is the season's: WINTER1). A free grown-up keeps the light, at night only.
 - **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
   whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
   the town's buildings of that kind, one after another. While one is in hand, thin green arrows go to the nearest five others of its kind in that town (`place_help.gd`).
@@ -844,7 +875,7 @@ Each town has a small book that writes itself: the first family, the first boat,
 - Files: `godot/scripts/book_art.gd` (what and when), `book_spot.gd` (from where), `book_eye.gd` (the small view), `book_pen.gd` (the pen), `book_pdf.gd` (the print). Words and numbers: `godot/data/town_book.json`, "drawing" and "printed".
 
 ## The town's window (WINDOW1, 30 Dec 2026)
-The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, at the same hour. Leafing through them, the frame stands still and only the town changes; below
+The player chooses one view of a town, from the town's book, and the game takes that same picture once every season, in the same light (WINTER1: in winter that is earlier on the clock). Leafing through them, the frame stands still and only the town changes; below
 stand the season and the year, nothing else. It never announces itself, counts nothing and changes no rule. What it wants to be and how it is made: `claude/one-window.md`.
 
 ## One person's day (DAY1, 29 Dec 2026)
@@ -869,6 +900,8 @@ When something is wrong, the game names the real cause where the player looks, a
 - **Only what is certain.** The finder of the first cause (`scripts/first_cause.gd`) works it out; when it is not sure, nothing is said.
 - **The list tells of now.** It was yesterday's record: it came a day late, and stayed a day after the fault was mended. Only boats and outposts, which are counted once a day, still come from yesterday.
 - **One answer to one question.** Two places that speak of the same thing say the same: the stock in the Production screen is the stock in the top bar, a house that is paid for "waits for its goods" everywhere, and families who moved in today are not counted as a shortage of fishers.
+- **"Wanted" is one number, and red means one thing (NUM1, 31 Dec 2026).** Wanted = what was taken in the week (by families, by workshops, for building, sent away) and what those who went without would have taken: the same in the Production list, the chain and the top bar (`ProdFacts.want`). Red = families go without. Enough is there and does not reach them: a red crate of its own, and never the advice to add makers. Makers who stand idle: amber, with their reason. A week that is not over is not "nothing made".
+- **A change says when it will show.** Whoever gathers, digs or fishes shows at the next sunrise; whoever works a material up shows one later (measured). "Change work" says for each trade what a family makes and uses, how many are at it here and how many more the town could use (`scripts/cards/prod_work.gd`).
 - **A click goes to the cure.** The building is put in hand, or the camera goes to the place, or a free home opens with the square of the missing work marked. It never builds or chooses anything by itself.
 - **It counts nothing and changes nothing.** The cause is worked out when a card or a box opens, never while nobody looks.
 - Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.
@@ -890,8 +923,8 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   4.3, cart 5 effort a second); a trip can run into the next sunrise. Nobody starts a trip after dusk.
 - **The salting house saves leftovers (O7, 28 Dec 2026):** families shop first; from 15:00 the fish nobody wants is really carried to the
   nearest salting house, and what is there by 22:00 becomes salted fish (one salt for two fish). Close to the markets is best.
-- Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, salted fish) is
-  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, oil, wine, pottery, clothing and salted fish
+- Fishing boats land 9:00 to 10:30. Every food (fish, anchovies, tuna, shellfish, lemons, bread, cheese, salted fish) is
+  carried live as crates; all seafood spoils at 22:00 the day after landing; lemons, bread, cheese, oil, wine, pottery, clothing and salted fish
   never spoil, and their makers rest while the town holds about three days of use (O8, O9, 28 Dec 2026).
 - **A boat for fish takes what would rot (28 Dec 2026).** Counted from what really lies there, not from the day's sum: today's catch, less what the families bought on the best of the last three days. It is brought
   to the quay only on the evening before the boat sails, the freshest first. The trading ship the same, after the routes. Where the player has chosen a store house to load at, only what lies there goes.
@@ -920,6 +953,9 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   the same) and wells (on springs only, or anywhere: his wish of 27 Nov). **Wells anywhere:** a well also stands on other ground that is dry, falls no more than 6 m across
   its piazza, lies 30 m from another well and is free; near a free spring it still goes to the spring. All else about a town stays as it is, the question "a second well or a
   new town?" too. The choice belongs to one game: saved with it, shown in the Menu, never carried over. Numbers: `godot/data/game_start.json`.
+- **HEATHENS!: a game without Faith** (HEATHEN1, 31 Dec 2026, Adam: "Add option to game HEATHENS! It removes the need for Faith"). A row under "Change" of that screen, off unless chosen. With it on, no
+  family at any level asks for a shrine, a chapel or a church; the town levels Hamlet, Village and Parish do without their landmark and ask for all the rest; approval neither rises nor falls by it; and Faith is gone
+  from the top bar, cards, goals and hints. All four buildings can still be built, for looks, at the same price. Nothing takes Faith's place (Paganism is only an idea of his). `GameStart.heathens`, `Households.asks`.
 - **Boat routes** (v1.92): at a dock the player sets a boat, one good or coin, and a receiving town; it sails
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
@@ -1148,7 +1184,7 @@ floors, roof) from the plot the player's roads and zones leave, then fills its w
 - **Painted houses sit in the ground (V10, Dec 2026):** a soft shade and an uneven stain of damp at the foot of a painted wall, soil in the joints beside it, a weed here and
   there, loose flat stones on slopes; yards are earth and fine gravel. Drawing only, close by; from 100 m only a soft shade. Nothing on a quay. Rules
   `godot/scripts/soft_foot.gd`, numbers `godot/data/soft_foot.json`.
-- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one from about half past five, go out at bedtime, some never light, fishing
+- **Windows at night (V11, Dec 2026):** each family has its own hours: windows come on one by one with the dark (from about half past five when the sun sets at 18:00), go out at bedtime, some never light, fishing
   families are up before the sun, an empty house stays dark. Close by there is a room behind the glass, and light on the sill, shutters and paving. It is drawing only.
   Rules `godot/scripts/window_lights.gd`, numbers `godot/data/window_lights.json`.
 - **How houses in a row fit together (v1.347 to v1.352; Adam's answers to the layout review of 23 Dec 2026 and the purple lines he drew).**

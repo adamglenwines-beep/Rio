@@ -143,6 +143,7 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
+		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
@@ -869,10 +870,17 @@ func _shadow_reach() -> void:
 
 
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
+## time_h: the clock's hour. light_h: the hour whose light there is then (WINTER1, scripts/day_length.gd): all below goes by it.
+var light_h := 12.0
+var _evening := 0.0                                        # how much later the sun sets on the day this was last worked out for
+
+
 func _apply_time() -> void:
+	_evening = DayLength.evening()
+	light_h = fposmod(DayLength.light(time_h), 24.0)
 	if base.is_empty() or sun == null:
 		return
-	var a := (time_h - 6.0) / 12.0 * PI
+	var a := (light_h - 6.0) / 12.0 * PI
 	var hgt := sin(a)
 	var dir := Vector3(cos(a), sin(a) * cos(SUN_TILT), sin(a) * sin(SUN_TILT))
 	var day: float = smoothstep(-0.08, 0.22, hgt)          # 0 at night, 1 in full daylight
@@ -882,7 +890,7 @@ func _apply_time() -> void:
 
 	sun.visible = hgt > -0.03
 	if sun.visible:
-		sun.look_at_from_position(LightSet.sun_way(dir, time_h) * 40.0, Vector3.ZERO)      # LOOK4: higher or lower, only where it stands; all below goes by the clock
+		sun.look_at_from_position(LightSet.sun_way(dir, light_h) * 40.0, Vector3.ZERO)      # LOOK4: higher or lower, only where it stands; all below goes by the clock
 	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
 	if cloud_shadows != null:
@@ -893,8 +901,8 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	var sh := LightSet.over(Look.shade_at(hgt), time_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
-	sea_due = LightSet.sea(time_h)                          # LIGHT3
+	var sh := LightSet.over(Look.shade_at(hgt), light_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	sea_due = LightSet.sea(light_h)                          # LIGHT3
 	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
@@ -922,10 +930,10 @@ func _apply_time() -> void:
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
-		"cloud_offset": wind * (time_h * -0.0126)}
+		"cloud_offset": wind * (light_h * -0.0126)}
 	if sea_fog != null:
 		sea_fog.hour(low, night, sky_due)                     # FOG1
-	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
+	NightSky.hour(sky_due, light_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -933,7 +941,7 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
-	env.fog_density = LightSet.haze(env.fog_density, time_h)                              # LOOK1
+	env.fog_density = LightSet.haze(env.fog_density, light_h)                              # LOOK1
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
 	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -957,7 +965,7 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
+	WindowRooms.hour(DayLength.window(time_h), lamps, day)                     # V11: which windows are lit
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	if is_inside_tree():
@@ -980,11 +988,11 @@ var _sky_at := -100.0                 # the hour it was last given its numbers a
 func _sky_paint() -> void:
 	if not _sky_new:
 		return
-	var moved := absf(time_h - _sky_at)
-	if moved > 0.0 and moved < LessPainting.sky_step(time_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
+	var moved := absf(light_h - _sky_at)
+	if moved > 0.0 and moved < LessPainting.sky_step(light_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
 		return
 	_sky_new = false
-	_sky_at = time_h
+	_sky_at = light_h
 	for k in sky_due:
 		sky_mat.set_shader_parameter(k, sky_due[k])
 
@@ -1044,7 +1052,7 @@ func _process(delta: float) -> void:
 	_shadow_reach()                                      # V4
 	_corner_shade()
 	_sky_paint()
-	NightSky.tick(time_h, delta)                         # N41: the stars turn
+	NightSky.tick(light_h, delta)                         # N41: the stars turn
 	_far_islands()
 	_floor_light()
 	if valley_sea:
@@ -1056,8 +1064,6 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
-	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
-		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
 	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = seen_now
@@ -1068,6 +1074,8 @@ func _process(delta: float) -> void:
 		var h: float = Coin.hour(field.day_phase())
 		if absf(h - time_h) > 0.015:
 			_set_time(h)
+	if DayLength.evening() != _evening:                  # WINTER1: another season (a town was loaded, or the button was pressed)
+		_apply_time()
 
 
 ## GS1: something was chosen in the Menu's Graphics (Quality calls everybody in the group "graphics").
@@ -1192,7 +1200,7 @@ func _ui() -> void:
 		var tb := Button.new()
 		tb.text = " %s " % preset[0]
 		tb.focus_mode = Control.FOCUS_NONE
-		tb.pressed.connect(func(): _set_time(preset[1]))
+		tb.pressed.connect(func(): _set_time(DayLength.clock(preset[1])))
 		trow.add_child(tb)
 	# F2: the sun follows the game's clock unless this is off
 	var follow := CheckBox.new()

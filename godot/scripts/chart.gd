@@ -132,6 +132,12 @@ static func news() -> Dictionary:
 	return {"charted": charted, "home": home}
 
 
+## SAIL1: how the way of such a boat ends (SailPace.ends), at home and at its other end. back: on its way home. It goes round at the island with its sail up; one that lies off its
+## harbour until first light takes it in there; one that was called home sets it if it lay at a berth.
+static func legs(t: Dictionary, course: PackedVector2Array, back: bool) -> Vector2:
+	return SailPace.ends(course, "lane" if t.has("berth") and not (back and t.has("lies")) else 0.0, 0.0 if bool(t.get("tied", false)) else SailPace.REST)
+
+
 ## Where an exploring boat is, `more` seconds after the rules last looked: out along its course (it casts off
 ## `waits` seconds after it was sent, and is there at its hour all the same), round, and back.
 ## {"at", "heading", "back": it is on its way home}
@@ -147,8 +153,9 @@ static func at(t: Dictionary, more := 0.0, course := PackedVector2Array(), waits
 	var round_ := smoothstep(0.0, 1.0, (s - secs) / maxf(0.001, turn))
 	var p: PackedVector2Array = course if course.size() >= 2 else (t.lies.way if t.has("lies") and s > secs + turn else t.get("path", PackedVector2Array([t.a, t.b])))
 	var long := SeaLanes.length(p)
-	var u := ComesIn.gone((s - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, long, str(t.boat))
+	var e := legs(t, p, s > secs + turn)                        # SAIL1
+	var u := SailPace.gone((s - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, long, str(t.boat), e)
 	if s > secs:
-		u = 1.0 - ComesIn.behind(ends, (s - secs - turn) / maxf(0.001, home), SeaSpeed.gather(home), home, long, str(t.boat))
+		u = 1.0 - SailPace.behind(ends, (s - secs - turn) / maxf(0.001, home), SeaSpeed.gather(home), home, long, str(t.boat), SailPace.turned(e))
 	var w := SeaLanes.along(p, u)
 	return {"at": w.at, "heading": (w.heading as Vector2).rotated(PI * round_), "back": s > secs + turn, "t": u}

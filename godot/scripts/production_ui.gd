@@ -199,6 +199,7 @@ func refresh(bit := false) -> void:
 	var ids := towns()
 	var sig := _now_sig(ids)
 	if sig == _sig:
+		_store_now(ids)
 		return
 	_sig = sig
 	var keys := ProdFacts.keys(ids, sort)
@@ -222,6 +223,19 @@ func refresh(bit := false) -> void:
 			return
 	_fill_right(ids)
 	show_box(box)
+
+
+## NUM1: what lies in store changes all day long: every hour of the game it is looked up again, and nothing else is made anew (a box that is open stays open).
+var _store_h := -1
+func _store_now(ids: Array) -> void:
+	var h := int(field.day_hour()) if field != null else 0
+	if h == _store_h:
+		return
+	_store_h = h
+	_fill_list(ProdFacts.rows(ids, ProdFacts.keys(ids, sort)))
+	var n := right.find_child("FactStore", true, false)
+	if n != null and not R.is_empty() and n.find_child("N", true, false) is Label:
+		(n.find_child("N", true, false) as Label).text = str(int(R.store))
 
 
 func _now_sig(ids: Array) -> String:
@@ -333,6 +347,7 @@ class Line:
 	var ui: ProductionUI
 	var _sign: Control
 	var _store: Control
+	var _bars: Control
 
 	func setup(screen: ProductionUI, key: String) -> void:
 		ui = screen
@@ -352,6 +367,11 @@ class Line:
 		CardKit.hover(_sign, _said_sign)
 		_store = _spot(80.0, 6.0)
 		CardKit.hover(_store, _said_store)
+		_bars = _spot(120.0, 120.0)
+		_bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_bars.offset_left = BARS
+		_bars.offset_right = -120.0
+		CardKit.hover(_bars, func(v: VBoxContainer) -> void: ui.said_want(v, r))
 
 	func _spot(from: float, to: float) -> Control:                       # a part that says something when it is pointed at; clicks go through to the line
 		var c := Control.new()
@@ -369,15 +389,22 @@ class Line:
 		lit = on
 		_sign.visible = bool(r.trouble)
 		set_meta("trouble", bool(r.trouble))
+		set_meta("mark", mark())
 		queue_redraw()
+
+	## NUM1: which sign stands there. Red means one thing: families go without. "short" = too little is made; "barred" = enough is there and does not reach them; "idle" (amber) = nobody goes without, but a maker stands idle or none is left.
+	func mark() -> String:
+		return "" if not bool(r.trouble) else "idle" if float(r.short) <= 0.0 else "barred" if bool(r.barred) else "short"
 
 	func _said_sign(v: VBoxContainer) -> void:
 		if float(r.short) > 0.0:
 			CardKit.label(v, ProductionUI.say("hover.short") % int(r.short), 20, "700", "bad")
+			if bool(r.barred):
+				CardKit.label(v, ProductionUI.say("hover.barred"), 18)
 		if bool(r.stopped):
 			CardKit.label(v, ProductionUI.say("hover.stopped"), 20, "700", "wait")
 		if v.get_child_count() == 0:
-			CardKit.label(v, ProductionUI.say("none_left"), 20, "700", "bad")
+			CardKit.label(v, ProductionUI.say("none_left"), 20, "700", "wait")
 
 	func _said_store(v: VBoxContainer) -> void:
 		ui.said_store(v, r)
@@ -405,15 +432,27 @@ class Line:
 		var long := size.x - BARS - 176.0
 		var most := maxf(1.0, maxf(float(r.made), float(r.want)))
 		var y := size.y * 0.5 - 14.5
-		for k in [["made", "short" if short else "made"], ["want", "want"]]:
+		for k in [["made", "short" if short and not bool(r.barred) else "made"], ["want", "want"]]:
 			var n := float(r[k[0]])
 			draw_rect(Rect2(BARS, y, long, 12), Color(str(S.track)))
 			draw_rect(Rect2(BARS, y, long * maxf(0.0, n) / most, 12), Color(str(S[k[1]])))
 			draw_string(heavy, Vector2(BARS + long + 4.0, y + 12.0), str(roundi(n)), HORIZONTAL_ALIGNMENT_RIGHT, 44, 19, ink)
 			y += 17.0
 		if bool(r.trouble):
-			draw_texture_rect(CardKit.pic("stuck"), Rect2(size.x - 116.0, (size.y - 34.0) * 0.5, 34, 34), false)
+			var m := mark()
+			draw_texture_rect(CardKit.pic("stuck") if m == "idle" else CardKit.mark("alert" if m == "short" else "not_there", "bad", 34), Rect2(size.x - 116.0, (size.y - 34.0) * 0.5, 34, 34), false)
 		draw_string(heavy, Vector2(size.x - 78.0, size.y * 0.5 + 8.0), str(roundi(float(r.store))), HORIZONTAL_ALIGNMENT_RIGHT, 66, 23, ink)
+
+
+## NUM1: who wanted it on the last day, and that together it is the number beside the bar.
+func said_want(v: VBoxContainer, r: Dictionary) -> void:
+	if str(r.key) == "coin":
+		return
+	var W := ProdFacts.who_wants(towns(), str(r.key))
+	CardKit.fact(v, "", say("want"), str(roundi(float(r.want))))
+	for k in ["families", "workshops", "away", "missed"]:
+		if roundi(float(W[k])) != 0:
+			CardKit.fact(v, "", say("hover.by_" + k), str(roundi(float(W[k]))), "bad" if k == "missed" else "quiet")
 
 
 ## What is in store, in words: how long it lasts, how long it keeps, and where stone came from (M1).
@@ -478,10 +517,11 @@ func _fill_right(ids: Array) -> void:
 			refresh(), true)
 	_fill_chart(O)
 	_fill_state()
+	_fill_soon(ids)
 	_fill_facts(ids, O)
 	_fill_limits()
 	if not Records.on:                                              # what was written down before stays to be read
-		CardKit.label(right, say("off"), 18, "700", "bad")
+		CardKit.label(right, say("off"), 18, "700", "wait")
 	CardKit.spacer(right)
 	var b := CardKit.row(right, 12)
 	if good != "coin" and good != "food" and chain != null:
@@ -534,6 +574,17 @@ func _fill_chart(O: Dictionary) -> void:
 	chart.show_lines(lines, int(O.first), {"top": O.want, "bottom": low, "colour": Color(str(S.miss))} if view == "made" else {}, marks if view == "made" else [], say("nothing"))
 
 
+## NUM1: after a change of work: who has begun, and when it shows in the numbers above.
+func _fill_soon(ids: Array) -> void:
+	var B := ProdWork.begun(ids, good)
+	if B.is_empty() or str(fix.get("why", "")) == "begun":        # (it says so already)
+		return
+	var h := CardKit.row(right, 8)
+	h.name = "Soon"
+	CardKit.picture(h, CardKit.mark("clock", "quiet", 24), 24)
+	CardKit.label(h, ProdWork.begun_words(B), 18, "700", "quiet").name = "SoonWords"
+
+
 ## Short, idle, or enough; and beside it what would mend it, if the game knows.
 func _fill_state() -> void:
 	var h := CardKit.row(right, 12)
@@ -550,7 +601,7 @@ func _fill_state() -> void:
 		p.mouse_filter = Control.MOUSE_FILTER_STOP
 		h.add_child(p)
 		var v := CardKit.column(p, -8)
-		CardKit.label(v, say("short_by") if short > 0 else say("waiting" if bool(fix.get("waits", false)) else "idle"), 18, "700", c)
+		CardKit.label(v, say("barred" if bool(R.barred) else "short_by") if short > 0 else say("waiting" if bool(fix.get("waits", false)) else "idle"), 18, "700", c)
 		var n := CardKit.row(v, 8)
 		CardKit.label(n, str(short if short > 0 else idle), 46, "800", c).name = "Big"
 		if short > 0 or not bool(fix.get("waits", false)):
@@ -582,7 +633,7 @@ func _fill_state() -> void:
 	var words := say("enough") if asked else (say("none_left") if gone else say("not_asked"))
 	if not asked and not gone and int(R.level) == 99:
 		words = say(verdict(towns()))
-	var c := "good" if asked else ("bad" if gone else "edge")
+	var c := "good" if asked else ("wait" if gone else "edge")
 	var e := PanelContainer.new()
 	e.name = "Enough"
 	var s := CardKit.box_style("", c, 1)
@@ -657,7 +708,7 @@ func _fill_facts(ids: Array, O: Dictionary) -> void:
 		CardKit.hover(c, func(v: VBoxContainer) -> void:
 			for k in ["own", "porter", "mule", "cart", "waited"]:
 				if int(K[k]) > 0:
-					CardKit.fact(v, {"own": ProdFacts.maker_pic(good), "porter": "porters", "mule": "mules", "cart": "cart", "waited": "stuck"}[k], say("hover." + k), str(int(K[k])), "bad" if k == "waited" else "ink"))
+					CardKit.fact(v, {"own": ProdFacts.maker_pic(good), "porter": "porters", "mule": "mules", "cart": "cart", "waited": "stuck"}[k], say("hover." + k), str(int(K[k])), "wait" if k == "waited" else "ink"))
 
 
 func _fact(parent: Node, nm: String, pic: String, n: String, words: String, lit: bool, action: Callable) -> Button:
@@ -841,8 +892,8 @@ func _place_line(parent: Node, nm: String, words: String, places: Array, hard: b
 	h.offset_left = 10
 	h.offset_right = -10
 	if n > 0:
-		CardKit.label(h, str(n), 20, "800", "bad" if hard else "gold")
-	var l := CardKit.label(h, words, 18, "500", "bad" if hard else "ink")
+		CardKit.label(h, str(n), 20, "800", "wait" if hard else "gold")
+	var l := CardKit.label(h, words, 18, "500", "wait" if hard else "ink")      # (NUM1: red is for families that go without)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if places.size() > 1:

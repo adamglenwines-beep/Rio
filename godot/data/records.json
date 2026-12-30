@@ -5,17 +5,17 @@
  "why_days": 8,
  "spans": [
   {
-   "name": "Day",
+   "name": "1 day",
    "days": 1,
    "tip": "The last day only, as two bars."
   },
   {
-   "name": "Week",
+   "name": "7 days",
    "days": 7,
    "tip": "The last 7 days."
   },
   {
-   "name": "Month",
+   "name": "30 days",
    "days": 30,
    "tip": "The last 30 days."
   },
@@ -182,6 +182,7 @@
   "nothing_to_sell": "nothing to sell",
   "no_coin": "no coin",
   "no_press": "no olive press",
+  "no_pen": "no free goat pen near",
   "no_terrace": "no planted terrace near that is big enough",
   "no_hull": "no boat to fish from",
   "growing": "the trees are still growing",

@@ -132,3 +132,9 @@ static func store(what := {}) -> Dictionary:
 static func anywhere() -> bool:
 	ready()
 	return str(now.wells) == "any"
+
+
+## HEATHEN1: a game without Faith? What falls away then: Households.asks, Towns.level_wants, Approval.
+static func heathens() -> bool:
+	ready()
+	return str(now.get("faith", "")) == "none"

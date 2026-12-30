@@ -77,9 +77,9 @@ func _films(out: String) -> void:
 				c.append(q)
 		var metres := BoatRoutes.length(c)
 		var whole := metres / PACE
-		var lane: float = f._lane(c)
-		var marks := Sailing.leg(0.0, whole, metres, 0.12, lane, lane)
-		var corner := _when(c, _round()[1], metres, whole)
+		var lane := SailPace.ends(c, "lane", "lane")            # (SAIL1)
+		var marks := SailPace.marks(whole, metres, 0.12, kind, lane)
+		var corner := _when(c, _round()[1], metres, whole, kind, lane)
 		var day := float(Coin.cfg.rent.every_seconds)
 		if not nodes.has(kind):
 			print("QA sailing: %s, berth %s, way %.0f m in %.0f s; the yard may go up at %.1f s, in the wind at %.1f s, its sail in by %.1f s" % [kind, sp.how, metres, whole, -marks.x, corner, marks.y])
@@ -106,7 +106,7 @@ func _films(out: String) -> void:
 			t += dt
 			var u := clampf(t / whole, 0.0, 1.0)
 			var doing := "out" if t > 0.0 and t < whole else ""
-			var w := SeaLanes.along(c, FishTrips.gone(u, 0.12))
+			var w := SeaLanes.along(c, SailPace.gone(u, 0.12, whole, metres, kind, lane))
 			var head: Vector2 = hm.heading(c, w.at, w.heading, "out" if doing != "" else "moored", sp, sp)
 			var at: Vector2 = w.at if doing != "" else sp.at
 			node.get_node("MooringLine").visible = doing == ""
@@ -117,7 +117,7 @@ func _films(out: String) -> void:
 			f._sea_game = dt
 			SailingBoat.all = true
 			if f._sails(node, tf, doing == ""):
-				f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane, lane)
+				f._under_sail(node, "qa:" + kind, tf, doing, t / day, 0.0, whole / day, c, 0.12, lane)
 			SailingBoat.all = false
 			if is_inf(fixed):
 				fixed = rad_to_deg(tf.basis.get_euler().y)
@@ -145,13 +145,16 @@ func _round() -> Array:
 	return [sea + w * 32.0, sea + w.orthogonal() * 36.0, sea - w * 32.0]
 
 
-func _when(c: PackedVector2Array, p: Vector2, metres: float, whole: float) -> float:
+func _when(c: PackedVector2Array, p: Vector2, metres: float, whole: float, kind: String, ends: Vector2) -> float:
 	var run := 0.0
 	for i in c.size() - 1:
 		if c[i].distance_to(p) < 0.6:
 			break
 		run += c[i].distance_to(c[i + 1])
-	return whole * Sailing._behind(run, metres, 0.12)
+	var i := 0
+	while i < 1000 and SailPace.gone(i / 1000.0, 0.12, whole, metres, kind, ends) * metres < run:
+		i += 1
+	return whole * i / 1000.0
 
 
 func _look(v: String, kind: String, part: String, t: Transform3D, fixed: float) -> void:

@@ -849,6 +849,21 @@ static func rock_of(i: int) -> PackedByteArray:
 	return _rocks[i]
 
 
+## GOAT1: does the solid rock of a cliff stand on this spot? (its skin is drawn over the ground: who stands there is inside it)
+static func on_rock(p: Vector2) -> bool:
+	var i := Island.which(p.x, p.y) if Island.n > 0 and PlotField.land == "island" else -1
+	if i < 0:
+		return false
+	var s: Dictionary = Island.isles[i]
+	var rock := rock_of(i)
+	var n: int = s.n
+	var x := roundi(p.x - (s.at as Vector2).x + float(s.half))
+	var z := roundi(p.y - (s.at as Vector2).y + float(s.half))
+	if rock.is_empty() or x < 0 or z < 0 or x >= n or z >= n:
+		return false
+	return rock[z * n + x] > int(cfg.limits.rock_from)
+
+
 static var _keep := {}                   # island -> [[middle, how far squared, word], ...]: the quarry, the clay, the woods, the springs
 static func _areas(i: int) -> Array:
 	if not _keep.has(i):
@@ -1625,6 +1640,8 @@ static func grounds(kind := "") -> Array:
 				out.append_array(fields(w))
 	if kind in ["", "salt"]:                                   # O14: his salt pans
 		out.append_array(SaltPans.grounds())
+	if kind in ["", "goats"]:                                  # GOAT1: his goat pens
+		out.append_array(Goats.grounds())
 	return out
 
 
@@ -1633,12 +1650,12 @@ static func workable(w: Dictionary) -> bool:
 	return is_crop(str(w.crop)) and float(w.built) >= 1.0 and free_area(w) >= float(cfg.crops.least_area) and trees_left(w)
 
 
-## Why no family can work a planted wall: "small" (too little flat ground), "built" (the town took too much of it), "no_tree" (too few trees are left); "" = one can.
+## Why no family can work a planted wall: "soil" (NUM1: this crop does not grow in its ground at all), "small" (too little flat ground), "built" (the town took too much of it), "no_tree" (too few trees are left); "" = one can.
 static func lack(w: Dictionary) -> String:
 	if not is_crop(str(w.crop)) or float(w.built) < 1.0 or workable(w):
 		return ""
 	var least := float(cfg.crops.least_area)
-	return "small" if sown_area(w) < least else "built" if free_area(w) < least else "no_tree"
+	return "soil" if sown_area(w) < 1.0 else "small" if sown_area(w) < least else "built" if free_area(w) < least else "no_tree"
 
 
 ## The same for a spot of the land: {kind: {d (metres to the nearest such wall), why, area (flat ground, or what is free of it), least, what}}, so that who asks for a
@@ -1651,8 +1668,28 @@ static func lacks(at: Vector2, idle := idle_walls()) -> Dictionary:
 		for p in i[0].line:
 			d = minf(d, at.distance_to(p))
 		if not out.has(i[0].crop) or d < float(out[i[0].crop].d):
-			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what)}
+			out[i[0].crop] = {"d": d, "why": i[1], "area": i[2], "least": int(cfg.crops.least_area), "what": str(crop_of(i[0].crop).what), "best": best_words(i[0], true) if i[1] == "soil" else ""}
 	return out
+
+
+## NUM1: the crop that grows on the most of a wall's flat, enough of it for a family; "" = none does.
+static func best_crop(w: Dictionary) -> String:
+	var best := ""
+	var most := 0.0
+	for k in Fertility.kinds():
+		if not is_crop(str(k)) or str(k) == str(w.crop):
+			continue
+		var F := Fertility.of_wall(w, str(k))
+		if int(F.level) != Fertility.NONE and float(F.sown) >= float(cfg.crops.least_area) and float(F.sown) + float(F.full) > most:      # (a square metre with a full harvest counts twice)
+			most = float(F.sown) + float(F.full)
+			best = str(k)
+	return best
+
+
+## The same in words: which crop would grow there.
+static func best_words(w: Dictionary, away := false) -> String:      # away: said at a house, not on the terrace's own card
+	var k := best_crop(w)
+	return str(cfg.say.soil_none) if k == "" else str(cfg.say.soil_there if away else cfg.say.soil_best) % HouseFacts.cap(str(crop_of(k).what))
 
 
 ## The planted walls no family can work: [[the wall, why (lack), square metres]].
@@ -1663,7 +1700,7 @@ static func idle_walls() -> Array:
 			continue
 		var why := lack(w)
 		if why != "":
-			out.append([w, why, roundi(sown_area(w) if why == "small" else free_area(w))])
+			out.append([w, why, roundi(sown_area(w) if why in ["small", "soil"] else free_area(w))])
 	return out
 
 

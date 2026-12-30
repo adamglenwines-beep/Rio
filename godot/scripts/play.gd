@@ -277,8 +277,16 @@ static func is_approved(h: Dictionary) -> bool:
 static func plot_town(h: Dictionary) -> int:
 	var best := -1
 	var bd := INF
+	var lo: Vector2 = h.poly[0]                              # PLOT1: only spots in its own box are looked at closely, as in is_approved
+	var hi := lo
+	for q in h.poly:
+		lo = lo.min(q)
+		hi = hi.max(q)
 	for i in approved.size():
-		if Plots._inside(h.poly, approved[i]) and (approved[i] as Vector2).distance_to(h.c) < bd:   # its own spot: the one nearest its middle
+		var a: Vector2 = approved[i]
+		if a.x < lo.x - 0.01 or a.y < lo.y - 0.01 or a.x > hi.x + 0.01 or a.y > hi.y + 0.01:
+			continue
+		if Plots._inside(h.poly, a) and a.distance_to(h.c) < bd:   # its own spot: the one nearest its middle
 			bd = (approved[i] as Vector2).distance_to(h.c)
 			best = i
 	return int(approved_town[best]) if best >= 0 and best < approved_town.size() else 0

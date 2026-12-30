@@ -1,6 +1,6 @@
 class_name Sailing
 extends RefCounted
-## T2: how a tartana or a leudo sails. Rules only: nothing here draws (scripts/sailing_boat.gd does), and nothing in the game asks it: courses,
+## T2: how a tartana or a leudo sails (SAIL1: and the sailing gozzo). Rules only: nothing here draws (scripts/sailing_boat.gd does), and nothing in the game asks it: courses,
 ## hours, loads and prices are what they were. One of these for each boat. It is told where the boat is and what it is doing (go()), knows the
 ## one wind (scripts/wind.gd) and says how the sail, the boat, the tiller and the two men stand. Numbers: data/big_boats.json "sailing".
 ##
@@ -36,10 +36,24 @@ static func cfg() -> Dictionary:
 	return BigBoats.numbers().sailing
 
 
+## SAIL1: the sheet of this kind of boat at its berth, and the angles its yard and its canvas swing to.
+static func _at_berth(which: String) -> float:
+	return float((SailGozzo.numbers() if which == "gozzo" else BigBoats.numbers()).states.berth.sheet)
+
+
+static func _swing(which: String) -> Array:
+	return (SailGozzo.numbers() if which == "gozzo" else BigBoats.numbers()[which]).sail.swing
+
+
+## SAIL1: how many seconds the sail takes to go up, and again to come in, when there are so many between the moment it may go up and the moment it must be in (at the normal speed).
+static func takes(room: float) -> float:
+	return clampf(room * float(cfg().share), 0.0, maxf(float(cfg().hoist), float(cfg().hoist_least)))
+
+
 func _init(which := "tartana", own := 0.0) -> void:
 	kind = which
 	_own = own
-	sheet = float(BigBoats.numbers().states.berth.sheet)
+	sheet = _at_berth(which)
 
 
 ## The clock of one leg of a boat's way: seconds since it was clear of the berth it left, and seconds until it must have its sail in for the
@@ -157,10 +171,10 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	var want := clampf(inverse_lerp(float(C.sheet[0]), float(C.sheet[1]), off), 0.0, 1.0)
 	if lying:
 		want = maxf(want, float(L.sheet))
-	want = lerpf(float(BigBoats.numbers().states.berth.sheet), want, smoothstep(0.2, 0.9, open))
+	want = lerpf(_at_berth(kind), want, smoothstep(0.2, 0.9, open))
 	sheet = want if at_once else move_toward(sheet, want, real / float(C.sheet_s))
 	# how full
-	var sw: Array = BigBoats.numbers()[kind].sail.swing
+	var sw := _swing(kind)
 	var a := deg_to_rad((lerpf(float(sw[0]), float(sw[1]), sheet) + lerpf(float(sw[2]), float(sw[3]), sheet)) * 0.5)
 	push = side * across * cos(a) + along * sin(a)
 	var gust := Wind.gust(at, clock + _own * 7.0)
@@ -192,7 +206,7 @@ func go(at: Vector2, yaw: float, W: Dictionary, game: float, real: float, fast :
 	if not tied:
 		want = clampf(_turn * float(T.for_turn) * (-1.0 if astern else 1.0) + float(T.steady[0]) * sin((clock + _own * 31.0) * TAU / float(T.steady[1])), -float(T.most), float(T.most))
 	tiller = want if at_once else move_toward(tiller, want, real * float(T.rate))
-	settled = tied and not bool(W.get("stays", false)) and yard <= 0.0 and open <= 0.0 and jib <= 0.0 and lean == 0.0 and tiller == 0.0 and _over == _to and is_equal_approx(sheet, float(BigBoats.numbers().states.berth.sheet)) and full <= 0.0 and flutter <= 0.0
+	settled = tied and not bool(W.get("stays", false)) and yard <= 0.0 and open <= 0.0 and jib <= 0.0 and lean == 0.0 and tiller == 0.0 and _over == _to and is_equal_approx(sheet, _at_berth(kind)) and full <= 0.0 and flutter <= 0.0
 
 
 ## The next go() puts everything at once as it must be (the boat was out of the picture).

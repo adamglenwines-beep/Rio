@@ -15,9 +15,17 @@ GitHub Desktop and Godot change their buttons now and then, so a name here may b
 After a new version Godot may first work for a few minutes. Let it finish.
 If Pull complains about files you changed yourself, see **Undo** in part 2: keep the change or discard it, then pull again.
 
-**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
+**A new game.** The game opens with this screen, and **Menu**, **New game** opens it too. Click a land, click **Calm**, **Normal** or **Hard**, then **Start**. **Change** shows the single choices, **HEATHENS!** among them: a game in which nobody asks for a shrine, chapel or church. **Esc** goes back and changes nothing. For a town you saved: **Saved games** on that screen, or the Menu.
 
 **Another land.** **Vernazza**, **Manarola** and **Riomaggiore** have the real ground of those towns. The game closes and opens again by itself. Each saved town opens on its own land.
+
+**Short cuts in the top bar.** Click the **town's name**: its own panel, with its level, its needs and "Upgrade every ready house". Click the number beside a **boat**: the dock window. The small arrow beside the name goes to the next town.
+
+**One house at a time.** In the **Plots** tool, click the second small picture, left of **Undo**. Click four corners. From the second click on you see the house that will stand there, and it follows the mouse. Red: no house fits, and the game says why. **R** and **T** turn it to another front, **Enter** takes it as it is shown. Pull a white dot later to change it, then click the red hammer. The first picture draws several houses in one shape, as before.
+
+**Why does a mule stand still?** Open **Logistics** (key **J**). The list at the left shows every porter, mule, cart and boat: what each one carries and where to, or why he stands still. Those who stand come first, and in the town a small picture stands over each of them. Point at a row for more, click it to go there. The four pictures at the top show one kind only. The bars at the bottom are the crates left waiting at dusk, one bar a week. **Who carries**, above the tools, hides the list. The words and sizes are in `godot/data/logistics.json`.
+
+**What does a route bring?** In the dock window, under each route: its trips and its crates of the last four weeks. **New route** shows how much of each good lies here, and what the other town is short of; click one of those to choose it.
 
 ### Without Godot: the program
 
@@ -97,13 +105,15 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How fast families come** | `play.json` | `"seconds": 40.0,` (the first one) | Up: they come more slowly. At 60 a third fewer in the same time | 25 to 80 |
 | **How long a house takes to be made bigger,** in days | `building_works.json` | `"days": 1.0,` | Up: scaffolding stands longer | 0.5 to 3 |
 | **Weeks in a season** (one sunrise is a week) | `real_carry.json` | `"per_season": 4,` | Up: longer summers and winters. The date in a running town jumps | 2 to 8 |
+| **How much earlier it gets dark in winter, and later in summer,** in hours | `day_length.json` | `"hours": {"Summer": 1.5, "Winter": -1.5},` | Further from 0: longer summer evenings, darker winter afternoons. 0 and 0: sunset at 18:00 all year. Only the light, and how long boats wait for daylight | -2 to 2 |
+| **How slow a boat is until its sail is up** | `sea_speeds.json` | `"slow": 0.25,` | A share of its speed under sail. Up: less difference. A trip takes as long either way | 0.15 to 0.6 |
 | **How many tuna a tartana brings** while the tuna run | `trades.json` | `"weeks": {"Spring": {"2": 7, "3": 10, "4": 10}, "Summer": {"1": 7}}` | Season, week, tuna a day for each tartana. In all other weeks it is 5 | 6 to 30 |
 | **Quiet between two pieces of music,** least and most minutes | `music.json` | `"quiet_minutes": [3.0, 6.0],` | Up: music plays less often | 1 to 20 |
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How strongly calm water mirrors the town** when you look low over it | `sea_mirror.json` | `"strength": 1.0,` | Up: more like a mirror. 1 is what real water does | 0.7 to 1.6 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
 
-**The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The loudness of music and sounds is in the **Menu** too.
+**The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The button **Dusk** there shows any day as in winter, as in summer or as before, without waiting for the season. The loudness of music and sounds is in the **Menu** too.
 
 **A picture of your town.** The small camera beside the date, or **F3**: all panels go, a slider moves the light, **Enter** saves a large picture, **Esc** brings everything back. The folder button shows where the pictures lie. If saving stops the game too long: `photo.json`, `"wide": 3840,`, down to 2880.
 

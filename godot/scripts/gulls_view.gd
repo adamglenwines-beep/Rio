@@ -123,7 +123,7 @@ func _all(delta: float) -> void:
 		if _seen or not rules.birds.is_empty():
 			clear()
 		return
-	if rules.birds.is_empty() and not Gulls.by_day(f.live_hour()):
+	if rules.birds.is_empty() and not Gulls.by_day(DayLength.light(f.live_hour())):
 		return
 	var jumped := _eye.distance_to(eye) > 60.0
 	_eye = eye
@@ -161,7 +161,7 @@ func _boats(mid: Vector3) -> void:
 	var C: Dictionary = Gulls.cfg
 	var m := Vector2(mid.x, mid.z)
 	var all := []
-	if LiveFish.on() and Gulls.by_day(hour):
+	if LiveFish.on() and Gulls.by_day(DayLength.light(hour)):
 		var near_ := pow(float(C.far[1]), 2.0)
 		for b in f.boats_node.get_children():
 			if b.has_meta("house") and b.has_meta("home") and not b.is_queued_for_deletion():
@@ -355,7 +355,7 @@ func _perches(mid: Vector3, delta: float) -> void:
 	_sit_t -= delta
 	if _sit_t <= 0.0:
 		_sit_t = 0.5
-		var hour: float = f.live_hour()
+		var hour := DayLength.light(f.live_hour())            # (WINTER1: gulls go by the sun)
 		rules.perches = {}
 		for k in _asked:
 			for P in _asked[k]:

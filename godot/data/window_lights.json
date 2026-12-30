@@ -7,7 +7,7 @@
   "rich": 0.14
  },
  "dusk": {
-  "about": "a lamp is lit somewhere between these hours (the sun sets at 18:00)",
+  "about": "a lamp is lit somewhere between these hours (the sun sets at 18:00; in winter earlier and in summer later, and the lamps with it: scripts/day_length.gd window())",
   "from": 17.7,
   "to": 18.7
  },

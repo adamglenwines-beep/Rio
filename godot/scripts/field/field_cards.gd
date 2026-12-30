@@ -7,6 +7,8 @@ var well_tab := 0                            # issue 17: the town card's open ta
 var _card_for := ""
 var picker: PanelContainer                   # the function picker
 var picker_box: VBoxContainer
+var picker_fit: FitScroll                     # FIT1: between the two: what is longer than the screen scrolls
+var market_at := 0                            # FIT1: how far down the town card's Market list was moved: a press on its + fills the card anew
 var popup_at = null                          # where the pop-up's subject stands (Vector3), or null
 var popup_half := 4.0                        # and half its width in metres
 var _carrier_said := ""
@@ -265,12 +267,15 @@ func mule_lock_lines(tid: int) -> String:
 	return "Locked: " + ", ".join(parts) + ". The rest roam."
 
 
-## TB1: how much of this good (records key; "food" = all food) the town's families need in a day: the number the production screen calls wanted, from the day last written down; before there is one, what that number is made from.
+## TB1: how much of this good (records key; "food" = all food) the town needs in a day: the number the production screen calls wanted (NUM1: ProdFacts.want, in crates as it is counted there), from the day last written down;
+## before there is one, what the families that need it would take.
 func needed_a_day(tid: int, key: String) -> int:
-	var v: Array = Records.series([tid], key, "wanted", 1).values
-	if not v.is_empty() and float(v[-1]) > 0.0:
-		return int(v[-1])
-	return int(need_tally([tid], key).get("wanted", 0))
+	var days: Array = Records.days.get(tid, [])
+	if not days.is_empty():
+		var n := roundi(ProdFacts.want(days[-1], key))
+		if n > 0:
+			return n
+	return ceili(int(need_tally([tid], key).get("wanted", 0)) / ProdFacts.serves(key))
 
 
 func _place_name(at: Vector2) -> String:
@@ -330,6 +335,7 @@ func choose_function(use: String) -> String:
 
 func close_picker() -> void:
 	picked = null
+	market_at = 0
 	popup_at = null
 	terraces().picked = 0
 	if picker:
@@ -558,7 +564,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 	if not s.has("site"):
 		show_town(int(s.get("town", 0)))                       # the top bar shows the town of the thing clicked (F1)
 	var n: Array = shown().get("needs", {}).get(str(sc.serves), [0, 0])
-	body.text = "Serves: %s" % str(sc.serves)
+	body.text = "Serves: %s" % Households.serves(str(s.kind)) if not Households.for_looks(str(s.kind)) else HouseFacts.cap(Households.serves(str(s.kind)))
 	if int(n[1]) > 0:                                        # M4: only for a building that meets a need counted this way
 		body.text += "\nIn the whole town %d of %d families have %s in reach." % [int(n[0]), int(n[1]), str(sc.serves)]
 	if Towns.books.size() > 1 and not Towns.is_well(str(s.kind)):
@@ -637,6 +643,9 @@ func _fill_service_popup(s: Dictionary) -> void:
 	for gd in (Gardens.list if s.has("own_plot") else []):    # VEG1: the garden on its plot
 		if gd.cottage and (gd.m.of as Vector2).distance_squared_to(s.at) < 0.01:
 			_picture_lines(garden_lines(gd), "GardenLine", Gardens.words("size") % roundi(float(gd.area)))
+	if str(s.kind) == Goats.KIND and s.has("own_plot") and not s.has("site"):      # GOAT1
+		body.text = ""
+		_picture_lines(goat_lines(s), "GoatLine", Goats.words("tip") % roundi(float(s.own_plot.area)))
 	if s.has("pools"):                            # O14
 		body.text = ""
 		_picture_lines(salts().card(s), "SaltLine", SaltTool.say("card_tip"))
@@ -969,12 +978,23 @@ func _fill_service_popup(s: Dictionary) -> void:
 		var has_part := part.get_child_count() > 0 or other_tab and well_tab != 1 and (Towns.cfg.perks.list as Array).any(func(pk) -> bool: return (Towns.book(int(s.get("town", 0))).get("perks", []) as Array).has(pk.id) or int(Towns.book(int(s.get("town", 0))).get("points", 0)) >= 1)
 		parts.append(part if has_part else null)
 		var mpart: VBoxContainer = null
+		var market_fit: FitScroll = null
 		if Market.on and not s.has("site"):            # A1: the Market tab: the most each good may sell in a day
 			mpart = VBoxContainer.new()
 			mpart.name = "MarketPart"
 			mpart.add_theme_constant_override("separation", 6)
 			if not other_tab or well_tab == 2:
-				HouseCard.market(self, int(s.get("town", 0)), mpart, func():
+				var goods := VBoxContainer.new()                  # FIT1: many goods: the list scrolls, Close stays in sight
+				goods.add_theme_constant_override("separation", 6)
+				market_fit = FitScroll.between(mpart, goods)
+				var bar := market_fit.get_v_scroll_bar()
+				var keep := [market_at]
+				bar.changed.connect(func() -> void:
+					if int(keep[0]) > 0 and bar.max_value > bar.page:
+						bar.value = keep[0]
+						keep[0] = 0)
+				bar.value_changed.connect(func(v: float) -> void: market_at = int(v))
+				HouseCard.market(self, int(s.get("town", 0)), goods, func():
 					refresh(false)                                      # the town's day is worked out again with the new cap
 					_fill_service_popup(s))
 			wc.add_child(mpart)
@@ -999,6 +1019,7 @@ func _fill_service_popup(s: Dictionary) -> void:
 					continue
 				var tb := _button(tabs, " %s " % str(names[i]), "", func():
 					well_tab = i
+					market_at = 0
 					_fill_service_popup(s))
 				tb.name = "Tab%d" % i
 				tb.flat = true
@@ -1017,6 +1038,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				if parts[i] != null:
 					(parts[i] as Control).visible = well_tab == i
 		HouseCard.fit(picker_box, _card_room())
+		if market_fit != null:
+			market_fit.fit(_card_room() - float(GameUI.cfg.sizes.bar_height) - float(GameUI.cfg.speed.plate) - HouseCard.bottom_reserve() - 32.0 - picker_box.get_combined_minimum_size().y + market_fit.get_combined_minimum_size().y)
 	picker.visible = true
 
 
@@ -1171,6 +1194,18 @@ func garden_lines(g: Dictionary) -> Array:
 			sold = sold or str(tr.id) == home and str(tr.good) == Gardens.good() and not tr.has("home")
 		out.append({"icon": "lemon_stall", "words": Gardens.words("sells" if sold else "no_stall"), "bad": not sold})
 	return out
+
+
+## GOAT1: a goat pen's card: its goats, whose they are, and the cheese.
+func goat_lines(s: Dictionary) -> Array:
+	var tid := int(s.get("town", 0))
+	var houses: Array = plots.houses.filter(func(h): return h.kind != "annex" and str(h.get("use", "home")) == Goats.TRADE and int(h.get("town", 0)) == tid).map(func(h):
+		return {"id": house_id(h), "at": h.m, "function": Goats.TRADE, "home_floors": int(h.get("families", 1))})
+	var id := Goats.worker(s, houses)
+	var n := Goats.crates(Goats.goats_of(s))
+	return [{"icon": Goats.KIND, "words": Goats.words("goats") % Goats.goats_of(s), "bad": false},
+		{"icon": "families", "words": "%s %s" % [Goats.words("tended"), HomeFacts.surname(id, 0)] if id != "" else Goats.words("nobody"), "bad": id == ""},
+		{"icon": Goats.TRADE, "words": "%s: %s" % [Goats.words("rate" if NewTime.on else "rate_day"), Chain.num(n) if id != "" else "0"], "bad": id == ""}]
 
 
 ## Lines of a card with a small picture before each: [{icon, words, bad}].
@@ -1479,7 +1514,7 @@ func card_facts(h: Dictionary) -> Dictionary:
 	if not wp.is_empty():
 		walks.append({"key": "work", "name": str(wp.name), "effort": walk_effort(h.m, wp.at), "limit": -1.0})
 	elif Trades.no_ground(use, h.get("near", {})):             # K7: a grower whose terrace is gone
-		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND].name) if use == "salt_worker" else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
+		walks.append({"key": "work", "name": str(NC.words.lack_ground.growing) if not Trades.growing(use, h.near).is_empty() else str(NC.words.lack_ground[Trades.lack(use, h.near).why]) if not Trades.lack(use, h.near).is_empty() else str(NC.words.no_ground) % [str(Households.cfg.services[SaltPans.KIND if use == "salt_worker" else Goats.KIND].name) if use in ["salt_worker", Goats.TRADE] else Terraces.crop_of(str(Trades.cfg.trades[use].near)).what, int(Trades.cfg.trades[use].near_within)], "effort": INF, "limit": -1.0, "idle": Trades.growing(use, h.near).is_empty()})
 	else:
 		walks.append({"key": "work", "name": str(NC.words.walk_home), "effort": 0.0, "limit": -1.0})
 	if Towns.on:
@@ -1490,10 +1525,10 @@ func card_facts(h: Dictionary) -> Dictionary:
 	inp["walks"] = walks
 	# --- what the next level adds, and whether the town has it now
 	if level < top:
-		var now: Array = Households.cfg.levels[str(level)].needs
+		var now: Array = Households.asks(level)
 		var nn := []
 		var work: Dictionary = trade_by.get(tid, trade)
-		for need in Households.cfg.levels[str(level + 1)].needs:
+		for need in Households.asks(level + 1):
 			if now.has(need):
 				continue
 			var c := need_context(need, h)
@@ -1608,7 +1643,7 @@ func house_lines(h: Dictionary) -> String:
 			t += "\nMoves up to level %d when every need above is met and the town has %s for the bigger home." % [top_level + 1, " and ".join(costs)]
 		else:
 			t += "\nCan be upgraded to level %d when every need above is met (you approve it; it takes %s)." % [top_level + 1, " and ".join(costs)]
-		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.cfg.levels[str(top_level + 1)].needs)))]
+		t += "\nLevel %d then asks for: %s." % [top_level + 1, ", ".join(PackedStringArray(need_words(Households.asks(top_level + 1))))]
 	return t
 
 

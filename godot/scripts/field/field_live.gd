@@ -854,6 +854,7 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 		plan.carriers.porter = maxi(0, live_porters(w) - g_p)
 		plan.carriers.cart = maxi(0, int(C.get("carts", 0)) - g_c)
 		plan["given"] = {"porter": g_p, "cart": g_c}
+		plan["kept"] = _live_kept(tid, given, idx)       # IDLE1
 		plan.carriers.mule = maxi(0, int(C.get("mules", 0)) - Carrying.locked_count(Towns.book(tid)))   # K3: (it was 0: only fish was carried)
 		plan["caps"] = _live_caps(tid, w, idx, key_of)
 		await _live_near(tid, plan, stalls.filter(func(st): return bool(st.get("staffed", false)) and int(st.service) < idx.size()).map(func(st): return [key_of.call("stall", int(st.service)), GoodsLive.key_of(str(st.good))]), at_key, eff, int(C.get("carts", 0)) > 0, breathe)
@@ -1393,7 +1394,7 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 	for at in heaps:
 		F.stores.append({"at": at, "n": heaps[at]})
 	for w in CarryNow.waits_of(tid):                         # what has lain there for long because nobody is free to fetch it: red
-		if str(w.good) != key or not str(w.why) in ["none", "busy", "no_way", "barred"] or (not str(w.why) in ["no_way", "barred"] and float(w.since) < float(RealCarry.cfg.waits.red_after_h)):
+		if str(w.good) != key or not str(w.why) in CarryNow.NOBODY + ["no_way"] or (not str(w.why) in ["no_way", "barred"] and float(w.since) < float(RealCarry.cfg.waits.red_after_h)):
 			continue
 		var at = land_of[w.at].at if land_of.has(w.at) else live_spot(str(w.at), T)
 		if at != null:
@@ -1982,6 +1983,25 @@ var _carts_for := {}                       # town id -> _walk_seen when it was l
 
 
 ## O7: the live hours of a town move on. Its salting houses take salt from the stock and what they made comes into it: told before, taken after.
+## IDLE1: who is kept for one building: [[kind, place, how many]]: porters and carts as the plan has given them out, mules by their locks. No rule reads it: it is for Logistics (CarriersNow.roster).
+func _live_kept(tid: int, given: Dictionary, idx: Array) -> Array:
+	var out := []
+	for k in given:
+		for kd in given[k]:
+			out.append([kd, k, int(given[k][kd])])
+	var locks := Carrying.locks(Towns.book(tid))
+	for l in locks:
+		if int(locks[l]) <= 0:
+			continue
+		for i in idx:
+			if Carrying.key_service(services[i].at) == str(l) and not given.has("store:%d" % i):      # (what a store house or a dockhouse keeps is in `given` already)
+				out.append(["mule", ("store:%d" if Trades.cfg.get("stores", {}).has(str(services[i].kind)) else "stall:%d") % i, int(locks[l])])
+		for h in plots.houses:
+			if h.has("pid") and Carrying.key_house(house_id(h)) == str(l):
+				out.append(["mule", "land:" + house_id(h), int(locks[l])])
+	return out
+
+
 func _live_hours(tid: int, T: Dictionary, hour: float) -> void:
 	var b := Towns.book(tid)
 	if _carts_for.get(tid, 0) != _walk_seen:                   # HC1: the lanes, steps and ramps are not what they were

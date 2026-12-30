@@ -282,6 +282,8 @@ func records_day() -> void:
 		# O11 step 8: what still waited for a carrier at dusk, heap by heap
 		var LT := CarryNow.town(tid)
 		for w in CarryNow.last_day(LT).get("late_at", []) if BuildLive.on() else []:
+			if not str(w.why) in CarryNow.NOBODY:                    # (IDLE1: what waits for a full load, for its own family or for the morning can go on)
+				continue
 			if str(w.at).begins_with("aside:") or float(w.since) < float(RealCarry.cfg.waits.red_after_h):   # (building sites have their own line)
 				continue
 			var wat = live_spot(str(w.at), LT)
@@ -949,7 +951,7 @@ func _trade_picks(tid: int) -> Dictionary:
 
 func _trade_input_of(tid: int, town: Dictionary, svs: Array) -> Dictionary:
 	return {"lanes": town.lanes, "piazzas": town.piazzas, "walk_key": town.walk_key, "houses": town.houses.filter(func(h): return int(h.get("town", 0)) == tid), "services": svs, "stock": Towns.book(tid).stock if Towns.on else {}, "yields": Towns.yields(tid) if Towns.on else {}, "brought": Towns.book(tid).get("brought", {}) if Towns.on else {}, "kept_in": Keeping.carried(Towns.book(tid)) if Towns.on else {}, "rest": Keeping.resting(Towns.book(tid)) if Towns.on else {}, "brought_store": Towns.book(tid).get("brought_store", {}) if Towns.on else {},
-		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today))).merged(Gardens.for_town(tid, maxi(1, Records.today), town.houses, town.services)).merged(TunaRun.for_day(Records.today)).merged({"asked_only": TradePost.asked_only(Towns.book(tid))} if Towns.on and not TradePost.asked_only(Towns.book(tid)).is_empty() else {})
+		"limits": Limits.of(Towns.book(tid)).limits if Towns.on else {}, "reserves": Limits.of(Towns.book(tid)).reserves if Towns.on else {}, "caps": Market.of(Towns.book(tid)) if Towns.on else {}, "caps_at": Market.at_all(Towns.book(tid)) if Towns.on else {}, "direct": sells_direct(tid), "live": _live_goods() if LiveFish.on() else {}}.merged(carry_for(tid, svs)).merged(_trade_picks(tid)).merged({"hulls": hulls_for_fishing(tid)} if Boatyard.on and Towns.on else {}).merged(SaltPans.for_town(tid, maxi(1, Records.today))).merged(Goats.for_town(tid)).merged(Gardens.for_town(tid, maxi(1, Records.today), town.houses, town.services)).merged(TunaRun.for_day(Records.today)).merged({"asked_only": TradePost.asked_only(Towns.book(tid))} if Towns.on and not TradePost.asked_only(Towns.book(tid)).is_empty() else {})
 
 
 ## All that a town's trades are worked out from, as one number (the walking map by the number it is known by).
@@ -1200,6 +1202,7 @@ func _households_after() -> void:
 	# goals (v1.60); each town has its own list (F1)
 	for tid in Towns.ids():
 		var reached := Coin.check_goals(fams_by.get(tid, []), tid)
+		Towns.note_top(Towns.book(tid), Coin.goals_of(tid).size(), Records.today)   # GOAL2
 		if not reached.is_empty():
 			note = "Goal reached%s: %s" % [(" in " + str(Towns.book(tid).name)) if Towns.ids().size() > 1 else "", reached[-1]]
 			if game_ui:

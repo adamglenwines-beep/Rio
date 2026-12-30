@@ -5,9 +5,9 @@
  "usual": "normal",
  "own": {"name": "My own"},
  "cards": [
-  {"key": "calm", "name": "Calm", "picture": "calm", "set": {"supplies": "double", "wells": "springs"}},
-  {"key": "normal", "name": "Normal", "picture": "normal", "set": {"supplies": "normal", "wells": "springs"}},
-  {"key": "hard", "name": "Hard", "picture": "hard", "set": {"supplies": "little", "wells": "springs"}}
+  {"key": "calm", "name": "Calm", "picture": "calm", "set": {"supplies": "double", "wells": "springs", "faith": "yes"}},
+  {"key": "normal", "name": "Normal", "picture": "normal", "set": {"supplies": "normal", "wells": "springs", "faith": "yes"}},
+  {"key": "hard", "name": "Hard", "picture": "hard", "set": {"supplies": "little", "wells": "springs", "faith": "yes"}}
  ],
  "rows": [
   {"key": "supplies", "tip": "Stone and wood in the first town's store",
@@ -22,6 +22,12 @@
    "choices": [
     {"key": "springs", "name": "On springs", "tip": "A well stands on a spring: a blue ring"},
     {"key": "any", "name": "Anywhere", "tip": "A well also stands on other dry, fairly level ground"}
+   ]},
+  {"key": "faith", "tip": "Do families ask for a shrine, a chapel and a church?",
+   "about": "HEATHEN1 (Adam, 30 Dec 2026: 'Add option to game HEATHENS! It removes the need for Faith'). none = no family asks for one, no town level does, and neither having nor lacking one changes approval. They can still be built, for looks. What falls away: households.json heathens; the town levels' landmarks marked faith in towns.json.",
+   "choices": [
+    {"key": "yes", "name": "Faith", "tip": "Families ask for a shrine, later a chapel and a church"},
+    {"key": "none", "name": "HEATHENS!", "tip": "Nobody asks for a shrine, chapel or church"}
    ]}
  ],
  "wells_any": {
