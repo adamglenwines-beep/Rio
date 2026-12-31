@@ -19,8 +19,7 @@ func run(m_) -> void:
 	P = m.play("play_test")
 	print("Gaps: started, %d houses" % f.plots.houses.size())
 	await frames(12)
-	if QA.arg("out") == "":
-		m.get_viewport().disable_3d = true
+	m.get_viewport().disable_3d = true                          # (painted only for a picture)
 	PlotField.spread = false
 	Play.ready()
 	Play.cfg["autosave"] = false
@@ -101,7 +100,9 @@ func run(m_) -> void:
 			for v in [[14.0, 0.7], [22.0, 2.6]]:
 				f.set_tool("select")
 				await P._in_look(at, v[0])
-				await QA.snap(m, "%s/flat_%d.jpg" % [QA.arg("out"), int(v[0])], 6)
+				m.get_viewport().disable_3d = false
+				await QA.snap(m, "%s/flat_%d.jpg" % [QA.arg("out"), int(v[0])], 3)
+				m.get_viewport().disable_3d = true
 		var other := "pots" if float(own.area) <= float(G.Fills.cfg.small_most) else "court"
 		var n: int = G.Fills.made.size()
 		var c: Dictionary = await press(own, other)
@@ -145,7 +146,8 @@ func stairs() -> void:
 			if QA.arg("out") != "":
 				f.set_tool("select")
 				await P._in_look(foot, 12.0)
-				await QA.snap(m, "%s/flat_stairs.jpg" % QA.arg("out"), 6)
+				m.get_viewport().disable_3d = false
+				await QA.snap(m, "%s/flat_stairs.jpg" % QA.arg("out"), 3)
 			var mid: Vector2 = L.top + L.way * float(L.long) * 0.5
 			say(f.walk_y(mid) > float(own.floors[0].y) + 0.1, "people walk on the steps: %.2f half way" % f.walk_y(mid))
 			G.Fills.from_save(JSON.parse_string(JSON.stringify(G.Fills.to_save())))
