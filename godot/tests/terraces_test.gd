@@ -184,7 +184,7 @@ func _knolls() -> void:
 			todo.append_array([k + 1, k - 1, k + Island.n, k - Island.n])
 		ok("the ground raised is one piece", one.size() == w.squares.size(), "%s: %d of %d" % [p, one.size(), w.squares.size()])
 		Terraces.remove(w.id)
-	ok("none of it is further than 16 m from the wall", most < 16.5, "%.1f" % most)
+	ok("none of it is further than the deepest flat and 2 m from the wall", most < float(Terraces.cfg.limits.most_deep) + 2.5, "%.1f" % most)
 
 
 func _line_rules(AT: Vector2) -> void:

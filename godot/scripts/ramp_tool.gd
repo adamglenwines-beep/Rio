@@ -658,7 +658,7 @@ func lane_feet() -> Array:
 	for m in Ramps.made:
 		if str(m.of) == "pad" and m.has("low"):                  # (steps again: a lane that was led there stays as it lies)
 			out.append([m.toe, m.along, float(m.low) - float(Ramps.cfg.open.over)])
-	return out
+	return out + f.stairs().joins.feet()                          # TERR1: and at the foot and the head of his stairs
 
 
 ## No other steps come down on to a ramp that stands: what a piazza's flight must keep off, [[from, to], ...].

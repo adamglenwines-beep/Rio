@@ -2,7 +2,7 @@
 // One two-metre stretch of wall is one instance. Its place holds: the middle of its top edge; X = from there to its right end;
 // Y = one metre up the face (it leans); Z = straight out from it, shorter than 1 where the stones must keep back (a lane at its foot). INSTANCE_CUSTOM = how four things change from the middle to the
 // right end (and the other way to the left): x = the lean, y = the height, z = the way it faces (radians), w = how far the middle of
-// the top edge bows out (metres). COLOR.a = the height in the middle / 4 (always under 1), plus 1 where the wall stops at
+// the top edge bows out (metres). COLOR.a = the height in the middle / 8 (always under 1), plus 1 where the wall stops at
 // the left end of this stretch and 2 where it stops at the right end. So two
 // stretches side by side share their joint exactly, at the top and at the foot, and the wall runs round a bend without a kink.
 uniform float upright = 0.5;      // share of the lean the wall does without: its top stands out from the ground's edge by this much
@@ -36,7 +36,7 @@ Wall wall_at(mat4 m, vec4 more, float high4, float u) {
 	w.out_dir = o * cos(turn) + cross(up, o) * sin(turn);
 	w.along = cross(up, w.out_dir);
 	w.lean = max(0.0, -dot(m[1].xyz, o) + more.x * u);
-	w.high = max(0.05, fract(high4) * 4.0 + more.y * u);
+	w.high = max(0.05, fract(high4) * 8.0 + more.y * u);
 	w.push = w.lean * w.high * upright / max(0.05, 1.0 - upright);
 	w.thick = length(m[2].xyz);
 	w.top = m[3].xyz + m[0].xyz * u + o * more.w * (1.0 - u * u);

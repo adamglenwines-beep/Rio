@@ -1749,7 +1749,11 @@ func zd_reached(h: Dictionary, back := false) -> bool:
 	for t in [0.15, 0.32, 0.5, 0.68, 0.85]:
 		var m: Vector2 = a.lerp(b, t)
 		if plots.lane_dist(m) <= plots.half_w + reach:
-			return true
+			if not Terraces.some:
+				return true
+			var ns := plots.nearest_sample(m)                    # LEVELS: (not one on the other side of a terrace's wall)
+			if ns[0] < 0 or not Terraces.wall_between(m, plots.lines[ns[0]].pts[ns[1]]):
+				return true
 		for fr in plots.fronts:
 			var poly: Array = fr.poly
 			for k in poly.size():

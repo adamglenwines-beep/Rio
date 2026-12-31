@@ -59,6 +59,12 @@ static func _mesh(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorAr
 	return m
 
 
+## The first of the shapes for a wall so high: more rows of stones for a higher one.
+static func set_for(high: float) -> int:
+	var W: Dictionary = cfg.wall
+	return (SHAPES + 1) * (0 if high <= float(W.deepest) else 1 if high <= float(W.deepest_high) else 2)
+
+
 ## D2: two metres of wall, made of single stones: the face in rows from the top down, a heavy top row, and a row of big stones at
 ## the foot. shaders/terrace_wall.gdshader says what each number means and puts the stones in their place: they keep their size on
 ## every wall, and the rows that a low wall has no room for go into the ground. The rows' lines are the same in every shape and meet
@@ -83,11 +89,15 @@ static func walls() -> Array[ArrayMesh]:
 		while ys[-1] > -float(W.deepest_high):
 			ys.append(ys[-1] - rows.randf_range(W.row[0], W.row[1]))
 			waves.append([rows.randf() * TAU, rows.randf() * TAU, rows.randf_range(-1.0, 1.0)])
+		var tall := ys.size()                                   # (LEVELS: and a third set for walls of 4.8 m)
+		while ys[-1] > -float(W.deepest_top):
+			ys.append(ys[-1] - rows.randf_range(W.row[0], W.row[1]))
+			waves.append([rows.randf() * TAU, rows.randf() * TAU, rows.randf_range(-1.0, 1.0)])
 		var all_ys := ys
-		for i in (SHAPES + 1) * 2:                             # the last one of three is half as long: for the bend at a wall's end
-			var high := i > SHAPES
-			ys = all_ys if high else all_ys.slice(0, normal)
-			var deepest := float(W.deepest_high if high else W.deepest)
+		for i in (SHAPES + 1) * 3:                             # the last one of three is half as long: for the bend at a wall's end
+			var set_ := i / (SHAPES + 1)
+			ys = all_ys.slice(0, [normal, tall, all_ys.size()][set_])
+			var deepest := float([W.deepest, W.deepest_high, W.deepest_top][set_])
 			var hl := 1.0 if i % (SHAPES + 1) < SHAPES else 0.5
 			var rng := RandomNumberGenerator.new()
 			rng.seed = 611 + i % (SHAPES + 1)

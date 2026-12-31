@@ -1131,11 +1131,11 @@ func _door_y(li: int, p: Vector2, out: Vector2, old := false) -> float:
 		for k in pts.size():
 			if best < 0 or pts[k].distance_squared_to(p) < pts[best].distance_squared_to(p):
 				best = k
-		if best >= 0:
+		if best >= 0 and not Terraces.wall_between(p, pts[best]):  # (LEVELS: a road beyond a terrace's wall is not before the door)
 			own = [pts[best], all[li][best]]
 	var near := []
 	var ns := plots.nearest_sample(p)
-	if ns[0] >= 0 and ns[0] < all.size():
+	if ns[0] >= 0 and ns[0] < all.size() and not Terraces.wall_between(p, plots.lines[ns[0]].pts[ns[1]]):
 		near = [plots.lines[ns[0]].pts[ns[1]], all[ns[0]][ns[1]]]
 	return HouseFloor.at_door(p, out, own, near, height(p.x, p.y))
 
@@ -1476,6 +1476,11 @@ func _floors() -> void:
 				own["floor"] = HouseFloor.follow(own.floor, _floors_were[str(h.pid)], h)
 				_floors_were.erase(str(h.pid))
 			own["floor"] = HouseFloor.settle(own.get("floor", {}), h, int(Play.homes.get(house_id(h), 0)) > 0)
+			if Terraces.some and not own.floor.has("seen"):         # LEVELS: once, for one that sank into a terrace in an older version
+				var e := _front_ends(h)
+				if HouseFloor.sunk(own.floor, float(h.floor_y), Terraces.ground(e[0].x, e[0].y), float(Terraces.cfg.levels.step)):
+					own["floor"] = HouseFloor.settle({}, h)
+				own.floor["seen"] = 1
 			h.merge(own.floor.gives, true)
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: its yard is level, at a height of its own

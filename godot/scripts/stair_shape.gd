@@ -95,7 +95,7 @@ static func _steps(top: Vector2, way: Vector2, n: int, half: float, y: float, S:
 	return {"top": top, "way": way, "long": n * float(S.tread), "half": half, "y": y, "low": y - n * float(S.rise), "n": n}
 
 
-## The flight from `top` on an edge, `out` = the way out there, y = the height of the edge. S = {"rise", "tread", "half"}. down = Callable(top, way, y) -> as StairsTool._down;
+## The flight from `top` on an edge, `out` = the way out there, y = the height of the edge. S = {"rise", "tread", "half", "over"?}. down = Callable(top, way, y) -> as StairsTool._down;
 ## land = Callable(spot) -> the ground. hint = steps before the landing as they were before. {"why"} where it does not fit.
 static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary, down: Callable, land: Callable, hint := 0) -> Dictionary:
 	if Round.is_one(go):                                           # ST3
@@ -118,7 +118,7 @@ static func make(top: Vector2, out: Vector2, y: float, go: String, S: Dictionary
 		P = _with_landing(top, out, al, y, go, S, down, land, hint)
 		if P.size() == 1:
 			return P[0]
-	var why := _clear(P, land) if go != "straight" else ""          # (straight ones as they always were: a hump of the hill is cut away)
+	var why := _clear(P, land, float(S.get("over", 0.0))) if go != "straight" else ""          # (straight ones as they always were: a hump of the hill is cut away)
 	if why != "":
 		return {"why": why}
 	return _whole(P, top, out, al, go, S, land)
@@ -160,7 +160,7 @@ static func _with_landing(top: Vector2, out: Vector2, al: Vector2, y: float, go:
 			bad = D if str(D.why) != "flat" else bad
 			continue
 		var P := [p1, L, parts(D)[0]] if not u else [_land(top, out, h * 2.0, h, y), p1, L, parts(D)[0]]
-		var why := _clear(P, land)
+		var why := _clear(P, land, float(S.get("over", 0.0)))
 		if why == "":
 			return P
 		bad = {"why": why}
@@ -168,8 +168,9 @@ static func _with_landing(top: Vector2, out: Vector2, al: Vector2, y: float, go:
 
 
 ## Does the hill stand over it, or lie too deep below it? ("" = no)
-static func _clear(P: Array, land: Callable) -> String:
+static func _clear(P: Array, land: Callable, over := 0.0) -> String:
 	var C := cfg()
+	over = maxf(over, float(C.over))                                # (TERR1: along a terrace's wall more: StairsTool.sizes)
 	for p: Dictionary in P:
 		var m := maxi(1, int(p.n))
 		var side := (p.way as Vector2).orthogonal() * float(p.half) * 0.8
@@ -180,7 +181,7 @@ static func _clear(P: Array, land: Callable) -> String:
 				var g: float = land.call((p.top as Vector2) + (p.way as Vector2) * float(p.long) * u + side * sd)
 				if g > y + float(C.into if p.n > 0 else C.into_landing):
 					return "hill"
-				if g < y - float(C.over):
+				if g < y - over:
 					return "deep"
 	return ""
 

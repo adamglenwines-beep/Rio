@@ -699,6 +699,10 @@ func _cut(g: Dictionary) -> void:
 	for p in poly:
 		pts.append(p)
 		hs.append(land.call(p))
+	var flat := _on_flat(pts, hs)
+	if not flat.is_empty():                                       # LEVELS 3
+		pts = flat.pts
+		hs = flat.hs
 	# the way the ground falls (a plane laid through it)
 	var m := Vector2.ZERO
 	var mh := 0.0
@@ -757,11 +761,42 @@ func _cut(g: Dictionary) -> void:
 					sum += hs[i]
 					c += 1
 			floors.append({"poly": q, "y": snappedf(sum / c if c > 0 else mh, 0.01), "band": k})
+	if not flat.is_empty() and floors.size() == 1 and absf(float(floors[0].y) - float(flat.get("top", INF))) < float(Terraces.cfg.levels.flat) * 2.0:           # (as high as the terrace, to the centimetre, and no door or lane pulls it up or down)
+		floors[0]["y"] = flat.top
+		g["flat"] = true
 	g["floors"] = floors
 	g["steps"] = []
 	g["keep"] = []
 	g["open"] = []
 	g["way"] = way
+
+
+## LEVELS 3 (31 Dec 2026): on a terrace's flat a court took the mean of the flat and of the ground that sinks at the terrace's edge and ends, and lay sunk in it. Where most of the ground is
+## one terrace's flat: the heights without that lower strip, "top" = how high the flat is. {} = not on a terrace.
+func _on_flat(pts: PackedVector2Array, hs: PackedFloat32Array) -> Dictionary:
+	if not Terraces.some or pts.is_empty():
+		return {}
+	var near := float(Terraces.cfg.levels.flat)
+	var best := {}
+	for w in Terraces.walls:
+		if not Terraces._box_of(w).grow(float(Terraces.cfg.limits.most_deep) + 2.0).has_point(pts[0]):
+			continue
+		var top := Terraces.top_of(w)
+		var on := 0
+		for i in pts.size():
+			on += 1 if absf(hs[i] - top) < near and not is_nan(Terraces.ground(pts[i].x, pts[i].y)) else 0
+		if on > int(best.get("on", 0)):
+			best = {"on": on, "top": top}
+	if int(best.get("on", 0)) * 2 < pts.size():
+		return {}
+	var p2 := PackedVector2Array()
+	var h2 := PackedFloat32Array()
+	for i in pts.size():
+		if hs[i] < best.top - near and not is_nan(Terraces.ground(pts[i].x, pts[i].y)):
+			continue
+		p2.append(pts[i])
+		h2.append(hs[i])
+	return {"pts": p2, "hs": h2, "top": snappedf(best.top, 0.01)}
 
 
 ## The ground just outside an edge: a lane's paving, another floor of the gap, or the land.
@@ -777,6 +812,8 @@ func outside(p: Vector2, out: Vector2, floors: Array) -> float:
 
 ## A floor that lies beside a lane (or open ground) comes a little up or down where that lets one walk in level.
 func _level_in(g: Dictionary) -> void:
+	if g.get("flat", false):
+		return
 	var G: Dictionary = cfg.ground
 	var level := float(G.level)
 	var best := INF

@@ -220,7 +220,11 @@ func _finish(ws: Array) -> void:
 	_changed()
 	f.ramps()._offers = {}
 	FreezeLog.cause("steps and ramps")
-	f.refresh_soon()
+	var led := false                                              # TERR1: roads that end there catch on to them
+	for w in ws:
+		if w.what == "stairs":
+			led = f.stairs().joins.join_all(w.m) or led
+	f.refresh_soon(led)
 	f.stairs()._ghost_for = 0
 	f.note = said
 	if f.game_ui:

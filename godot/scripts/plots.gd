@@ -367,7 +367,7 @@ func _raster() -> void:
 	_nz = 0
 	_buckets = {}
 	_near_kept = {}
-	var laid_now := hash([lines, half_w])                     # PLOT1: how far the paving before a wall reaches, and which kept strips lie free of the lanes, and which lane a stored plot has, hold until the lanes change
+	var laid_now := hash([lines, half_w, Terraces.version])                     # PLOT1: how far the paving before a wall reaches, and which kept strips lie free of the lanes, and which lane a stored plot has, hold until the lanes change
 	if laid_now != _reach_of:
 		_reach_of = laid_now
 		_reach_kept = {}
@@ -1941,13 +1941,16 @@ func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 		for k in n + 1:
 			var at := p.lerp(q, float(k) / n)
 			var d := depth
+			var wall_at := Terraces.wall_from(at, out, reach + 0.6)      # LEVELS: it stops before a terrace's wall, and no road beyond that is reached
 			var t := 0.2
-			while t <= reach:
+			while t <= minf(reach, wall_at):
 				if lane_dist(at + out * t) <= half_w:
 					d = maxf(depth, t + 0.5)                     # a little into the lane; the lane's own outline trims it below
 					break
 				t += 0.2
-			far_out = far_out or d > depth + 0.01
+			if Terraces.some:
+				d = minf(d, maxf(0.05, wall_at - float(Terraces.cfg.levels.apron)))
+			far_out = far_out or absf(d - depth) > 0.01
 			far.append(at + out * d)
 		if _reach_kept.size() > 20000:
 			_reach_kept.clear()

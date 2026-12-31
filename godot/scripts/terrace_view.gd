@@ -93,6 +93,7 @@ func busy() -> bool:
 	return not _job.is_empty() or _going or not _steps.is_empty() or Terraces.turn != _seen
 
 
+var _stairs_for := -1
 func _process(_dt: float) -> void:
 	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
 	_some_walls(_dt)
@@ -122,6 +123,17 @@ func _some_walls(_dt: float) -> void:
 	if _day != Records.today:                               # GROW1: what he planted has grown a little
 		_day = Records.today
 		_grown()
+	var stairs_ := Ramps.version * 1000003 + Terraces.version
+	if stairs_ != _stairs_for and not field.old_town():     # TERR1: his stairs were put there, changed or taken away: the wall's top stones make room, or close again
+		_stairs_for = stairs_
+		for i in walls:
+			var W: TerraceWalls = walls[i]
+			for w in Terraces.walls:
+				if w.isle == i and not Terraces.under_way(w) and Terraces.new_of(w).is_empty() and W.cut_moved(w):
+					_steps.append(["stones", func():
+						var keys := {}
+						_lay(W, w, keys)
+						W.own_show(keys)])
 	if Terraces.turn != _seen:                              # (a number: quicker to ask in every picture than a list)
 		_seen = Terraces.turn
 		_begin()

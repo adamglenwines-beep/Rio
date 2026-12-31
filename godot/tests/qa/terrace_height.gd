@@ -90,7 +90,7 @@ func _do_new() -> void:
 	check(up and Terraces.walls.is_empty() and _stock() == 900, "the second click makes a plan, and nothing is built or paid")
 	check(absf(T().plans.high - 2.4) < 0.01, "the normal height is chosen at first")
 	var had := []
-	for i in 3:
+	for i in Terraces.heights().size():
 		check(await P._in_press("Terrace_high_%d" % i), "the button of height %d is there" % i)
 		var L: Dictionary = T().plans.look(T().plans.high)
 		had.append([T().plans.high, L.stone, roundi(L.area), L.why])
@@ -106,7 +106,7 @@ func _do_new() -> void:
 	await P._in_key(KEY_ESCAPE)
 	check(not T().plans.up and f.tool == "terrace" and Terraces.walls.is_empty(), "Esc drops it, and the tool stays")
 	await _drawn(K, -12.0, 12.0)
-	check(absf(T().plans.high - 3.2) < 0.01, "the height he chose last is kept for the next wall (%s, wanted %s, %s)" % [T().plans.high, T().want(), T().fits(_on(K, -12.0))[0].high])
+	check(absf(T().plans.high - float(Terraces.heights()[-1])) < 0.01, "the height he chose last is kept for the next wall (%s, wanted %s, %s)" % [T().plans.high, T().want(), T().fits(_on(K, -12.0))[0].high])
 	await P._in_press("Terrace_drop")
 	check(not T().plans.up and Terraces.walls.is_empty(), "its cross drops it too")
 	await _drawn(K, -12.0, 12.0)
@@ -116,7 +116,7 @@ func _do_new() -> void:
 	await _frames(3)
 	check(T().plans.up, "a click makes it a plan again")
 	await P._in_key(KEY_ESCAPE)
-	for i in 3:
+	for i in Terraces.heights().size():
 		await _drawn(K, -12.0, 12.0)
 		await P._in_press("Terrace_high_%d" % i)
 		var stone := int(T().plans.look(T().plans.high).stone)
@@ -366,7 +366,7 @@ func _do_time() -> void:
 		var t := Time.get_ticks_usec()
 		T().finish()
 		worst["second click"] = worst.get("second click", []) + [(Time.get_ticks_usec() - t) / 1000.0]
-		for k in 3:
+		for k in Terraces.heights().size():
 			t = Time.get_ticks_usec()
 			T().plans.look(Terraces.heights()[k])
 			worst["another height"] = worst.get("another height", []) + [(Time.get_ticks_usec() - t) / 1000.0]
@@ -447,7 +447,7 @@ const USUAL := [Vector2(-4, 4), 60.0, -40.0, 85.0]
 func _do_three() -> void:
 	var K: int = await _begin()
 	await P._in_press("Terrace_Vines")
-	for i in 3:
+	for i in Terraces.heights().size():
 		await _tool("terrace")
 		await _cam(spot, 60, -60, 70)
 		await _drawn(K, -14.0, 14.0)
