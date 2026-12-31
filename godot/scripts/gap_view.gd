@@ -624,6 +624,9 @@ func panel(tool, g: Dictionary) -> void:
 		var F: Dictionary = C.fills[fill]
 		var P := Fills.price(fill, float(g.area))
 		var short: String = tool.short_of(fill, float(g.area), mid, was)
+		var steep: String = tool.too_steep(g.get("level", {})) if tool.one_level(fill) else ""      # FLAT1
+		if steep != "":
+			short = steep
 		var b := Button.new()
 		b.name = "Fill_" + fill
 		GameUI.style_button(b, was.get("fill", "") == fill)
@@ -652,7 +655,12 @@ func panel(tool, g: Dictionary) -> void:
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(cost)
-		for q in [["coin", P[0]], ["stone", P[1]]]:
+		if steep != "":
+			var no := Label.new()
+			no.text = Fills.words("one_level_card")
+			no.add_theme_font_size_override("font_size", 12)
+			cost.add_child(no)
+		for q in [] if steep != "" else [["coin", P[0]], ["stone", P[1]]]:
 			if int(q[1]) > 0:
 				_cost(cost, q[0], str(q[1]), short != "")
 		b.pressed.connect(func(): tool.choose(fill))

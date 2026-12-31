@@ -703,6 +703,9 @@ func _cut(g: Dictionary) -> void:
 	if not flat.is_empty():                                       # LEVELS 3
 		pts = flat.pts
 		hs = flat.hs
+	if g.get("one_level", false):                                 # FLAT1
+		_one_level(g, hs, flat)
+		return
 	# the way the ground falls (a plane laid through it)
 	var m := Vector2.ZERO
 	var mh := 0.0
@@ -769,6 +772,81 @@ func _cut(g: Dictionary) -> void:
 	g["keep"] = []
 	g["open"] = []
 	g["way"] = way
+
+
+## FLAT1: the whole gap as one floor, never cut. As high as most of the lane and door sides lie, so that one walks in level there; else as the ground's middle.
+## g.fall = from the highest ground to the lowest (without the odd spot in a corner); more than ground.one_level: too steep.
+func _one_level(g: Dictionary, hs: PackedFloat32Array, flat: Dictionary) -> void:
+	var G: Dictionary = cfg.ground
+	var by := hs.duplicate()
+	by.sort()
+	var lo := by[int(by.size() * 0.04)]
+	var hi := by[by.size() - 1 - int(by.size() * 0.04)]
+	g["fall"] = hi - lo
+	g["steps"] = []
+	g["keep"] = []
+	g["open"] = []
+	g["way"] = Vector2.RIGHT
+	g["floors"] = []
+	if hi - lo > float(G.one_level):
+		g["why"] = "one_level"
+		return
+	var mean := 0.0
+	for h in hs:
+		mean += h / hs.size()
+	var y := mean
+	if flat.has("top") and absf(mean - float(flat.top)) < float(Terraces.cfg.levels.flat) * 2.0:
+		y = flat.top
+	else:
+		var sides := []
+		for q in _edge_points(g.poly, 0.5):
+			if _touches(q[0], 1, 0.35) or _touches(q[0], 3, 0.35):
+				var h := outside(q[0], q[1], [])
+				if h > lo - float(G.level) and h < hi + float(G.level):
+					sides.append(h)
+		var most := 0
+		for h: float in sides:
+			var n := sides.filter(func(o): return absf(o - h) <= float(G.level)).size()
+			if n > most or n == most and absf(h - mean) < absf(y - mean):
+				most = n
+				y = h
+	g["floors"] = [{"poly": _plain(g.poly, 0.03), "y": snappedf(y, 0.01), "band": 0}]
+	g["flat"] = true                                              # (its height is settled: _level_in leaves it)
+
+
+## FLAT1: the same gap to be laid out anew: as one floor, or as the other fillings are.
+static func anew(g: Dictionary, one_level: bool) -> Dictionary:
+	var out := {"at": g.at, "area": g.area, "poly": g.poly if g.has("poly") else whole(g.floors), "why": "", "todo": 4, "one_level": one_level}
+	if g.get("shore", false):
+		out["shore"] = true
+	return out
+
+
+## The outline round all floors of a filled gap.
+static func whole(floors: Array) -> PackedVector2Array:
+	if floors.size() == 1:
+		return floors[0].poly
+	var all: Array = []
+	for F in floors:
+		var q := PackedVector2Array(F.poly)
+		if Geometry2D.is_polygon_clockwise(q):
+			q.reverse()
+		for grown in Geometry2D.offset_polygon(q, 0.05, Geometry2D.JOIN_MITER):
+			var now: PackedVector2Array = grown
+			var apart := []
+			for o in all:
+				var both := Geometry2D.merge_polygons(o, now).filter(func(r): return not Geometry2D.is_polygon_clockwise(r))
+				if both.size() == 1:
+					now = both[0]
+				else:
+					apart.append(o)
+			all = apart + [now]
+	var best := PackedVector2Array()
+	for o in all:
+		for q in Geometry2D.offset_polygon(o, -0.05, Geometry2D.JOIN_MITER):
+			if best.is_empty() or Suits.size_of(q) > Suits.size_of(best):
+				best = q
+	return best
 
 
 ## LEVELS 3 (31 Dec 2026): on a terrace's flat a court took the mean of the flat and of the ground that sinks at the terrace's edge and ends, and lay sunk in it. Where most of the ground is

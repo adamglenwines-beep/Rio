@@ -41,6 +41,7 @@
  "small_most": 15.0,
  "about_small_most": "Up to so many m2 it is a small pocket, above that a larger gap.",
  "ground": {
+  "one_level": 2.0,
   "one": 0.45,
   "small_one": 1.1,
   "rise": 0.9,
@@ -63,7 +64,7 @@
   "behind": 0.3,
   "worn": 0.95
  },
- "about_ground": "one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back (deep_least where it is steep); more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
+ "about_ground": "one_level = the filling with one_level lies on a single floor whatever the slope; where the ground falls more than so many metres from its highest to its lowest part it is too steep for that. one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back (deep_least where it is steep); more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
  "fills": {
   "pots": {
    "name": "Pots and a bench",
@@ -730,9 +731,24 @@
      ]
     }
    ]
+  },
+  "flat": {
+   "name": "Flat cobbles",
+   "size": "any",
+   "where": "both",
+   "one_level": true,
+   "floor": "cobbles",
+   "coin": 15,
+   "coin_m2": 0.35,
+   "stone": 2,
+   "stone_m2": 0.12,
+   "speaks": {
+    "base": 0.0
+   },
+   "things": []
   }
  },
- "about_fills": "What can fill a gap. where = shore: only by the sea; both: there too; nothing said: inland only. size = small pocket or larger gap; floor = cobbles or trodden earth; coin, stone = the price, and _m2 more for each m2; speaks = what surroundings make it the first choice (data/suits.json tags); things = what stands on it (see scripts/suits.gd stand()); trees, rows = lemon trees in a garden, rows of vegetables. All of it is for looks only: nothing grows to be sold, nobody works there.",
+ "about_fills": "What can fill a gap. size any = offered last for every gap, small and large; one_level = one floor, see ground. where = shore: only by the sea; both: there too; nothing said: inland only. size = small pocket or larger gap; floor = cobbles or trodden earth; coin, stone = the price, and _m2 more for each m2; speaks = what surroundings make it the first choice (data/suits.json tags); things = what stands on it (see scripts/suits.gd stand()); trees, rows = lemon trees in a garden, rows of vegetables. All of it is for looks only: nothing grows to be sold, nobody works there.",
  "back": 0.5,
  "about_back": "This share of the price comes back when it is taken away, or when it gives way to something else.",
  "show": {
@@ -768,6 +784,8 @@
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",
   "steep": "Too steep.",
+  "one_level": "Too steep for one level: the ground falls %.1f m here, and %.1f m is the most that low walls can hold.",
+  "one_level_card": "Too steep for one level",
   "sea": "In the water.",
   "can": "%d m²",
   "own": "%s. Click to change.",
