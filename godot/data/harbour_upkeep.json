@@ -1,0 +1,17 @@
+{
+ "about": "MASON1 (31 Dec 2026, Adam: 'Stone wood upkeep of piers harbours quays etc, keep stonemasons relevant'): scripts/harbour_upkeep.gd. Once a year, on the first sunrise of spring, the piers, quays and breakwalls of a town want some of their stone and wood again. Families without a trade that live nearest mend them, as they do at a boatyard: the stonemasons. Nothing ever falls down: while it is not mended boats unload slower, and mending puts it right.",
+ "from_stone": 40, "from_stone_about": "a harbour with less stone than this in it needs none",
+ "stone": 0.05, "wood": 0.1, "share_about": "the part of what is built in that a year wears off",
+ "per_family": 200, "per_family_about": "one family of stonemasons for so much stone built, rounded up",
+ "a_day": 4, "a_day_about": "stone and wood together that one family mends in a sunrise, taken from the town's stock",
+ "late": 4, "late_about": "so many sunrises after the year began the unmended harbour gets slower",
+ "slower": 1.25, "slower_about": "unloading takes so many times as long then",
+ "words": {
+  "due": "To mend: %d stone, %d wood",
+  "whole": "The harbour is whole",
+  "masons": "%d of %d stonemason families",
+  "worn": "Boats unload a quarter slower until it is mended",
+  "slow": "%s: the harbour is worn, and boats unload slower. It wants %d stone and %d wood, and a family without a trade.",
+  "mended": "%s: the stonemasons have mended the harbour."
+ }
+}

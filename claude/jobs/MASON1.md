@@ -4,7 +4,7 @@ One job from the old list, word for word. State on the day of the split: ready. 
 
 ## The job
 
-**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: nothing yet. Next: read how works and trades are counted, then the yearly wear as a rule of its own with a test.
+**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: the rule (scripts/harbour_upkeep.gd), its numbers and test. Next: call it each sunrise, slower unloading, the card, the records; then the fresh start and v1.610.
 
 <!-- old list 398-403 -->
 - [ ] **MASON1 · go, after HARB1 · A stonemason, and upkeep in stone and wood.** "Stone wood upkeep of piers harboursv quays etc, keep stonemasons relevant".
