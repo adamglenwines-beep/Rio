@@ -74,7 +74,16 @@ func surroundings(at: Vector2) -> Dictionary:
 func offers(area: float, at: Vector2, shore := false) -> Array:
 	var size := "small" if area <= float(Fills.cfg.small_most) else "large"
 	var ids: Array = Fills.cfg.fills.keys().filter(func(k): return Fills.cfg.fills[k].size == size and str(Fills.cfg.fills[k].get("where", "inland")) in ["both", "shore" if shore else "inland"])
-	return Suits.sorted(ids, func(k): return Fills.cfg.fills[k].speaks, surroundings(at))
+	return Suits.sorted(ids, func(k): return Fills.cfg.fills[k].speaks, surroundings(at)) + Fills.cfg.fills.keys().filter(func(k): return Fills.cfg.fills[k].size == "any")      # FLAT1: always last
+
+
+static func one_level(fill: String) -> bool:
+	return bool(Fills.cfg.fills[fill].get("one_level", false))
+
+
+## FLAT1: why this gap cannot be one level, or "".
+static func too_steep(g: Dictionary) -> String:
+	return Fills.words("one_level") % [float(g.fall), float(Fills.cfg.ground.one_level)] if str(g.get("why", "")) == "one_level" else ""
 
 
 ## Why this cannot be paid, or "".
@@ -392,8 +401,13 @@ func _taken(m: Dictionary) -> String:
 	for r in f.ramps().on_ground():
 		if hit.call(Ramps.shape(r)):
 			return "a ramp"
-	for q in f.stairs().ground():
-		if hit.call(q):
+	for F in f.stairs().on_ground() + f.stairs().Works.list.filter(func(w): return w.what == "stairs").map(func(w): return w.F):
+		if one_level(str(m.fill)) and absf(float(F.low) - float(m.floors[0].y)) < 0.3:
+			continue                                                  # (FLAT1: his own stairs may come down onto the flat cobbles)
+		if f.stairs().shapes(F).any(hit):
+			return "steps"
+	for w in f.stairs().Works.list.filter(func(w): return w.what != "stairs"):
+		if f.stairs().works._ground_of(w, 0.0, 0.0).any(hit):
 			return "steps"
 	for q in f.terrace_works():
 		if hit.call(q):
@@ -522,6 +536,9 @@ func closes() -> bool:
 func open(g: Dictionary) -> void:
 	close()
 	picked = g
+	if g.has("poly") and not g.has("level"):                      # FLAT1: the same gap as one floor
+		g["level"] = Ground.anew(g, true)
+		ground.plan(g.level)
 	if f.game_ui:
 		view.panel(self, g)
 	f._draw_preview()
@@ -544,9 +561,21 @@ func choose(fill: String) -> void:
 		Fills.drop(was)                                              # (what its walls and ways are is looked at as if it were not there)
 		f.sync_pads()
 		ground.know_edges(g)                                         # (its floors stay as they are)
+		if one_level(fill) != one_level(str(was.fill)):              # FLAT1: (but to one level, or from it, the ground is laid out anew)
+			g = Ground.anew(g, one_level(fill))
+			ground.plan(g)
 		Fills.add(was)
+		if str(g.get("why", "")) != "":
+			f.sync_pads()
+			_say(too_steep(g) if too_steep(g) != "" else Fills.words(str(g.why)))
+			return
 		build(fill, g, was)
 		return
+	if one_level(fill):                                           # FLAT1
+		g = g.level
+		if too_steep(g) != "":
+			_say(too_steep(g))
+			return
 	build(fill, g)
 
 

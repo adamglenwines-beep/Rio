@@ -126,6 +126,8 @@ func _by(m: Dictionary) -> int:
 	for p in Levelling.stands:
 		if near.grow(float(p.r)).has_point(p.at):
 			key.append([p.at, p.y])
+	if Fills.look(m.fill).get("one_level", false):                # FLAT1
+		key.append(f.stairs().ground().filter(func(q): return near.intersects(Quay.box_of(PackedVector2Array(q)))))
 	return hash(key)
 
 
@@ -152,6 +154,7 @@ func _edges(m: Dictionary, me := -1):
 		for i in range(0, w.line.size() - 1):
 			if box.grow(2.0).has_point(w.line[i]) or box.grow(2.0).has_point(w.line[i + 1]):
 				held.append([w.line[i], w.line[i + 1]])
+	var stairs: Array = f.stairs().ground(0.0, 0.05).filter(func(q): return box.intersects(Quay.box_of(PackedVector2Array(q)))) if Fills.look(m.fill).get("one_level", false) else []      # FLAT1: no low wall across the head of his own stairs
 	for k in m.floors.size():
 		var P: PackedVector2Array = m.floors[k].poly
 		var y := float(m.floors[k].y)
@@ -189,6 +192,8 @@ func _edges(m: Dictionary, me := -1):
 				for s in m.steps:                                    # (its steps lie before the wall: they are in front of it)
 					if what == 2 and (s[0] as Vector2).distance_to(mid) < float(s[3]):
 						what = 0
+				if what == 2 and stairs.any(func(q): return Geometry2D.is_point_in_polygon(mid, PackedVector2Array(q))):
+					what = 0
 				if what in [0, 1] and m.has("wall") and (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
 					what = 3                                                 # FS1: the low wall round a church's ground
 				out.append([p, q, gp, gq, k, what, o])
@@ -624,6 +629,9 @@ func panel(tool, g: Dictionary) -> void:
 		var F: Dictionary = C.fills[fill]
 		var P := Fills.price(fill, float(g.area))
 		var short: String = tool.short_of(fill, float(g.area), mid, was)
+		var steep: String = tool.too_steep(g.get("level", {})) if tool.one_level(fill) else ""      # FLAT1
+		if steep != "":
+			short = steep
 		var b := Button.new()
 		b.name = "Fill_" + fill
 		GameUI.style_button(b, was.get("fill", "") == fill)
@@ -652,7 +660,12 @@ func panel(tool, g: Dictionary) -> void:
 		cost.alignment = BoxContainer.ALIGNMENT_CENTER
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(cost)
-		for q in [["coin", P[0]], ["stone", P[1]]]:
+		if steep != "":
+			var no := Label.new()
+			no.text = Fills.words("one_level_card")
+			no.add_theme_font_size_override("font_size", 12)
+			cost.add_child(no)
+		for q in [] if steep != "" else [["coin", P[0]], ["stone", P[1]]]:
 			if int(q[1]) > 0:
 				_cost(cost, q[0], str(q[1]), short != "")
 		b.pressed.connect(func(): tool.choose(fill))
