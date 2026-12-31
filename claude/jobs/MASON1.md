@@ -4,6 +4,8 @@ One job from the old list, word for word. State on the day of the split: ready. 
 
 ## The job
 
+**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: nothing yet. Next: read how works and trades are counted, then the yearly wear as a rule of its own with a test.
+
 <!-- old list 398-403 -->
 - [ ] **MASON1 · go, after HARB1 · A stonemason, and upkeep in stone and wood.** "Stone wood upkeep of piers harboursv quays etc, keep stonemasons relevant".
   - Once a year, after winter: a twentieth of the stone in piers, quays and breakwalls, a tenth of the wood (picks). A new trade, the stonemason, fetches it and mends: one family for about 200 stone built.
