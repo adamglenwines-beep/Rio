@@ -8,6 +8,8 @@ extends Node3D
 @abstract func _apply_time() -> void
 @abstract func _palette_env() -> void
 
+const BoatShade := preload("res://scripts/boat_shade.gd")      # SHADOW1
+
 var field: PlotField
 var views := []                  # the list in use
 
@@ -1040,12 +1042,16 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
+		elif key == "boat_cloud":                            # SHADOW1: numbers too, no colour
+			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]))
 		elif fv is Array and fv.size() == 3:                 # (V1: bed_mean is a number to divide by, no colour: as a Color it would arrive as 0)
 			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean" else Color(fv[0], fv[1], fv[2]))
 		elif key == "floor_steps":
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	if "--twoshadows" in OS.get_cmdline_user_args():          # SHADOW1: as before it
+		m.set_shader_parameter("boat_one", 0.0)
 	for key in ["rough", "gloss"]:                           # (soft: the rolling sea is steep, and a sharp mirror shows the painted sky as hard-edged blots)
 		m.set_shader_parameter(key, float(wcfg.rolling[key]))
 	SeaMend.numbers(m, wcfg)                                 # V12
@@ -1221,6 +1227,8 @@ func _floor_light() -> void:
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	var pos := []
 	var size := []
+	var rigs := []                                             # SHADOW1
+	var to_sun := sun.global_transform.basis.z.normalized() if sun else Vector3.UP
 	for i in mini(near.size(), 16):
 		var nd: Node3D = near[i][1]
 		var z := nd.global_transform.basis.z
@@ -1228,12 +1236,14 @@ func _floor_light() -> void:
 		d = d.normalized() if d.length() > 0.001 else Vector2(0, 1)
 		pos.append(Vector4(nd.global_position.x, nd.global_position.z, d.x, d.y))
 		size.append(Vector2(float(near[i][2].half_len), float(near[i][2].half_wid)))
+		rigs.append(BoatShade.of(near[i][2], nd, to_sun, get_process_delta_time()))
 	valley_water.set_shader_parameter("shadow_count", pos.size())
 	if OS.get_cmdline_user_args().has("--timing") and Engine.get_process_frames() % 120 == 1:
 		print("Floor light: sun towards %s, %d boat shadows" % [sun.global_transform.basis.z.normalized() if sun else Vector3.ZERO, pos.size()])
 	if pos.size() > 0:
 		valley_water.set_shader_parameter("shadow_boats", pos)
 		valley_water.set_shader_parameter("shadow_size", size)
+		valley_water.set_shader_parameter("shadow_rig", rigs)
 
 
 ## Ocean run W1: the sea floor's height (metres, under 0 = under water) for every square of the shore
