@@ -8,7 +8,10 @@
  "seen_from_about": "the hour of the day before from which it is seen coming: the red flags",
  "stay_home": ["fish", "tuna", "anchovies", "shellfish"],
  "stay_home_about": "what nobody catches or gathers on a rough day, wherever he lives: his boat stays home, and so does he",
+ "flag": {"about": "the red flag at docks, pier heads and boat ramps (scripts/red_flags.gd): pole = metres high, thickness; cloth = long, high; edge = metres in from the corner it stands at", "pole": [3.4, 0.045], "cloth": [1.25, 0.8], "edge": 0.3, "colour": [0.72, 0.05, 0.04], "wood": [0.33, 0.25, 0.17]},
  "words": {
+  "today": "Rough sea today: boats wait where the water is not calm, and nobody fishes",
+  "tomorrow": "Rough sea tomorrow: boats will wait where the water is not calm, and nobody will fish",
   "route": "The sea is rough: it sails when the water is calm at both ends",
   "sails_later": "%s will sail from %s when the sea is calm.",
   "outpost": "the sea was rough"

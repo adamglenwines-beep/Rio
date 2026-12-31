@@ -75,6 +75,8 @@ static func stuck(r: Dictionary, docks: Dictionary, names: Dictionary) -> String
 		return _say("why.depth") % str(names.get(int(r.get("berth_town", r.from)), "?"))
 	if bool(r.get("no_berth", false)):
 		return _say("why.berth") % str(names.get(int(r.get("berth_town", r.from)), "?"))
+	if bool(r.get("rough", false)):                            # ROUGH1
+		return _say("boat.rough")
 	return ""
 
 
@@ -369,7 +371,7 @@ static func _on_routes(f, tid: int) -> Array:
 					e.where = "away"
 					e.town = int(r.to)
 			"lies":                                             # LH1: off the harbour until first light
-				sub = _say("boat.lies_off")
+				sub = off_words()
 				e.text = clock(N.home)
 			_:
 				e.where = "home"
@@ -441,6 +443,8 @@ static func _trips(f, tid: int) -> Array:
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
 		_lies_off(r, t, gone)
+		if t.has("rough"):                                     # ROUGH1: it has not left yet
+			r.sub = _say("boat.rough_off")
 		r.boats.append({"id": r.key, "at": _at_sea(f, r.key, t, true), "where": "sea", "town": tid, "text": clock(secs)})
 		out.append(r)
 	return out
@@ -472,18 +476,23 @@ static func _founding(f, tid: int) -> Array:
 		_aboard(r, v.cargo)
 		var lies := Voyages.waits(v)
 		var secs: float = float(v.secs) - float(v.gone) - f._since_step()
-		r.sub = _say("boat.loading") if lies else about("boat.there", secs)
+		r.sub = _say("boat.rough_off") if v.has("rough") else _say("boat.loading") if lies else about("boat.there", secs)
 		_lies_off(r, v, float(v.gone) + f._since_step())
 		r.boats.append({"id": r.key, "at": _at_sea(f, str(int(v.id)), v, false), "where": "load" if lies else "sea", "town": tid, "text": _say("boat.loading") if lies else clock(secs)})
 		out.append(r)
 	return out
 
 
+## What a boat that lies off its harbour waits for (ROUGH1: a calm sea, or daylight).
+static func off_words() -> String:
+	return _say("boat.rough_off" if RoughSea.rough(RoughSea.day()) else "boat.lies_off")
+
+
 ## LH1: does this boat lie off a harbour until first light? Then its row says so, with a moon at its picture.
 static func _lies_off(r: Dictionary, v: Dictionary, gone: float) -> void:
 	var L: Dictionary = v.get("lies", {})
 	if not L.is_empty() and gone >= float(L.reach) and gone < float(L.go):
-		r.sub = _say("boat.lies_off")
+		r.sub = off_words()
 		r["mark"] = "moon"
 
 

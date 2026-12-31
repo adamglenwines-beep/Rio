@@ -617,6 +617,8 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 		t += "\nSTOPPED: %s." % Routes.no_depth_words(int(r.get("berth_town", r.from)), str(r.boat), names)
 	elif bool(r.get("no_berth", false)):
 		t += "\nWAITING: %s." % Routes.no_berth_words(int(r.get("berth_town", r.from)), names)
+	elif bool(r.get("rough", false)):                          # ROUGH1
+		t += "\nWAITING: %s." % str(RoughSea.cfg.words.route)
 	return t
 
 

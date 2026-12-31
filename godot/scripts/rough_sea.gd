@@ -20,6 +20,8 @@ static func ready() -> void:
 static func reset() -> void:
 	number = absi(hash([Time.get_unix_time_from_system(), Time.get_ticks_usec()])) % 1000000
 	for a in OS.get_cmdline_user_args():
+		if a == "--freshstart":                                 # (the scripted game: the same days every time, so that two runs can be compared)
+			number = 0
 		if a.begins_with("--seanumber="):
 			number = int(a.trim_prefix("--seanumber="))
 	asked = {}
