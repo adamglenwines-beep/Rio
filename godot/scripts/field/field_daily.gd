@@ -1500,6 +1500,11 @@ func _day_sums() -> void:
 		lime_day(tid)                                         # M4: the kilns burn
 		works_day(tid)                                        # S1: the mills grind
 		boatyard_day(tid)                                     # S3: the boatwrights work
+		var mend_said := HarbourUpkeep.day(self, tid, HarbourUpkeep.spring(RoughSea.day()))   # MASON1: the stonemasons mend the harbour
+		if mend_said != "":
+			note = mend_said
+			if game_ui:
+				game_ui.toast(note)
 		Origins.settle_book(b)
 		Founding.eat(b, int(_stock_fed.get(tid, 0)))          # the settlers' own food goes down (T2)
 		var ship_said := trade_post_day(tid)                  # J6: the trade post puts unsold goods by; the ship may call

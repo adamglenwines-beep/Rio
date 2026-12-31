@@ -114,6 +114,8 @@ static func doing(f, h: Dictionary, fam: Dictionary, i: int) -> Dictionary:
 		return {"say": say(W + "at") % (where if where.get_slice(" ", 0) in ["the", "a", "an", "its", "their"] else "the " + where)}
 	if i == 0 and Boatyard.on and f.boatwrights(tid).has(Play.plot_id(h)):
 		return {"say": say(W + "yard")}
+	if i == 0 and HarbourUpkeep.masons(f, tid).has(Play.plot_id(h)):   # MASON1
+		return {"say": say(W + "mason")}
 	return {"say": say(W + "home")}
 
 

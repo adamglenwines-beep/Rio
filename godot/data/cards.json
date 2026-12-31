@@ -96,7 +96,7 @@
    "change": "Change work", "work_makes": "One family: %s a day.", "work_from": "One family: %s a day, from %s.", "work_here": "Here: %d.", "work_more": "Here: %d. The town could use %d more.", "work_enough": "Here: %d. That is enough.", "work_none": "Here: 0. None is needed now.", "work_idle": "Here: %d, and some stand idle: %s.", "work_barred": "Here: %d. Enough is made, but it does not reach everybody.", "work_new": "New at this work: %s", "work": "Work", "deliver": "Deliver to", "nearest": "The nearest", "mules": "Mules here", "mules_free": "%d of %d free", "plain": "Plain home", "in_reach": "In reach", "none_market": "None in the market", "none_reach": "None in reach",
    "wrong": "%s: %s",
    "doing": {"sea": "At sea", "fishing": "Fishing", "rod_out": "To the shore", "rod": "Fishing ashore", "carries": "Carrying %s", "fetches": "Fetching", "back": "On the way home", "stall": "At the %s", "shopping": "Shopping", "shopped": "Home from the stall",
-    "rests": "Resting", "waits": "Carries for the town", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "light": "Keeps the lighthouse lit", "at": "At %s", "house": "Working at home"}
+    "rests": "Resting", "waits": "Carries for the town", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "mason": "Mends the harbour", "light": "Keeps the lighthouse lit", "at": "At %s", "house": "Working at home"}
   },
   "title": "%s %s", "beach": "beach",
   "spring": "Choose a spring",

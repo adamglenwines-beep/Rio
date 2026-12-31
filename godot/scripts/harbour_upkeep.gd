@@ -104,11 +104,32 @@ static func masons(f, tid: int) -> Dictionary:
 	return out
 
 
+## Does a new year begin with this day? (Not with the first of the game: nothing is a year old then.)
+static func spring(d: int) -> bool:
+	return d > 1 and (d - 1) % TownBook.per_year() == 0
+
+
+## The lines for the card of a pier, a quay or a breakwall: pictures and numbers.
+static func lines(f, tid: int) -> Array:
+	var F := facts(f, tid)
+	if F.is_empty():
+		return []
+	var W: Dictionary = cfg.words
+	if int(F.stone) + int(F.wood) == 0:
+		return [{"icon": "stone", "words": str(W.whole)}]
+	var out := [{"icon": "stone", "words": str(W.due) % [int(F.stone), int(F.wood)], "bad": bool(F.slow)},
+		{"icon": "families", "words": str(W.masons) % [int(F.men), int(F.want)], "bad": int(F.men) < int(F.want)}]
+	if bool(F.slow):
+		out.append({"icon": "pier", "words": str(W.worn), "bad": true})
+	return out
+
+
 ## A sunrise in a town. Returns what to tell the player, or "".
 static func day(f, tid: int, spring: bool) -> String:
+	ready()
 	var book := Towns.book(tid)
 	var built := built_in(f.services, tid)
-	if spring and not book.has("mend") and int(built.stone) >= int(cfg.get("from_stone", 0)):
+	if spring and not book.has("mend") and int(built.stone) >= int(cfg.from_stone):
 		book["mend"] = {"stone": 0, "wood": 0, "days": 0}       # (so that somebody is asked for on the first morning too)
 	var o := step(book, built, masons(f, tid).size(), spring)
 	for g in ["stone", "wood"]:

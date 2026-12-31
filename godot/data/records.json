@@ -144,6 +144,10 @@
    "side": "used",
    "words": "ground at the mills"
   },
+  "harbour_mend": {
+   "side": "used",
+   "words": "used to mend the harbour"
+  },
   "boat_built": {
    "side": "used",
    "words": "spent on boats at the boatyard"

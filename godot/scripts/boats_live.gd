@@ -1030,7 +1030,7 @@ static func ashore(f, r: Dictionary) -> bool:
 ## (BW1; until then that at the town's first dock).
 static func unload_h(f, r: Dictionary) -> float:
 	var sp: Dictionary = f.moorings().spot("visit:%d" % int(r.id)) if f.land == "island" else {}
-	return Calm.unload_h(f.calm_at(sp.at) if not sp.is_empty() else f.town_calm(int(r.to))) if on(int(r.to)) and not Routes.is_coin(str(r.good)) else 0.0
+	return HarbourUpkeep.times(Towns.book(int(r.to))) * Calm.unload_h(f.calm_at(sp.at) if not sp.is_empty() else f.town_calm(int(r.to))) if on(int(r.to)) and not Routes.is_coin(str(r.good)) else 0.0
 
 
 ## A route is given up: what its boat has aboard is back on the quay of the town that sent it. (What waits there for it: tidy.)

@@ -632,6 +632,8 @@ func _fill_service_popup(s: Dictionary) -> void:
 				body.text += "\n" + breakwalls().words(e[1])
 	if str(s.kind) == "quay" and s.has("poly") and not quays().joined(s):   # D3
 		body.text += "\n" + str(Quay.cfg.words.no_way)
+	if str(s.kind) in ["pier", "quay", "breakwall"] and not s.has("site"):   # MASON1
+		_picture_lines(HarbourUpkeep.lines(self, int(s.get("town", 0))), "MendLine", str(HarbourUpkeep.cfg.words.tip))
 	if s.has("outpost"):                           # J5
 		var oo: Dictionary = s.outpost
 		var ob := Towns.book(int(oo.home))

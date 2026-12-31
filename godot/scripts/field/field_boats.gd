@@ -1234,7 +1234,7 @@ func _live_park(hid: String, home: Vector2, drop, tid: int, eff: Callable, taken
 				if sp.how == "buoy":                                  # rowed to the beach first
 					o.row = float(LiveFish.cfg.parking.row_h)
 			o["calm"] = calm_at(sp.at)
-			o["row"] = float(o.row) + Calm.unload_h(str(o.calm))
+			o["row"] = float(o.row) + Calm.unload_h(str(o.calm)) * (HarbourUpkeep.times(Towns.book(tid)) if Berthing.kind(sp) in ["pier", "quay"] else 1.0)   # MASON1
 			var one := LiveFish.pick_parking([o])
 			live_parking[hid] = one if not one.is_empty() else o
 			return live_parking[hid]

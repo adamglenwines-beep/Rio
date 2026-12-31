@@ -7,6 +7,7 @@
  "late": 4, "late_about": "so many sunrises after the year began the unmended harbour gets slower",
  "slower": 1.25, "slower_about": "unloading takes so many times as long then",
  "words": {
+  "tip": "Every spring the piers, quays and breakwalls want some stone and wood again. Families without a trade mend them.",
   "due": "To mend: %d stone, %d wood",
   "whole": "The harbour is whole",
   "masons": "%d of %d stonemason families",
