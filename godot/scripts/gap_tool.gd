@@ -401,10 +401,14 @@ func _taken(m: Dictionary) -> String:
 	for r in f.ramps().on_ground():
 		if hit.call(Ramps.shape(r)):
 			return "a ramp"
-	if not one_level(str(m.fill)):                                # (FLAT1: his own stairs may come down onto the flat cobbles)
-		for q in f.stairs().ground():
-			if hit.call(q):
-				return "steps"
+	for F in f.stairs().on_ground() + f.stairs().Works.list.filter(func(w): return w.what == "stairs").map(func(w): return w.F):
+		if one_level(str(m.fill)) and absf(float(F.low) - float(m.floors[0].y)) < 0.3:
+			continue                                                  # (FLAT1: his own stairs may come down onto the flat cobbles)
+		if f.stairs().shapes(F).any(hit):
+			return "steps"
+	for w in f.stairs().Works.list.filter(func(w): return w.what != "stairs"):
+		if f.stairs().works._ground_of(w, 0.0, 0.0).any(hit):
+			return "steps"
 	for q in f.terrace_works():
 		if hit.call(q):
 			return "works"

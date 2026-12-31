@@ -15,3 +15,4 @@ The wish, in the user's words:
   (stairs_tool.gd `_edges`). The cobbles' own edges are not among these, so no flight can start at them and go down from the cobbles.
   They would need to be a fifth kind of edge, also in what is saved of a flight and in how it finds its edge again.
 - The picture on the card is made from the paving's own texture, not taken in the game.
+- Checked in a test village: 22 of its 28 gaps take the flat cobbles, a lamp post stands on 21 of them, and stairs from a road come down onto them.

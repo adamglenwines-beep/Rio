@@ -131,7 +131,7 @@ func stairs() -> void:
 			var L: Dictionary = f.stairs().look()
 			var w := "none" if L.is_empty() else str(L.get("why", "ok"))
 			why[w] = int(why.get(w, 0)) + 1
-			if w != "ok" or L.has("own") or not G.Ground.over(own.floors, f.stairs().Own.strip(L.top, L.way, L.long, L.half), 0.25):
+			if w != "ok" or L.has("own") or absf(float(L.low) - float(own.floors[0].y)) > 0.3 or not G.Ground.over(own.floors, f.stairs().Own.strip(L.top, L.way, L.long, L.half), 0.25):
 				continue
 			var n: int = f.stairs().Own.made.size()
 			f.stairs().Works.cfg()["secs"] = 0.0                      # (finished at once)
