@@ -4,10 +4,10 @@ One job from the old list, word for word. State on the day of the split: ready. 
 
 ## The job
 
-**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: the rule, its data, the card, the ship that is drawn, test written. Next: run the tests and the fresh start, then v1.609.
+**Done, v1.609 (31 Dec 2026).** A town of 5, 15 and 45 families each has its own ship and list (tests/trade_test.gd); the scripted game goes well past 12 families. Not seen: the gozzo and the tartana as trading ships at the dock, in a picture or on his PC.
 
 <!-- old list 377-383 -->
-- [ ] **SHIP1 · go, after LH1 (the same boats) · Bigger ships for bigger towns.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods".
+- [x] **SHIP1 · go, after LH1 (the same boats) · Bigger ships for bigger towns.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods".
   - Count **families**, not the town's level (picks: 12 and 40). Every town: a trading gozzo with grain, salt, stone and wood. From 12 families and a berth deep enough for it: a tartana, also clay, lime, fibre, wine, oil, lemons, pottery. From 40 families and a berth for a leudo: also furniture, clothing, and the luxuries.
   - Goods in `data/trade_post.json` that are named in none of these: put each with the ship that fits, and say so.
   - What no ship brings yet is grey, with a picture of the ship that would, and the families it wants.

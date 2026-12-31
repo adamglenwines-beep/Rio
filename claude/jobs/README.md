@@ -36,6 +36,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 **Faults still open:**
 
+- The scripted game without a window (`fresh_start.sh --old`) ends with "coin piles up" (over 300 coin on 20 days, 12 allowed; peak 864). The same in v1.608 and v1.609, so not from SHIP1.
 - The game closed after Roads were chosen: never seen again here, so v1.603 is not proved to have mended it.
 - Looked into, no fault ([STONELIM1](STONELIM1.md), v1.608): stone cut before the limit still comes in from the quay. What was seen: the scripted game without a window (`fresh_start.sh --old`) goes over the first town's stone limit on 3 days (81 to 83 stone), with rough days and without: `claude/rough1-joining.md`.
 
@@ -50,7 +51,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 | [CHIM1](CHIM1.md) | Chimneys that show the house's level, and smoke in winter | in the order after WASH1; not beside another job that changes house.gd or kit_house.gd |
 | [PICK1](PICK1.md) | Choose the light by tapping pictures | nothing |
 | [SQUARE1](SQUARE1.md) | People linger in the piazza | nothing |
-| [SHIP1](SHIP1.md) | Bigger ships for bigger towns | LH1 (out) |
+| ✅ [SHIP1](SHIP1.md) **done, v1.609** | Bigger ships for bigger towns | kept on the page: Adam, 31 Dec: remove no job from the list. Left: his look at the smaller ships at the dock |
 | [FAIR1](FAIR1.md) | How his own towns share goods: freely or by fair trade | START1 (out) |
 | [MASON1](MASON1.md) | A stonemason, and upkeep in stone and wood | HARB1 (out) |
 | [COLOUR1](COLOUR1.md) | The real house colours of the Cinque Terre, as a second set | BRUSH1 (out); one piece of work with PAINT1 |
@@ -74,11 +75,11 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 | Job | What | Needs first, and notes |
 |---|---|---|
 | [ARCH2](ARCH2.md) | The big code files split again | only if it helps, and only when no side branch waits to be joined |
-| [EXPLORE1](EXPLORE1.md) | Explore by ship himself, up to 4 rounds | LH1 (out), SAIL1 (out), **SHIP1** |
+| [EXPLORE1](EXPLORE1.md) | Explore by ship himself, up to 4 rounds | LH1 (out), SAIL1 (out), SHIP1 (out): ready now |
 | [STATUE1](STATUE1.md) | A statue maker | **DECO1**, **MASON1**; DECO1's round 2 is enough: see in DECO1.md whether it is out |
-| [GLASS1](GLASS1.md) | A glass furnace | **SHIP1** |
+| [GLASS1](GLASS1.md) | A glass furnace | SHIP1 (out): ready now |
 | [KILN1](KILN1.md) | Softer smoke at the lime kiln | last of all, after everything else |
-| [CITY1](CITY1.md) | Big cities beyond the map | **SHIP1**, **FAIR1**, NEIGH1 (out) |
+| [CITY1](CITY1.md) | Big cities beyond the map | SHIP1 (out), **FAIR1**, NEIGH1 (out) |
 | [SEA6](SEA6.md) | Sparkles, dusk and foam | **MIRROR1**; Adam has to judge MIRROR1 |
 
 ## Remembered only: do not build before Adam says so
