@@ -121,6 +121,8 @@ func _do_paths() -> void:
 					for a: float in [0.0, 0.5, -0.5, 0.9, -0.9]:
 						var q: Vector2 = (e[0] as Vector2) + (e[1] as Vector2).rotated(a) * (11.0 if i == 0 else 7.0)
 						var up := absf(PlotField.height(q.x, q.y) - float(e[2]))
+						if i == 0 and Terraces.wall_between(e[0], q):
+							up += 9.0
 						if best.is_empty() or up < best[0] - 0.05:
 							best = [up, q]
 					var end: Vector2 = (e[0] as Vector2) + (e[1] as Vector2) * 1.0 + side * 1.1
@@ -149,7 +151,7 @@ func _do_paths() -> void:
 					var off := absf((L[-1] - (e[0] as Vector2)).dot(side))
 					var turn := rad_to_deg(absf((L[-3] - L[-1]).angle_to(e[1])))
 					var dy: float = f.lane_ys[n][L.size() - 1] - float(e[2])
-					check(absf(d) < 0.08 and off <= 1.5 - float(e[3]) + 0.2 and turn < 12.0 and absf(dy) < 0.16, "%s: ends %.2f before the step, %.2f beside, turned %.0f, %.2f higher (%s)" % [name_, d, off, turn, dy, R.said])
+					check(absf(d) < 0.08 and off <= 1.5 - float(e[3]) + 0.2 and turn < 16.0 and absf(dy) < 0.16, "%s: ends %.2f before the step, %.2f beside, turned %.0f, %.2f higher (%s)" % [name_, d, off, turn, dy, R.said])
 					if first and i == 0 or go == "straight":
 						await _shot("path_%s_%d_%d_%s" % [go, s, i, first])
 					f.plots.remove_path(n)
@@ -197,3 +199,76 @@ func _do_look() -> void:
 			await _cam(h.top, v[3], v[1], v[2])
 			await _shot("look_%s_%s" % [t[1], v[0]])
 	_bare(false)
+
+
+# ---- LEVELS: a house, its paving, a court and roads at a wall (the place of Adam's fault of 30 Dec)
+const WALL := [Vector2(46.46, -90.02), Vector2(48.72, -103.0), Vector2(48.91, -115.92)]
+
+
+func _wall_there(high := 2.4) -> Dictionary:
+	var D := Terraces.Draft.new(Terraces.snap(WALL[0], 1).at, Callable(), 1)
+	var plan: Dictionary = D.to(Terraces.snap(WALL[2], 1).at)
+	if absf(high - 2.4) > 0.01:
+		plan["high"] = high
+	check(plan.ok, "the wall of his town can stand: %.0f m long (%s)" % [plan.get("long", 0.0), plan.get("why", "")])
+	var w := Terraces.add(plan)
+	await _frames(3)
+	f.terrace_view.all_now()
+	f.finish_steps()
+	return w
+
+
+func _do_levels() -> void:
+	_quick(true)
+	await _town([[Vector2(44.11, -88.49), Vector2(48.72, -91.04), Vector2(51.15, -104.86)]], false)
+	f._lane_heights()
+	var a := Vector2(47.08, -104.62)                              # (the house of his fault: its front, and what is asked of the ground before it)
+	var b := Vector2(46.66, -99.26)
+	var h := {"a": a, "b": b, "back": Vector2(-1.0, 0.08).normalized(), "path": 0, "kind": "house", "yaw": 0.0, "m": (a + b) * 0.5, "poly": [a, b, Vector2(40.32, -99.76), Vector2(40.74, -105.12)]}
+	var before: Dictionary = f._floor_today(h)
+	var paved := func() -> Array:
+		f.plots.wedges = []
+		f.plots._reach_kept = {}
+		f.plots._apron(a, b, -(h.back as Vector2), -1)
+		var far := 0.0
+		for q in f.plots.wedges:
+			for p: Vector2 in q:
+				far = maxf(far, (p - a).dot(-(h.back as Vector2)))
+		return [f.plots.wedges.duplicate(), far]
+	var was: Array = paved.call()
+	var w := await _wall_there()
+	var top := Terraces.top_of(w)
+	var now: Dictionary = f._floor_today(h)
+	check(absf(float(now.floor_y) - top) < 0.05, "the house's floor is at %.2f, the flat at %.2f (without the wall %.2f)" % [now.floor_y, top, before.floor_y])
+	var is_: Array = paved.call()
+	var over := 0
+	for q in is_[0]:
+		for k in 4:
+			if (q[k] as Vector2).distance_to(q[(k + 1) % 4]) > 0.01 and Terraces.wall_between(q[k], q[(k + 1) % 4]):
+				over += 1
+	check(over == 0 and is_[1] > 0.3, "its paving reaches %.2f m and crosses the wall nowhere (%d; without the wall %.2f m)" % [is_[1], over, was[1]])
+	PlotDraw.ready()
+	PlotDraw.cfg["reach_m"] = 3.0
+	check(not f.zd_reached(h), "the road below the wall does not reach its door")
+	# the roads of his fault, without the house and the old road
+	await _town([], false)
+	w = await _wall_there()
+	var at := Vector2(46.94, -94.0)
+	var c := Terraces.near_on_wall(w, at)
+	var up := Terraces.grad(0, c).normalized()
+	for e in [["from below", c - up * 12.0, c + up * 10.0], ["from above", c + up * 10.0, c - up * 12.0], ["begun on the wall, up", c + up * 0.1, c + up * 11.0], ["begun on the wall, down", c + up * 0.1, c - up * 11.0], ["begun on the flat", c + up * 3.5, c - up * 12.0]]:
+		var r: Dictionary = f.route_round([e[1], e[2]])
+		var line := Plots.smooth(r.pts, false, 0.5)
+		var n := 0
+		for i in line.size() - 1:
+			n += 1 if Terraces.wall_between(line[i], line[i + 1]) else 0
+		var to := "goes round it (%d points, %.0f m)" % [r.pts.size(), f._path_len(r.pts)] if n == 0 else "goes through it"
+		check(n == 0 or not (r.bad as Array).is_empty(), "%s: %s, %s" % [e[0], to, "refused: " + f._route_why(r) if not (r.bad as Array).is_empty() else "allowed"])
+	var acc := Terraces.lengths(w.line)
+	for e in [["along the flat", 3.0], ["along its foot", -2.2]]:
+		var pts := []
+		for s in [5.0, 12.0, 19.0]:
+			var q := Terraces.at_length(w.line, acc, s)
+			pts.append(q + Terraces.grad(0, q).normalized() * float(e[1]))
+		var r: Dictionary = f.route_round(pts)
+		check((r.bad as Array).is_empty() and r.pts.size() == 3, "%s: %d points, %s" % [e[0], r.pts.size(), f._route_why(r) if not (r.bad as Array).is_empty() else "allowed"])

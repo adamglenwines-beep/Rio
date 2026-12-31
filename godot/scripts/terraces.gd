@@ -618,6 +618,74 @@ class Draft:
 		return plan
 
 
+## LEVELS (31 Dec 2026): how far it is from p along `way` to the wall of a terrace that stands, within `far` metres; INF where none is. Where a wall runs out at its end and the ground
+## steps by less than `least` (levels.step) it is no wall. (The line of a wall is its foot; its upper edge lies a hand further in.)
+static func wall_from(p: Vector2, way: Vector2, far: float) -> float:
+	var out := INF
+	if not some:
+		return out
+	var to := p + way * far
+	for w in walls:
+		if under_way(w) or not new_of(w).is_empty():
+			continue
+		var B := _box_of(w)
+		if not B.intersects(Rect2(p, Vector2.ZERO).expand(to)):
+			continue
+		var line: PackedVector2Array = w.line
+		for i in line.size() - 1:
+			var x = Geometry2D.segment_intersects_segment(p, to, line[i], line[i + 1])
+			if x == null or (x as Vector2).distance_to(p) >= out:
+				continue
+			if step_at(line, i, x) >= float(cfg.levels.step):
+				out = (x as Vector2).distance_to(p)
+	return out
+
+
+static func wall_between(a: Vector2, b: Vector2) -> bool:
+	return some and not is_inf(wall_from(a, (b - a).normalized(), a.distance_to(b)))
+
+
+## How high the wall stands at the spot x of piece i of its line.
+static func step_at(line: PackedVector2Array, i: int, x: Vector2) -> float:
+	var n := (line[i + 1] - line[i]).normalized().orthogonal() * 0.7
+	return absf(PlotField.height_raw(x.x + n.x, x.y + n.y) - PlotField.height_raw(x.x - n.x, x.y - n.y))
+
+
+static var _boxes := {}
+static var _boxes_for := -1
+static func _box_of(w: Dictionary) -> Rect2:
+	if _boxes_for != version:
+		_boxes_for = version
+		_boxes = {}
+	if not _boxes.has(w.id):
+		var B := Rect2(w.line[0], Vector2.ZERO)
+		for q in w.line:
+			B = B.expand(q)
+		_boxes[w.id] = B.grow(0.5)
+	return _boxes[w.id]
+
+
+## The stretches of the walls that stand where they are high enough to be in a road's way: lines.
+static func standing_lines() -> Array:
+	var out := []
+	for w in (walls if some else []):
+		if under_way(w) or not new_of(w).is_empty():
+			continue
+		var bit := PackedVector2Array()
+		var line: PackedVector2Array = w.line
+		for i in line.size() - 1:
+			if step_at(line, i, (line[i] + line[i + 1]) * 0.5) >= float(cfg.levels.step):
+				if bit.is_empty():
+					bit.append(line[i])
+				bit.append(line[i + 1])
+			elif not bit.is_empty():
+				out.append(bit)
+				bit = PackedVector2Array()
+		if bit.size() > 1:
+			out.append(bit)
+	return out
+
+
 ## TH1: a wall that stands, at another height: all of its line, or not at all. {ok, isle, K, high, line, long, len, deep, why ("" = it can), stone (what it takes more), less (the stone
 ## of the part that goes), old (its number)}. `stop` = town_stop round it.
 static func at_height(w: Dictionary, high: float, stop := Callable()) -> Dictionary:

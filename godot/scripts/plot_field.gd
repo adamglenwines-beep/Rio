@@ -1418,11 +1418,15 @@ func route_round(pts: Array, closed := false) -> Dictionary:
 	if not (L.first as Array).is_empty() or not (L.last as Array).is_empty():
 		var to: Array = r.pts
 		if to.size() < 2 or (not (L.first as Array).is_empty() and (to[0] as Vector2).distance_to(L.pts[0]) > 0.6) or (not (L.last as Array).is_empty() and (to[-1] as Vector2).distance_to(L.pts[-1]) > 0.6):
-			r = _route_round(pts, closed)                          # (something stands before them: as it would be without)
+			r = _route_round(pts, closed)                          # (something stands straight before them, as beside stairs that come back along themselves: from where the road can end, the last bit across)
+			var over: Array = stairs().joins.across(r.pts, L)
+			if not over.is_empty():
+				r.pts = over
+				r["led"] = true
 		else:
 			r.pts = (L.first as Array) + to + (L.last as Array)
 			r["led"] = true
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(r, closed), closed), closed), closed), closed)
+	var out := _cart_rule(_no_wall(_no_cliff(_no_ramp(_no_paving(_no_sea(r, closed), closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
 
@@ -1536,6 +1540,8 @@ func set_cart_mode(v: bool) -> void:
 func _route_why(r: Dictionary) -> String:
 	if r.has("cart"):                                         # carts plan D1
 		return str(r.cart)
+	if bool(r.get("wall", false)):                             # LEVELS
+		return str(Terraces.cfg.levels.words)
 	if bool(r.get("cliff", false)):                            # N2
 		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
 	if bool(r.get("ramp", false)):                             # R2
@@ -1553,7 +1559,8 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 	var R: Dictionary = plots.cfg.lane.get("round", {})
 	if pts.size() < 2:
 		return {"pts": pts.duplicate(), "bad": [], "round": 0}
-	if _route_obs == null:
+	if _route_obs == null or _route_walls_for != Terraces.version:
+		_route_walls_for = Terraces.version
 		var shapes := []
 		for id in Play.fixed:
 			shapes.append(Play.fixed[id].poly)
@@ -1600,8 +1607,26 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var gap := plots.half_w + float(R.get("gap", 0.6)) + 0.1
 			var at := Ramps._line(r, float(r.s2) + gap - float(Ramps.cfg.open.lane_in) - 0.1) - mid        # (a round spot of open ground that just takes in its foot, and out from there to the side that is open)
 			free.append(PackedVector2Array([at + (r.e as Vector2) * 0.5, at, at + mid + (r.f as Vector2) * (gap + 0.5)]))
-		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), free, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
+		_route_walls = Terraces.standing_lines() if land == "island" else []
+		var keep := plots.half_w + float(R.get("gap", 0.6))
+		if _route_walls.is_empty():
+			_route_obs = LaneRoute.obstacles(shapes, keep, free, keep + 0.1)
+		else:                                                      # LEVELS: nor through a terrace's wall; along it, on the flat or at its foot, it may run closer than along a house
+			var grown := []
+			for q in shapes:
+				var one := PackedVector2Array(q)
+				if one.size() > 2:
+					if Geometry2D.is_polygon_clockwise(one):
+						one.reverse()
+					grown.append_array(Geometry2D.offset_polygon(one, keep, Geometry2D.JOIN_MITER).filter(func(o): return not Geometry2D.is_polygon_clockwise(o)))
+			var cores := []
+			for L: PackedVector2Array in _route_walls:
+				grown.append_array(_round_wall(L, plots.half_w + float(Terraces.cfg.levels.road)))
+				cores.append_array(_round_wall(L, 0.5))
+			_route_obs = LaneRoute.obstacles(grown, 0.0, free, keep + 0.1) + cores      # (the walls themselves once more: a road that runs along one opens no way through it)
 		_route_lanes = lanes
+	if not _route_walls.is_empty() and not closed:
+		pts = _off_walls(pts)
 	var ok_at := Callable()
 	if hill:
 		var low := float(R.get("min_height", 0.0))
@@ -1617,6 +1642,54 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 		r.pts = LaneRoute.relax(r.pts, _route_shapes, _route_lanes, plots.half_w, plots.half_w + float(R.get("gap", 0.6)))
 	if closed and (r.pts as Array).size() > 2:
 		(r.pts as Array).pop_back()
+	return r
+
+
+var _route_walls := []                     # LEVELS: the terraces' walls that no road goes through (Terraces.standing_lines)
+var _route_walls_for := -1
+
+
+static func _round_wall(L: PackedVector2Array, by: float) -> Array:
+	var thin := PackedVector2Array([L[0]])                     # (its line has a point every half a metre or less)
+	for i in range(1, L.size()):
+		if L[i].distance_to(thin[-1]) > 1.5 or i == L.size() - 1:
+			thin.append(L[i])
+	return Geometry2D.offset_polyline(thin, by, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT).filter(func(o): return not Geometry2D.is_polygon_clockwise(o))
+
+
+## LEVELS: a road that begins or ends right at a terrace's wall begins on the flat or at the foot, whichever side it goes on to.
+func _off_walls(pts: Array) -> Array:
+	var out := pts.duplicate()
+	var by := plots.half_w + float(Terraces.cfg.levels.road) + 0.05
+	for e in [[0, 1], [pts.size() - 1, pts.size() - 2]]:
+		var p: Vector2 = pts[e[0]]
+		var to: Vector2 = pts[e[1]]
+		for L: PackedVector2Array in _route_walls:
+			var bd := by
+			var at := -1
+			for i in L.size() - 1:
+				var d := Geometry2D.get_closest_point_to_segment(p, L[i], L[i + 1]).distance_to(p)
+				if d < bd:
+					bd = d
+					at = i
+			if at < 0:
+				continue
+			var c := Geometry2D.get_closest_point_to_segment(p, L[at], L[at + 1])
+			var n := (L[at + 1] - L[at]).normalized().orthogonal()
+			out[e[0]] = c + n * by * (1.0 if (to - c).dot(n) >= 0.0 else -1.0)
+			break
+	return out
+
+
+## LEVELS: where a road would still go through a terrace's wall, that stretch is bad.
+func _no_wall(r: Dictionary, closed: bool) -> Dictionary:
+	if not hill or not Terraces.some or land != "island" or (r.pts as Array).size() < 2:
+		return r
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	for i in line.size() - 1:
+		if Terraces.wall_between(line[i], line[i + 1]):
+			(r.bad as Array).append([line[maxi(0, i - 3)], line[mini(line.size() - 1, i + 4)]])
+			r["wall"] = true
 	return r
 
 

@@ -118,6 +118,32 @@ func led(pts: Array) -> Dictionary:
 	return out
 
 
+## A road (as it ends without being led) and the last bit from there to the stairs led() found for it, where that is short, comes on to them from the front, and nothing of theirs or a house lies
+## between; else [].
+func across(pts: Array, L: Dictionary) -> Array:
+	if pts.size() < 2:
+		return []
+	var f: PlotField = t.f
+	var out := pts.duplicate()
+	for at_end in [true, false]:
+		var to: Array = L.last if at_end else L.first
+		if to.is_empty():
+			continue
+		var foot: Vector2 = to[-1] if at_end else to[0]
+		var by: Vector2 = foot + ((to[-2] if at_end else to[1]) as Vector2 - foot).normalized() * 1.0 if to.size() > 1 else foot
+		var p: Vector2 = out[-1] if at_end else out[0]
+		if p.distance_to(foot) > float(cfg().across) or (to.size() > 1 and (p - foot).dot(by - foot) < 0.3):
+			return []
+		var strip := Geometry2D.offset_polyline(PackedVector2Array([p, by]), 0.9, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT)
+		if strip.is_empty() or f._route_shapes.any(func(q): return Own.meet(strip[0], PackedVector2Array(q)) and not Geometry2D.is_point_in_polygon(foot - (by - foot) * 0.1, PackedVector2Array(q))):
+			return []
+		if at_end:
+			out.append_array([by, foot])
+		else:
+			out = [foot, by] + out
+	return out
+
+
 ## The heights that roads which end at his stairs on a terrace come to: as RampTool.lane_feet. (Needs no road's height, so the roads' heights may ask for it.)
 func feet() -> Array:
 	if not Own.made.any(func(m): return str(m.on) == "terrace" and t.here(m)):
