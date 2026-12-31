@@ -6,6 +6,25 @@ A new finished job: move it word for word into the file of its subject, and add 
 
 | Job | Version | File | What it did |
 |---|---|---|---|
+| Four-click plots | v1.606 | `../../godot/README.md`, v1.606 | The fourth click finishes a shape of plots; Shift for more corners |
+| Brush marks row | v1.606 | `../../godot/README.md`, v1.606 | Brush marks on or off in Menu, Graphics |
+| Crash fix | v1.603 | `../../godot/README.md`, v1.603 | Plots in a new town, and F5, no longer close the game |
+| SAIL1 | v1.601 | `job-list-2026-12-31.md` | Slow until the sail is up |
+| CT2 | v1.598 | `job-list-2026-12-31.md` | Riomaggiore and Manarola |
+| HELP1 | v1.606 | `job-list-2026-12-31.md` | Help at the moment it is needed |
+| START1 | v1.599 | `job-list-2026-12-31.md` | Game settings when a new game begins |
+| WINTER1 | v1.601 | `job-list-2026-12-31.md` | Dark earlier in winter, later in summer |
+| BRUSH1 | v1.604 | `job-list-2026-12-31.md` | Brush marks on painted walls |
+| ROUGH1 | v1.606 | `job-list-2026-12-31.md` | Rough seas, and what a breakwall is for |
+| VEG1 | v1.600 | `job-list-2026-12-31.md` | Vegetables and basil that people eat |
+| GOAT1 | v1.601 | `job-list-2026-12-31.md` | Goats and cheese |
+| PLOT1 | v1.601 | `job-list-2026-12-31.md` | Draw one single plot, and see its house while drawing |
+| HEATHEN1 | v1.601 | `job-list-2026-12-31.md` | "HEATHENS!": a game without Faith |
+| SHADOW1 | v1.605 | `job-list-2026-12-31.md` | One main shadow for a boat, not two |
+| FIT1 | v1.601 | `job-list-2026-12-31.md` | Panels fit and scroll, and the best screens have a door |
+| GOAL2 | v1.601 | `job-list-2026-12-31.md` | After the last goal comes the next town level |
+| IDLE1 | v1.601 | `job-list-2026-12-31.md` | Why a carrier stands still, and what a route has brought |
+| NUM1 | v1.601 | `job-list-2026-12-31.md` | Production says one thing |
 | K4 | v1.450 | `sea-and-harbour.md` | A quay built stone by stone |
 | K5 | v1.447 | `sea-and-harbour.md` | The boat ramp's top lip softer |
 | KA4 | v1.454 | `sea-and-harbour.md` | Small gaps beside quays are filled |
