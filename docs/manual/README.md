@@ -353,3 +353,127 @@ A lower level fishing house keeps fewer boats. A top fishing house has two tarta
 
 Fish, anchovies, tuna and shellfish keep for one day, and vegetables for two. The other foods keep.
 
+## 7. Sea and trade
+
+### Docks and piers
+Build a **dock** or **pier** so boats can land. A town with no dock can only beach a **gozzo**, the small boat. Water shading shows the depth: yellow takes a gozzo only, green a **tartana** too (1.4 m), blue any boat (3.5 m). Click a dock to see its **Boats**, **Routes** and **New town** pages.
+
+### Boats
+There are three kinds. Order them from a dock; the boatyard builds them.
+
+| Boat | Wood | Coin | Days |
+|---|---|---|---|
+| Gozzo | 2 | 3 | 2 |
+| Tartana | 6 | 10 | 4 |
+| Leudo | 10 | 20 | 6 |
+
+The boatyard takes up to 4 orders. You can also send a boat to **Explore** an island you have not charted.
+
+### Routes
+1. Click a dock and open **Routes**.
+2. Press **New route**.
+3. Choose what, to where and which boat.
+4. Press **Start the route**.
+
+You can **Pause**, **Go on**, **Delete the route**, add **One boat more** or **One boat fewer**, and sail **More often** or **Less often**. Goods can also go **By land** by mule.
+
+### The trading ship
+Build a dock and a **trade post**. The ship comes every other day and carries up to 40. At the trade post choose what to **Sell** and what to **Buy**. Prices are in [part 6](#6-every-good).
+
+### Coin from trade
+Selling to the ship brings coin. Buying costs coin. Coin moves between towns only by boat.
+
+### Lighthouse
+A lit **lighthouse** lets boats come in at night. Without one they wait for daylight. It needs a family without a trade.
+
+### Breakwalls
+1. Pick **breakwall**. Click a start on the shore, on a quay's edge or on the end of another breakwall.
+2. Click each corner out over the water. **V** swaps straight and curved.
+3. Press **Enter** or right-click to finish.
+
+Each stretch must be at least 4 m. It may not shut the harbour in or cross other harbour works. Piers can start from it. People can walk out only if it joins the land by a gentle enough slope.
+
+### Rough seas
+If you chose **Ships wait**, a few days a year the sea is rough. Red flags go up at noon the day before. Boats wait where the water is not calm, and nobody fishes or gathers shellfish. A breakwall or a cove keeps water calm. **Never rough** turns this off.
+
+### A second town
+1. Click a dock and open **New town**.
+2. Press **Pick a spring** and click a blue ring. A spring across the sea may need exploring first.
+3. Check what you need: stone, wood, coin, food, families and boats. The panel shows **Need** and **Have**.
+4. Press **Set sail**, or **Send what fits**.
+
+The boats that go stay with the new town. A new town with a well on your own island can be started by placing a well on another spring. Near an existing well, the game asks: **Found a new town here** or **A second well**. **Outposts** are camps on other islands with a crew and a boat.
+
+## 8. Money, stone, limits and Logistics
+
+### Coin
+You start with 70. You earn coin from rent (tax) paid by families, from selling to the ship and from reaching goals. You pay upkeep for buildings, boats and the town itself. A town with more than 20 families costs more to run for each extra family. Deleting a building gives back half its cost. Lanes and approving plots are free.
+
+### Goals
+| Goal | Reward |
+|---|---|
+| A foothold: house 5 families | 30 coin |
+| Fed and watered: 12 families with water and food | 60 coin |
+| A prosperous village: 20 families, half of them prosperous | none |
+
+A later town has smaller goals: 4 families (20 coin), 8 families (40 coin) and 14 families.
+
+### Stone, wood and materials
+The top bar shows what is **held**, **promised** (kept for upgrades, new towns and harbour works) and **spare**. Stone comes from quarry families or the ship. Wood comes from woodcutters or the ship.
+
+### Limits
+In **Production**, use **Stop at** so makers stop when enough is stored, and **Keep back** so workshops leave some. **Copy to** gives other towns the same limits. In the town panel's **Market** page you can set the most of each good sold in a day.
+
+### Logistics
+Press **J** or **Who carries**. It lists porters, mules, carts and boats, what each carries, and why some stand still:
+
+| Words | What to do |
+|---|---|
+| Waits for a full load | Wait; it goes when full or after a time |
+| Its family fetches first | Wait |
+| No room there | The store house is full |
+| The store has enough | Nothing to do |
+| No way there | Draw a lane |
+| Steps are in the way | Build a ramp or cart road |
+| Only mules go there | It goes to another town |
+| You forbade it | Change who may carry, or where it goes |
+| Route paused / Cannot sail / No workers | Check the route and its town |
+
+## 9. Decorations, the camera and Graphics
+
+### Decorations
+In the **Decorations** tab you find free things: bunting, pale bunting, washing, a string of lights, lamps (post, arm, wall), trees (lemon, olive, stone pine, cypress, oleander, palm, fig, carob), pots (lemon, bay, geraniums), wooden and stone benches, oars, a lobster pot, a coil of rope, a heap of nets, a barrel and an empty crate. Some need two clicks, one for each end. **Turn**, **Colour**, **Take away**, **Take back** and **Done** are on the strip. They may not stand in a door, on steps, where people walk or in the sea.
+
+### The camera button
+1. Press the camera button, or **F3**.
+2. Slide to choose the hour of light. No time passes in the town.
+3. Press **Save picture** (or Enter).
+4. Use **Open the folder with your pictures**, or **Put the last picture in the town's book**.
+5. Press **Esc** to put everything back.
+
+### Menu, Graphics
+The ready-made levels are **Low**, **Medium**, **High** and **As now**. **Back to as now** restores the first settings.
+
+| Row | What it does |
+|---|---|
+| Smooth edges | How smooth the edges of roofs and walls are |
+| Drawing size | Draws the town smaller and stretches it; words stay sharp |
+| Shadows | How sharp the sun and moon shadows are |
+| Shadow edges | How soft the edge of a shadow is |
+| Dark corners | Soft shade in corners and under eaves |
+| Glow | Soft light round lamps |
+| Brush marks | Brush strokes on painted walls |
+| Cloud shadows | Large shadows drifting by day |
+| Rain | Some hours of rain, only for looks. Off at first |
+| Sea | How much is seen on the sea floor |
+| Mirror on the water | Calm water mirrors the town |
+| Trees and plants | How far off they are drawn |
+| Things and people | How far off they are drawn |
+| Neighbour town | The town on the rock across the water |
+| Sea chart far out | Old sea chart when zoomed out (keep it on; it is lighter) |
+| Most a second | Limits pictures a second to keep the computer cool |
+| Wait for screen | Off gives more pictures but may tear |
+| Counter | Shows pictures a second, and the slowest 5% |
+
+**If the game is slow**, first press **Low**. If you set rows yourself, lower these first: **Drawing size** (50 % or 67 %), **Shadows**, **Dark corners**, **Mirror on the water**, **Smooth edges**, **Glow**, **Cloud shadows**, **Trees and plants**. This order is a suggestion; it was not measured.
+
