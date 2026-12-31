@@ -275,14 +275,14 @@ func _do_levels() -> void:
 		check((r.bad as Array).is_empty() and r.pts.size() == 3, "%s: %d points, %s" % [e[0], r.pts.size(), f._route_why(r) if not (r.bad as Array).is_empty() else "allowed"])
 
 
-# ---- PART 4: where the stairs straight out are red a click offers some along the wall, the next click builds them (--high=0..3: which height)
+# ---- PART 4: where the stairs straight out have no room those along the wall are seen while he points, and one click builds them (STAIRSHOW1) (--high=0..3: which height)
 func _do_along() -> void:
 	await _terrace_new(int(QA.arg("high", "3")))
 	Works.cfg()["secs"] = 0.0
 	var sides := {}
 	var red := 0
 	for s: float in [-22.0, -16.0, -9.0, 0.0, 9.0, 16.0, 22.0]:
-		var F := await _click_twice(s, true)
+		var F := await _click_once(s, true)
 		if F.is_empty():
 			red += 1
 			continue
@@ -314,7 +314,7 @@ func _do_along() -> void:
 						F = {}
 	check(S().Own.made.size() == 2, "stairs stand at both sides")
 	var n: int = S().Own.made.size()
-	var F := await _click_twice(0.0, false)
+	var F := await _click_once(0.0, false)
 	check(F.is_empty() and S().Own.made.size() == n and str(f.note).begins_with("No room along"), "both sides taken: %s" % f.note)
 	await _shot("along_taken")
 
@@ -327,42 +327,125 @@ func _stand(F: Dictionary, name_: String) -> void:
 	check(absf(g - float(F.low)) < 0.4, "%s: %d steps, %.2f m down, %.2f from the ground at their foot %s" % [name_, F.n, float(F.y) - float(F.low), float(F.low) - g, "" if way.is_empty() else str(way.size())])
 
 
-## The pointer on the edge there, a click, and a click on the green stairs.
-func _click_twice(s: float, wanted: bool) -> Dictionary:
+## The pointer on the edge there, until the tool has made up its mind; what is seen then.
+func _point(s: float, near := true) -> Dictionary:
 	await _stairs_tool()
 	S().plan.close()
 	var q := _on(K_, s)
 	q += Terraces.grad(0, q).normalized() * 0.3
-	await P._in_look(q, 34.0)
+	if near:
+		await P._in_look(q, 34.0)
 	await P._in_move(P._in_at(q))
-	var L: Dictionary = S().look()
-	var hover := str(L.get("why", "green")) if not L.is_empty() else "none"
-	var t0 := Time.get_ticks_usec()
+	for k in 60:
+		if not S().plan.looking() and not S().seen().has("looking"):
+			break
+		await _frames(1)
+	return S().seen()
+
+
+## ... and one click there: it builds what was seen in green. (Straight ones that fit open their shapes first, as ever: a second click.)
+func _click_once(s: float, wanted: bool) -> Dictionary:
+	var G := await _point(s)
+	var hover := "none" if G.is_empty() else str(G.get("why", "green"))
+	var n: int = S().Own.made.size()
+	var had: int = int(Towns.book(int(G.get("town", 0))).stock.get("stone", 0))
+	var q := _on(K_, s)
+	q += Terraces.grad(0, q).normalized() * 0.3
 	await P._in_click(P._in_at(q))
 	await _frames(3)
-	if not S().plan.open():
-		if wanted:
-			print("Tool: at %s: %s under the pointer, no plan: %s" % [s, hover, f.note])
-		return {}
-	var G: Dictionary = S().plan.now.F
-	var price: int = S().plan.price()
-	var n: int = S().Own.made.size()
-	var p: Dictionary = Shape.parts(G)[-1]
-	var on_: Vector2 = (p.top as Vector2) + (p.way as Vector2) * float(p.long) * 0.4
-	var at3 := Vector3(on_.x, lerpf(p.y, p.low, 0.4), on_.y)
-	await P._in_click(m.get_viewport().get_camera_3d().unproject_position(at3))
+	if S().plan.open():
+		check(not G.has("offered"), "at %s: the shapes open only where nothing was offered" % s)
+		S().plan.build()
 	await _frames(8)
 	f.finish_steps()
 	await _frames(3)
 	var is_: bool = S().Own.made.size() == n + 1
-	check(is_ and price > 0, "at %s: %s under the pointer; the click offers %s for %d stone, the next one builds them (%s)" % [s, hover, S().plan.shape_at(G).go, price, f.note])
+	if not wanted:
+		return S().Own.made[-1] if is_ else {}
+	check(is_ and hover == "green", "at %s: %s under the pointer (%s, %s stone), one click builds it (%d stone before): %s" % [s, hover, S().plan.shape_at(G).go if G.has("n") else "-", G.get("stone", "?"), had, f.note])
 	if not is_:
 		return {}
 	var mine: Array = S().on_ground().filter(func(H): return is_same(H.own, S().Own.made[-1]))
 	if mine.is_empty():
 		return {}
+	check(S().plan.shape_at(G).go == S().shape_of(mine[0].own).go and (mine[0].top as Vector2).distance_to(G.top) < 0.3, "... and it is the one that was seen")
 	_stand(mine[0], "... they")
 	return mine[0]
+
+
+# ---- STAIRSHOW1: what is seen while he only points: along the wall, his own choice, the keys, no jumping, and how long it takes
+func _do_show() -> void:
+	await _terrace_new(3)
+	Works.cfg()["secs"] = 0.0
+	var F := await _point(0.0)
+	check(F.has("offered") and not F.has("why") and S().say(F).contains("%d stone" % int(F.stone)), "only along the wall: seen in green: %s" % S().say(F))
+	await _shot("show_green")
+	# his own choice stays his
+	S().plan.pick["go"] = "straight"
+	F = await _point(0.0)
+	check(F.has("why") and not F.has("offered") and F.has("would") and S().say(F).contains("This would fit"), "his own choice, straight: red: %s" % S().say(F))
+	check(S().plan.pick.go == "straight", "... and it stays his choice")
+	await _shot("show_own")
+	S().plan.pick["go"] = ""
+	# the keys
+	for w in [[KEY_R, "left"], [KEY_R, "right"], [KEY_R, ""], [KEY_T, "right"], [KEY_T, "left"], [KEY_T, ""]]:
+		await P._in_key(w[0])
+		F = await _point(0.0, false)
+		check(S().plan.pick.go == w[1] and (w[1] == "" or F.has("no") or S().plan.shape_at(F).go == w[1]), "key %s: '%s': %s" % [OS.get_keycode_string(w[0]), S().plan.pick.go, S().say(F)])
+	# to and fro along the wall, a hand at a time
+	var tops := []
+	var hands := []
+	var most := 0.0
+	var all := []
+	var red := 0
+	var none := 0
+	var q0 := _on(K_, 0.0)
+	await P._in_look(q0, 34.0)
+	for k in 160:
+		var s := 4.0 * sin(k * 0.08) + (0.12 if k % 2 == 0 else -0.12)
+		var q := _on(K_, s)
+		q += Terraces.grad(0, q).normalized() * 0.3
+		f._hover = q
+		f._hover_ok = true
+		f._ray = [Vector3(q.x, 200.0, q.y), Vector3.DOWN]
+		var t0 := Time.get_ticks_usec()
+		var G: Dictionary = S().seen()
+		var ms := (Time.get_ticks_usec() - t0) / 1000.0
+		all.append(ms)
+		if G.has("looking"):
+			none += 1
+			t0 = Time.get_ticks_usec()
+			S().plan.seek()
+			all.append((Time.get_ticks_usec() - t0) / 1000.0)
+			continue
+		if G.has("why"):
+			red += 1
+		if G.has("n"):
+			var go := str(S().plan.shape_at(G).go)
+			if hands.is_empty() or hands[-1] != go:
+				hands.append(go)
+			if tops.is_empty() or (tops[-1] as Vector2).distance_to(G.top) > 0.01:
+				tops.append(G.top)
+	all.sort()
+	print("Tool: 160 moves of the pointer: half of them under %.1f ms, 95 of 100 under %.1f, the longest %.1f; nothing shown yet at %d; the stairs moved %d times" % [all[all.size() / 2], all[int(all.size() * 0.95)], all[-1], none, tops.size()])
+	check(red == 0, "red at %d of them" % red)
+	check(hands.size() == 1, "one side all the while: %s" % [hands])
+
+
+# ---- STAIRSHOW1: a low terrace, where straight stairs fit: those are seen, and a click opens their shapes as ever
+func _do_straight() -> void:
+	await _terrace_new(0)
+	Works.cfg()["secs"] = 0.0
+	var fits := 0
+	for s: float in [-9.0, 0.0, 9.0]:
+		var F := await _point(s)
+		var bare: Dictionary = S().look()
+		if bare.has("why"):
+			print("Tool: at %s straight ones have no room: %s; seen: %s" % [s, bare.why, S().say(F)])
+			continue
+		fits += 1
+		check(not F.has("offered") and S().plan.shape_at(F).go == "straight", "straight fits at %s: %s" % [s, S().say(F)])
+	check(fits > 0, "straight ones fit at %d of 3 spots" % fits)
 
 
 ## What fits to the left and to the right all along a wall (--high=, --most= another longest flight), and how long a click on red looks.
@@ -384,13 +467,14 @@ func _do_count() -> void:
 			var F: Dictionary = S()._flight(E, 0.0, 0, Shape.full({"go": go}))
 			row.append("%s %s" % [go, F.get("n", "") if not F.has("why") else F.why])
 		S().plan._done()
-		var red: Dictionary = {"edge": E, "why": "deep", "on": "terrace"}
+		S().plan.clear()
+		var red: Dictionary = {"edge": E, "why": "deep", "on": "terrace", "top": E.top}
 		var t0 := Time.get_ticks_usec()
-		var G: Dictionary = S().plan._other(red)
+		var G: Dictionary = S().plan.offer(red, true)
 		ms = maxf(ms, (Time.get_ticks_usec() - t0) / 1000.0)
-		none += 1 if G.is_empty() else 0
-		print("Tool: %s: %s; a click: %s" % [s, row, G.shape.go if G.has("shape") else G.look.go if G.has("look") else S().plan._no_way()])
-	check(none == 0, "a click finds nothing at %d spots; it looks %.0f ms at the most" % [none, ms])
+		none += 1 if G.has("no") else 0
+		print("Tool: %s: %s; offered: %s" % [s, row, G.no if G.has("no") else G.shape.go if G.has("shape") else G.look.go if G.has("look") else G.no])
+	check(none == 0, "it finds nothing at %d spots; it looks %.0f ms (all in one go) at the most" % [none, ms])
 
 
 # ---- pictures of a wall of 4.8 m: bare, the green stairs along it, and built
@@ -404,11 +488,9 @@ func _do_high() -> void:
 	await _stairs_tool()
 	var q := _on(K_, 3.0)
 	await P._in_look(q + Terraces.grad(0, q).normalized() * 0.3, 34.0)
-	await P._in_click(P._in_at(q + Terraces.grad(0, q).normalized() * 0.3))
-	await _frames(4)
+	await _point(3.0, false)
 	await _cam(_edge(4.0).top, 60.0, -24.0, 34.0)
 	await _shot("high_plan")
-	S().plan.close()
 	var F := await _built(3.0, "right")
 	f.set_tool("select")
 	_bare(true)
