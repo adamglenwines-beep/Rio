@@ -52,18 +52,18 @@ The top bar shows your town. On the left are families, room, porters, mules, boa
 ### Tool bar
 | Tool | Key |
 |---|---|
-| Roads | L |
-| Cart road | K |
-| Plots | P |
-| Terraces | I |
-| Approve plots | O |
-| Change plots | N |
-| Build | C |
-| Fill a gap | U |
-| Logistics | J |
-| Functions | H |
-| Boxes view | B |
-| Production | G |
+| <img src="icons/roads.svg" width="32" alt=""> Roads | L |
+| <img src="icons/cart.svg" width="32" alt=""> Cart road | K |
+| <img src="icons/plots.svg" width="32" alt=""> Plots | P |
+| <img src="icons/terraces.svg" width="32" alt=""> Terraces | I |
+| <img src="icons/approve.svg" width="32" alt=""> Approve plots | O |
+| <img src="icons/change.svg" width="32" alt=""> Change plots | N |
+| <img src="icons/build.svg" width="32" alt=""> Build | C |
+| <img src="icons/gap.svg" width="32" alt=""> Fill a gap | U |
+| <img src="icons/logistics.svg" width="32" alt=""> Logistics | J |
+| <img src="icons/functions.svg" width="32" alt=""> Functions | H |
+| <img src="icons/boxes.svg" width="32" alt=""> Boxes view | B |
+| <img src="icons/production.svg" width="32" alt=""> Production | G |
 
 ### Menu and Map
 **Menu** holds **New game**, saving and loading, **Graphics**, **Volume**, **Hints**, upgrade marks, fault reports and **Test tools**. Test tools are switches used for testing the game; you do not need them.
@@ -161,39 +161,63 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 ## 4. Every tool
 
 ### Roads
+<img src="icons/roads.svg" width="40" alt="">
+
 **For:** lanes for people and mules. **Use:** click points on the ground, then press **Enter** or double-click. Backspace takes a point back. **Stops you:** a lane cannot climb a cliff (the red stretch). Go round, or go by boat. The strip also has **Delete a path**: click a lane, a placed thing or a terrace wall to delete it. Half its cost comes back.
 
 ### Cart road
+<img src="icons/cart.svg" width="40" alt="">
+
 **For:** a lane with no steps, so carts can use it. **Use:** draw it like a road. **Stops you:** ground that is too steep. While the tool is picked, green ground is fine any way, amber only across the slope, and red is too steep.
 
 ### Plots
+<img src="icons/plots.svg" width="40" alt="">
+
 **For:** marking where houses will stand. **Use:** click four corners; the game fills the shape with houses. Hold **Shift** for more corners. Choose **Several houses** or **One house**. Drag a dot or line to change the shape. **Stops you:** no lane, sides that cross, ground that is too steep, too small, too near the sea, too far from water, or already taken. If the tool is missing, **Draw plots** is switched off in Test tools.
 
 ### Terraces
+<img src="icons/terraces.svg" width="40" alt="">
+
 **For:** flat ground for vines, lemons, olives and salt pans. **Use:** click where the wall begins, move along the hill, click where it ends, then choose its height and press **Enter**. It costs 1 stone for each 4 m of wall. Planting is free. **Fertility** shows where each crop grows: full harvest, half a harvest, or not at all. **Stops you:** not enough stone, or a crop that does not grow there.
 
 ### Approve plots
+<img src="icons/approve.svg" width="40" alt="">
+
 **For:** letting families build. **Use:** drag over the outlined plots. **Stops you:** a plot is skipped if no lane or piazza reaches its front.
 
 ### Change plots
+<img src="icons/change.svg" width="40" alt="">
+
 **For:** changing the plots the game suggests, before you approve them. **Use:** click plots to pick them, then drag a corner, **Merge into 1**, **Delete**, **Suggest plots here again**, **Undo** or **Approve**. **Stops you:** approved plots are fixed for good.
 
 ### Build
+<img src="icons/build.svg" width="40" alt="">
+
 **For:** placing a building. **Use:** pick a group (**Town and water**, **Food and market**, **Work and stores**, **Faith**, **Harbour**), pick the building, and click the ground. **R** and **T** turn it. Right-click to visit buildings of that kind you already have. **Stops you:** not enough coin or stone, or bad ground.
 
 ### Fill a gap
+<img src="icons/gap.svg" width="40" alt="">
+
 **For:** bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people. **Use:** pick a thing and click the gap. **Ctrl+Z** takes the last one back. **Stops you:** not enough room.
 
 ### Logistics
+<img src="icons/logistics.svg" width="40" alt="">
+
 **For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. See [part 8](#8-money-stone-limits-and-logistics).
 
 ### Functions
+<img src="icons/functions.svg" width="40" alt="">
+
 **For:** seeing who lives in a house and choosing its work. **Use:** click a house, then click the coloured square of a trade. You can drag over several houses. **Stops you:** **No woods near**, **Too far from the sea** and similar words under a square.
 
 ### Boxes view
+<img src="icons/boxes.svg" width="40" alt="">
+
 **For:** seeing every building as a flat box in the colour of its work. **Use:** press **B**; press it again to go back.
 
 ### Production
+<img src="icons/production.svg" width="40" alt="">
+
 **For:** what each town makes and uses, as a graph. **Use:** pick a good, a time and a place (this town, this island or all towns). **Why** and **To fix it** tell you what is wrong. **Open chain** shows the whole chain. You can set **Stop at** (makers stop when this much is stored) and **Keep back** (workshops leave this much). **Stops you:** nothing is shown until the first day is over.
 
 ## 5. Every building and workplace
