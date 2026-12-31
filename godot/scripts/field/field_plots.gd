@@ -1135,6 +1135,8 @@ func zd_click(sp: Vector2, go_on := false) -> void:
 	_zd_changed()
 	if PlotDraw.drawing.size() >= 4 and not go_on:
 		zd_finish()                                               # (a shape that cannot be used keeps its corners)
+		if PlotDraw.drawing.is_empty() and not PlotDraw.undo.is_empty():
+			(PlotDraw.undo[-1].drawing as Array).pop_back()          # Undo takes this one click back: the corners before it are in the hand again
 
 
 ## The zone under a spot: in its ground or on one of its houses (-1 = none).

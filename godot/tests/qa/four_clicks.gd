@@ -62,12 +62,15 @@ func run(main) -> void:
 	ok(PlotDraw.zones.size() == before + 1, "a second shape")
 	await P._in_press("Zone_undo")
 	await frames(3)
-	ok(PlotDraw.zones.size() == before and PlotDraw.drawing.is_empty(), "Undo straight after the fourth click: %d shapes, %d corners in the hand, \"%s\"" % [PlotDraw.zones.size(), PlotDraw.drawing.size(), f.note])
+	ok(PlotDraw.zones.size() == before and PlotDraw.drawing.size() == 3, "Undo straight after the fourth click: %d shapes, %d corners in the hand, \"%s\"" % [PlotDraw.zones.size(), PlotDraw.drawing.size(), f.note])
 	await P._in_press("Zone_redo")
 	await frames(3)
 	ok(PlotDraw.zones.size() == before + 1, "Redo brings it back, \"%s\"" % f.note)
 	await P._in_press("Zone_undo")
 	await frames(3)
+	await P._in_click(P._in_at(C[3]))
+	await frames(3)
+	ok(PlotDraw.zones.size() == before + 1 and PlotDraw.drawing.is_empty(), "and after Undo another fourth click finishes it")
 
 	C = await ground(box)
 	var five := [C[0], C[1], C[2], (C[2] + C[3]) * 0.5 + (C[3] - C[0]) * 0.2, C[3]]
