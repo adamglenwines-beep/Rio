@@ -205,68 +205,92 @@ Choose these with **Functions**. The family living there does the work. "Feeds" 
 
 | Work | Needs | Makes | Where |
 |---|---|---|---|
-| Plain home | Nothing | Carriers, builders, sellers | Any house |
-| Fishing | A boat | Fish for 5 families (4 without a dock) | Within 45 m of the shore |
-| Anchovies | A boat with a lamp; fishes at night | Anchovies for 4 | By an anchovy ground, within 45 m |
-| Shellfish | A shellfish spot | Mussels and scallops for 4 | Within 45 m of the spot and shore |
-| Woodcutter | Woods | Wood to warm up to 10, fewer farther off | Within 80 m of woods |
-| Quarry | A stone spot | 2 stone each rent day | Within 60 m |
-| Lemon grower | Lemon terrace | Lemons for up to 6 | Within 70 m |
-| Winemaker | Vine terrace | Wine for up to 8 | Within 70 m |
-| Olive grower | Olive terrace and an olive press | Olives for up to 6 | Within 70 m |
-| Cheesemaker | A goat pen (one family for each pen) | A crate a day for every 4 goats | Within 70 m |
-| Baker | Flour from a mill | Focaccia for 8 | Any house |
-| Olive press | Olives | Oil; one press serves 3 grower families | Any house |
-| Salt worker | Salt pans; 2 families for each | 10 salt a day in summer, 5 spring and autumn, none in winter | Within 70 m |
-| Clay digger | A clay bank | 3 loads of clay each rent day | Within 60 m |
-| Potter | Clay | Pots for 10 families and a stack of roof tiles | Any house |
-| Furniture maker | 6 wood a day | 3 chairs or tables a day, enough for 12 families | Any house |
-| Osteria | Wine; touches a piazza | Serves wine to level 3 homes | Beside a piazza or piazzetta |
-| Fibre gatherer (unfinished) | The fibre field | Fibre | Within 60 m |
-| Clothing workshop (unfinished) | Fibre | Clothing for 5 | Any house |
+| <img src="../../godot/ui/icons/home.png" width="32" alt=""> Plain home | Nothing | Carriers, builders, sellers | Any house |
+| <img src="../../godot/ui/icons/fishing.png" width="32" alt=""> Fishing | A boat | Fish for 5 families (4 without a dock) | Within 45 m of the shore |
+| <img src="../../godot/ui/icons/anchovy.png" width="32" alt=""> Anchovies | A boat with a lamp; fishes at night | Anchovies for 4 | By an anchovy ground, within 45 m |
+| <img src="../../godot/ui/icons/shellfish.png" width="32" alt=""> Shellfish | A shellfish spot | Mussels and scallops for 4 | Within 45 m of the spot and shore |
+| <img src="../../godot/ui/icons/woodcutter.png" width="32" alt=""> Woodcutter | Woods | Wood to warm up to 10, fewer farther off | Within 80 m of woods |
+| <img src="../../godot/ui/icons/quarry.png" width="32" alt=""> Quarry | A stone spot | 2 stone each rent day | Within 60 m |
+| <img src="../../godot/ui/icons/lemon_grower.png" width="32" alt=""> Lemon grower | Lemon terrace | Lemons for up to 6 | Within 70 m |
+| <img src="../../godot/ui/icons/winemaker.png" width="32" alt=""> Winemaker | Vine terrace | Wine for up to 8 | Within 70 m |
+| <img src="../../godot/ui/icons/olives.png" width="32" alt=""> Olive grower | Olive terrace and an olive press | Olives for up to 6 | Within 70 m |
+| <img src="../../godot/ui/icons/cheesemaker.png" width="32" alt=""> Cheesemaker | A goat pen (one family for each pen) | A crate a day for every 4 goats | Within 70 m |
+| <img src="../../godot/ui/icons/bread.png" width="32" alt=""> Baker | Flour from a mill | Focaccia for 8 | Any house |
+| <img src="../../godot/ui/icons/olive_press.png" width="32" alt=""> Olive press | Olives | Oil; one press serves 3 grower families | Any house |
+| <img src="../../godot/ui/icons/salt.png" width="32" alt=""> Salt worker | Salt pans; 2 families for each | 10 salt a day in summer, 5 spring and autumn, none in winter | Within 70 m |
+| <img src="../../godot/ui/icons/clay.png" width="32" alt=""> Clay digger | A clay bank | 3 loads of clay each rent day | Within 60 m |
+| <img src="../../godot/ui/icons/pottery.png" width="32" alt=""> Potter | Clay | Pots for 10 families and a stack of roof tiles | Any house |
+| <img src="../../godot/ui/icons/furniture.png" width="32" alt=""> Furniture maker | 6 wood a day | 3 chairs or tables a day, enough for 12 families | Any house |
+| <img src="../../godot/ui/icons/osteria.png" width="32" alt=""> Osteria | Wine; touches a piazza | Serves wine to level 3 homes | Beside a piazza or piazzetta |
+| <img src="../../godot/ui/icons/fibre_gatherer.png" width="32" alt=""> Fibre gatherer (unfinished) | The fibre field | Fibre | Within 60 m |
+| <img src="../../godot/ui/icons/clothing_workshop.png" width="32" alt=""> Clothing workshop (unfinished) | Fibre | Clothing for 5 | Any house |
 
 A lower level fishing house keeps fewer boats. A top fishing house has two tartanas. These need a boatyard and a deep berth, and each also brings tuna.
 
 ### Well
+<img src="../../godot/ui/icons/well.png" width="48" alt="">
+
 **Cost:** 30 coin. **Does:** gives water. **Where:** on a spring (a blue ring), or other flat dry ground if you chose **Anywhere**. A well on another spring can found a new town.
 
 ### Second well
+<img src="../../godot/ui/icons/well.png" width="48" alt="">
+
 **Cost:** 30 coin, plus stone to level the ground. **Does:** more water and a second piazza for the same town.
 
 ### Piazzetta
+<img src="../../godot/ui/icons/piazzetta.png" width="48" alt="">
+
 **Cost:** 20 coin. **Does:** a small square, drawn with three clicks, with room for its own market stalls.
 
 ### Cistern
 **Cost:** 25 coin, 4 stone. **Does:** gives rainwater to up to 8 homes that no well reaches. Those homes cannot go past level 2.
 
 ### Fish, shellfish, anchovy, lemon, bread, oil and salted fish stalls
+<img src="../../godot/ui/icons/fish_stall.png" width="48" alt=""> <img src="../../godot/ui/icons/shellfish_stall.png" width="48" alt=""> <img src="../../godot/ui/icons/anchovy_stall.png" width="48" alt=""> <img src="../../godot/ui/icons/lemon_stall.png" width="48" alt="">
+
 **Cost:** 30 coin each. **Does:** sells that food. **Needs:** a maker in reach, and a plain home within 220 m for the seller. The fish stall also sells tuna, the lemon stall vegetables, and the bread stall cheese.
 
 ### Cloth, clothing, pottery and luxury stalls
+<img src="../../godot/ui/icons/clothing_stall.png" width="48" alt="">
+
 **Cost:** cloth 10, clothing 30, pottery 30, luxury 40 coin. **Does:** sells that good. **Needs:** a seller and a supply.
 
 ### Market stall
 **Cost:** 30 coin. **Does:** food and a market.
 
 ### Osteria
+<img src="../../godot/ui/icons/osteria.png" width="48" alt="">
+
 **Cost:** 90 coin, 4 stone. **Does:** serves wine. **Where:** facing a piazza.
 
 ### Wood store
+<img src="../../godot/ui/icons/wood_store.png" width="48" alt="">
+
 **Cost:** 30 coin. **Does:** holds firewood for homes within 220 m.
 
 ### Store house
+<img src="../../godot/ui/icons/store_house.png" width="48" alt="">
+
 **Cost:** 60 coin. **Does:** holds goods and supplies stalls. Click it to choose what it takes (**Allow all**, **Allow none**, **Fetch below**, **Fill to**), who supplies it and where it delivers. It can be upgraded.
 
 ### Mule stable
+<img src="../../godot/ui/icons/mules.png" width="48" alt="">
+
 **Cost:** 70 coin, or 23 for the small one. **Does:** gives the town mules.
 
 ### Cart shed
+<img src="../../godot/ui/icons/cart.png" width="48" alt="">
+
 **Cost:** 90 coin. **Does:** gives the town carts. Carts need cart roads or ramps.
 
 ### Goat pen
+<img src="../../godot/ui/icons/goat_pen.png" width="48" alt="">
+
 **Cost:** 30 coin. **Does:** keeps goats for one cheesemaker. **Where:** on a slope, within 70 m of the cheesemaker.
 
 ### Lime kiln
+<img src="../../godot/ui/icons/lime.png" width="48" alt="">
+
 **Cost:** 25 coin. **Does:** makes lime, when lime is switched on in the game.
 
 ### Mill
@@ -276,45 +300,71 @@ A lower level fishing house keeps fewer boats. A top fishing house has two tarta
 **Cost:** 30 coin. **Does:** makes salted fish.
 
 ### Olive press
+<img src="../../godot/ui/icons/olive_press.png" width="48" alt="">
+
 **Cost:** 40 coin. **Does:** choose it, then click a house to make it a press.
 
 ### Salt pans
+<img src="../../godot/ui/icons/salt.png" width="48" alt="">
+
 **Cost:** 60 coin, 20 stone. **Where:** by the sea, drawn with **Terraces**, on islands that have salt (Palmaria or Giannutri).
 
 ### Shrine
+<img src="../../godot/ui/icons/shrine.png" width="48" alt="">
+
 **Cost:** 35 coin. Faith for level 1. It has three looks: stone and brick, blue tiles, or iron gate.
 
 ### Chapel
+<img src="../../godot/ui/icons/chapel.png" width="48" alt="">
+
 **Cost:** 120 coin, 6 stone. Faith for levels 1 and 2.
 
 ### Church
+<img src="../../godot/ui/icons/church.png" width="48" alt=""> <img src="../../godot/ui/icons/church_big.png" width="48" alt="">
+
 **Cost:** small church 200 coin and 10 stone; large church 360 coin and 18 stone. Faith for all levels.
 
 ### Dock
+<img src="../../godot/ui/icons/dock.png" width="48" alt="">
+
 **Cost:** 60 coin. A landing where fishers unload. **Where:** on the shore. See [part 7](#7-sea-and-trade).
 
 ### Pier
+<img src="../../godot/ui/icons/pier.png" width="48" alt="">
+
 **Cost:** wood and stone by its length. **Use:** two clicks, from the shore, a dock or a pier, out over the water.
 
 ### Breakwall
+<img src="../../godot/ui/icons/breakwall.png" width="48" alt="">
+
 **Cost:** 6 stone for every 2.4 m. A wall in the sea that shelters boats.
 
 ### Quay
+<img src="../../godot/ui/icons/quay.png" width="48" alt="">
+
 **Cost:** stone and coin by its size. Flat paved ground along the water.
 
 ### Boat ramp (slipway)
+<img src="../../godot/ui/icons/slipway.png" width="48" alt="">
+
 **Cost:** 40 coin. Boats are hauled up and unloaded. Build it within about 4 m of a lane or piazza to join it.
 
 ### Boatyard
 **Cost:** 20 coin. Builds boats. Needs a family without a trade as boatwright.
 
 ### Dockhouse
+<img src="../../godot/ui/icons/dockhouse.png" width="48" alt="">
+
 **Cost:** 80 coin, 4 stone. Storage on a dock or pier. **Where:** only on a dock or pier.
 
 ### Trade post
+<img src="../../godot/ui/icons/trade_post.png" width="48" alt="">
+
 **Cost:** 120 coin, 6 stone. Where you trade with the ship.
 
 ### Outpost
+<img src="../../godot/ui/icons/outpost_camp.png" width="48" alt="">
+
 **Cost:** 40 coin. A camp on another island, with a crew and a boat.
 
 ### Lighthouse
@@ -326,30 +376,30 @@ A lower level fishing house keeps fewer boats. A top fishing house has two tarta
 
 | Good | Comes from | Used for | Ship: sell / buy |
 |---|---|---|---|
-| Fish | Fishing families | Food | 0.5 / - |
-| Tuna | Tartanas | Food | 1 / - |
-| Anchovies | Anchovy families | Food; salting | 0.75 / - |
-| Shellfish | Shellfish families | Food; delicacy | 0.75 / - |
-| Lemons | Lemon growers | Food | 0.5 / 2 |
-| Vegetables | Gardens (Fill a gap) | Food | not traded |
-| Focaccia (bread) | Bakers | Food | 0.5 / - |
-| Goat cheese | Cheesemakers | Food; delicacy | 1 / - |
-| Salted fish | Salting house | Food; delicacy | 2 / - |
-| Wine | Winemakers | Osteria | 0.75 / 3 |
-| Olive oil | Olive press | Level 4 homes | 1.5 / 5 |
-| Pottery | Potters | Level 4 homes | 1.25 / 4 |
-| Furniture | Furniture makers | Level 3 homes and up | 3 / 9 |
-| Plain cloth (fibre) | Fibre gatherers | Level 2 homes; clothing | - / 2 |
-| Clothing | Clothing workshop | Level 3 homes | 1.5 / 5 |
+| <img src="../../godot/ui/icons/fish.png" width="32" alt=""> Fish | Fishing families | Food | 0.5 / - |
+| <img src="../../godot/ui/icons/tuna.png" width="32" alt=""> Tuna | Tartanas | Food | 1 / - |
+| <img src="../../godot/ui/icons/anchovy.png" width="32" alt=""> Anchovies | Anchovy families | Food; salting | 0.75 / - |
+| <img src="../../godot/ui/icons/shellfish.png" width="32" alt=""> Shellfish | Shellfish families | Food; delicacy | 0.75 / - |
+| <img src="../../godot/ui/icons/lemon_grower.png" width="32" alt=""> Lemons | Lemon growers | Food | 0.5 / 2 |
+| <img src="../../godot/ui/icons/vegetables.png" width="32" alt=""> Vegetables | Gardens (Fill a gap) | Food | not traded |
+| <img src="../../godot/ui/icons/bread.png" width="32" alt=""> Focaccia (bread) | Bakers | Food | 0.5 / - |
+| <img src="../../godot/ui/icons/cheese.png" width="32" alt=""> Goat cheese | Cheesemakers | Food; delicacy | 1 / - |
+| <img src="../../godot/ui/icons/salted_fish.png" width="32" alt=""> Salted fish | Salting house | Food; delicacy | 2 / - |
+| <img src="../../godot/ui/icons/winemaker.png" width="32" alt=""> Wine | Winemakers | Osteria | 0.75 / 3 |
+| <img src="../../godot/ui/icons/olive_press.png" width="32" alt=""> Olive oil | Olive press | Level 4 homes | 1.5 / 5 |
+| <img src="../../godot/ui/icons/pottery.png" width="32" alt=""> Pottery | Potters | Level 4 homes | 1.25 / 4 |
+| <img src="../../godot/ui/icons/furniture.png" width="32" alt=""> Furniture | Furniture makers | Level 3 homes and up | 3 / 9 |
+| <img src="../../godot/ui/icons/fibre_gatherer.png" width="32" alt=""> Plain cloth (fibre) | Fibre gatherers | Level 2 homes; clothing | - / 2 |
+| <img src="../../godot/ui/icons/clothing_workshop.png" width="32" alt=""> Clothing | Clothing workshop | Level 3 homes | 1.5 / 5 |
 | Luxuries | Trading ship only | Level 5 homes | - / 4 |
-| Wood | Woodcutters, ship | Firewood, building, boats, furniture | 0.5 / 3 |
-| Stone | Quarry families, ship | Building | 0.5 / 4 |
-| Roof tiles | Potters | House upgrades | 1 / - |
-| Lime | Lime kiln, ship | Building | 1 / 3 |
-| Clay | Clay diggers, ship | Potters | - / 2 |
+| <img src="../../godot/ui/icons/wood.png" width="32" alt=""> Wood | Woodcutters, ship | Firewood, building, boats, furniture | 0.5 / 3 |
+| <img src="../../godot/ui/icons/stone.png" width="32" alt=""> Stone | Quarry families, ship | Building | 0.5 / 4 |
+| <img src="../../godot/ui/icons/tiles.png" width="32" alt=""> Roof tiles | Potters | House upgrades | 1 / - |
+| <img src="../../godot/ui/icons/lime.png" width="32" alt=""> Lime | Lime kiln, ship | Building | 1 / 3 |
+| <img src="../../godot/ui/icons/clay.png" width="32" alt=""> Clay | Clay diggers, ship | Potters | - / 2 |
 | Grain | Ship | Mill | - / 1 |
 | Flour | Mill, ship | Bakers | - / 2 |
-| Salt | Salt workers, ship | Salting | 1 / 3 |
+| <img src="../../godot/ui/icons/salt.png" width="32" alt=""> Salt | Salt workers, ship | Salting | 1 / 3 |
 
 Fish, anchovies, tuna and shellfish keep for one day, and vegetables for two. The other foods keep.
 
@@ -364,8 +414,8 @@ There are three kinds. Order them from a dock; the boatyard builds them.
 | Boat | Wood | Coin | Days |
 |---|---|---|---|
 | Gozzo | 2 | 3 | 2 |
-| Tartana | 6 | 10 | 4 |
-| Leudo | 10 | 20 | 6 |
+| <img src="../../godot/ui/icons/tartana.png" width="32" alt=""> Tartana | 6 | 10 | 4 |
+| <img src="../../godot/ui/icons/leudo.png" width="32" alt=""> Leudo | 10 | 20 | 6 |
 
 The boatyard takes up to 4 orders. You can also send a boat to **Explore** an island you have not charted.
 
