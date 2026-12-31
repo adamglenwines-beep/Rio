@@ -12,6 +12,57 @@ Where a job below says "not published" or "the plan not ticked", that was so whe
 - Running Godot here rewrites about 900 `.import` files (line endings, and a few settings of pictures). Do not commit them; put them back
   with `git checkout -- ':(glob)godot/**/*.import'`.
 
+## TERR1 · terraces and stairs, done, 31 Dec 2026 (branch `claude/terraces1`, built on v1.601, `cbb5511b`; not published, version not changed)
+
+**What it does**
+1. **Joins at stairs.** The wall's top stones stop where his stairs stand, and close again when the stairs go. A road or path that ends within 2.5 m of the foot or head of stairs is led to their first step, with its
+   paving right up to it ("Joins the stairs."). One that only passes stays as drawn.
+2. **LEVELS 1, 2, 4.** At a terrace wall a house takes its floor from its own side, not from a road below; its paving stops before the wall; a road goes round the end of the wall or is refused with the reason.
+3. **Wall height 4.8 m**, the fourth, with its own button picture; stairs of up to 27 steps; flats up to 21 m deep.
+4. **Stairs along the wall.** At a terrace, where the straight ones have no room, a click offers green stairs that run along the wall, left or right, with their price; the next click on them builds them. They look for room up to
+   3.5 m to each side and have up to 34 steps. Neither side: it stays red and says why for each side.
+5. **LEVELS 3 and sunk houses.** A filled gap on a terrace lies level with its flat. A house that sank into a terrace in an older version is lifted once.
+
+**Why the left and right stairs did not come where it stays red:** a step could stand at most 3.2 m over the hill, measured at its outer edge, where the hill falls away. That was too little from a wall of 2.4 m on. And where the
+wall bends towards the steps the game said "too deep"; now it says that the wall bends.
+
+**Where:** `scripts/stair_joins.gd` (new), `stairs_tool.gd` (`_turned`, `sizes`), `stair_plan.gd` (`_other`, `_no_way`), `terrace_walls.gd` (`heads_of`), `terraces.gd` (`wall_between`), `plot_field.gd` (`_route_walls`),
+`gap_ground.gd` (`_on_flat`), `house_floor.gd` (`sunk`). Numbers: `stairs.json` "join", "along_wall"; `terraces.json` "levels", heights, `most_deep`; `cliff_look.json` "under_stairs".
+
+**Checked** (no window was opened on this PC; pictures and most of the scripted game ran on the GitHub machines)
+- The 44 rule tests that this can reach: all pass, on the last commit. The other rule tests were not run: they are for the whole check tonight. The 14 plot stories: all pass.
+- `tests/qa/terraces1.gd` (new), scripted game: joins with eight shapes at four spots, paths to the foot and head of every shape, the houses and roads of the LEVELS fault, real clicks on red and on green along a wall of 4.8 m,
+  both sides taken, courts and a sunk house: 0 wrong. Along the walls of all four heights a click finds a place at every spot looked at (every 3 m).
+- `stairs_terrace.gd` (every shape while the terrace is made higher or lower, saved and loaded), `terrace_height.gd`: 0 wrong. `own_stairs.gd` on the scripted town `goal2`: 0 wrong.
+- `gaps.gd` on `goal2`: 2 wrong (no gap for lemons or vegetables in that town), and exactly the same 2 with the old code.
+- Two checks were loosened: a path may end 15 cm further beside the middle of a step than first asked (20 cm at a post stair), and at a post stair turned by 19 degrees, because the wall beside the steps takes the room.
+- Time on this PC: another height in the plan 30 ms (41 at most), the second click 81 ms, a click that looks for stairs along the wall 24 ms at most, a move of the mouse over an edge 2 to 4 ms.
+- Pictures: `docs/progress/terr1-2026-12-31/` (cut off at the bottom: the way back from those machines is narrow).
+
+**Not looked at:** his own saves; a flat of the full 21 m (the test hill gave 10 to 15 m) and its look; the frame rate on his graphics card.
+
+**For the publisher**
+- `godot/ui/terrace/top.svg` is new. Godot makes its `top.svg.import` when the project is opened; it is not committed, as asked.
+- New version number, README section and tick in the plan are still to do. DESIGN.md is up to date.
+
+**Claude's picks, easy to change**
+- Where stairs along the wall fit at the very spot, they mostly show green under the pointer already, without a click on red first. The look under the moving pointer is short, so it can still be red there; the click then finds them.
+- A click takes the nearest spot with room, so the stairs may stand up to 3.5 m beside the pointer. Where neither plain side fits it may offer the kind that goes along the wall, turns and comes back.
+
+**What got a little worse, or is not covered**
+- Along a wall that bends, often only one side has room.
+- Old paths in a town that is there already join the stairs only when they are drawn anew or stairs are built or changed beside them.
+- The wall's top stones make room, and roads join, only when the stairs are finished (a minute), not while they are being built.
+- Paving stops at terrace walls, not at natural drops.
+
+**What Adam should try** (about 10 minutes)
+1. Build a terrace with the fourth, highest button (4.8 m). Look at the wall and the wide flat.
+2. Logistics, Stairs: point at its edge. Where it is red, click: green stairs along the wall, with a price. Click them.
+3. Put stairs left and right of a spot, then click between them: it stays red and says why.
+4. Draw a path that ends near the foot of the stairs, and one near their head.
+5. Draw a road straight at the wall: it goes round the end or is refused.
+6. Load Save 1 (Porto Vecchio): the sunk house should stand on the terrace. Fill a gap on that terrace.
+
 ## GOAL2 · done, 31 Dec 2026 (built on v1.600, `2e002771`)
 
 **What it does**
