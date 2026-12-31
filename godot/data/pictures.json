@@ -45,6 +45,7 @@
   "detect_3d/compress_to": 0
  },
  "leave": [
+  "pictures/loading/*",
   "ui/*"
  ],
  "leave_about": "The pictures of buttons and panels: always seen at about their own size, never far off.",
