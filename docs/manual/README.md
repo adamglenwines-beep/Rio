@@ -477,3 +477,105 @@ The ready-made levels are **Low**, **Medium**, **High** and **As now**. **Back t
 
 **If the game is slow**, first press **Low**. If you set rows yourself, lower these first: **Drawing size** (50 % or 67 %), **Shadows**, **Dark corners**, **Mirror on the water**, **Smooth edges**, **Glow**, **Cloud shadows**, **Trees and plants**. This order is a suggestion; it was not measured.
 
+## 10. How do I ...?
+
+1. **How do I start a new game?** Press **New game** in the Menu, choose a land and difficulty, and press **Start**. [More](#1-quick-start)
+2. **How do I pause the game?** Press **Space**. You can still draw and place things. [More](#2-the-screen)
+3. **How do I make time go faster?** Use the speed buttons in the top bar: normal, five times or ten times. [More](#2-the-screen)
+4. **How do I move and turn the view?** Use W A S D to move, Q and E to turn, R and F to tilt, and the wheel to zoom. [More](#2-the-screen)
+5. **How do I save my game?** The game saves itself every day. Press **Ctrl+S** or use the Menu; see the [guide](../guide/README.md). [More](#2-the-screen)
+6. **How do I give the town water?** Build a well on a blue ring, within 140 m of the doors along the lanes. [More](#well)
+7. **How do I draw a road?** Choose **Roads**, click points and press **Enter**. [More](#roads)
+8. **How do I delete something?** Choose **Roads**, press **Delete a path**, then click the thing. Half its cost comes back. [More](#roads)
+9. **How do I undo a mistake?** Press **Backspace** while drawing, or **Ctrl+Z** afterwards. [More](#2-the-screen)
+10. **How do I make room for families?** Draw plots beside a road, then approve them. [More](#plots)
+11. **How do I draw one house only?** In **Plots**, choose **One house** and click four corners. [More](#plots)
+12. **How do I turn a building or house?** Press **R** or **T** while placing it. [More](#build)
+13. **How do I give a family work?** Choose **Functions**, click the house and click a trade square. [More](#functions)
+14. **How do I get food to people?** Make a fishing family and build a fish stall with a plain home nearby. [More](#fish-shellfish-anchovy-lemon-bread-oil-and-salted-fish-stalls)
+15. **How do I get firewood?** Make a woodcutter near the woods and build a wood store. [More](#wood-store)
+16. **How do I get stone?** Make a quarry family near a stone spot, or buy stone from the ship. [More](#workplaces-in-a-house)
+17. **How do I build a terrace?** Choose **Terraces**, click both ends of the wall, choose the height and press Enter. [More](#terraces)
+18. **How do I grow lemons, vines or olives?** Plant them on a terrace within 70 m of the grower's house. [More](#terraces)
+19. **How do I know where crops grow?** Press **Fertility** to see full, half and no harvest. [More](#terraces)
+20. **How do I make cheese?** Build a goat pen and give a house within 70 m to a cheesemaker. [More](#goat-pen)
+21. **How do I make oil?** Plant olives, make a grower family and choose a house as an olive press. [More](#olive-press)
+22. **How do I upgrade a house?** Click the house and press **Upgrade to Level**, or Shift and click it. [More](#levels-of-houses)
+23. **How do I upgrade houses by themselves?** Tick **Upgrade every house when ready** in the house's panel. [More](#levels-of-houses)
+24. **How do I see what a house needs?** Click it and look at **Needs**. [More](#water-food-fuel-and-faith)
+25. **How do I see who reaches what?** In **Map**, tick **Reach rings**. [More](#menu-and-map)
+26. **How do I see why something runs short?** Open **Production**, pick the good and read **Why**. [More](#production)
+27. **How do I stop workers making too much?** In **Production**, set **Stop at**. [More](#limits)
+28. **How do I see why someone stands still?** Press **J** and point at the row. [More](#logistics-1)
+29. **How do I use carts?** Build a cart shed and draw cart roads, or turn steps into ramps. [More](#cart-road)
+30. **How do I earn coin?** Collect rent, reach goals and sell to the trading ship. [More](#coin)
+31. **How do I trade with the ship?** Build a dock and a trade post. [More](#the-trading-ship)
+32. **How do I get a new boat?** Build a boatyard, then order a boat at a dock. [More](#boats)
+33. **How do I send goods to another town?** Open **Routes** at a dock and press **New route**. [More](#routes)
+34. **How do I start a second town?** Use **New town** at a dock, or put a well on another spring. [More](#a-second-town)
+35. **How do I explore another island?** Order a boat and press **Explore**. [More](#boats)
+36. **How do I see another island?** Press **Tab**. [More](#2-the-screen)
+37. **How do I let boats come in at night?** Build a lighthouse and have a free family to keep it. [More](#lighthouse)
+38. **How do I protect boats from rough water?** Draw a breakwall. [More](#breakwalls)
+39. **How do I decorate the town?** Use the **Decorations** tab. It is free. [More](#decorations)
+40. **How do I take a picture?** Press **F3**, then **Save picture**. [More](#the-camera-button)
+41. **How do I make the game run faster?** Menu, **Graphics**, then press **Low**. [More](#menu-graphics)
+42. **How do I turn hints off?** In the Menu, press **Hints**. You can also show them all again. [More](#menu-and-map)
+43. **How do I play on a real Cinque Terre land?** In the Menu you can start again on Vernazza, Manarola or Riomaggiore. This removes your town, so save first. [More](#menu-and-map)
+44. **How do I report a fault?** Press **F1**. [More](#2-the-screen)
+
+## 11. Why is this not working?
+
+| What you see | Cause | Cure |
+|---|---|---|
+| Nothing to approve yet: draw plots first | No plot is drawn. | Use **Plots**. [More](#plots) |
+| No road reaches these plots / skipped | No lane or piazza touches the front. | Draw a road to them. [More](#approve-plots) |
+| No room left here | The ground by the road is full. | Draw another road. [More](#roads) |
+| Nobody comes: every approved plot has its house | No free plot. | Draw and approve more. [More](#plots) |
+| Nobody comes: ... missing | Not enough building material. | Get wood or stone. [More](#stone-wood-and-materials) |
+| A lane cannot climb a cliff | The ground is too steep. | Go round, or use a boat. [More](#roads) |
+| Its sides cross / Corner too sharp | The plot shape is wrong. | Right-click to take a corner back and draw again. [More](#plots) |
+| Too far from water (plots) | No well is near. | Put a well closer. [More](#well) |
+| Too close to the water for a well / Too steep for a piazza | Bad spot. | Pick another spot or spring. [More](#well) |
+| There is no well in the town / The well is too far | No water in reach. | Build a well or second well nearer. [More](#well) |
+| Too far to walk / No lane to the stall | The supplier is out of reach. | Draw a lane or build nearer. [More](#water-food-fuel-and-faith) |
+| Nobody sells at the stall | No free seller. | Keep a plain home within 220 m. [More](#workplaces-in-a-house) |
+| The catch lies here: nobody sells it | No stall. | Build a fish stall. [More](#fish-shellfish-anchovy-lemon-bread-oil-and-salted-fish-stalls) |
+| Only planned (families do not build) | Plots are not approved. | Use the red hammer. [More](#approve-plots) |
+| No woods near / No stone near / No ... near | The house is too far from the ground it needs. | Choose a house closer to it. [More](#workplaces-in-a-house) |
+| The crop's trees are still growing | The first harvest is not yet in. | Wait; the family carries for the town meanwhile. [More](#terraces) |
+| The terrace is too small or built over | Not enough flat ground for a grower. | Make the wall longer with **Terraces**. [More](#terraces) |
+| No goat pen / no salt pans within 70 m | Missing ground. | Build one close to the house. [More](#goat-pen) |
+| Idle: no clay, flour or timber | The workshop has nothing to work with. | Bring the material in. [More](#workplaces-in-a-house) |
+| Too few olive presses | One press serves 3 grower families. | Make another press. [More](#olive-press) |
+| They rest, the town has enough / they stop at your limit | Stock is high. | Do nothing, or raise the limit. [More](#limits) |
+| Nobody to carry / Too few carriers | Not enough porters or mules. | Keep more plain homes or build a mule stable. [More](#mule-stable) |
+| Carts cannot take the stairs | Steps block carts. | Make a ramp or cart road. [More](#cart-road) |
+| The store house is full | No room. | Change what it takes or build another. [More](#store-house) |
+| The goods spoiled before they were sold | Food kept too long. | Sell nearer and faster. [More](#6-every-good) |
+| You told the market not to sell it | A market cap is set. | Raise or remove it in the town's **Market** page. [More](#limits) |
+| The well must grow first | The town level is too low. | Meet what the next town level asks. [More](#the-towns-level) |
+| Needs a family without a trade (lighthouse) | Nobody can keep it. | Leave one home plain. [More](#lighthouse) |
+| No dock: boats are beached | The town has no landing. | Build a dock or pier. [More](#docks-and-piers) |
+| No berth free / Too shallow | Too few or too shallow places. | Build a longer pier. [More](#docks-and-piers) |
+| No boatyard / No free boatwright | The boat cannot be built. | Build a boatyard and keep a family free. [More](#boatyard) |
+| Not enough wood, coin or stone | The store is short. | Get more, then try again. [More](#stone-wood-and-materials) |
+| Waits for daylight | No lit lighthouse. | Build one or wait. [More](#lighthouse) |
+| Waits for a calm sea / Rough sea | Rough weather. | Wait, or build a breakwall. [More](#rough-seas) |
+| It would shut the harbour in | Boats would be trapped. | Leave a way to the open sea. [More](#breakwalls) |
+| No free spring | No place for a new town. | Explore another island. [More](#a-second-town) |
+
+## 12. Not sure
+
+These could not be found or checked, so they are left out or may be wrong. The game was not started to write this.
+
+- What every icon in the top bar looks like.
+- How much wood a new home costs, and exactly what the trade post screen looks like.
+- What each town level asks for besides its landmark, and how development points are earned.
+- How the camera button and the Decorations tab look and where exactly they sit.
+- What the keys F2 and M show in detail, and whether F11 does anything.
+- How the lime kiln, mill and salting house are staffed, and whether lime is on by default.
+- Prices for piers and quays.
+- How fibre and clothing will work: they are unfinished placeholders.
+- The calendar: the game's files describe both months and seasons; this manual follows the 16-week year.
+- Which graphics rows cost the most speed.
