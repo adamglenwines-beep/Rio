@@ -1,0 +1,199 @@
+extends "res://tests/qa/stairs_terrace.gd"
+## TERR1 (31 Dec 2026): the wall's top stones make room for his stairs, and paths that end at stairs join them.
+##   --play --plotdraw --askplots --qa=res://tests/qa/terraces1.gd [--do=joins,paths] [--out=DIR] [--nopics]
+## Lines begin with "Tool"; the last says how many were not right.
+const GOS := ["straight", "left", "right", "l_left", "l_right", "u_left", "u_right", "spiral_left"]
+
+
+func _edge(s: float) -> Dictionary:
+	var q := _on(K_, s)
+	q += Terraces.grad(0, q).normalized() * 0.3
+	var L: Array = S()._terrace_edges(q, 2.6)
+	return L[0] if not L.is_empty() else {}
+
+
+## Stairs of a shape there, built at once. {} where they have no room.
+func _built(s: float, go: String) -> Dictionary:
+	Works.cfg()["secs"] = 0.0
+	var E := _edge(s)
+	if E.is_empty():
+		print("Tool: no edge at %s" % s)
+		return {}
+	S().plan._look()
+	S().patience_ms = 400.0
+	S()._about = E.top
+	var F: Dictionary = S()._flight(E, 0.0, 0, Shape.full({"go": go}))
+	S().plan._done()
+	if F.is_empty() or F.has("why"):
+		print("Tool: %s at %s: no room: %s" % [go, s, F.get("why", "?")])
+		return {}
+	S().build(F)
+	f.finish_steps()
+	await _frames(6)
+	f.finish_steps()
+	await _frames(4)
+	var mine: Array = S().on_ground().filter(func(G): return is_same(G.own, S().Own.made[-1]))
+	return mine[0] if not mine.is_empty() else {}
+
+
+func _gone(F: Dictionary) -> void:
+	S().remove(F.own, true)
+	f.finish_steps()
+	await _frames(6)
+
+
+## The tops of the wall's stretches: [[a, b (the two ends of its top edge)], ...].
+func _tops() -> Array:
+	var out_ := []
+	var W: TerraceWalls = f.terrace_view.walls[0]
+	for id in W.own:
+		for key: String in W.own[id].many:
+			if key.begins_with("Wall"):
+				for x: Transform3D in W.own[id].many[key].xf:
+					out_.append([x.origin - x.basis.x, x.origin + x.basis.x])
+	return out_
+
+
+## How far the wall's top stands through the head of the stairs (less than 0: it lies under it), and how wide the gap in the top row is.
+func _through(F: Dictionary) -> Array:
+	var h: Array = S().heads()[-1]
+	var side := (h[1] as Vector2).orthogonal()
+	var most := -9.0
+	var beside := 0
+	for e in _tops():
+		for k in 21:
+			var p: Vector3 = (e[0] as Vector3).lerp(e[1], k / 20.0)
+			var d := Vector2(p.x, p.z) - (h[0] as Vector2)
+			if absf(d.dot(h[1])) < 1.2:
+				if absf(d.dot(side)) < float(h[2]) - 0.08:
+					most = maxf(most, p.y - float(F.y))
+				elif absf(d.dot(side)) < float(h[2]) + 0.45 and absf(d.dot(side)) > float(h[2]) + 0.05 and p.y > float(F.y) - 0.35:
+					beside |= 1 if d.dot(side) > 0.0 else 2
+	return [most, beside]
+
+
+func _do_joins() -> void:
+	await _terrace_new()
+	var was := _tops().map(func(e): return [(e[0] as Vector3).snapped(Vector3.ONE * 0.01), (e[1] as Vector3).snapped(Vector3.ONE * 0.01)])
+	for s: float in [0.0, 7.3, -20.5, 20.5]:
+		for go: String in GOS:
+			var F := await _built(s, go)
+			if F.is_empty():
+				continue
+			var r := _through(F)
+			check(r[0] < -0.25 and r[1] == 3, "%s at %s: the wall's top lies %.2f under their head, and goes on at both sides (%d)" % [go, s, -r[0], r[1]])
+			await _shot("join_%s_%d" % [go, s])
+			await _gone(F)
+	var now := _tops().map(func(e): return [(e[0] as Vector3).snapped(Vector3.ONE * 0.01), (e[1] as Vector3).snapped(Vector3.ONE * 0.01)])
+	check(now == was, "taken away: the wall is as it was")
+
+
+func _path_way(from: Vector2, to: Vector2) -> Dictionary:
+	f.set_tool("draw")
+	f.drawing = [from]
+	f._hover_ok = true
+	f._hover = to
+	f._draw_preview()
+	var said: String = f.roads().says
+	f._click()
+	f.finish_path()
+	f.finish_steps()
+	await _frames(6)
+	f.finish_steps()
+	f._lane_heights()
+	return {"said": said, "note": str(f.note), "drawing": f.drawing.duplicate()}
+
+
+func _do_paths() -> void:
+	await _terrace_new()
+	for s: float in ([0.0, 20.5] if QA.arg("at") == "" else [float(QA.arg("at"))]):
+		for go: String in GOS.slice(int(QA.arg("part", "0")) * 2, int(QA.arg("part", "0")) * 2 + 2) if QA.arg("part") != "" else GOS:
+			for first: bool in [true, false]:                         # stairs first and then the path, or the other way round
+				var F := await _built(s, go)
+				if F.is_empty():
+					break
+				var ends: Array = S().joins.ends_of(F)
+				for i in ends.size():
+					var e: Array = ends[i]
+					var name_ := "%s at %s, %s, %s first" % [go, s, ["foot", "head"][i], "stairs" if first else "path"]
+					var side: Vector2 = (e[1] as Vector2).orthogonal()
+					var best := []                                      # from where the ground lies easiest
+					for a: float in [0.0, 0.5, -0.5, 0.9, -0.9]:
+						var q: Vector2 = (e[0] as Vector2) + (e[1] as Vector2).rotated(a) * (11.0 if i == 0 else 7.0)
+						var up := absf(PlotField.height(q.x, q.y) - float(e[2]))
+						if best.is_empty() or up < best[0] - 0.05:
+							best = [up, q]
+					var end: Vector2 = (e[0] as Vector2) + (e[1] as Vector2) * 1.0 + side * 1.1
+					if not first:
+						await _gone(F)
+					var n: int = f.plots.paths.size()
+					var R := await _path_way(best[1], end)
+					if f.plots.paths.size() != n + 1:
+						check(false, "%s: no path: %s" % [name_, R.note])
+						f.drawing = []
+						if not first:
+							F = await _built(s, go)
+						continue
+					if not first:
+						F = await _built(s, go)
+						if F.is_empty():
+							print("Tool: %s: the path is in the way of the stairs" % name_)
+							f.plots.remove_path(n)
+							f.refresh()
+							F = await _built(s, go)
+							continue
+						e = S().joins.ends_of(F)[i]
+					f._lane_heights()
+					var L: PackedVector2Array = f.plots.lines[n].pts
+					var d := (L[-1] - (e[0] as Vector2)).dot(e[1])
+					var off := absf((L[-1] - (e[0] as Vector2)).dot(side))
+					var turn := rad_to_deg(absf((L[-3] - L[-1]).angle_to(e[1])))
+					var dy: float = f.lane_ys[n][L.size() - 1] - float(e[2])
+					check(absf(d) < 0.08 and off <= 1.5 - float(e[3]) + 0.2 and turn < 12.0 and absf(dy) < 0.16, "%s: ends %.2f before the step, %.2f beside, turned %.0f, %.2f higher (%s)" % [name_, d, off, turn, dy, R.said])
+					if first and i == 0 or go == "straight":
+						await _shot("path_%s_%d_%d_%s" % [go, s, i, first])
+					f.plots.remove_path(n)
+					f.refresh()
+					await _frames(3)
+				await _gone(F)
+	# one that only passes by stays as it is
+	var F := await _built(0.0, "straight")
+	var e: Array = S().joins.ends_of(F)[0]
+	var side: Vector2 = (e[1] as Vector2).orthogonal()
+	var a: Vector2 = (e[0] as Vector2) + (e[1] as Vector2) * 3.6 + side * 9.0
+	var b: Vector2 = (e[0] as Vector2) + (e[1] as Vector2) * 3.6 - side * 9.0
+	var r: Dictionary = f.route_round([a, b])
+	check(not r.has("led") and r.pts.size() == 2, "a path past the foot stays as it is: %s" % [r])
+	r = f.route_round([a, (e[0] as Vector2) + (e[1] as Vector2) * 2.3, b])
+	check(not r.has("led"), "... with a click close to the foot too")
+
+
+# ---- pictures: stairs at a wall, and paths that end 1.2 m beside their foot and their head
+func _do_look() -> void:
+	await _terrace_new()
+	var tags := []
+	for e in [[-8.0, "straight"], [6.0, "right"]]:
+		var F := await _built(e[0], e[1])
+		if F.is_empty():
+			continue
+		var foot := Shape.foot(F)
+		var out_: Vector2 = foot[1]
+		var side := out_.orthogonal()
+		var h: Dictionary = Shape.parts(F)[0]
+		var way: Vector2 = F.land.out if F.has("land") else F.way
+		await _path_way((foot[0] as Vector2) + out_ * 10.0 + side * 1.0, (foot[0] as Vector2) + out_ * 1.2 + side * 1.0)
+		f.drawing = []
+		await _path_way((h.top as Vector2) - way * 7.0 + way.orthogonal() * 5.0, (h.top as Vector2) - way * 1.2 + way.orthogonal() * 1.0)
+		f.drawing = []
+		tags.append([F, e[1]])
+	for i in 200:
+		f.finish_steps()
+		await _frames(1)
+	f.set_tool("select")
+	_bare(true)
+	for t in tags:
+		var h: Dictionary = Shape.parts(t[0])[0]
+		for v in [["front", -38.0, 17.0, 60.0], ["top", -62.0, 15.0, 40.0]]:
+			await _cam(h.top, v[3], v[1], v[2])
+			await _shot("look_%s_%s" % [t[1], v[0]])
+	_bare(false)
