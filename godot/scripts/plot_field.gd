@@ -792,6 +792,7 @@ func _process(delta: float) -> void:
 	_build_sites(delta)
 	harbour_sites().look()                                 # K-quay
 	stairs().works.look()                                  # ST1
+	stairs().seek()                                        # STAIRSHOW1
 	_fz = FreezeLog.part("building sites", _fz)
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
@@ -1007,6 +1008,9 @@ func _unhandled_input(e: InputEvent) -> void:
 				set_view("houses" if view == "boxes" else "boxes")
 			KEY_R, KEY_T:
 				if not (e.ctrl_pressed or e.meta_pressed) and decor().turned(1 if e.keycode == KEY_R else -1):      # DECO1
+					return
+				if tool == "logistics" and stairs().on and not (e.ctrl_pressed or e.meta_pressed):      # STAIRSHOW1
+					stairs().plan.turn(1 if e.keycode == KEY_R else -1)
 					return
 				if own_plots().on() and not (e.ctrl_pressed or e.meta_pressed):      # YARD1: another side in front
 					own_plots().turn_by(1 if e.keycode == KEY_R else 3)

@@ -21,7 +21,6 @@ var skip := []                             # the heads of the flight that is bei
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
 var refused := [Vector2.INF, "", ""]       # TERR1: the last click for which there was no room: [its spot, why, what was said]; said on while the pointer stays there
-var _along := []                           # TERR1: why none has room along the terrace's wall: [to the left, to the right]
 
 
 ## What is said of a flight that has no room here, after a click that found none beside it either.
@@ -43,10 +42,12 @@ func auto() -> bool:
 
 
 ## The shapes tried at an edge, the best first.
-func wants() -> Array:
+func wants(on_ := "") -> Array:
 	var out := []
 	var gos: Array = ["straight", "left", "right"]
-	if pick.go != "":
+	if on_ == "terrace":                                           # STAIRSHOW1: his own choice stays his; and what fits besides straight ones, offer() finds
+		gos = ["straight" if pick.go == "" else pick.go]
+	elif pick.go != "":
 		gos.push_front(pick.go)
 	for wide in ([pick.wide, "normal"] if pick.wide != "normal" else ["normal"]):
 		for go in gos:
@@ -78,14 +79,18 @@ func click(F: Dictionary) -> void:
 	elif F.has("own"):
 		begin_own(F)
 	elif F.has("why") and str(F.why) != "stone":
-		var other := _other(F)
+		var other: Dictionary = F.get("would", {}) if F.has("no") else _other(F)      # (STAIRSHOW1: at a terrace's wall it is known already)
 		if other.is_empty():
 			close()
-			var no: String = t.say(F) if _along.is_empty() else _no_way()
+			var no: String = t.say(F)
 			refused = [F.get("top", Vector2.INF), str(F.why), no]
 			t._say(no)
 		else:
 			begin(other)
+	elif F.has("offered") and not F.has("why"):                    # STAIRSHOW1: seen while he pointed, with its price: one click builds it
+		close()
+		t.build(F)
+		_after()
 	else:
 		begin(F)
 
@@ -98,40 +103,169 @@ func on_plan() -> bool:
 		return [p.y, p.low].any(func(y): return Geometry2D.is_point_in_polygon(t._on_y(y), q)))
 
 
-## Where the usual shapes have no room: one that has. (Only asked at a click.)
+## Where the usual shapes have no room: one that has. (At a terrace's wall this is looked for while he only points: offer. Elsewhere only at a click.)
 func _other(F: Dictionary) -> Dictionary:
-	_along = []
-	var wall: bool = F.has("edge") and F.edge.on == "terrace"
-	if not F.has("edge") or not str(F.why) in ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"] + (["ramp", "way"] if wall else []):
+	if not F.has("edge") or not str(F.why) in WAYS:
 		return {}
 	_look()
-	if wall:                                                       # TERR1 (Adam, 31 Dec 2026): first those that go down along the wall, to the left or the right, there or a little further along
-		for two in [["left", "right"], ["u_left", "u_right"]]:
-			for by: float in Own.cfg.along_wall.slide:
-				for go: String in two:
-					var G: Dictionary = t._flight(F.edge, by, 0, Shape.full(pick.merged({"go": go, "wide": "normal"}, true)))
-					if not G.is_empty() and str(G.get("why", "stone")) == "stone":
-						_done()
-						return G
-					if by == 0.0 and not go.begins_with("u_"):
-						_along.append(str(G.get("why", "bend")))
-	for steep: String in [str(pick.steep)] + Shape.STEEP.filter(func(k): return k != str(pick.steep)):      # (ST4: steeper or gentler ones only where none so steep as his last fit)
-		for go: String in Shape.GO:
-			var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal", "steep": steep}, true)))
-			if not G.is_empty() and str(G.get("why", "stone")) == "stone":
-				_done()
-				return G
+	t._about = F.edge.top
+	for q: Array in _shapes_too():
+		var G: Dictionary = t._flight(F.edge, q[1], 0, q[0])
+		if not G.is_empty() and str(G.get("why", "stone")) == "stone":
+			_done()
+			return G
 	_done()
 	return {}
 
 
-## Why no stairs go down along the terrace's wall either, to the left and to the right.
-func _no_way() -> String:
+# ------------------------------------------------------------------ STAIRSHOW1 (Adam, 31 Dec 2026): what fits at a terrace's wall is seen while he only points
+
+const WAYS := ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"]      # why there is no room, where another shape may have some
+
+var _seen := []                            # what was found along the walls: [{"key", "wall", "at": the spot on the edge, "hand", "G": the flight ({} = none fits), "along"}, ...], the newest last
+var _at := {}                              # the one of them that is shown
+var _hunt := {}                            # the search that is going on: such a one, with "E": the edge, "todo": [[shape, metres along the edge], ...], "k": how many are done
+var _hand := ["", 0]                       # the side that was offered last, and at which wall: it is kept as long as that side has room
+
+
+## What is shown at a spot where the usual stairs have no room (F, as StairsTool.look gives it): the flight that fits; F itself, with "no" = what is said, where none does or where he
+## picked the shape himself; {"looking"} while it is being looked for. all = look to the end, however long it takes (a click).
+func offer(F: Dictionary, all := false) -> Dictionary:
+	if not F.has("edge") or str(F.edge.on) != "terrace" or not str(F.get("why", "")) in WAYS + ["ramp", "way"]:
+		_hunt = {}
+		return F
+	var line: PackedVector2Array = PackedVector2Array(F.edge.of.line)
+	var wall := hash([line[0], line[-1]])
+	if _hand[1] != wall:
+		_hand = ["", wall]
+	var key := hash([Ramps.version, Works.version, t.f.services.size(), t.f._standing_no, t.f._lane_ys_key, Terraces.version, pick])
+	var spot: Vector2 = F.edge.top
+	var near := float(Own.cfg.along_wall.same)
+	var good := func(e: Dictionary) -> bool:
+		return not e.is_empty() and e.key == key and e.wall == wall and (e.hand in ["", _hand[0]]) and (e.at as Vector2).distance_to(spot) < near
+	if not good.call(_at):
+		var kept := _seen.filter(good)
+		if not kept.is_empty():
+			_at = kept[-1]
+			_hunt = {}
+		else:
+			if _hunt.is_empty() or _hunt.key != key or _hunt.wall != wall or (_hunt.at as Vector2).distance_to(spot) >= near:
+				_hunt = {"key": key, "wall": wall, "at": spot, "hand": "", "G": {}, "along": {}, "E": F.edge, "todo": _tries(), "k": 0}
+			if not seek(all):
+				# (what is seen is what a click builds: the one a little further back stays until the new one is found)
+				if not _at.is_empty() and not _at.G.is_empty() and _at.key == key and _at.wall == wall and (_at.at as Vector2).distance_to(spot) < near * 4.0:
+					return _told(F, _at)
+				return {"looking": true}
+	return _told(F, _at)
+
+
+## Goes on with the search for a few thousandths of a second. True = it is done.
+func seek(all := false) -> bool:
+	if _hunt.is_empty():
+		return true
+	var _fn := FreezeLog.now()
+	var from := Time.get_ticks_usec()
+	var H := _hunt
+	_look()
+	t._about = H.E.top
+	while H.k < H.todo.size() and H.G.is_empty() and (all or Time.get_ticks_usec() - from < int(float(Own.cfg.along_wall.slice) * 1000.0)):
+		var q: Array = H.todo[H.k]
+		H.k += 1
+		var G: Dictionary = t._flight(H.E, q[1], 0, q[0])
+		if not G.is_empty() and str(G.get("why", "stone")) == "stone":
+			H.G = G
+		elif q[1] == 0.0 and str(q[0].go) in ["left", "right"] and str(q[0].wide) == "normal" and not H.along.has(q[0].go):
+			H.along[q[0].go] = str(G.get("why", "bend"))
+	_done()
+	FreezeLog.fine("stairs: along the wall", _fn)
+	if H.G.is_empty() and H.k < H.todo.size():
+		return false
+	var go := str(shape_at(H.G).go) if not H.G.is_empty() else ""
+	if go.ends_with("left") or go.ends_with("right"):
+		H.hand = "left" if go.ends_with("left") else "right"
+		_hand[0] = H.hand
+	_hunt = {}
+	_at = H
+	_seen.append(H)
+	if _seen.size() > 60:
+		_seen.pop_front()
+	return true
+
+
+func looking() -> bool:
+	return not _hunt.is_empty()
+
+
+## All that is tried at a terrace's wall, in this order: straight; along the wall (TERR1), first to the side that was offered last, all along the edge, so that it does not jump to and fro;
+## then every other shape.
+func _tries() -> Array:
 	var A: Dictionary = Own.cfg.along_wall
-	var why := _along.map(func(k):
-		var w := Own.words(k)
+	var out := []
+	var put := func(go: String, wide: String, by: float) -> void:
+		out.append([Shape.full(pick.merged({"go": go, "wide": wide}, true)), by])
+	var hands: Array = [["left"], ["right"]] if _hand[0] == "left" else [["right"], ["left"]] if _hand[0] == "right" else [["left", "right"]]
+	if pick.go != "":                                              # (his own choice first, as far along the edge as those the game offers)
+		for by: float in A.slide:
+			put.call(str(pick.go), str(pick.wide), by)
+	for wide: String in ([str(pick.wide), "normal"] if pick.wide != "normal" else ["normal"]):
+		for by: float in Own.cfg.slide_turned:
+			put.call("straight", wide, by)
+		for u: String in ["", "u_"]:
+			for side: Array in hands:
+				for by: float in (A.slide if wide == "normal" else Own.cfg.slide_turned):
+					for go: String in side:
+						put.call(u + go, wide, by)
+	return out + _shapes_too()
+
+
+func _shapes_too() -> Array:
+	var out := []
+	for steep: String in [str(pick.steep)] + Shape.STEEP.filter(func(k): return k != str(pick.steep)):      # (ST4: steeper or gentler ones only where none so steep as his last fit)
+		for go: String in Shape.GO:
+			out.append([Shape.full(pick.merged({"go": go, "wide": "normal", "steep": steep}, true)), 0.0])
+	return out
+
+
+## What was found, as it is shown: the flight itself; or his own choice in red, and in words which way would fit.
+func _told(F: Dictionary, e: Dictionary) -> Dictionary:
+	var A: Dictionary = Own.cfg.along_wall
+	if e.G.is_empty():
+		return F.merged({"no": _no_way(e.along)}, true)
+	var G: Dictionary = (e.G as Dictionary).duplicate()
+	G.erase("why")                                                 # (the stone in store may be another by now)
+	if int(Towns.book(int(G.town)).stock.get("stone", 0)) < int(G.stone):
+		G["why"] = "stone"
+	if pick.go != "" and str(shape_at(G).go) == str(pick.go):
+		return G
+	if pick.go != "":
+		return F.merged({"no": str(A.would) % [Own.words(str(F.why)), str(Shape.cfg().words[shape_at(G).go]).trim_suffix(".")], "would": G}, true)
+	G["offered"] = true
+	return G
+
+
+## Why no stairs go down along the terrace's wall either, to the left and to the right.
+func _no_way(along: Dictionary) -> String:
+	var A: Dictionary = Own.cfg.along_wall
+	var why := ["left", "right"].map(func(k):
+		var w := Own.words(str(along.get(k, "bend")))
 		return w.left(1).to_lower() + w.substr(1))
 	return str(A.one) % why[0] if why[0] == why[1] else str(A.two) % why
+
+
+## R and T: the stairs turned. While he points: as the game finds them, to the left, to the right; on open stairs: straight, left, right, those that have room.
+func turn(by: int) -> void:
+	if open():
+		var L := ["straight", "left", "right"]
+		var i := L.find(str(now.sh.go))
+		for k in range(1, 3 if i >= 0 else 4):
+			var go: String = L[posmod((i if i >= 0 else (-1 if by > 0 else 3)) + k * by, 3)]
+			choose("go", go)
+			if not open() or str(now.sh.go) == go:
+				return
+		return
+	var L := ["", "left", "right"]
+	pick["go"] = L[posmod(maxi(L.find(str(pick.go)), 0) + by, 3)]
+	_after()
 
 
 func begin(F: Dictionary) -> void:
@@ -282,6 +416,10 @@ func clear() -> void:
 	pick = {"go": "", "wide": "normal", "sides": "open", "steep": "usual", "with": ""}
 	want = ""
 	refused = [Vector2.INF, "", ""]
+	_seen = []
+	_at = {}
+	_hunt = {}
+	_hand = ["", 0]
 
 
 func _after() -> void:
