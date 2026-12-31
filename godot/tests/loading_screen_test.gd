@@ -39,7 +39,7 @@ func _init() -> void:
 		if a.begins_with("--shots="):
 			ok(not LoadingScreen.wanted(false), "a scripted game does not see it")
 			await _shots(a.trim_prefix("--shots="), dir, all)
-	print("loading screen: %d checks, %d wrong" % [n, bad])
+	print("loading screen: %d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
 
 
