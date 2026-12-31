@@ -1,6 +1,6 @@
 AT='/home/runner/borgo'
 DATA=''
-LIMIT=2700
+LIMIT=3000
 ROOTS=''
 CMD=('bash' '-c' '
 # what comes back: notes on the run'\''s page (each at most 4096 signs, ten of a kind)
@@ -19,4 +19,7 @@ pack() { sudo apt-get install -y -qq webp >/dev/null 2>&1; n=$#; each=$((14/n));
   for q in 70 60 50 40 30 20 12 5; do cwebp -quiet -q $q -m 6 -resize ${WIDE:-960} 0 "$p" -o $O/x.webp; [ $(stat -c %s $O/x.webp) -le $((each*2950)) ] && break; done
   base64 -w 3950 $O/x.webp | awk -v b=$(basename $p) '\''{printf "::%s title=PIC %s %d::%s\n", "@K@", b, NR, $0} END{}'\'' >> $O/pl.txt; done
  awk '\''NR<=9{sub("@K@","notice")} NR>9{sub("@K@","warning")} {print}'\'' $O/pl.txt > $O/pic_lines.txt; }
-fresh; T=1500 game "$PCR" --qa=res://tests/qa/flat_cobbles.gd --qasave=late --gaps=80 --out=$O/pics > $O/a.log 2>&1; rc=$?; grep -q "cobbles: 0 wrong" $O/a.log || rc=1; grep -aE "SCRIPT ERROR|WRONG|wrong|Ctrl|stairs|foot|taken away|tried" $O/a.log | tail -20 | cut -c1-400 >> $O/say.txt;  pack $O/pics/flat_stairs.jpg $O/pics/flat_22.jpg; fin $rc')
+fresh; F=godot/tests/qa/goats.gd
+sed -i '\''s/^\t\t\tQA.look(m, Vector3(best.at.x, float(best.y) + 0.45.*$/\t\t\tbest = G.filter(func(q): return q.has("mother") and not q.has("in"))[0 if V[0] == "day" else -1]\n\t\t\tprint("wrong? young ", best.at, " size ", best.size, " coat ", best.coat, " her coat ", G[int(best.mother)].coat, " of ", G.size())\n\t\t\tQA.look(m, Vector3(best.at.x, float(best.y) + 0.35, best.at.y), rad_to_deg(float(best.yaw)) + 80.0, -24.0, 4.5)/'\'' $F
+grep -c '\''q.has("mother")'\'' $F >> $O/say.txt
+T=1700 game "$PCR" --qa=res://tests/qa/goats.gd --qasave=late --out=$O/pics > $O/a.log 2>&1; rc=$?; grep -aE "wrong|SCRIPT ERROR" $O/a.log | tail -8 >> $O/say.txt; pack $O/pics/0-day-close.jpg $O/pics/0-noon-close.jpg; fin $rc')
