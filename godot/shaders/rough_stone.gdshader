@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 // T1: a quarried block of stone, as cargo on a deck, on a cart or in somebody's hands (prop stone_block): the quay's own stone with its bumps,
 // laid on from three sides, the faces a little uneven, the corners knocked off paler. Numbers: data/rough_stone.json.
 uniform vec3 col : source_color = vec3(0.5, 0.47, 0.42);
@@ -43,7 +44,7 @@ void fragment() {
 	float grey = dot(c, vec3(0.333));
 	vec3 soft = normalize(v_way);
 	float edge = 1.0 - smoothstep(0.75, 0.98, max(abs(soft.x), max(abs(soft.y), abs(soft.z))));   // the knocked-off corners look neither way
-	ALBEDO = col * bright * mix(vec3(grey), c, 0.6) * COLOR.rgb * (1.0 + worn * edge * smoothstep(0.35, 0.6, grey));
+	ALBEDO = rained_on(col * bright * mix(vec3(grey), c, 0.6) * COLOR.rgb * (1.0 + worn * edge * smoothstep(0.35, 0.6, grey)), (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * MODEL_MATRIX * vec4(bump * deep * 0.5, 0.0)).xyz / max(length(MODEL_MATRIX[0].xyz), 0.001));
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.25;

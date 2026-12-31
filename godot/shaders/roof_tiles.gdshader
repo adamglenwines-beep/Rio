@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 // R1/R2 (17 Dec 2026): the clay roof, from the Cala mock-up; used by scripts/roof_tiles.gd. UV in metres: u along the eave, v up the slope.
 // COLOR.r = a number for the house and slope; COLOR.g = 0 slope, 0.25 ridge tile, 0.5 + row/128 a single tile;
 // COLOR.b = 0.5 the cut end of a tile, 1 the dark inside.
@@ -109,7 +110,7 @@ void fragment() {
 			NORMAL = normalize(NORMAL - T * du * keep_u - B * dv * keep_v);
 		}
 	}
-	ALBEDO = col * ao * gain;
+	ALBEDO = rained_on(col * ao * gain, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
 	ROUGHNESS = 0.88;
 	SPECULAR = 0.18;
 }

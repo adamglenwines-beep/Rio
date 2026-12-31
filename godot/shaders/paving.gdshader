@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 #include "res://shaders/first_pass.gdshaderinc"
 #include "res://shaders/picture_means.gdshaderinc"
 #include "res://shaders/stone_depth.gdshaderinc"
@@ -243,7 +244,7 @@ void fragment() {
 	}
 	col *= mix(1.0, COLOR.r, vertex_shade);
 	col = mix(col, ground, sand);
-	ALBEDO = col;
+	ALBEDO = rained_on(col, 1.0);
 	NORMAL_MAP = mix(nm, vec3(0.5, 0.5, 1.0), e * 0.8);
 	NORMAL_MAP_DEPTH = bump * (0.35 + 0.65 * detail) * (1.0 - 0.5 * tr);
 	ROUGHNESS = 0.92;

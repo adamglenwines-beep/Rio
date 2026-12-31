@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 #include "res://shaders/first_pass.gdshaderinc"
 // H2 (stone and quay run): the worked stone of a Level 1 house: door and window surrounds, sills, string courses, cornices
 // and corner stones. One colour (the wall's own, paler for trims), worn and a little uneven. With `course` above 0 each
@@ -43,7 +44,7 @@ void fragment() {
 	// worn and stained, unevenly
 	c *= mix(vec3(1.0), vec3(0.70, 0.67, 0.60), smoothstep(0.46, 0.68, n1.g * 0.6 + n2.b * 0.4) * grime);
 	c = mix(c, c * vec3(1.06, 1.05, 1.02) + 0.01, smoothstep(0.5, 0.7, n1.b));
-	ALBEDO = c * COLOR.rgb;
+	ALBEDO = rained_on(c * COLOR.rgb, wnrm.y);
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.2;
 	vec3 b2 = texture(noise_tex, uv * 1.7).rgb;

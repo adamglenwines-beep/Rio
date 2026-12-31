@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 #include "res://shaders/first_pass.gdshaderinc"
 // Limewashed plaster wall. One tint per house, with tone varying inside each wall:
 // soft mottling, faded patches, damp at the foot, shade under the eaves, and a few
@@ -234,7 +235,7 @@ void fragment() {
 		float k = max(ln * roof_shade_k.y, fd * fd * roof_shade_k.w) * step(-0.05, below);
 		col = mix(col, col * roof_shade_col, k);
 	}
-	ALBEDO = col * COLOR.rgb;
+	ALBEDO = mix(col * COLOR.rgb, rained_on(col * COLOR.rgb, wnrm.y), 0.3);
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.15;
 	}
