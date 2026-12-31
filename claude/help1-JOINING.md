@@ -1,17 +1,19 @@
 # HELP1 on `claude/help1-join`: ready for the last publish (31 Dec 2026)
 
-Adam wants it out tonight and tries it himself. It goes out in one version with the boat shadows and the split job list (his yes, 31 Dec), after the crash fix `claude/newgame-fix`: the hints show in new towns only.
-The branch: v1.602 (`9202ffb7`) with `claude/parked-help1` joined. Not published; the version number, README section, plan and handoff are not touched.
+Adam wants it out tonight and tries it himself. It goes out in one version with the boat shadows and the split job list (his yes, 31 Dec). The hints show in new towns only.
+The branch: v1.604 (`920027a4`, with the crash fix and BRUSH1) with `claude/parked-help1` joined. Not published; the version number, README section, plan and handoff are not touched.
 
-**The join.** One clash, in `DESIGN.md`: both sides' lines are kept (GOAL2's, then HELP1's). Two small changes on top:
+**The join.** One clash, in `DESIGN.md`: both sides' lines are kept (GOAL2's, then HELP1's). Changes on top:
 - `game_ui.gd`: the hint buttons are a row of two like the Menu's other rows (FIT1), and `open_menu()` calls `update()`, so "Show them all again" is there at once, in a pause too.
-- `tests/qa/hints.gd`: `--startscreen --hintsmenu` plays the Menu's buttons and the screen for a new game by real clicks.
+- **Mended, `hints.gd`:** "Good ground for the stall" pointed just past the piazza's edge, so a click there was refused; it points at ground that takes the stall now, a little off the point too (`beside`). "Room for more homes here" pointed at land too steep for a house, or at a road's very end; it keeps to the planner's own rule now, and with no such ground it says to draw another road.
+- `tests/qa/hints.gd`: it draws on and presses the tick as a player does; `--startscreen --hintsmenu` plays the Menu's buttons and the screen for a new game by real clicks.
 
 **Checked on GitHub's machines (only what the join can reach).**
 - `hints_test`: 66 checks, passed. The Menu's buttons and the screen for a new game by real clicks: all right (off stays off in the next new game).
-- A clean new game: nothing left over. The screen for a new game: PASS, 29 of 29. Wells anywhere on Capraia and Manarola: PASS.
-- Pictures in the PC renderer: the first four hints (well tool, spring, road tool, piazza) point at the right thing.
-- A whole new game played only by what the hints show (`tests/qa/hints.gd`, up to 10 families): STILL RUNNING when this was written; branch `pictures/r604h-hints`.
+- A clean new game: nothing left over (`pictures/r605h-cl1`; run again after the mends: `pictures/r606h-cl1`).
+- Before v1.604 was joined: the screen for a new game, 29 of 29; wells anywhere on Capraia and Manarola: PASS.
+- A whole new game played only by what the hints show, on the final code (in a window without a graphics card, not on GitHub): 10 families, 0 wrong. Seen: well, road, plots, approve, work, stall, room, hover. **Never needed there, so not seen on this version: homes, far, steps, grow.**
+- Pictures in the PC renderer: the first four hints point at the right thing.
 
 **Not run: the whole check.** It runs once, on the joined copy of all of tonight's jobs.
 Hints are off in every scripted game (`Hints.by_itself`, `main.gd`), so the scripted game must give the same words as before.
