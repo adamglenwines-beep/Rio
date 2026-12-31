@@ -1476,6 +1476,11 @@ func _floors() -> void:
 				own["floor"] = HouseFloor.follow(own.floor, _floors_were[str(h.pid)], h)
 				_floors_were.erase(str(h.pid))
 			own["floor"] = HouseFloor.settle(own.get("floor", {}), h, int(Play.homes.get(house_id(h), 0)) > 0)
+			if Terraces.some and not own.floor.has("seen"):         # LEVELS: once, for one that sank into a terrace in an older version
+				var e := _front_ends(h)
+				if HouseFloor.sunk(own.floor, float(h.floor_y), Terraces.ground(e[0].x, e[0].y), float(Terraces.cfg.levels.step)):
+					own["floor"] = HouseFloor.settle({}, h)
+				own.floor["seen"] = 1
 			h.merge(own.floor.gives, true)
 	for h in plots.houses:
 		if h.has("cottage"):                                    # v1.217: its yard is level, at a height of its own

@@ -3,6 +3,7 @@ extends "res://tests/qa/stairs_terrace.gd"
 ##   --play --plotdraw --askplots --qa=res://tests/qa/terraces1.gd [--do=joins,paths] [--out=DIR] [--nopics]
 ## Lines begin with "Tool"; the last says how many were not right.
 const GOS := ["straight", "left", "right", "l_left", "l_right", "u_left", "u_right", "spiral_left"]
+const Suits_ := preload("res://scripts/suits.gd")
 
 
 func _edge(s: float) -> Dictionary:
@@ -416,3 +417,42 @@ func _do_high() -> void:
 	await _cam(_edge(5.0).top, 20.0, -50.0, 34.0)
 	await _shot("high_side")
 	check(not F.is_empty(), "stairs at the wall of the pictures")
+
+
+# ---- LEVELS 3 and the houses that are sunk already: a court on the flat at the wall, and a house whose kept floor lies at the road below
+func _do_sunk() -> void:
+	_quick(true)
+	await _town([], false)
+	var w := await _wall_there()
+	var top := Terraces.top_of(w)
+	var tool_: RefCounted = f.gap_tool() if f.has_method("gap_tool") else f.gaps()
+	var G: RefCounted = tool_.ground
+	for e in [["before the house", -112.0, -96.0], ["at the wall's end", -115.5, -107.0]]:
+		var poly := PackedVector2Array()
+		for q: Vector2 in [Vector2(-3.0, e[1]), Vector2(0.0, e[1]), Vector2(0.0, e[2]), Vector2(-3.0, e[2])]:
+			var c := Terraces.near_on_wall(w, Vector2(48.0, q.y))
+			poly.append(c + Vector2(q.x, 0.0))
+		var ys := []
+		for near: float in [-1.0, float(Terraces.cfg.levels.flat)]:
+			var was: float = Terraces.cfg.levels.flat
+			Terraces.cfg.levels["flat"] = near
+			var g := {"poly": poly, "area": Suits_.size_of(poly), "why": "", "todo": 4, "at": poly[0]}
+			G._cut(g)
+			ys.append((g.floors as Array).map(func(F): return F.y))
+			Terraces.cfg.levels["flat"] = was
+		check(ys[1].size() == 1 and absf(ys[1][0] - top) < 0.02, "a court %s lies at %s, the flat at %.2f (before: %s)" % [e[0], ys[1], top, ys[0]])
+	var a := Vector2(47.08, -104.62)
+	var b := Vector2(46.66, -99.26)
+	var h := {"pid": "sunk", "a": a, "b": b, "back": Vector2(-1.0, 0.08).normalized(), "path": -1, "kind": "house", "yaw": 0.0, "m": (a + b) * 0.5, "c": (a + b) * 0.5, "poly": [a, b, Vector2(40.32, -99.76), Vector2(40.74, -105.12)], "floors": 2}
+	var kept: Array = f.plots.houses
+	f.plots.houses = [h]
+	Play.homes[f.house_id(h)] = 1                                  # (a family lives there: such a floor is kept)
+	Play.fixed["sunk"] = {"floor": {"a": a, "b": b, "gives": {"floor_y": 2.31, "front_rise": 0.0, "door_at": ""}}}
+	f._floors()
+	check(absf(float(h.floor_y) - top) < 0.05, "a house that kept its floor at 2.31 is lifted to %.2f" % h.floor_y)
+	Play.fixed["sunk"].floor.gives.floor_y = 3.9
+	f._floors()
+	check(absf(float(h.floor_y) - 3.9) < 0.01, "once only: after that it keeps the floor it has (%.2f)" % h.floor_y)
+	Play.fixed.erase("sunk")
+	Play.homes.erase(f.house_id(h))
+	f.plots.houses = kept
