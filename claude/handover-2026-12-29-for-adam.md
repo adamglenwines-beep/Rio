@@ -164,6 +164,7 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Panels (v1.601):** turn the wheel over an open panel; click the town's name and the boats' numbers in the top bar.
 - **Terraces and stairs (v1.602):** build a terrace with the fourth, highest button. Then Logistics, Stairs: point at its edge, and where it is red, click: green stairs along the wall. Draw a path that ends near their foot, and a road straight at the wall.
 - **A new town (v1.603):** New game, Calm, the first piazza, then Plots at once. Then, started with F5: New game, Manarola. The game closes and comes back there.
+- **Brush marks (v1.604):** go close to a painted wall in the sun: the strokes of the brush. From the usual height you hardly see them. Test tools, Look, "Brush marks" takes them away. If the game feels slower, switch them off there.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -692,6 +693,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.601 | GOAL2, HEATHEN1, WINTER1, FIT1, SAIL1, IDLE1, PLOT1, NUM1, GOAT1 | not recorded | not recorded | not recorded | 1 | not recorded |
 | v1.602 | TERR1 | not recorded | not recorded | not recorded | 1 | not recorded |
 | v1.603 | two faults: Plots in a new town, F5 and another land | not recorded | not recorded | not recorded | 1 | not recorded |
+| v1.604 | BRUSH1 | not recorded | not recorded | not recorded | 2 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

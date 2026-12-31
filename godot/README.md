@@ -609,3 +609,22 @@ In full, with what was checked and what got a little worse: `claude/api-jobs-not
 - **After F5, the new land's game runs by itself:** the Stop button in Godot no longer reaches it. Close it by its own window or Menu.
 - Tests: `side_by_side_test` (new), `lands_test` (starts the game as F5 does and lets it go to Manarola); both fail on v1.602. In the game: `tests/qa/first_plots.gd`.
 - **Not settled:** Adam also saw the game close shortly after Roads. The Roads tool alone never did that here, neither in v1.602 nor now.
+
+## v1.604 · Brush marks on painted walls
+(BRUSH1, version 1)
+
+**This version may make the game slower on Adam's PC.** In test 092 (30 Dec) the marks themselves cost 0.1 to 0.7 ms a picture, but the version that held them was 0.7 to 2.4 ms slower than v1.581 even with the marks off. Adam was using the PC at the time, so it is not proved, and the cause was not found. He wanted to see it all the same (31 Dec). **To switch the marks off:** Menu, Test tools, the tab Look, "Brush marks: on"; or for good `"on": false` in `data/brush.json`. If it stays slower with them off, take the whole version back: it is one merge.
+
+Painted walls are no longer flat: you see the strokes of the lime brush, laid criss-cross, and the sun catches them.
+
+- **Every house has its own hand.** Which way the strokes slant, how broad the brush was and how deep it went come from the house itself and never change. Worn walls are rougher, rich ones finer.
+- **Where the lime lies thick it is a little lighter,** and the wall under it is not quite even.
+- **Also on** side walls, chimneys, the chapel, the churches, the small stable, the lighthouses, the boatyard and the dockhouse. **Not on** bare stone, brick, window frames, corner stones or where the plaster has fallen off.
+- **The colours are the same, and no wall got darker or lighter** on the whole.
+- **Best seen close by.** From the usual height only a trace is left, and further off it is gone. The strokes stay on their wall while the camera moves, and fade out softly as it draws back.
+- How deep: `strength` in `data/brush.json`. The start word `--nobrush` begins without the marks.
+- **Compared with the picture Adam liked,** ours is smoother, with broader and longer strokes; his are shorter, finer and grainier. That is for a second round, when he asks for it.
+- For checks: `tests/brush_marks_test.gd`, `tests/qa/brush.gd` (pictures, old beside new), `tests/qa/brush_switch.gd` (on from the start, and the button works, seen on the picture).
+- **Mended in the join:** the branch's rule test had the name of an older one and had written over it (`tests/brush_test.gd`, the function brush, A4). Both are there now.
+
+Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this version `docs/progress/brush1-2026-12-31/`.

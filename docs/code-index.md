@@ -661,6 +661,17 @@ godot/scripts/breakwall_way.gd:530 func lanes() -> Array
 godot/scripts/breakwall_way.gd:539 func words(w: Dictionary) -> String
 ```
 
+## godot/scripts/brush.gd
+2.5 KB, 58 lines. BRUSH1 (30 Dec 2026): brush marks on the painted walls (shaders/brush.gdshaderinc). Here: the numbers for all walls together, and every house's own
+```
+godot/scripts/brush.gd:10 static func ready() -> void
+godot/scripts/brush.gd:19 static func settings() -> Dictionary
+godot/scripts/brush.gd:25 static func apply() -> void
+godot/scripts/brush.gd:31 static func turn(yes: bool) -> void
+godot/scripts/brush.gd:38 static func of(seed: int, wear: float) -> Dictionary
+godot/scripts/brush.gd:53 static func paint(m: ShaderMaterial, seed: int, wear: float) -> void
+```
+
 ## godot/scripts/build_live.gd
 21.2 KB, 505 lines. O11 step 6 (28 Dec 2026): building is supplied by the town's own carriers: homes going up, houses made bigger, quays, piers, breakwalls and terraces begun before all their stone is there, new towns by land.
 ```
@@ -5765,42 +5776,42 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-75.4 KB, 1517 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+76.1 KB, 1530 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:245 func play(file: String) -> Object
 godot/scripts/main.gd:254 func _tex(name: String) -> Texture2D
 godot/scripts/main.gd:260 func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> MeshInstance3D
-godot/scripts/main.gd:289 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
-godot/scripts/main.gd:301 func _set_parallax(mode: int) -> void
-godot/scripts/main.gd:307 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
-godot/scripts/main.gd:323 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
-godot/scripts/main.gd:339 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
-godot/scripts/main.gd:414 func _plot_field(wall_shader: Shader) -> void
-godot/scripts/main.gd:681 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
-godot/scripts/main.gd:700 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
-godot/scripts/main.gd:709 func _materials() -> void
-godot/scripts/main.gd:769 func _environment() -> void
-godot/scripts/main.gd:839 func _rock_fill(day: float) -> void
-godot/scripts/main.gd:854 func _shadow_reach() -> void
-godot/scripts/main.gd:878 func _apply_time() -> void
-godot/scripts/main.gd:988 func _sky_paint() -> void
-godot/scripts/main.gd:1001 func _sky_seen() -> bool
-godot/scripts/main.gd:1010 func _corner_shade() -> void
-godot/scripts/main.gd:1024 func _rebuild() -> void
-godot/scripts/main.gd:1032 func _set_time(h: float) -> void
-godot/scripts/main.gd:1037 func _process(delta: float) -> void
-godot/scripts/main.gd:1082 func graphics_changed(what: Array) -> void
-godot/scripts/main.gd:1097 func _apply_lighting() -> void
-godot/scripts/main.gd:1125 func _say_switches() -> void
-godot/scripts/main.gd:1132 func _ui() -> void
-godot/scripts/main.gd:1398 func _hull_half(boat: Node3D) -> Vector2
-godot/scripts/main.gd:1439 func _palette_env() -> void
-godot/scripts/main.gd:1460 func _stone_tone(c: Color) -> Color
-godot/scripts/main.gd:1468 func _palette_sky() -> void
-godot/scripts/main.gd:1486 func _freeze_counts() -> Dictionary
-godot/scripts/main.gd:1501 func _notification(what: int) -> void
-godot/scripts/main.gd:1506 func _exit_tree() -> void
+godot/scripts/main.gd:290 func _parallax(m: ShaderMaterial, set_name: String, prefix: String) -> void
+godot/scripts/main.gd:302 func _set_parallax(mode: int) -> void
+godot/scripts/main.gd:308 func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial
+godot/scripts/main.gd:326 func _stone_mat(spec: Dictionary, solid: Callable) -> Material
+godot/scripts/main.gd:342 func _kit_mats(spec: Dictionary, wall: ShaderMaterial) -> Dictionary
+godot/scripts/main.gd:417 func _plot_field(wall_shader: Shader) -> void
+godot/scripts/main.gd:684 func _kit_house(spec: Dictionary, wall_shader: Shader) -> Node3D
+godot/scripts/main.gd:703 func _mat(col_from_vertex := true, rough := 0.8, metal := 0.0) -> StandardMaterial3D
+godot/scripts/main.gd:712 func _materials() -> void
+godot/scripts/main.gd:772 func _environment() -> void
+godot/scripts/main.gd:842 func _rock_fill(day: float) -> void
+godot/scripts/main.gd:857 func _shadow_reach() -> void
+godot/scripts/main.gd:881 func _apply_time() -> void
+godot/scripts/main.gd:991 func _sky_paint() -> void
+godot/scripts/main.gd:1004 func _sky_seen() -> bool
+godot/scripts/main.gd:1013 func _corner_shade() -> void
+godot/scripts/main.gd:1027 func _rebuild() -> void
+godot/scripts/main.gd:1035 func _set_time(h: float) -> void
+godot/scripts/main.gd:1040 func _process(delta: float) -> void
+godot/scripts/main.gd:1085 func graphics_changed(what: Array) -> void
+godot/scripts/main.gd:1100 func _apply_lighting() -> void
+godot/scripts/main.gd:1128 func _say_switches() -> void
+godot/scripts/main.gd:1135 func _ui() -> void
+godot/scripts/main.gd:1411 func _hull_half(boat: Node3D) -> Vector2
+godot/scripts/main.gd:1452 func _palette_env() -> void
+godot/scripts/main.gd:1473 func _stone_tone(c: Color) -> Color
+godot/scripts/main.gd:1481 func _palette_sky() -> void
+godot/scripts/main.gd:1499 func _freeze_counts() -> Dictionary
+godot/scripts/main.gd:1514 func _notification(what: int) -> void
+godot/scripts/main.gd:1519 func _exit_tree() -> void
 ```
 
 ## godot/scripts/main_land.gd
@@ -10632,9 +10643,9 @@ godot/scripts/water_line.gd:72 static func beyond(spots: Array, watered: Diction
 ```
 
 ## godot/scripts/weathering.gd
-1.5 KB, 33 lines. L2 (stone and quay run): weathered plaster on placed buildings, the chapel first. Drawing only; numbers in data/hill_look.json
+2.3 KB, 43 lines. L2 (stone and quay run): weathered plaster on placed buildings, the chapel first. Drawing only; numbers in data/hill_look.json
 ```
-godot/scripts/weathering.gd:10 static func material(id: String, slot: String, m: StandardMaterial3D) -> Material
+godot/scripts/weathering.gd:11 static func material(id: String, slot: String, m: StandardMaterial3D) -> Material
 ```
 
 ## godot/scripts/well_ground.gd
