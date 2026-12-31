@@ -1020,7 +1020,7 @@ flat. It could be for vines, lemons, olives. The player could potentially even u
   A wall that ends beside another on the same line becomes one with it. Ctrl+Z takes the last one back; a click on a wall opens its card, with Pull down (half the stone back).
 - **Its height is his to choose** (TH1, 29 Dec 2026, Adam: "draw the length and then click on a couple of different height options to see what they would look like, and then when you're happy, click to
   build"): 1.6, 2.4 (the normal one), 3.2 or 4.8 m (TERR1, 31 Dec 2026), a value of each wall; a flat is up to 21 m deep, stairs have up to 27 steps. The second click makes the wall a plan: it stays on the hill with its own stones and its flat while he turns the view, with small round buttons
-  over it (its cross, the three heights, the hammer of the plots) and its price and flat ground in numbers. Nothing is built or paid before the hammer. A height that does not fit is grey and says why. The button
+  over it (its cross, the four heights, the hammer of the plots) and its price and flat ground in numbers. Nothing is built or paid before the hammer. A height that does not fit is grey and says why. The button
   Height makes a terrace that stands a plan again: it stays and is worked until the masons are through, who take the old stones away and lay the new ones in one go. Higher costs only the stone more; lower gives
   half the stone of the part that goes. Trees that still have ground stay where they are; how many would go is said before he builds. Not with anything built on it. The height lines stay 2.4 m apart; a wall may
   also stand right where the flat of one below it ends.

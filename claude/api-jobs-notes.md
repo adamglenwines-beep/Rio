@@ -12,7 +12,7 @@ Where a job below says "not published" or "the plan not ticked", that was so whe
 - Running Godot here rewrites about 900 `.import` files (line endings, and a few settings of pictures). Do not commit them; put them back
   with `git checkout -- ':(glob)godot/**/*.import'`.
 
-## TERR1 · terraces and stairs, done, 31 Dec 2026 (branch `claude/terraces1`, built on v1.601, `cbb5511b`; not published, version not changed)
+## TERR1 · terraces and stairs, done, 31 Dec 2026 (branch `claude/terraces1`, built on v1.601, `cbb5511b`; **out as v1.602, 31 Dec 2026**)
 
 **What it does**
 1. **Joins at stairs.** The wall's top stones stop where his stairs stand, and close again when the stairs go. A road or path that ends within 2.5 m of the foot or head of stairs is led to their first step, with its
@@ -41,9 +41,10 @@ wall bends towards the steps the game said "too deep"; now it says that the wall
 
 **Not looked at:** his own saves; a flat of the full 21 m (the test hill gave 10 to 15 m) and its look; the frame rate on his graphics card.
 
-**For the publisher**
-- `godot/ui/terrace/top.svg` is new. Godot makes its `top.svg.import` when the project is opened; it is not committed, as asked.
-- New version number, README section and tick in the plan are still to do. DESIGN.md is up to date.
+**Published as v1.602 (31 Dec 2026)**
+- The whole check of the joined copy: `claude/handoff-2026-12-30-to-the-new-chat.md`. **Failed at first and mended in the join:** the clean new game (TERR1 kept two lists of the old town's walls, which a later new town could have taken for its own; a new game forgets them now), and `fertility_test` (flats may be 21 m deep now, so gentle ground counts as terrace ground: at Giannutri's third spring 37 m where there was none, good for olives and not for vines; no spring lost vine ground, and the test measures with the old 14 m). After that the whole check ran again from the start.
+- `godot/ui/terrace/top.svg.import` is in the repo now, like those of the other four wall buttons.
+- TERR1 is **not ticked in the plan yet**: Adam asked to leave the plan and the next run sheet as they are, because another session was about to split the plan.
 
 **Claude's picks, easy to change**
 - Where stairs along the wall fit at the very spot, they mostly show green under the pointer already, without a click on red first. The look under the moving pointer is short, so it can still be red there; the click then finds them.

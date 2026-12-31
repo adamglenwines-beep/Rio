@@ -587,3 +587,16 @@ Nine jobs in one version. What each does in full, what was checked, and what got
 - **Why a carrier stands still (IDLE1).** Logistics (J) lists everybody who carries, with the load or the reason. The dock window shows what each route brought in four weeks.
 - **Production says one thing (NUM1).** "Wanted" is the same number in the list, the chain and the top bar. Red means that families go without. "Change work" shows how many work at each thing and how many more the town could use.
 - **Mended in the join:** cheese is stowed on a board of its own shape when a hoist lifts it (it was stowed like a plain crate); the cheesemaker's walls are a pale straw yellow (the grey brown was too near the oil press's mauve); the test of the map's marks knows the goat pens; a new game forgets the ground heights kept for drawn outlines (PLOT1: on another land they could have been the old land's) and the legs of the old town's boats (SAIL1).
+
+## v1.602 · Terraces and stairs that fit together
+(TERR1, with the faults LEVELS 1 to 4)
+
+In full, with what was checked and what got a little worse: `claude/api-jobs-notes.md`, TERR1.
+
+- **Stairs and walls join.** The top stones of a terrace wall stop where stairs stand, and close again when the stairs go. A road or path that ends within 2.5 m of the foot or head of stairs is led to their first step, with its paving. One that only passes stays as drawn.
+- **A fourth wall height, 4.8 m,** with its own button. Stairs have up to 27 steps, flats are up to 21 m deep.
+- **Stairs along the wall.** Where straight stairs have no room at a terrace, a click offers green stairs that run along the wall, left or right, with their price; the next click builds them. With no room on either side it stays red and says why.
+- **Houses and roads at a terrace wall.** A house takes its floor from the ground on its own side of the wall, and its paving stops before the wall. A road goes round the end of the wall, or is refused with the reason.
+- **Level ground.** A filled gap on a terrace lies level with its flat. A house that sank into a terrace in an older version is lifted once.
+- Numbers: `data/stairs.json` ("join", "along_wall"), `data/terraces.json` ("levels", heights, `most_deep`), `data/cliff_look.json` ("under_stairs").
+- **Mended in the join:** a new game forgets the old town's terrace walls (`Terraces.reset`, `NewGame.strip`); the crops test measures the room at each spring on flats of up to 14 m, as before.
