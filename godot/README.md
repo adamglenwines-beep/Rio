@@ -675,3 +675,20 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 **Brush marks on or off in Menu, Graphics.** On at first. The game remembers the choice. The button in Test tools and the start word `--nobrush` are the same switch. The ready-made levels leave brush marks and rain as they are; "Back to as now" sets both back.
 
 **Not timed on Adam's PC,** and not tried on Windows.
+
+## v1.607 · An old painting while the game opens, wet roofs, and two small mends
+(LOAD1's loading screen, RAIN1's second part)
+
+**An old painting while the game opens and while a saved town is loaded.** One of five, each time another one, with the painter's name below. It fades once the town stands. When the New game screen comes, the painting stays behind it. A scripted game never shows it.
+
+- Pictures: `pictures/loading/` (where they come from: `CREDITS.md` there). Words, times and places: `data/loading.json`. Rules: `scripts/loading_screen.gd`. Test: `tests/loading_screen_test.gd`.
+
+**Wet roofs.** In the rain, roofs, paving and stone walls go darker, and plaster a little. They dry slowly afterwards. Numbers: `data/rain.json`. Rain is still off at first: Menu, Graphics, "Rain"; or Test tools, "Rain now". Not in it: a sound.
+
+**R turns what is in hand,** a building, a house plot or a decoration, and leaves the camera alone then. With nothing in hand it tilts the camera as before. Test: `tests/r_key_test.gd`.
+
+**Gulls** whose boat has gone while they were on their way fly off.
+
+**To read:** the manual, `docs/manual/README.md`, and `docs/COME-BACK.md` for coming back after a break.
+
+**Not timed on Adam's PC,** and not tried on Windows.

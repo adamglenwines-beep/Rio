@@ -23,7 +23,9 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 | What | Out | Left |
 |---|---|---|
-| Rain (RAIN1) | v1.606, off at first: Menu, Graphics, Rain | wet roofs and paving that are darker, a sound, the cover over the unknown sea turning grey with it, his word on the look, its speed on his PC |
+| Rain (RAIN1) | v1.606, off at first: Menu, Graphics, Rain. Wet roofs, paving and walls that go darker and dry slowly (its second part): v1.607 | a sound, the cover over the unknown sea turning grey with it, his word on the look, its speed on his PC |
+| Loading screen (LOAD1, [its file](LOAD1.md)) | v1.607: an old painting while the game opens and while a town is loaded | a menu screen of its own with a painting, the thanks page with Time_Cat_5212 and a place for the developer of Alpenwelt (look what the credits have already), his word on the look, how it runs on his PC |
+| The R key and the gulls | v1.607: R turns what is in hand and leaves the camera alone; gulls whose boat has gone fly away | not tried by hand on his PC |
 | Rough seas (ROUGH1; its words are in the archive) | v1.606 | spray and sounds, a look at long piers in open water. Ships that sink are a job of their own: [HARD1](HARD1.md) |
 | Hints in a new game (HELP1; its words are in the archive) | v1.606 | four hints never came up in a test game: a family that could bring what is missing, too far to walk, steps that stop a cart, a house that may grow |
 | Brush marks (BRUSH1; its words are in the archive) | v1.604, a row in Menu, Graphics since v1.606 | his word on how strong they are, their speed on his PC |
@@ -82,7 +84,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 | Job | What | Needs first, and notes |
 |---|---|---|
-| [LOAD1](LOAD1.md) | A loading screen and a menu screen with old paintings | nothing |
+| [LOAD1](LOAD1.md) | The menu screen with an old painting (the loading screen is out, v1.607) | nothing |
 | [OPEN1](OPEN1.md) | With F5 the game waits for the player to choose | nothing |
 
 ## Ideas and faults from the chats, not a go yet

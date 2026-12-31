@@ -18,10 +18,10 @@ Written 31 December 2026. If something here does not match what you see, trust w
 
 1. The job list: `claude/jobs/README.md`, with one file for each job beside it.
 2. The archive of finished jobs: `claude/archive/README.md`.
-3. The manual: `docs/manual/README.md`. It was to be joined in the last publish of 31 December. When this page was written, it was still only on the branch `claude/manual`.
+3. The manual: `docs/manual/README.md`. It is in the game's branch since v1.607.
 4. The guide, for going on alone: `docs/guide/README.md`. Its part 1 begins with playing. Copy your saves now and then.
 
-The job list says rain and rough seas are out in v1.606. When this page was written, godot-v1 on GitHub was at v1.605. So check that the last publish of 31 December happened.
+The newest version is **v1.607**, the last publish of 31 December. The game shows its version when it runs.
 
 ## 3. What you wanted next, in your order
 
