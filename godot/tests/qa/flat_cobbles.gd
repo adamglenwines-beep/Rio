@@ -134,9 +134,11 @@ func stairs() -> void:
 			if w != "ok" or L.has("own") or not G.Ground.over(own.floors, f.stairs().Own.strip(L.top, L.way, L.long, L.half), 0.25):
 				continue
 			var n: int = f.stairs().Own.made.size()
+			f.stairs().Works.cfg()["secs"] = 0.0                      # (finished at once)
 			f.stairs().build(L)
 			f.finish_steps()
 			await frames(4)
+			G.tidy()
 			var foot: Vector2 = L.top + L.way * (float(L.long) + 0.2)
 			say(f.stairs().Own.made.size() == n + 1 and G.Fills.made.has(own), "stairs down onto the cobbles, and both stand (%s)" % f.note)
 			say(absf(f.walk_y(foot) - float(own.floors[0].y)) < 0.1, "their foot meets the cobbles: %.2f and %.2f" % [f.walk_y(foot), own.floors[0].y])
@@ -144,5 +146,11 @@ func stairs() -> void:
 				f.set_tool("select")
 				await P._in_look(foot, 12.0)
 				await QA.snap(m, "%s/flat_stairs.jpg" % QA.arg("out"), 6)
+			var mid: Vector2 = L.top + L.way * float(L.long) * 0.5
+			say(f.walk_y(mid) > float(own.floors[0].y) + 0.1, "people walk on the steps: %.2f half way" % f.walk_y(mid))
+			G.Fills.from_save(JSON.parse_string(JSON.stringify(G.Fills.to_save())))
+			f.refresh(false)
+			f.finish_steps()
+			say(not G.Fills.at(foot).is_empty() and f.stairs().Own.made.size() == n + 1, "loaded again, both are there")
 			return
 	print("Gaps: no place for stairs at these: ", why)
