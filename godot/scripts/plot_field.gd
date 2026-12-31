@@ -843,6 +843,7 @@ func load_game(slot: String) -> void:
 			game_ui.update()
 		return
 	if reload.is_valid():
+		LoadingScreen.due = true                               # LOAD1
 		reload.call_deferred()
 
 
