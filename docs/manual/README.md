@@ -28,7 +28,7 @@ Your first goal is ten families. A box on the screen tells you the next step, an
 3. Put a well by the sea. Open **Build** (C), pick the well, and click a small blue ring. The ring marks a spring.
 4. Choose **Roads** (L). Start at the piazza (the paved ground round the well), click points along the shore, and press **Enter**.
 5. Choose **Plots** (P). Click four corners of a piece of ground beside the road.
-6. Choose **Approve plots** (O), the red hammer, and drag over your plots. Families build only on approved plots.
+6. Press the **red hammer** in the card of your plots. Families build only on approved plots.
 7. Press **Space** to let time run. The first family comes by sea.
 8. Choose **Functions** (H), click a house, and give the family work. **Fishing** is a good first choice for a house by the sea.
 9. In **Build**, place a **fish stall** so the catch can be sold. A plain home nearby must be able to supply a seller.
@@ -56,7 +56,7 @@ The top bar shows your town. On the left are families, room, porters, mules, boa
 | <img src="icons/cart.svg" width="32" alt=""> Cart road | K |
 | <img src="icons/plots.svg" width="32" alt=""> Plots | P |
 | <img src="icons/terraces.svg" width="32" alt=""> Terraces | I |
-| <img src="icons/approve.svg" width="32" alt=""> Approve plots | O |
+| <img src="icons/approve.svg" width="32" alt=""> Approve plots (key only, not in the tool bar) | O |
 | <img src="icons/change.svg" width="32" alt=""> Change plots | N |
 | <img src="icons/build.svg" width="32" alt=""> Build | C |
 | <img src="icons/gap.svg" width="32" alt=""> Fill a gap | U |
@@ -183,7 +183,7 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 ### Approve plots
 <img src="icons/approve.svg" width="40" alt="">
 
-**For:** letting families build. **Use:** drag over the outlined plots. **Stops you:** a plot is skipped if no lane or piazza reaches its front.
+**For:** letting families build. **Use:** press the **red hammer** in the card of the plots you drew. There is no button for it in the tool bar. For old plots without a drawn shape, press **O** and drag over them. **Stops you:** a plot is skipped if no lane or piazza reaches its front.
 
 ### Change plots
 <img src="icons/change.svg" width="40" alt="">
@@ -198,12 +198,12 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 ### Fill a gap
 <img src="icons/gap.svg" width="40" alt="">
 
-**For:** bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people. **Use:** pick a thing and click the gap. **Ctrl+Z** takes the last one back. **Stops you:** not enough room.
+**For:** bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people. The last picture is **Flat cobbles**: level paving with nothing on it, free for your own decorations. Your own stairs can come down onto it, but cannot start from its edge. **Use:** pick a thing and click the gap. **Ctrl+Z** takes the last one back. **Stops you:** not enough room, or ground too steep for flat cobbles.
 
 ### Logistics
 <img src="icons/logistics.svg" width="40" alt="">
 
-**For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. See [part 8](#8-money-stone-limits-and-logistics).
+**For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. At a terrace wall, point at its edge: where straight stairs have no room, stairs along the wall show in green, and one click builds them. **R** and **T** turn them. See [part 8](#8-money-stone-limits-and-logistics).
 
 ### Functions
 <img src="icons/functions.svg" width="40" alt="">
@@ -615,7 +615,7 @@ The ready-made levels are **Low**, **Medium**, **High** and **As now**. **Back t
 | Too far to walk / No lane to the stall | The supplier is out of reach. | Draw a lane or build nearer. [More](#water-food-fuel-and-faith) |
 | Nobody sells at the stall | No free seller. | Keep a plain home within 220 m. [More](#workplaces-in-a-house) |
 | The catch lies here: nobody sells it | No stall. | Build a fish stall. [More](#fish-shellfish-anchovy-lemon-bread-oil-and-salted-fish-stalls) |
-| Only planned (families do not build) | Plots are not approved. | Use the red hammer. [More](#approve-plots) |
+| Only planned (families do not build) | Plots are not approved. | Press the red hammer in the card of the plots, or **O** for old plots. [More](#approve-plots) |
 | No woods near / No stone near / No ... near | The house is too far from the ground it needs. | Choose a house closer to it. [More](#workplaces-in-a-house) |
 | The crop's trees are still growing | The first harvest is not yet in. | Wait; the family carries for the town meanwhile. [More](#terraces) |
 | The terrace is too small or built over | Not enough flat ground for a grower. | Make the wall longer with **Terraces**. [More](#terraces) |

@@ -21,7 +21,9 @@ Written 31 December 2026. If something here does not match what you see, trust w
 3. The manual: `docs/manual/README.md`. It is in the game's branch since v1.607.
 4. The guide, for going on alone: `docs/guide/README.md`. Its part 1 begins with playing. Copy your saves now and then.
 
-The newest version is **v1.607**, the last publish of 31 December. The game shows its version when it runs.
+The newest version is **v1.608**, the last publish of 31 December. The game shows its version when it runs.
+
+**Unfinished, not in the game:** boats in rows at buoys. It waits on its branch, `claude/buoy-rows`; what it should be: `claude/jobs/BUOY1.md`.
 
 ## 3. What you wanted next, in your order
 
