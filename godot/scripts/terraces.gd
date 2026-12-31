@@ -63,6 +63,8 @@ static func reset() -> void:
 	at_work = false
 	version = 0
 	turn += 1
+	_boxes = {}                                                # (LEVELS: kept for a version, and those begin at 0 again)
+	_boxes_for = -1
 	_next = 1
 
 

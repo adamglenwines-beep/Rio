@@ -149,6 +149,8 @@ static func strip(f: PlotField) -> void:
 	f.marks.forget()                                          # V3: what each island was last drawn from
 	f._zd_ys = {}                                             # PLOT1: the heights of the ground under drawn outlines (another land may lie under the next game)
 	f._zd_ys_of = 0
+	f._route_walls = []                                       # LEVELS: the terraces' walls that no road goes through
+	f._route_walls_for = -1
 	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
