@@ -83,4 +83,19 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 | [LOAD1](LOAD1.md) | A loading screen and a menu screen with old paintings | nothing |
 | [OPEN1](OPEN1.md) | With F5 the game waits for the player to choose | nothing |
 
+## Ideas and faults from the chats, not a go yet
+
+| Kind | What |
+|---|---|
+| Important to Adam | Boats moored in ordered rows on buoys in the harbour, like in Vernazza. Boats at single buoys are there already (`data/mooring.json`, "buoy"); the rows are not |
+| Idea | Workers with nothing to do help as porters |
+| Idea | A Sali e Tabacchi shop |
+| Idea | More Ligurian foods, such as capers and chestnuts |
+| Idea | Young goats beside the grown ones (GOAT1 is out) |
+| Idea | A look through the Game UI Database for ideas for the menus |
+| Idea | A Discord or Reddit page for followers |
+| Fault, fine for now | Boats sometimes sail with nobody aboard at 10x |
+| Fault, fine for now | A camp's stone can go over its limit of 60 |
+| Fault, fine for now | One test plot for a chapel had a half-metre step at its gate |
+
 Finished jobs: `claude/archive/README.md`. A finished job leaves this page; its words go to the archive with a line there. Then look whether a job that waited for it is ready now.

@@ -843,6 +843,14 @@ func turned(by: int) -> bool:
 	return true
 
 
+## Is a decoration in hand that R and T turn, or give another look?
+func turns() -> bool:
+	if not on() or bin:
+		return false
+	var K := Decor.kind(kind)
+	return K.has("looks") or K.has("cloth") or K.has("turn")
+
+
 ## Esc, or a right-click: the first end of a line is let go.
 func closes() -> bool:
 	if not on() or first.is_empty() and not bin:
