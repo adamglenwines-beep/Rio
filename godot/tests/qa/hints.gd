@@ -213,7 +213,11 @@ func one() -> void:
 		"hoverspot":
 			await P._in_move(b.get_global_rect().get_center())
 			await m.get_tree().create_timer(1.5).timeout
-		"roomroad":
+		"roomroad":                                                 # (the Roads tool is in his hand now: he draws on from the first road's end)
+			await look(Vector2(92, -10))
+			for q in LANE2:
+				await P._in_click(P._in_at(Vector2(q[0], q[1])))
+			await P._in_key(KEY_ENTER)
 			await P._in_key(KEY_ESCAPE)
 		"roommore", "roomspot":
 			await round_it(hv.N.at.map)

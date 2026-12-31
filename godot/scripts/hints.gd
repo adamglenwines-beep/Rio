@@ -267,7 +267,8 @@ static func _ground(f):
 					var q: Vector2 = pts[i] + t * at.x * float(C.half) + n * lerpf(f.plots.half_w + 0.8, float(C.deep), at.y)
 					ok = PlotField.height(q.x, q.y) >= float(C.dry) and absf(PlotField.height(q.x, q.y) - PlotField.height(pts[i].x, pts[i].y)) <= float(C.slope) * float(C.deep) and Island.which(q.x, q.y) >= 0 \
 						and (at.y < 0.5 or float(f.plots.nearest(q).dist) >= float(C.deep) - 1.5) and not blocks.any(func(b): return (b[0] as Rect2).has_point(q) and Geometry2D.is_point_in_polygon(q, b[1]))
-				if ok:
+				ok = ok and [-1.0, 1.0].all(func(x): return float(f.plots.nearest(pts[i] + t * x * float(C.half)).dist) <= 1.5)   # (the road goes on as far each way: at its very end no front fits)
+				if ok and not [-1.0, 0.0, 1.0].any(func(x): return _too_steep(f, pts[i] + t * x * float(C.half) + n * f.plots.half_w, n)):
 					found.append([pts[i].distance_to(well), pts[i], n])
 	found.sort_custom(func(a, b): return a[0] < b[0])
 	found = found.slice(0, int(C.look))
@@ -281,6 +282,19 @@ static func _ground(f):
 				break
 	_good = {"sig": sig, "at": best}
 	return best
+
+
+## The planner's own rule (data/plots.json, slope; plots.gd): no house where the land 4 m behind the lane's edge is steeper than this.
+static func _too_steep(f, edge: Vector2, n: Vector2) -> bool:
+	var S: Dictionary = f.plots.cfg.get("slope", {})
+	if S.is_empty():
+		return false
+	var most := float(S.too_steep)
+	var IL: Dictionary = S.get("inland", {})
+	if not IL.is_empty() and PlotField.height(edge.x, edge.y) > float(IL.get("from_height", 6.0)):
+		most = float(IL.get("too_steep", most))
+	var c := edge + n * 4.0
+	return Vector2(PlotField.height(c.x + 2.0, c.y) - PlotField.height(c.x - 2.0, c.y), PlotField.height(c.x, c.y + 2.0) - PlotField.height(c.x, c.y - 2.0)).length() / 4.0 > most
 
 
 ## Between a planned home that no road reaches and the nearest road: there it is missing.
