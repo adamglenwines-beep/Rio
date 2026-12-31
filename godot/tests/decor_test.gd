@@ -3,8 +3,79 @@ extends SceneTree
 ##   godot --headless --path godot -s tests/decor_test.gd
 ## The tool, the walls and what the town does to them, in a real town: tests/qa/decor.gd.
 const D := preload("res://scripts/decor.gd")
+const View := preload("res://scripts/decor_view.gd")
+const Tool := preload("res://scripts/decor_tool.gd")
 var fails := 0
 var checks := 0
+
+
+## Flat ground, one long wall along x = 0 (the town side is x > 0), a way people walk at x = 6.
+class Ground extends PlotField:
+	func _ready() -> void: pass
+	func _process(_d: float) -> void: pass
+	func walk_y(_p: Vector2) -> float: return 5.0
+
+class Hand extends Tool:
+	var door := false                        # is all of the wall doors and windows?
+	func around(_p: Vector2) -> Dictionary:
+		var P := PackedVector2Array([Vector2(-6, -40), Vector2(0, -40), Vector2(0, 40), Vector2(-6, 40)])
+		return {"polys": [[P, Quay.box_of(P), "house"]], "ways": [[Vector2(6, -40), Vector2(6, 40), Rect2()]], "decks": [], "fronts": []}
+	func _wall_meant(near: float) -> Dictionary:
+		return {"p": Vector3(0, 9.0, f._hover.y), "o": Vector2(1, 0), "node": null} if f._hover.x < near else {}
+	func _bits(_n: Array, _at := Vector3.INF, _r := 0.0) -> Array: return [0]
+	func _candidates(_a: Vector3, _b: Vector3, _c: float) -> Array: return []
+	func inside(at: Vector3) -> bool: return at.x < 0.0
+	func _waits(_e: Dictionary) -> bool: return false
+	func hit(from: Vector3, _dir: Vector3, _far := 700.0, _only: Array = [], _n := false) -> Dictionary:
+		return {} if door else {"p": Vector3(0, from.y, from.z), "d": from.x, "n": Vector3(1, 0, 0), "node": null}
+
+
+## The new things that stand (OWN): put, turned, taken away and taken back with the tool itself.
+func by_hand() -> void:
+	var f := Ground.new()
+	var T := Hand.new(f)
+	f.tool = "decor"
+	f._hover_ok = true
+	D.reset()
+	for k: String in D.cfg.order:
+		var K := D.kind(k)
+		if not K.has("model") or K.has("looks"):
+			continue
+		T.kind = k
+		T.turn = 0
+		f._hover = Vector2(1.0, 3.0)
+		var q := T.make()
+		ok(q.why == "", "%s: may stand by a wall (%s)" % [k, q.why])
+		if q.why != "":
+			continue
+		var m: Dictionary = T.put(q.m)
+		ok(T.stays(m), "%s: stays there" % k)
+		ok(T.make().m.at.distance_to(m.at) > 0.3 or T.make().why != "", "%s: not two in one place" % k)
+		if K.has("lean"):
+			ok(absf(m.at.x - float(K.lean.out)) < 0.01 and absf(m.yaw - 90.0) < 0.1, "%s: its back to the wall" % k)
+			T.door = true
+			ok(T.make().why != "" and not T.stays(m), "%s: not before a door or a window" % k)
+			T.door = false
+			f._hover = Vector2(4.0, 3.0)
+			ok(T.make().why == "wall", "%s: not in the open" % k)
+		else:
+			if K.has("back"):
+				ok(absf(m.yaw - 90.0) < 0.1 and m.at.x < 0.5, "%s: its back to the wall, right up to it (%.2f)" % [k, m.at.x])
+			f._hover = Vector2(3.0, 3.0)
+			var before: float = T.make().m.yaw
+			T.turned(1)
+			ok(absf(angle_difference(deg_to_rad(before), deg_to_rad(T.make().m.yaw))) > 0.7, "%s: turns" % k)
+			f._hover = Vector2(6.0, 3.0)
+			q = T.make()
+			for foot in Tool.feet_of(q.m):
+				ok(q.why != "" or absf((foot[0] as Vector2).x - 6.0) >= float(foot[1]) + float(D.cfg.ground.way) - 0.001, "%s: not where people walk" % k)
+		T.remove(m)
+		ok(D.made.is_empty(), "%s: taken away with the tool" % k)
+		T.take_back()
+		ok(D.made.size() == 1, "%s: and taken back" % k)
+		T.take_back()
+		ok(D.made.is_empty(), "%s: putting it taken back" % k)
+	f.free()
 
 
 func ok(cond: bool, what: String) -> void:
@@ -16,6 +87,7 @@ func ok(cond: bool, what: String) -> void:
 
 func _init() -> void:
 	D.ready()
+	PropKit.ready()
 	# the file: every kind of the menu is there, has a picture and what its way of placing needs
 	ok(D.cfg.order.size() == D.cfg.kinds.size(), "every kind is in the menu once")
 	for k in D.cfg.order:
@@ -23,6 +95,23 @@ func _init() -> void:
 		ok(not K.is_empty() and str(K.get("name", "")) != "", "%s has a name" % k)
 		ok(FileAccess.file_exists("res://ui/decor/%s.png" % k), "%s has a picture" % k)
 		ok({"line": ["cloth", "bulb"], "wall": ["half", "high", "least", "lamp"], "ground": ["r", "turn"]}.has(str(K.how)), "%s: how it is put" % k)
+		if K.has("model"):
+			ok(PropKit.pieces.has(str(K.model)) and (not K.has("var") or str(K.var) in PropKit.variants(str(K.model))), "%s: the prop kit has it" % k)
+			ok(not View.parts(k).is_empty(), "%s can be drawn" % k)
+			ok(K.has("turn") or K.has("lean"), "%s turns, or leans on a wall" % k)
+			var box := AABB()
+			for q in View.parts(k):
+				box = box.merge((q.at as Transform3D) * (q.mesh as Mesh).get_aabb())
+			var room := float(K.r) + float(K.get("long", 0.0))
+			ok(absf(box.get_center().y * 2.0) < 3.4 and maxf(box.size.x, box.size.z) * 0.5 < room + 0.2 or K.has("lean") or K.has("looks"), "%s: its room is as wide as it is (%.2f)" % [k, room])
+			D.reset()
+			D.add({"k": k, "at": Vector2(5, 6), "yaw": 45.0, "size": 1.0, "look": 0})
+			var kept := JSON.stringify(D.to_save())
+			D.from_save(JSON.parse_string(kept))
+			ok(D.made.size() == 1 and JSON.stringify(D.to_save()) == kept, "%s: saved and read again" % k)
+			ok(Tool.feet_of(D.made[0]).size() == (3 if K.has("long") else 1), "%s: its room on the ground" % k)
+			D.drop(D.made[0])
+			ok(D.made.is_empty(), "%s: taken away" % k)
 		if str(K.how) == "wall":
 			ok(K.has("half") and K.has("high") and float(K.least) >= 2.4, "%s hangs over heads" % k)
 	for w in ["gone", "gone1", "lane", "house", "sea", "wall", "flat", "low", "through", "short", "long"]:
@@ -60,5 +149,6 @@ func _init() -> void:
 	D.from_save(null)
 	ok(D.made.is_empty(), "an older save has none")
 	D.reset()
+	by_hand()
 	print("decor: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

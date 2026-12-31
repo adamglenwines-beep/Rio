@@ -142,6 +142,8 @@ static func parts(k: String) -> Array:
 		var root := Node3D.new()
 		var n := PropKit.add(root, str(K.model), Vector3.ZERO, 0.0, str(K.get("var", "")))
 		for mi: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			if (K.get("without", []) as Array).has(str(mi.name)):
+				continue
 			var m: Mesh = mi.mesh.duplicate()
 			for i in m.get_surface_count():
 				if mi.get_surface_override_material(i) != null:
@@ -396,7 +398,7 @@ func draw(afresh := false) -> void:
 	for key: String in anew:
 		for n in _groups.get(key, [[]])[0]:
 			(n as Node).queue_free()
-		var mesh := key.begins_with("rope") or key.begins_with("pool")
+		var mesh := key.begins_with("rope|") or key.begins_with("pool|")
 		_groups[key] = [_one_mesh(key.get_slice("|", 0), anew[key]) if mesh else _many(key, anew[key]), as_[key]]
 	if _pool_of.size() > 2 * lamps.size() + 50:
 		_pool_of = {}
@@ -471,7 +473,7 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 				n.visibility_range_begin = float(p.near)
 			if p.tree != "leaves":
 				Quality.reach(n, &"trees", float(IslandTrees.cfg().range))
-		elif what in ["pot_lemon", "pot_bay"]:
+		elif K.has("model"):
 			n.visibility_range_end = float(R.pot)
 		elif what in ["flag", "flaglace", "hook", "bulbglass"]:
 			n.visibility_range_end = float(R[what.trim_suffix("lace")])

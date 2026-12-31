@@ -28,7 +28,7 @@ func look_over(when: String) -> void:
 		wrong[w] = wrong.get(w, []) + [p]
 	for q in D.made:
 		if q.has("at"):
-			var why: String = T.stand_why(q.at, D.kind(q.k), q)
+			var why: String = T.stand_why(q.at, T._looking(D.kind(q.k), float(q.get("yaw", 0.0))), q)
 			if why != "":
 				note.call("stands badly: " + why, [q.k, q.at])
 		for e in [q] if q.has("p") else [q.a, q.b] if q.has("a") else []:
