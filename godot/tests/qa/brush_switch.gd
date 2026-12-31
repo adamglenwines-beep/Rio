@@ -81,11 +81,7 @@ func _front(m) -> Dictionary:
 			var to: Vector2 = (h.m as Vector2) - (w.m as Vector2)
 			if to.dot(w.out) > 1.0 and absf(to.dot((w.out as Vector2).orthogonal())) < 5.0:
 				w.free = minf(w.free, to.dot(w.out) - 4.0)
-	var sun := Vector3(0, 0, 1)
-	for l in m.find_children("*", "DirectionalLight3D", true, false):
-		if l.visible and l.light_energy > 0.2:
-			sun = l.global_basis.z
-			break
+	var sun: Vector3 = m.sun.global_basis.z                    # towards the sun
 	for w in walls:                                            # best where the sun strikes the wall from the side
 		var s: float = (w.out as Vector2).dot(Vector2(sun.x, sun.z).normalized())
 		w["sun"] = s
