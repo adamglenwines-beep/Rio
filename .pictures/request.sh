@@ -19,4 +19,4 @@ pack() { sudo apt-get install -y -qq webp >/dev/null 2>&1; n=$#; each=$((14/n));
   for q in 70 60 50 40 30 20 12 5; do cwebp -quiet -q $q -m 6 -resize ${WIDE:-960} 0 "$p" -o $O/x.webp; [ $(stat -c %s $O/x.webp) -le $((each*2950)) ] && break; done
   base64 -w 3950 $O/x.webp | awk -v b=$(basename $p) '\''{printf "::%s title=PIC %s %d::%s\n", "@K@", b, NR, $0} END{}'\'' >> $O/pl.txt; done
  awk '\''NR<=9{sub("@K@","notice")} NR>9{sub("@K@","warning")} {print}'\'' $O/pl.txt > $O/pic_lines.txt; }
-LOG=$O/s.log bash tools/run/stories.sh 8,9,10,11 > $O/t.txt 2>&1; rc=$?; tail -20 $O/t.txt >> $O/say.txt; fin $rc')
+LOG=$O/s.log bash tools/run/stories.sh 12,13,14 > $O/t.txt 2>&1; rc=$?; tail -20 $O/t.txt >> $O/say.txt; fin $rc')
