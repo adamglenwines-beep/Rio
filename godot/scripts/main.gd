@@ -87,6 +87,9 @@ func _ready() -> void:
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
 	var draw_test := p1_args.any(func(a): return str(a).get_slice("=", 0) == "--drawtest")   # C1: that starts the stories (tests/qa/stories.gd), which play that way too
+	Hints.by_itself = (p1_args.is_empty() or p1_args.has("--hints")) and not p1_args.has("--nohints")   # HELP1: a note on the screen would take a click that a scripted game means for the ground
+	if not _opened:
+		Hints.reset()
 	if not p1_args.is_empty() and not his_way and not draw_test and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
