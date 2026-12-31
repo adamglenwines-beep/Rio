@@ -167,6 +167,11 @@ The PC chat runs the tests by itself; you need not do anything. All tables: `doc
 - **Brush marks (v1.604):** go close to a painted wall in the sun: the strokes of the brush. From the usual height you hardly see them. Test tools, Look, "Brush marks" takes them away. If the game feels slower, switch them off there.
 - **New decorations (v1.605):** Build, Decorations. Hang a line of washing between two houses, and put a bench or the oars against a wall.
 - **Boat shadows (v1.605):** look at a boat in clear shallow water: one shadow, on the sea floor.
+- **Rough sea (v1.606):** Test tools, "Rough sea tomorrow", in a town with a dock. Red flags at noon; the next day high waves, and boats wait unless a breakwall keeps the water calm.
+- **Hints (v1.606):** begin a new game and do nothing for about 12 seconds at each step. Menu, Hints switches them.
+- **Rain (v1.606):** Test tools, "Rain now". To have it now and then: Menu, Graphics, Rain.
+- **Plots (v1.606):** four clicks finish a shape. Hold Shift for more corners.
+- **Brush marks (v1.606):** Menu, Graphics, on or off.
 
 ## 2. What I decided for you
 - **O15, the test town of 250 to 1,000 families:** comes after O11 and only measures. The C++ test you reminded me of (28 Dec) is part of it: the slowest part of the rules in C++ beside today's, same results, timed. You decide from the numbers. To change it: say so in the plan.
@@ -697,6 +702,7 @@ One unit is what it costs to read a million new tokens. Working is thinking and 
 | v1.603 | two faults: Plots in a new town, F5 and another land | not recorded | not recorded | not recorded | 1 | not recorded |
 | v1.604 | BRUSH1 | not recorded | not recorded | not recorded | 2 | not recorded |
 | v1.605 | DECO1 round 2, SHADOW1 | not recorded | not recorded | not recorded | 2 | not recorded |
+| v1.606 | ROUGH1, HELP1, RAIN1, four-click plots | not recorded | not recorded | not recorded | 2 | not recorded |
 <!-- usage rows end -->
 
 **Together:** 42.1 units for the helpers, and about 4.8 for the main chat up to 21:55 UTC on 27 Dec. Nothing was missing from the records. One small web reader (0.06) is left out.

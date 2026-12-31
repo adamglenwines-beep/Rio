@@ -294,8 +294,8 @@ func shape(n: int) -> void:
 	for q in part.spots:
 		mid += q / float((part.spots as Array).size())
 	await look(mid, 60.0)
-	for q in part.spots:
-		await P._in_click(P._in_at(q))
+	for i in part.spots.size():                                 # (his shapes may have more than four corners: Shift from the fourth on, then the tick)
+		await P._in_click(P._in_at(part.spots[i]), MOUSE_BUTTON_LEFT, i >= 3)
 	await tick()
 	ui.update()
 	if PlotDraw.zones.values().all(func(z): return (z.houses as Dictionary).is_empty()):
@@ -344,11 +344,16 @@ func by_menu() -> void:
 
 ## The tick beside the shape: right after a click it lets clicks through for a moment (so that the next point can be put there), then it can be pressed.
 func tick() -> void:
-	if PlotDraw.drawing.is_empty():                             # (the fourth click finished it by itself)
+	if PlotDraw.drawing.is_empty():                             # (the fourth click finished it by itself: the hammer stands there now, and lets clicks through for the same moment)
+		await _can_be_pressed("Zone_hammer_all")
 		return
+	await _can_be_pressed("Zone_tick")
+	await P._in_press("Zone_tick")
+
+
+func _can_be_pressed(name: String) -> void:
 	for i in 240:
-		var b := ui.find_child("Zone_tick", true, false) as Button
+		var b := ui.find_child(name, true, false) as Button
 		if b != null and b.is_visible_in_tree() and b.mouse_filter == Control.MOUSE_FILTER_STOP and not b.disabled:
 			break
 		await frames(1)
-	await P._in_press("Zone_tick")

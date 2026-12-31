@@ -6,12 +6,14 @@ Read this page, then only the file of the job in hand. `rules.md` once at the st
 
 This goes above every "a priority" and every "in the order" further down. The tables below say what a job is and what it needs first, not when it is its turn.
 
-1. **First:** High faster ([HI1](HI1.md) with [FPS1](FPS1.md)) and the small freezes ([SMOOTH1](SMOOTH1.md)). Both wait until his PC runs cool: it overheated and froze twice on 31 Dec.
+1. **First:** High faster ([HI1](HI1.md) with [FPS1](FPS1.md)) and the small freezes ([SMOOTH1](SMOOTH1.md)). Both need his PC to run cool: it overheated and froze twice on 31 Dec, and ran cool again that evening (his word).
 2. **Then:** fair trade between his towns ([FAIR1](FAIR1.md)).
 3. **Very low:** the piazza ([SQUARE1](SQUARE1.md)).
 4. **On hold:** house colours ([COLOUR1](COLOUR1.md), [PAINT1](PAINT1.md)), light by pictures ([PICK1](PICK1.md)), plants ([PLANT1](PLANT1.md)), washing on the houses ([WASH1](WASH1.md)), chimneys ([CHIM1](CHIM1.md)).
 5. **Good enough for now:** harbour reflections ([MIRROR1](MIRROR1.md)).
 6. **Happy to delay:** the stonemason ([MASON1](MASON1.md)), [SHAPE1](SHAPE1.md), [SHIP1](SHIP1.md), and every other job on this page.
+
+**"Happy to delay" means only "not tonight" (his word, 31 Dec, 6:36 PM): every one of these jobs stays wanted.** The project may rest for a day, a week, a month or six months from that evening. Whoever picks it up starts at this page.
 
 He said on the same day: start no job unless he asks for it.
 

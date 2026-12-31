@@ -648,3 +648,30 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 - Tests: `decor_test`, `boat_shade_test`. Pictures: `tests/qa/boat_shadow.gd`; before and after: `docs/progress/shadow1/before-after.jpg`. More: `claude/shadow1-joining.md`.
 
 **Not timed on Adam's PC,** neither the shadows nor the decorations, and not tried on Windows.
+
+## v1.606 · Rough seas, hints in a new game, a small rain, four-click plots, brush marks in Graphics
+(ROUGH1, HELP1, RAIN1)
+
+**Rough seas.** One day in autumn, one in winter and one in every second spring the sea is rough, never in the first eight days. Where the water is not calm, boats wait, and nobody fishes. Behind a good breakwall the harbour works on. Nothing is lost.
+
+- From noon the day before, a red flag flies at every dock, pier head and boat ramp, and a small one beside the season.
+- The waves are 1.9 times as high, with more white caps.
+- The screen for a new game has a row for it: Never rough, or Ships wait. Calm has none. To see one at once: Test tools, "Rough sea tomorrow".
+- Numbers: `data/rough_sea.json`, and `data/water.json`, `rough`. More: `claude/rough1-joining.md`. Pictures: `tests/qa/rough_look.gd`.
+
+**Hints in a new game.** When you do not get on in a new game, a small note with an arrow now shows where the next thing is: at a button, at a house or on the ground. The goal box says what comes next, the note says where.
+
+- **Only when needed.** A note comes when nothing has got on for 4 to 12 seconds, depending on the note; a click that does nothing counts for 3. Do it quickly by yourself and you never see it. One at a time, each only once. It goes when you do the thing, or when you click it.
+- **Twelve notes:** the well, the road, the plots, tick and red hammer, a family's work, the stall (step by step through the drawer), where there is room for more homes, a family that could bring what the town lacks, something too far to walk, steps that stop a cart, a house that may grow, and "Rest the mouse on things".
+- **They never stop the game or move the camera,** and they keep clear of buttons and other text.
+- **On in a new game, off in every town saved before.** **Menu**, **Hints** switches them; **Show them all again** starts them anew. Off stays off in later new games too.
+- **What they bring:** a little for an impatient player (half a minute to a minute in the first four minutes), nothing for the one who rarely plays: the goal box already leads that player well. Four short plays, all by the Claude that built the hints, so this proves little: `docs/reports/newcomer.md`.
+- Words, order and times: `data/hints.json`. Rules: `scripts/hints.gd`. Drawing: `scripts/cards/hint_view.gd`. New checks: `tests/hints_test.gd` and `tests/qa/hints.gd` (plays a new game and does only what the notes show; `--qasave=<slot>`: a town saved before has none).
+
+**A small rain, off at first.** Menu, Graphics, "Rain". Then there are some hours of rain now and then, mostly in autumn and winter. For the looks only. Test tools, "Rain now", shows it at once. Numbers: `data/rain.json`. Not in it: wet stone, sound.
+
+**Four clicks make a plot shape.** The fourth click finishes it. Shift held goes on, for bends. Three corners: the tick or Enter. Undo straight after the fourth click gives the three corners back.
+
+**Brush marks on or off in Menu, Graphics.** On at first. The game remembers the choice. The button in Test tools and the start word `--nobrush` are the same switch. The ready-made levels leave brush marks and rain as they are; "Back to as now" sets both back.
+
+**Not timed on Adam's PC,** and not tried on Windows.
