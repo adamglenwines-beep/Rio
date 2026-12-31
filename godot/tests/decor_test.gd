@@ -30,6 +30,63 @@ class Hand extends Tool:
 		return {} if door else {"p": Vector3(0, from.y, from.z), "d": from.x, "n": Vector3(1, 0, 0), "node": null}
 
 
+## Open ground with one long wall along z = wall, and nothing else for a ray to meet.
+class Air extends Hand:
+	var wall := 100.0
+	func hit(from: Vector3, dir: Vector3, far := 700.0, _only: Array = [], _n := false) -> Dictionary:
+		var d := (wall - from.z) / dir.z if absf(dir.z) > 0.0001 else -1.0
+		return {"p": from + dir * d, "d": d, "n": Vector3(0, 0, -1), "node": null} if d >= 0.0 and d <= far else {}
+
+
+## Washing on its line: the cloths side by side, the room under and beside them; put, saved, taken away and taken back.
+func washing() -> void:
+	var K := D.kind("washing")
+	var kinds := {}
+	for id in range(1, 40):
+		var a := Vector3(0, 9, 0)
+		var b := Vector3(1.6 + id * 0.55, 9.0 - (id % 4) * 0.4, 1)
+		var row := D.hung(a, b, K, id)
+		ok(not row.is_empty(), "washing hangs on a line of %.1f m" % a.distance_to(b))
+		for i in row.size():
+			kinds[row[i][2]] = true
+			var w := float(K.hang[row[i][2]][0]) * 0.5
+			ok((row[i][0] as Vector3).distance_to(a) > w + 0.2 and (row[i][0] as Vector3).distance_to(b) > w + 0.2, "it keeps off the ends")
+			if i > 0:
+				ok((row[i][0] as Vector3).distance_to(row[i - 1][0]) >= w + float(K.hang[row[i - 1][2]][0]) * 0.5 - 0.01, "no cloth over another")
+		ok(str(row) == str(D.hung(a, b, K, id)), "the same washing every time")
+	ok(kinds.size() == (K.hang as Dictionary).size(), "sheets, shirts and towels")
+	for k: String in K.hang:
+		var box := View.linen(k).get_aabb()
+		ok(absf(box.size.x - float(K.hang[k][0])) < 0.03 and -box.position.y <= float(K.drop) + 0.01 and box.size.z < 0.12, "%s: as big as it says %s" % [k, box.size])
+	var f := Ground.new()
+	var T := Air.new(f)
+	f.tool = "decor"
+	T.kind = "washing"
+	D.reset()
+	var line := func(k: String, y: float) -> Dictionary: return {"k": k, "a": {"on": "pole", "p": Vector3(2, y, 0)}, "b": {"on": "pole", "p": Vector3(8, y, 0)}, "look": 0}
+	ok(T.line_fit(line.call("washing", 9.0)) == "", "washing between two posts")
+	ok(T.line_fit(line.call("bunting", 8.5)) == "" and T.line_fit(line.call("washing", 8.5)) == "low", "too low for cloth where bunting may hang")
+	T.wall = 0.15
+	ok(T.line_fit(line.call("bunting", 9.0)) == "" and T.line_fit(line.call("washing", 9.0)) == "through", "not into a wall beside it")
+	T.wall = 0.4
+	ok(T.line_fit(line.call("washing", 9.0)) == "", "along a wall with room")
+	var m: Dictionary = T.put(line.call("washing", 9.0))
+	ok(D.made.size() == 1, "washing: put")
+	var kept := JSON.stringify(D.to_save())
+	D.from_save(JSON.parse_string(kept))
+	ok(D.made.size() == 1 and JSON.stringify(D.to_save()) == kept, "washing: saved and read again")
+	D.reset()
+	T.last.clear()
+	m = T.put(line.call("washing", 9.0))
+	T.remove(m)
+	ok(D.made.is_empty(), "washing: taken away with the tool")
+	T.take_back()
+	ok(D.made.size() == 1, "washing: and taken back")
+	T.take_back()
+	ok(D.made.is_empty(), "washing: putting it taken back")
+	f.free()
+
+
 ## The new things that stand (OWN): put, turned, taken away and taken back with the tool itself.
 func by_hand() -> void:
 	var f := Ground.new()
@@ -150,5 +207,6 @@ func _init() -> void:
 	ok(D.made.is_empty(), "an older save has none")
 	D.reset()
 	by_hand()
+	washing()
 	print("decor: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

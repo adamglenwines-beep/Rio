@@ -710,9 +710,10 @@ func _hangs(m: Dictionary) -> String:
 	var a := view.tie(m.a, m.b)
 	var b := view.tie(m.b, m.a)
 	var c := Decor.curve(a, b)
+	var K := Decor.kind(m.k)
 	for i in c.size():
 		var y := f.walk_y(Vector2(c[i].x, c[i].z))
-		if c[i].y - y < float(L.clear) - (0.2 if i < 2 or i > c.size() - 3 else 0.0):
+		if c[i].y - y < float(L.clear) + float(K.get("low", 0.0)) - (0.2 if not K.has("drop") and (i < 2 or i > c.size() - 3) else 0.0):
 			return "low"
 	var parts := 3
 	var last_ := c.size() - 1
@@ -726,6 +727,20 @@ func _hangs(m: Dictionary) -> String:
 			q -= d * 0.12
 		if p.distance_to(q) > 0.1 and not hit(p, d, p.distance_to(q)).is_empty():
 			return "through"
+		if K.has("drop"):                                         # washing: the room its cloth hangs and swings in
+			var more := float(K.ends) - 0.12
+			if k == 0:
+				p += d * more
+			if k == parts - 1:
+				q -= d * more
+			var side := d.cross(Vector3.UP).normalized() * float(K.blow)
+			for s: Vector3 in [side, -side]:
+				var foot := s - Vector3.UP * float(K.drop)
+				if not hit(p, foot.normalized(), foot.length()).is_empty() or not hit(q, foot.normalized(), foot.length()).is_empty():
+					return "through"
+				for deep: float in [0.5, 1.0]:
+					if p.distance_to(q) > 0.1 and not hit(p + foot * deep, d, p.distance_to(q)).is_empty():
+						return "through"
 	return ""
 
 
@@ -871,6 +886,9 @@ func under() -> Dictionary:
 			var c := Decor.curve(m.a.p, m.b.p, 6)
 			for i in 6:
 				bits.append([c[i], c[i + 1], 0.35])
+				if Decor.kind(m.k).has("drop"):                    # (the cloth itself can be pointed at)
+					var half := Vector3.UP * float(Decor.kind(m.k).drop) * 0.5
+					bits.append([c[i] - half, c[i + 1] - half, 0.45])
 			for e in [m.a, m.b]:
 				if e.on == "pole":
 					bits.append([e.p, (e.p as Vector3) - Vector3.UP * 4.0, 0.25])

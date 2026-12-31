@@ -170,11 +170,80 @@ static func _block(st: SurfaceTool, at: Vector3, size: Vector3, c: Color) -> voi
 				st.add_vertex(q)
 
 
+## A piece of washing, its top on the line: a flat cloth, a little bent, with two pegs; the flags' own cloth and wind (decor_flag.gdshader says what the colours and UVs mean).
+static func linen(which: String) -> Mesh:
+	var size: Array = Decor.kind("washing").hang[which]
+	var w := float(size[0]) * 0.5
+	var h := float(size[1])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var patches := [[Vector2(-w, 0), Vector2(w, 0), Vector2(-w * 0.98, -h), Vector2(w * 0.98, -h)]]          # each: left and right above, left and right below
+	var peg := w * 0.8
+	var shirt := which == "linen_shirt"
+	if shirt:
+		var t := w * 0.60
+		patches = [[Vector2(-t, 0), Vector2(t, 0), Vector2(-t * 1.06, -h), Vector2(t * 1.06, -h)]]
+		for s in [-1.0, 1.0]:
+			patches.append([Vector2(t * s, 0), Vector2(w * s, -h * 0.50), Vector2(t * s, -h * 0.30), Vector2(w * 0.74 * s, -h * 0.60)])
+		peg = t * 0.8
+	for P: Array in patches:
+		var nx := 10
+		var ny := 7
+		var wide := (P[0] as Vector2).distance_to(P[1])
+		var tall := (P[0] as Vector2).distance_to(P[2])
+		var put := func(i: int, j: int) -> void:
+			var u := 0.0 if i == 0 else 1.0 if i == nx else lerpf(0.03 / wide, 1.0 - 0.03 / wide, float(i - 1) / (nx - 2))      # (a narrow strip along the edges, for the hem)
+			var v := 1.0 if j == ny else (1.0 - 0.03 / tall) * j / (ny - 1)
+			var p := (P[0] as Vector2).lerp(P[1], u).lerp((P[2] as Vector2).lerp(P[3], u), v)
+			var body: bool = is_same(P, patches[0])
+			if shirt and body:                                     # the neck
+				p.y -= 0.075 * maxf(0.0, 1.0 - pow(p.x / 0.10, 2.0)) * (1.0 - v)
+			elif body:                                             # between its pegs the edge hangs a little
+				p.y -= 0.018 * maxf(0.0, 1.0 - pow(p.x / peg, 2.0)) * (1.0 - v)
+			var down := clampf(-p.y / h, 0.0, 1.0)
+			var fold := sin(p.x * 15.0 + h * 9.0) * 0.6 + sin(p.x * 31.0 + down * 2.0) * 0.25
+			st.set_color(Color(0.0, 0.0, 0.95 + 0.05 * fold, 0.5 * down))
+			st.set_uv(p)
+			st.set_uv2(Vector2(minf(minf(u, 1.0 - u) * wide, (1.0 - v) * tall), down))
+			st.set_smooth_group(0)
+			st.add_vertex(Vector3(p.x, p.y, fold * 0.022 * (0.25 + 0.75 * down)))
+		for i in nx:
+			for j in ny:
+				for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+					put.call(i + (q.x if P[1].x > P[0].x else 1 - q.x), j + q.y)
+	for x: float in [-peg, peg]:
+		for ax in 3:
+			for side: float in [-1.0, 1.0]:
+				var half := Vector3(0.008, 0.032, 0.013)
+				var n := Vector3.ZERO
+				n[ax] = side
+				var a := Vector3.ZERO
+				a[(ax + 1) % 3] = half[(ax + 1) % 3]
+				var b := Vector3.ZERO
+				b[(ax + 2) % 3] = half[(ax + 2) % 3] * side
+				var o := Vector3(x, -0.012, 0) + n * half[ax]
+				for q: Vector3 in [o - a - b, o + a + b, o + a - b, o - a - b, o - a + b, o + a + b]:
+					st.set_color(Color(1.0, 1.0, 0.62, 0.0))
+					st.set_uv(Vector2(q.x + q.z, q.y))
+					st.set_uv2(Vector2.ONE)
+					st.set_smooth_group(-1)
+					st.add_vertex(q)
+	st.generate_normals()
+	st.generate_tangents()
+	st.index()
+	var made := st.commit()
+	made.surface_set_material(0, mat("flag"))
+	return made
+
+
 ## Small things: the hook in the wall, a square for the shine; flags, bulbs and the wooden post are models.
 static func small(which: String) -> Mesh:
 	if OWN.has(which):
 		return own(OWN[which])
 	if _parts.has("small " + which):
+		return _parts["small " + which]
+	if which.begins_with("linen_"):
+		_parts["small " + which] = linen(which)
 		return _parts["small " + which]
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -210,7 +279,7 @@ var _fetched := Node3D.new()
 func get_ready() -> void:
 	if _fetched.get_parent() == null and not _fetched.is_queued_for_deletion():
 		add_child(_fetched)
-		_to_fetch = (Decor.cfg.order as Array) + ["flag", "flaglace", "bulb", "bulbglass", "pole", "hook", "TiePole", "TieHook", "rope", "pool", "glow"]
+		_to_fetch = (Decor.cfg.order as Array) + ["flag", "flaglace", "bulb", "bulbglass", "pole", "hook", "linen_sheet", "linen_shirt", "linen_towel", "TiePole", "TieHook", "rope", "pool", "glow"]
 
 
 func _fetch_one() -> void:
@@ -285,7 +354,7 @@ func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: A
 				to = to.normalized()
 				put.call(tied + "|0", p, Transform3D(Basis(to, Vector3.UP, to.cross(Vector3.UP)), p), stuff)
 	var i := 0
-	var S := Decor.along(a, b, float(K.every))
+	var S := Decor.hung(a, b, K, int(m.id)) if K.has("hang") else Decor.along(a, b, float(K.every))
 	var mid := (a + b) * 0.5
 	for q in S:
 		var way: Vector3 = q[1]
@@ -295,6 +364,11 @@ func _gather(m: Dictionary, G: Dictionary, ropes: Array, flames: Array, glows: A
 			for part in ["bulb|0", "bulbglass|0"]:
 				put.call(part, mid, Transform3D(up, (q[0] as Vector3) - Vector3(0, 0.012, 0)), Color.WHITE, Color(0, c, 0, 0))
 			glows.append([(q[0] as Vector3) - Vector3(0, 0.12, 0), float(L.bulb_glow), float(L.bulb_glow_strength), c])
+		elif K.has("hang"):                                       # (straight down from the line, however it runs; its upper edge along it)
+			var out := way.cross(Vector3.UP).normalized() * (1.0 if c < 0.5 else -1.0)
+			var from := dye_of(m.k)
+			var which := from + (int(_chance([m.id, i, "dye"]) * 97.0) + int(m.get("look", 0))) % (K.cloth as Array).size()
+			put.call(str(q[2]) + "|0", mid, Transform3D(Basis(way * (1.0 if c < 0.5 else -1.0), Vector3.UP, out), q[0]), Color.WHITE, Color(c, _chance([m.id, i, "b"]), which, 31))
 		else:
 			var side := Vector3(way.x, 0, way.z).normalized()
 			var lean := (_chance([m.id, i, "lean"]) - 0.5) * 0.35
@@ -440,7 +514,7 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 	for p in P:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_custom_data = what in ["flag", "flaglace", "bulb", "bulbglass", "glow"]
+		mm.use_custom_data = what in ["flag", "flaglace", "bulb", "bulbglass", "glow"] or what.begins_with("linen_")
 		mm.use_colors = p.has("tree") or what.begins_with("Tie") or what.begins_with("Wire") or mm.use_custom_data
 		mm.mesh = p.mesh
 		mm.instance_count = list.size()
@@ -477,6 +551,8 @@ func _many(key: String, list: Array, under: Node3D = self) -> Array:
 			n.visibility_range_end = float(R.pot)
 		elif what in ["flag", "flaglace", "hook", "bulbglass"]:
 			n.visibility_range_end = float(R[what.trim_suffix("lace")])
+		elif what.begins_with("linen_"):
+			n.visibility_range_end = float(R.flag)
 		elif what in ["lamp_post", "lamp_arm", "pole"]:
 			n.visibility_range_end = float(R.post)
 		elif what.begins_with("Tie") or what.begins_with("Wire"):

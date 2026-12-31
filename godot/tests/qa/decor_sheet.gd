@@ -90,9 +90,11 @@ func _go() -> void:
 			view.ghost.add_child(n)
 			box = AABB(Vector3(-0.17, 0.0, -0.1), Vector3(0.34, 4.18, 0.2))
 		elif str(K.how) == "line":
-			var half := 0.72 if clear else 1.5
-			view.show_ghost({"id": 1, "k": k, "a": {"on": "none", "p": Vector3(-half, 0.15, 0)}, "b": {"on": "none", "p": Vector3(half, 0.15, 0)}, "look": 0}, true)
+			var half := (1.2 if K.has("drop") else 0.72) if clear else 1.5
+			view.show_ghost({"id": int(_arg("id", "1")), "k": k, "a": {"on": "none", "p": Vector3(-half, 0.15, 0)}, "b": {"on": "none", "p": Vector3(half, 0.15, 0)}, "look": 0}, true)
 			box = AABB(Vector3(-half, -0.52, -0.02), Vector3(half * 2.0, 0.69, 0.04))
+			if K.has("drop"):
+				box = AABB(Vector3(-half, -0.92, -0.02), Vector3(half * 2.0, 1.09, 0.04))
 		else:
 			view.show_ghost({"id": 1, "k": k, "at": Vector2.ZERO, "yaw": 0.0, "size": 1.0, "look": 0} if str(K.how) == "ground" else {"id": 1, "k": k, "p": Vector3.ZERO, "o": Vector2(0, 1)}, true)
 			for n in view.ghost.get_children():
