@@ -1,6 +1,6 @@
 AT='/home/runner/borgo'
 DATA=''
-LIMIT=1800
+LIMIT=2700
 ROOTS=''
 CMD=('bash' '-c' '
 # what comes back: notes on the run'\''s page (each at most 4096 signs, ten of a kind)
@@ -19,4 +19,4 @@ pack() { sudo apt-get install -y -qq webp >/dev/null 2>&1; n=$#; each=$((14/n));
   for q in 70 60 50 40 30 20 12 5; do cwebp -quiet -q $q -m 6 -resize ${WIDE:-960} 0 "$p" -o $O/x.webp; [ $(stat -c %s $O/x.webp) -le $((each*2950)) ] && break; done
   base64 -w 3950 $O/x.webp | awk -v b=$(basename $p) '\''{printf "::%s title=PIC %s %d::%s\n", "@K@", b, NR, $0} END{}'\'' >> $O/pl.txt; done
  awk '\''NR<=9{sub("@K@","notice")} NR>9{sub("@K@","warning")} {print}'\'' $O/pl.txt > $O/pic_lines.txt; }
-godot --headless --path godot -- --play --qa=res://tests/qa/approve_icon.gd > $O/a.log 2>&1; rc=$?; grep -av "^ok" $O/a.log | tail -15 | cut -c1-220 >> $O/say.txt; timeout 900 xvfb-run -a -s "-screen 0 1600x900x24" godot --path godot $PCR --resolution 1600x900 --audio-driver Dummy -- --play --plotdraw --askplots --qa=res://tests/qa/approve_icon.gd > $O/b.log 2>&1; echo "WITH FLAGS rc $?" >> $O/say.txt; grep -aiE "approve|fail|bad|wrong|no " $O/b.log | tail -20 | cut -c1-250 >> $O/say.txt; fin $rc')
+fresh; T=1500 game "$PCR" --qa=res://tests/qa/flat_cobbles.gd --qasave=late --gaps=80 --out=$O/pics > $O/a.log 2>&1; rc=$?; grep -q "cobbles: 0 wrong" $O/a.log || rc=1; grep -aE "SCRIPT ERROR|WRONG|wrong|Ctrl|stairs|foot|taken away|tried" $O/a.log | tail -20 | cut -c1-400 >> $O/say.txt;  pack $O/pics/flat_stairs.jpg $O/pics/flat_22.jpg; fin $rc')
