@@ -149,7 +149,7 @@ func _middle(spots: Array) -> Vector2:
 	return c / float(spots.size())
 
 
-## The Plots tool: click these spots, then Enter. Returns the new shapes' ids.
+## The Plots tool: click these spots (Shift held from the fourth on), then Enter. Returns the new shapes' ids.
 func _draw(spots: Array, dist := 70.0) -> Array:
 	await _tool("zone")
 	if not PlotDraw.drawing.is_empty() or PlotDraw.picked >= 0:
@@ -158,7 +158,7 @@ func _draw(spots: Array, dist := 70.0) -> Array:
 	var before := PlotDraw.zones.keys()
 	for q in spots:
 		var had: int = PlotDraw.drawing.size()
-		await m.play("play_test")._in_click(m.play("play_test")._in_at(q))
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(q), MOUSE_BUTTON_LEFT, had >= 3)
 		if PlotDraw.drawing.size() != had + 1:
 			fails.append("a click at %s did not add a point" % str(q))
 	await m.play("play_test")._in_key(KEY_ENTER)
@@ -709,7 +709,7 @@ func _story_11() -> void:
 	var spots := [c, c + Vector2(-109, -100), c + Vector2(-230, 40)]
 	for k in 5:
 		var at: Vector2 = spots[k] if k < 3 else f._zd_spot_shown
-		await m.play("play_test")._in_click(at)
+		await m.play("play_test")._in_click(at, MOUSE_BUTTON_LEFT, k >= 3)
 		if PlotDraw.drawing.size() != k + 1:
 			fails.append("click %d of the shape, where the round buttons are, did not add a point (%d points)" % [k + 1, PlotDraw.drawing.size()])
 			break

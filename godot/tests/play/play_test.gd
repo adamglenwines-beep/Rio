@@ -92,7 +92,7 @@ func _in_move(sp: Vector2) -> void:
 	await game.get_tree().process_frame
 
 
-func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
+func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT, shift := false) -> void:
 	await _in_move(sp)
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
@@ -100,6 +100,7 @@ func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT) -> void:
 		ev.position = game.get_viewport().get_final_transform() * sp   # C1 (v1.354): the screen is laid out at 1600 x 900 and scaled to the window: a button press comes in window points, so clicks land in a window of any size
 		ev.global_position = ev.position
 		ev.pressed = pressed
+		ev.shift_pressed = shift
 		Input.parse_input_event(ev)
 		await game.get_tree().process_frame
 		await game.get_tree().process_frame

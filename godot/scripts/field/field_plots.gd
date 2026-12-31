@@ -1059,7 +1059,7 @@ func zone_input(e: InputEvent) -> bool:
 			return true                                          # a drag: the camera's
 		_ground_under(e.position)
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			zd_click(e.position)
+			zd_click(e.position, e.shift_pressed)
 		else:
 			zd_right()
 		return true
@@ -1104,8 +1104,8 @@ func _zd_changed() -> void:
 
 
 ## A left click (not on a dot): the first point again finishes the shape; on a zone picks it up again;
-## anywhere else adds a point.
-func zd_click(sp: Vector2) -> void:
+## anywhere else adds a point. The fourth corner finishes the shape too; with `go_on` (Shift held) it goes on, for bends and L shapes.
+func zd_click(sp: Vector2, go_on := false) -> void:
 	PlotDraw.ready()
 	var d := PlotDraw.drawing
 	if d.size() >= int(PlotDraw.cfg.min_points) and _zd_screen(d[0].p).distance_to(sp) <= float(PlotDraw.cfg.close_px):
@@ -1133,6 +1133,8 @@ func zd_click(sp: Vector2) -> void:
 	PlotDraw.drawing.append(sp2)
 	note = ""
 	_zd_changed()
+	if PlotDraw.drawing.size() >= 4 and not go_on:
+		zd_finish()                                               # (a shape that cannot be used keeps its corners)
 
 
 ## The zone under a spot: in its ground or on one of its houses (-1 = none).
@@ -1397,6 +1399,9 @@ func zd_finish() -> void:
 	var rings := zd_rings()
 	zd_ms["t_rings"] = Time.get_ticks_msec() - t0
 	var shape := PlotDraw.outline(d, rings)
+	if singles().rules._crossed(PackedVector2Array(d.map(func(c): return c.p))) and singles().rules._crossed(shape):
+		_zd_say(PlotDraw.say("cross"))                            # its corners stay, to be taken back or pulled
+		return
 	zd_ms["t_outline"] = Time.get_ticks_msec() - t0
 	var obst := zd_obstacles()
 	zd_ms["t_obst"] = Time.get_ticks_msec() - t0
