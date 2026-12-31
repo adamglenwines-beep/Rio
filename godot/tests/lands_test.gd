@@ -25,11 +25,55 @@ func _init() -> void:
 	ok(Array(Lands.start_words("vernazza", "", GameStart.card("hard"))).has("--begin=hard") and not Array(w).any(func(a): return str(a).begins_with("--begin")), "START1: a new game there begins as it was chosen")
 	ok(not Array(Lands.start_words("capraia")).any(func(a): return str(a).begins_with("--land")), "and for Capraia nothing is asked for")
 
+	# v1.603: Godot opens the game again by itself, except when it was started with F5: then the game does it, once it has put everything away
+	ok(not Lands.by_editor() and Lands._again.is_empty(), "started without Godot's own window: Godot opens the game again")
+	Lands.gone()
+	ok(Lands._again.is_empty() and not OS.is_restart_on_exit_set(), "a game that just closes opens nothing")
+	_with_f5()
+
 	_vernazza()
 	_manarola()
 	_riomaggiore()
 	print("Lands tests: %d checks, %d failed" % [n, bad])
 	quit(1 if bad > 0 else 0)
+
+
+## The game itself, started as F5 does it (told where Godot's own window listens), goes to Manarola: it closes, and another one stands there (tests/qa/lands_f5.gd).
+func _with_f5() -> void:
+	var note := ProjectSettings.globalize_path("user://lands_f5.txt")
+	DirAccess.remove_absolute(note)
+	var ear := TCPServer.new()
+	var port := 0
+	for p in range(26007, 26107):
+		if ear.listen(p, "127.0.0.1") == OK:
+			port = p
+			break
+	ok(port > 0, "a place to listen, as Godot's own window has it")
+	var pid := OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--remote-debug", "tcp://127.0.0.1:%d" % port, "--", "--play", "--qa=res://tests/qa/lands_f5.gd"])
+	var held := []
+	var t0 := Time.get_ticks_msec()
+	var said := ""
+	var alive := true
+	var ended := 0
+	while Time.get_ticks_msec() - t0 < 150000 and (alive or Time.get_ticks_msec() - ended < 45000) and not said.contains("second:"):
+		if alive and not OS.is_process_running(pid):
+			alive = false
+			ended = Time.get_ticks_msec()
+		if ear.is_connection_available():
+			held.append(ear.take_connection())
+		for c: StreamPeerTCP in held:                              # (what it tells is taken from it, or it would wait)
+			c.poll()
+			if alive and c.get_status() != StreamPeerTCP.STATUS_CONNECTED:
+				OS.kill(pid)                                            # (as Godot's own window does: once a game no longer talks to it, it is stopped at once)
+			if c.get_status() == StreamPeerTCP.STATUS_CONNECTED and c.get_available_bytes() > 0:
+				c.get_data(c.get_available_bytes())
+		OS.delay_msec(20)
+		said = FileAccess.get_file_as_string(note) if FileAccess.file_exists(note) else ""
+	if alive:
+		OS.kill(pid)
+	ok(said.contains("first: capraia, by F5 true"), "the first game ran as F5 starts it (it wrote: '%s')" % said.strip_edges())
+	ok(said.contains("second: manarola, by F5 false") and said.contains("--begin="), "and the game was opened again on Manarola, as it was chosen (it wrote: '%s')" % said.strip_edges())
+	ok(said.count("second:") == 1, "once, not twice")
 
 
 ## The game on this land: its name, the other three islands round it, its springs.

@@ -15,6 +15,7 @@ const KEPT := {
 		"hints cfg", "hints by_itself",    # (HELP1: the hints' data; whether this run is one that he opened himself)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red", "decor_view _own", "decor_view _lamps_of", "decor_view _lit_now",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
+		"weathering _mats", "weathering _own",    # (BRUSH1: the paints of the placed buildings, made when first needed)
 		"own_stairs cfg",    # (N5)
 		"lie_off cfg", "lie_off asked", "lie_off spent", "lie_off no_room", "lighthouse _next", "lighthouse _for", "lighthouse_view cfg", "lighthouse_view _halo",    # (LH1: numbers from their files, the soft shine's picture; when who keeps a light was last looked at)
 		"news cfg",    # (AHOY1)

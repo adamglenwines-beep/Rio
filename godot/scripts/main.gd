@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.602 · Terraces and stairs that fit together"
+const VERSION := "v1.604 · Brush marks on painted walls"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -282,6 +282,7 @@ func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> Me
 		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1
 	var mi := House.build(spec, mats, wm)
 	mi.name = spec.name
 	return mi
@@ -319,6 +320,8 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
+	else:
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1: the hand that painted it
 	return wm
 
 
@@ -1362,6 +1365,16 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
+	Brush.ready()                                             # BRUSH1
+	var brb := Button.new()
+	brb.text = " Brush marks: on " if Brush.on else " Brush marks: off "
+	brb.name = "BrushSwitch"
+	brb.tooltip_text = "BRUSH1: the strokes of the lime brush on painted walls. Off = the smooth walls of before. How deep, how broad, which way: data/brush.json"
+	brb.focus_mode = Control.FOCUS_NONE
+	brb.pressed.connect(func():
+		Brush.turn(not Brush.on)
+		brb.text = " Brush marks: on " if Brush.on else " Brush marks: off ")
+	row.add_child(brb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
@@ -1513,6 +1526,7 @@ func _exit_tree() -> void:
 	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the last in the line"))
 	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
+	Lands.gone()                                              # (v1.603: another land was chosen: open it, when nothing of this game is at work any more)
 
 
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.

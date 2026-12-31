@@ -972,9 +972,6 @@ var _done := []
 func _ask_ahead(was: Dictionary, breathe := Callable()) -> bool:
 	if _p.is_empty():
 		return false
-	if _kept.grid.is_empty():
-		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
-	_plain_stretches()
 	if await _side_by_side(was.asked_h.keys(), func(i: int) -> void: _done[i] = _hooks_work(_jobs[i][0], _jobs[i][1]), breathe):
 		return true
 	for i in _jobs.size():
@@ -1003,6 +1000,9 @@ func _side_by_side(jobs: Array, work: Callable, breathe := Callable()) -> bool:
 	_done.resize(jobs.size())
 	if jobs.is_empty():
 		return false
+	if _kept.grid.is_empty():                                  # (v1.603) what they all look things up in is there before they start. In a new town nobody had asked yet: they all made it at once, and the game closed
+		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
+	_plain_stretches()
 	if not breathe.is_valid():
 		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
 		return false
