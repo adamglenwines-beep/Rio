@@ -182,7 +182,7 @@ func make(name_: String, pic: Texture2D) -> void:
 		big.position = at - big.size * 0.5
 		small.position = Vector2(at.x - small.size.x * 0.5, big.position.y + big.size.y - 4)
 		by.position = Vector2(28, S.y - by.size.y - 20)
-	_all.resized.connect(place)
+	_all.resized.connect(func() -> void: place.call_deferred())      # (the words know their size only once they are in the tree)
 
 
 func _add(c: Control) -> void:
