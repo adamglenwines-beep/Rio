@@ -1948,7 +1948,8 @@ func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 					d = maxf(depth, t + 0.5)                     # a little into the lane; the lane's own outline trims it below
 					break
 				t += 0.2
-			d = minf(d, maxf(0.05, wall_at - float(Terraces.cfg.levels.apron)))
+			if Terraces.some:
+				d = minf(d, maxf(0.05, wall_at - float(Terraces.cfg.levels.apron)))
 			far_out = far_out or absf(d - depth) > 0.01
 			far.append(at + out * d)
 		if _reach_kept.size() > 20000:

@@ -761,7 +761,7 @@ func _cut(g: Dictionary) -> void:
 					sum += hs[i]
 					c += 1
 			floors.append({"poly": q, "y": snappedf(sum / c if c > 0 else mh, 0.01), "band": k})
-	if floors.size() == 1 and absf(float(floors[0].y) - float(flat.get("top", INF))) < float(Terraces.cfg.levels.flat) * 2.0:           # (as high as the terrace, to the centimetre, and no door or lane pulls it up or down)
+	if not flat.is_empty() and floors.size() == 1 and absf(float(floors[0].y) - float(flat.get("top", INF))) < float(Terraces.cfg.levels.flat) * 2.0:           # (as high as the terrace, to the centimetre, and no door or lane pulls it up or down)
 		floors[0]["y"] = flat.top
 		g["flat"] = true
 	g["floors"] = floors

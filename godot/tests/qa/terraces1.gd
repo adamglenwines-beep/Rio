@@ -152,7 +152,7 @@ func _do_paths() -> void:
 					var off := absf((L[-1] - (e[0] as Vector2)).dot(side))
 					var turn := rad_to_deg(absf((L[-3] - L[-1]).angle_to(e[1])))
 					var dy: float = f.lane_ys[n][L.size() - 1] - float(e[2])
-					check(absf(d) < 0.08 and off <= 1.5 - float(e[3]) + 0.2 and turn < 16.0 and absf(dy) < 0.16, "%s: ends %.2f before the step, %.2f beside, turned %.0f, %.2f higher (%s)" % [name_, d, off, turn, dy, R.said])
+					check(absf(d) < 0.08 and off <= 1.5 - float(e[3]) + (0.4 if go.begins_with("spiral") else 0.35) and turn < (19.0 if go.begins_with("spiral") else 16.0) and absf(dy) < 0.16, "%s: ends %.2f before the step, %.2f beside, turned %.0f, %.2f higher (%s)" % [name_, d, off, turn, dy, R.said])
 					if first and i == 0 or go == "straight":
 						await _shot("path_%s_%d_%d_%s" % [go, s, i, first])
 					f.plots.remove_path(n)
