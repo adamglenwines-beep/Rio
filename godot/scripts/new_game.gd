@@ -14,6 +14,7 @@ extends RefCounted
 
 ## 1. What the rules scripts remember.
 static func forget() -> void:
+	GameStart.reset()                                         # START1: as this game was asked for, never as the last one (first: the first town's store hangs on it)
 	Play.reset()                                              # families, homes, approved and stored plots (and the cottages' own list)
 	Coin.reset()                                              # every town's book: its name, purse, stock, level and points
 	Uses.choices = []                                         # the trades the player gave
@@ -26,6 +27,9 @@ static func forget() -> void:
 	TownWindow.reset()                                        # WINDOW1
 	Routes.reset()
 	Voyages.reset()
+	LieOff.reset()                                            # LH1
+	Lighthouse.reset()
+	RoughSea.reset()                                          # ROUGH1: a number of its own: which days are rough
 	Chart.reset(str(Island.sea.get("home", "")) if PlotField.land == "island" else "")   # X3: only the home island is charted
 	UnknownSea.reset()                                        # FOG1: nothing of the sea has been seen yet
 	preload("res://scripts/news.gd").reset()                   # AHOY1: the good news at the edge of the screen
@@ -38,22 +42,27 @@ static func forget() -> void:
 	DoorSteps.reset()                                         # X1X2: the steps each house was given
 	PlotEdit.reset()                                          # Change plots: ground cleared, plots joined or changed by hand
 	SeaRocks.reset()                                          # K1: the rocks cleared for the old town's piers and quays
+	WorksYard.reset()                                         # HARB1
 	HarbourSite.reset()                                       # K-quay
 	SeaLanes.reset()                                          # the boats' map of the water, with the old piers and breakwalls in it
 	Trodden.reset()                                           # GROUND5: the pictures of where people walk on each piazza
 	KeptWays.reset()                                          # LD1
+	SailPace.forget()                                         # SAIL1: the legs worked out for the old town's boats
 	ComesIn.reset()                                           # N35: the boats' ways into their berths
 	NetShow.reset()                                           # H2: the rings where nets fell
 	OpenGround.walled = {}
 	WindowRooms.forget()                                      # V11: the lights in front of the old town's windows
 	preload("res://scripts/gap_fills.gd").reset()              # N14, N15
+	Gardens.reset()                                            # VEG1: who tends which garden
 	preload("res://scripts/own_stairs.gd").reset()             # N5
 	preload("res://scripts/decor.gd").reset()                  # DECO1
 	preload("res://scripts/goal_box.gd").forget()              # GOAL1: how many planned homes the hammer reached
+	Hints.reset()                                             # HELP1: every hint may come once more
 	preload("res://scripts/step_works.gd").reset()             # ST1
 	preload("res://scripts/stair_round.gd").forget()           # ST3
 	Ramps.reset()                                             # R1: the steps made into ramps
 	SaltPans.list = []                                        # O14
+	Goats.list = []                                           # GOAT1
 	Terraces.reset()                                          # K7: the walls the player built on the hill
 	Plots.saved = []                                          # the lanes
 	Levelling.stands = []                                     # N26
@@ -76,7 +85,7 @@ const FIELD := [
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",
 	"_grow_warn",
 	# open cards and what was said
-	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
+	"picked", "popup_at", "popup_half", "_card_for", "well_tab", "market_at", "carrier_open", "_carrier_said", "fleet_plan", "route_pick",
 	"dock_tab", "dock_pick", "dock_box", "store_side", "dock_boat", "dock_one", "dock_isle", "order_pick", "note", "left_note", "ship_note", "reach_note",
 	# the town
 	"services", "last_fams", "fams_by", "fam_by_house", "house_town", "house_fn", "town_sum", "hh", "trade", "trade_by", "use_counts",
@@ -127,6 +136,7 @@ static func strip(f: PlotField) -> void:
 		f.place_help.forget()
 	f.own_plots().with_plot = {}                              # YARD1: (its corners went with the tool)
 	f.own_plots().rules.forget()
+	f.singles().away()                                        # PLOT1
 	if f.who_pills != null:
 		f.who_pills.put_away()
 	if f.live_view != null:                                   # O4: the ways of the old town's carriers
@@ -139,6 +149,10 @@ static func strip(f: PlotField) -> void:
 	f.quays().drop()
 	f.terraces().drop()                                       # TH1: a wall that is a plan, with its buttons
 	f.marks.forget()                                          # V3: what each island was last drawn from
+	f._zd_ys = {}                                             # PLOT1: the heights of the ground under drawn outlines (another land may lie under the next game)
+	f._zd_ys_of = 0
+	f._route_walls = []                                       # LEVELS: the terraces' walls that no road goes through
+	f._route_walls_for = -1
 	f._beside_kept.clear()                                    # Y3: what lay beside its lanes
 	f.stone_floors_reset()                                    # the kept stonework of quays, breakwalls and ramps, and each piazza's own worn floor
 	f._breakwalls = null
@@ -147,6 +161,8 @@ static func strip(f: PlotField) -> void:
 			(wk as Wakes).clear()
 		for g in f.get_tree().root.find_children("Gulls", "Node3D", true, false):   # GULL1: they were behind the old town's boats
 			(g as GullsView).clear()
+		for g in f.get_tree().root.find_children("Goats", "Node3D", true, false):   # GOAT1
+			(g as GoatsView).clear()
 	f.walk_steps = false                                      # (whether the last one asked about stood on steps: whoever walked last)
 	f.feet().forget()                                          # P1: the ways over the old piers
 	f.stairs_gone()                                           # N5

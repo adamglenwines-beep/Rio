@@ -3,6 +3,7 @@ class_name FixFacts
 ## kind of line, no new words. Where the finder is not sure, the line of before stays, unless it is plainly wrong: "Add fishers" where last night food enough was left over, "Build a salting house" where one stands.
 ## Which line belongs to which cause: cards.json production.mend_by. A cause without a line of its own there leaves the old one.
 
+static var grows := Callable()                                 # GROW1: (town, good) -> WhyGo.grows; given by the field
 static var facts := Callable()                                 # town -> what the finder looks at (WhyFacts.of); given by the field, asked only when a good is looked at
 
 
@@ -66,12 +67,17 @@ static func new_ones(ids: Array, short: float) -> bool:
 	return came * 2 > n or n == 0 and left >= short
 
 
-## Crates of these foods that lay over last night.
+## Crates of these foods that were not eaten last night: they lay over, or they spoiled (NUM1: a town let 9 crates of shellfish spoil, and the screen asked for another fisher).
 static func _left(tid: int, foods: Array) -> float:
 	var n := 0.0
 	for good in foods:
-		n += float((Records.days.get(tid, [{}]) as Array)[-1].get("goods", {}).get(good, {}).get("by", {}).get("kept_out", 0))
+		n += _over((Records.days.get(tid, [{}]) as Array)[-1], str(good))
 	return n
+
+
+static func _over(day: Dictionary, good: String) -> float:
+	var by: Dictionary = day.get("goods", {}).get(good, {}).get("by", {})
+	return float(by.get("kept_out", 0)) + float(by.get("spoiled", 0))
 
 
 ## The line for a sure cause: {} = the screen has none for it.
@@ -88,6 +94,8 @@ static func line(ids: Array, R: Dictionary, A: Dictionary, old: Dictionary) -> D
 		return old
 	if why in ["add", "nobody", "bring"]:
 		return ProdFacts.more_of(ids, R)
+	if why == "growing":                                        # GROW1
+		return ProdFacts.growing(ids, str(R.key))
 	var W: Dictionary = M[why]
 	var words := str(W.words)
 	var pic := str(W.get("pic", R.key))
@@ -153,11 +161,19 @@ static func reason(ids: Array, R: Dictionary) -> Dictionary:
 			return say.call("other_food" if key != "food" and own < left else "food_left", str(W.crates) % int(left))
 		if could < fams:
 			return say.call("little_food", str(W.enough_for) % [int(could), fams])
-	elif ProdFacts.trade_of(key) == "" and float(R.made) > 0.0:
+	elif float(R.made) > 0.0 and (ProdFacts.trade_of(key) == "" or ProdFacts.makers(ids, key) == 0 and ProdWork.idle(ids, key).is_empty() and float(R.made) < float(R.get("want", 0.0))):      # (NUM1: oil that came by boat: "None left on the stalls" was no reason)
 		return say.call("came")
 	var stall := str(W.on_stalls if lies else W.none_left) if stalls else ""
 	if need != "food" and enough:
-		return say.call("enough" if float(R.get("made", 0.0)) >= float(R.get("want", 0.0)) else "makers", stall)   # REV1: beside "Made 20, wanted 35" the words "Enough is made" were not true
+		if float(R.get("made", 0.0)) >= float(R.get("want", 0.0)):
+			return say.call("enough", stall)
+		var B := ProdWork.begun(ids, key)                        # NUM1: not "There are enough makers" beside "Short by 11": what really holds it up
+		if not B.is_empty():
+			return ProdFacts._begun(B, key)
+		var S := ProdWork.idle(ids, key)
+		if not S.is_empty():
+			return say.call("rested" if str(S.reason) == "enough" else "idle", HouseFacts.cap(str(S.why)))
+		return say.call("less", str(W.could) % [int(R.get("made", 0.0)), int(could / ProdFacts.serves(key))])
 	return say.call("on_stalls" if lies else "none_left") if stalls else {}
 
 
@@ -185,12 +201,15 @@ static func has_enough(C: Dictionary, tid: int, key: String, need: String, g: St
 		for day in days.slice(-3):
 			var left := 0.0
 			for food in NewTime.foods():
-				left += float(day.get("goods", {}).get(food, {}).get("by", {}).get("kept_out", 0))
+				left += _over(day, str(food))
 			if left < ProdFacts.without(days[-1], key):
 				return false
 		return not days.is_empty()
 	var S := FirstCause.supply(C, g)
-	return (S.faults as Array).is_empty() and not bool(S.none)
+	if not (S.faults as Array).is_empty() or bool(S.none):
+		return false
+	var days_: Array = Records.days.get(tid, [])                  # NUM1: enough for all that is wanted, not only for the families that need it: "There are enough makers" stood beside pots that were sold out every day
+	return days_.is_empty() or float(S.could) / ProdFacts.serves(key) + maxf(0.0, ProdFacts.num(days_[-1], key, "in") - ProdFacts.num(days_[-1], key, "kept_in")) >= ProdFacts.want(days_[-1], key)
 
 
 ## A maker had none of what it works with, but does the town have enough of it, over what the player keeps back? w: a line of Records.latest_idle.

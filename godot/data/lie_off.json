@@ -1,0 +1,20 @@
+{
+ "about": "LH1 (30 Dec 2026, Adam: 'if don't have Lighthouse, ship can't dock at night and must wait for daytime'): a boat that would tie up after dark lies off the harbour until first light, unless the harbour's lighthouse is lit (rules: scripts/lie_off.gd; who keeps the light: scripts/lighthouse.gd). It holds for boats on routes, boats that found a town, boats home from exploring, and the trading ship (it comes by day anyway: trade_post.json ship.sail). Not for fishing boats nor the boats of outposts: they know their own harbour. Night = from coin.json day.night_from to the next dawn.",
+ "on": true,
+ "reasons": ["dark", "rough"],
+ "reasons_about": "why a boat may have to wait outside; it waits until every one of them is over. Each is a function of the same name in lie_off.gd, with a line in opens() there. (ROUGH1: rough = the sea is rough that day and the water at its berth is not calm: rough_sea.gd.)",
+ "spot": {
+  "about": "Where it lies: beside its own course, before the harbour. from, to = metres of its course before its berth; best = the distance it likes best; step = metres between two places looked at; aside = metres to the side of its course, the nearest first; water = metres of water each kind of boat needs there; swing = metres of free, deep water all round it, on top of half its length; ways = metres it keeps from every other boat's course, on top of half its length (less = the same where there is no room for that); apart = metres of water between two boats that lie there.",
+  "from": 28.0, "to": 150.0, "best": 46.0, "step": 7.0,
+  "aside": [16.0, 21.0, 27.0, 34.0, 43.0, 54.0],
+  "water": {"gozzo": 1.6, "tartana": 3.0, "leudo": 4.2},
+  "swing": 3.5, "ways": 7.0, "less": 3.0, "apart": 6.0
+ },
+ "last": 0.985,
+ "last_about": "the part of the day by which a route's boat is at that place, however far it has to go",
+ "turn_round": 12.0,
+ "turn_round_about": "seconds a route's boat that comes in at first light lies at its berth at least before it can sail again",
+ "late": [0.0, 0.008, 0.016],
+ "late_about": "how much later than first light it may come in, as a part of the day, so that no two meet in the harbour mouth (as sea_traffic.json late)",
+ "anchor": {"about": "the anchor rope: so many metres ahead of the bow, and so deep, it goes out of sight", "ahead": 5.5, "deep": -2.6}
+}

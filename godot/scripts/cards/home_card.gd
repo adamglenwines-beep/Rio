@@ -733,6 +733,10 @@ func _work_box(v: VBoxContainer) -> void:
 		var lb := str(ln.label)
 		var pic := str(ln.good) if ln.has("good") else ""
 		var bad := lb == str(Fw.idle)
+		if ln.has("growth"):                                    # GROW1: how far his trees are
+			_line(v, str(ln.crop) if str(ln.crop) != "vines" else "grapes", lb, str(ln.words)).name = "Fact_Growing"
+			GrowthBar.make(margin(v, 44.0, 0.0), str(ln.crop), ln.growth, 250.0)
+			continue
 		if pic == "":
 			pic = "stuck" if bad else str({str(Fw.boats): "gozzo", str(Fw.rods): "fish", str(Fw.goes): "store_house"}.get(lb, _good_of(use) if lb == str(Fw.made) else use))
 		_line(v, pic, lb, HomeFacts.plain(NewTime.weekly(str(ln.words))), ln.get("walk", {}), "bad" if bad else "ink").name = "Fact_" + lb.replace(" ", "")
@@ -747,6 +751,10 @@ func _work_box(v: VBoxContainer) -> void:
 	var wp: Dictionary = f.work_place(h)
 	if not wp.is_empty():
 		_arc(wp.at, HomeFacts.plain(HouseFacts.cap(str(wp.name))))
+	for m in ProdWork.makes(use).slice(0, 1):                   # NUM1: its first work does not show in the numbers yet
+		var new := ProdWork.begun([tid], str(m[0]), id)
+		if not new.is_empty():
+			_line(v, CardKit.mark("clock", "quiet", 24), "", NewTime.weekly(say("work_new") % ProdWork.when(new)), {}, "quiet").name = "Fact_New"
 	CardKit.bar(margin(v, 0.0, 8.0), "ChangeWork", say("change"), "gold", func() -> void: open_side("pick", true), 42)
 
 
@@ -813,6 +821,39 @@ func _mules(v: VBoxContainer) -> void:
 	CardKit.square(r, "MuleMore", "plus", go.bind(1), free > 0, 36)
 
 
+## NUM1: a trade, for the box "Change work": what one family makes and uses in a day, how many work at it here, and how many more the town could use: {"words", "here", "more"}. {} = it is no trade.
+func work_facts(use: String) -> Dictionary:
+	var near: Dictionary = h.get("near", {}) if Uses.can(h, use) == "" else {}
+	var L := ProdWork.makes(use, near, tid)
+	if L.is_empty():
+		return {}
+	var named := func(p: Array) -> String: return "%d %s" % [int(p[1]), Records.name_of(str(p[0])).replace(" (placeholder)", "")]
+	var made := " and ".join(PackedStringArray(L.map(named)))
+	var U := ProdWork.uses(use)
+	var out := {"here": ProdWork.here(tid, use), "more": 0}
+	var M := ProdWork.more(tid, use, near)
+	out.more = int(M.n)
+	var one := say("work_makes") % made if U.is_empty() else say("work_from") % [made, " and ".join(PackedStringArray(U.map(named)))]
+	var town := say("work_more") % [int(out.here), int(M.n)] if int(M.n) > 0 else say("work_idle") % [int(out.here), str(M.words)] if str(M.why) == "idle" and int(out.here) > 0 else say("work_barred") % int(out.here) if str(M.why) == "barred" else say("work_none") if int(out.here) == 0 else say("work_enough") % int(out.here)
+	out["words"] = NewTime.weekly(one) + "\n" + town
+	return out
+
+
+## In the corner of a work's picture: how many work at it here, and in gold how many more the town could use.
+static func _count(b: Control, W: Dictionary) -> void:
+	if W.is_empty():
+		return
+	b.set_meta(&"here", int(W.here))
+	b.set_meta(&"more", int(W.more))
+	for c in [["Here", str(int(W.here)) if int(W.here) > 0 else "", "ink", Control.PRESET_TOP_LEFT], ["More", "+%d" % int(W.more) if int(W.more) > 0 else "", "gold", Control.PRESET_TOP_RIGHT]]:
+		if c[1] == "":
+			continue
+		var l := CardKit.label(b, c[1], 17, "800", c[2])
+		l.name = c[0]
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.set_anchors_and_offsets_preset(c[3], Control.PRESET_MODE_MINSIZE, 5)
+
+
 ## Every work a house can have; what this one cannot is dim, and pointing at it says why.
 func _pick_box(v: VBoxContainer) -> void:
 	title(v, say("change"))
@@ -824,9 +865,13 @@ func _pick_box(v: VBoxContainer) -> void:
 	v.add_child(g)
 	var tell := words(margin(v, 0.0, 6.0), " \n ", "quiet", 18)
 	tell.name = "Tell"
-	tell.custom_minimum_size.y = 46
+	tell.custom_minimum_size.y = 116                              # (NUM1: up to five lines, so that the box does not jump from one work to the next)
 	tell.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	var now := str(h.get("use", "home"))
+	var facts := {}                                              # NUM1
+	ProdWork.together(func() -> void:
+		for u in f.function_list():
+			facts[str(u)] = work_facts(str(u)))
 	for u in f.function_list():
 		var use := str(u)
 		var why := Uses.can(h, use)
@@ -842,6 +887,13 @@ func _pick_box(v: VBoxContainer) -> void:
 		l.add_theme_constant_override("line_spacing", -2)
 		if why != "":
 			b.set_meta(&"why", why)
+		var W: Dictionary = facts[use]                             # NUM1
+		_count(b, W)
 		b.mouse_entered.connect(func() -> void:
 			tell.text = say("wrong") % [short, why] if why != "" else HomeFacts.plain(str(Uses.cfg.uses[use].pick))
-			tell.add_theme_color_override("font_color", CardKit.col("bad" if why != "" else "quiet")))
+			var grow: Dictionary = Trades.growing(use, h.get("near", {})) if why == "" and Trades.planted(use) else {}      # GROW1
+			if not grow.is_empty():
+				tell.text = short + ". " + TerraceTool.grow_words(str(Trades.cfg.trades[use].near), {"bears": 0.0, "left": grow.left})
+			if not W.is_empty():
+				tell.text = (tell.text if why != "" else short + ".") + "\n" + str(W.words)
+			tell.add_theme_color_override("font_color", CardKit.col("wait" if why != "" else "quiet")))

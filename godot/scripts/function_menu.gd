@@ -262,7 +262,8 @@ func _show_card() -> void:
 	var b: Button = one if _over == "one" else squares[_over]
 	var h = field.picked_house() if field.tool == "use" else null
 	var no := short_why(h, _over) if h != null and _over != "one" else ""
-	var key := _over + "|" + no
+	var grow: Dictionary = Trades.growing(_over, h.get("near", {})) if h != null and no == "" and Trades.planted(_over) else {}      # GROW1: he can, but the trees bear nothing yet
+	var key := _over + "|" + no + str(grow.get("left", ""))
 	if key != _card_says:
 		_card_says = key
 		for c in _card_box.get_children():
@@ -283,7 +284,7 @@ func _show_card() -> void:
 			row.add_child(arrow)
 			for p in K.to:
 				_small(row, str(p))
-		var line := no if no != "" else str(K.get("line", ""))
+		var line := no if no != "" else str(K.get("line", "")) if grow.is_empty() else TerraceTool.grow_words(str(Trades.cfg.trades[_over].near), {"bears": 0.0, "left": grow.left})
 		if line != "":
 			var l := GameUI.style_label(Label.new(), "quiet")
 			l.name = "Line"

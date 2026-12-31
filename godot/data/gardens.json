@@ -1,0 +1,32 @@
+{
+ "about": "VEG1 (30 Dec 2026): vegetables and basil that people eat (rules in scripts/gardens.gd). on = false: every garden is for the looks only, as before.",
+ "on": true,
+ "good": "vegetables",
+ "about_fills": "Which filled gaps and which buildings on a plot of four corners are gardens (data/gaps.json fills, data/own_plots.json kinds as own:<kind>). Of a garden only the floors count that vegetables stand on: not the yard, not the fruit trees.",
+ "fills": ["vegetables", "own:cistern"],
+ "about_yield": "each_m2 = so many m2 of garden give one crate each sunrise (a crate feeds a family until the next); a smaller garden gives one every second or third sunrise. most = never more than so many a sunrise from one garden. seasons = the share of it in spring, summer, autumn and winter.",
+ "each_m2": 60.0,
+ "most": 2.0,
+ "seasons": [1.0, 1.0, 1.0, 0.5],
+ "about_near": "Who tends a filled gap: the nearest home of its town, beside its own trade, one garden to a home. near_m = at most so far, as the crow flies; each metre higher or lower counts as so many metres more (climb). A cottage with a garden of its own tends that one.",
+ "near_m": 60.0,
+ "climb": 3.0,
+ "words": {
+  "job": "Gardener",
+  "own": "vegetables from their own garden",
+  "title": "Vegetable garden",
+  "rate": "Each week",
+  "rate_day": "Each sunrise",
+  "winter": "Half in winter",
+  "tended": "Tended by",
+  "nobody": "Nobody near: no harvest",
+  "empty": "The cottage is empty: no harvest",
+  "sells": "The family eats first, the rest is sold",
+  "eats": "The family eats it all",
+  "no_stall": "No lemon stall near: only for the family",
+  "no_out": "What this garden grows beyond the family's own need is not picked: no lemon stall or store house in carrying reach",
+  "size": "%d m²",
+  "made": "Garden",
+  "more": "Fill gaps with vegetable gardens"
+ }
+}

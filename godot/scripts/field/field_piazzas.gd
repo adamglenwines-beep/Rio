@@ -128,6 +128,8 @@ func _floor_mat(lvl: int, apron: bool, kind := "", tread := false, s: Dictionary
 func stone_floors_reset() -> void:
 	BreakwallStone.reset()
 	quays().forget()
+	for k in _wall_works.keys():                               # HARB1: those half built
+		wall_works_over({"at": k})
 	for k in walls_laid:
 		walls_laid[k][0].free()
 	walls_laid = {}

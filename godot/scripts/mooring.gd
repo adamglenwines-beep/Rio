@@ -662,10 +662,13 @@ func day_slowly(key: String, pick: int, breathe: Callable) -> Dictionary:
 			return {}
 		if plan.ok and not _fished(key, from, plan) and not (FishingDay.on() and _in_way(key, from, plan, goods)):
 			break
-		if plan.ok and (first_ok.is_empty() or (FishingDay.on() and not first_ok.has("clear") and not _in_way(key, from, plan, goods))):
+		var berth := goods.any(func(w): return (w as PackedVector2Array).size() > 0 and w[0].distance_to(plan.spot) < BERTH_CLEAR)
+		if plan.ok and (first_ok.is_empty() or (FishingDay.on() and not first_ok.has("clear") and (not _in_way(key, from, plan, goods) or first_ok.has("berth") and not berth))):
 			first_ok = plan                                          # H1: none is free of all: one that only crosses another's way, rather than one that lies in it
 			if FishingDay.on() and not _in_way(key, from, plan, goods):
 				first_ok["clear"] = true
+			elif berth:                                             # LH1: least of all on the berth of a boat that carries goods: that lies there for part of the morning now
+				first_ok["berth"] = true
 		plan = {"ok": false}
 	if not plan.ok:
 		plan = first_ok if not first_ok.is_empty() else {"ok": false, "spot": at}
@@ -745,6 +748,8 @@ func _fished(key: String, from: Vector2, plan: Dictionary) -> bool:
 					return true
 	return false
 
+
+const BERTH_CLEAR := 11.0                 # metres from a berth to a fishing place: two hulls and some water
 
 ## H1: each boat has hours of its own, so none may lie fishing in another's way: does this ground, or would this way pass by another's?
 func _in_way(key: String, from: Vector2, plan: Dictionary, goods: Array) -> bool:
@@ -1020,7 +1025,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 			var stem := BigBoats.round_stem(boat, 0.0)
 			_rope(st, BigBoats.bitt(boat, true, 0.0) * k, inv, stem, k, true)
 			a = stem
-		_rope(st, a * k, inv, Vector3(sp.float.x, 0.1, sp.float.y), k)
+		_rope(st, a * k, inv, Vector3(sp.float.x, float(sp.get("under", 0.1)), sp.float.y), k)   # (LH1: at anchor: down into the water)
 	var mi := MeshInstance3D.new()
 	mi.name = "MooringLine"
 	mi.mesh = st.commit() if toss == null else toss.at_rest(Transform3D(Basis(Vector3.UP, float(sp.yaw)) * Basis.from_scale(boat.scale), Vector3(sp.at.x, 0.0, sp.at.y)))
@@ -1031,7 +1036,7 @@ func tie(boat: Node3D, sp: Dictionary) -> void:
 	boat.add_child(mi)
 	if big != null:
 		big.rest_on(mi, Transform3D(Basis(Vector3.UP, float(sp.yaw)), Vector3(sp.at.x, 0.0, sp.at.y)))
-	if sp.how == "buoy":
+	if sp.how == "buoy" and not sp.has("under"):
 		_buoy_ropes[sp.float] = mi
 
 

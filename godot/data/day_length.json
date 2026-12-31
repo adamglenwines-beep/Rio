@@ -1,0 +1,17 @@
+{
+ "about": "WINTER1 (31 Dec 2026): dark earlier in winter, later in summer (scripts/day_length.gd). Only the light goes by it, and LH1's boats that wait for daylight. Working hours, walking, spoiling and every other number stay with the clock.",
+ "mode": "seasons",
+ "mode_about": "seasons = as below; winter, summer = every day as in that season; same = the sun sets at 18:00 all year, as before. The button in Test tools, Look, goes through them; it is not kept. Start word: --daylight=<mode>.",
+ "hours": {"Summer": 1.5, "Winter": -1.5},
+ "hours_about": "So many hours later (or earlier: minus) it gets dark than at 18:00, all through that season. The seasons that are not named lie between their two neighbours and glide from one to the other, a little each week. Mornings stay: the day begins at 6:00 all year. Sensible: up to 2.",
+ "bed": 21.0,
+ "bed_about": "The windows' lamps come on with the dark; from this hour on they go by the clock again, as people go to bed when they always do.",
+ "words": {
+  "button": "Dusk",
+  "seasons": "by season (now %s)",
+  "winter": "as in winter (%s)",
+  "summer": "as in summer (%s)",
+  "same": "always the same (%s)",
+  "tip": "When the sun sets. By season: about an hour and a half earlier in winter and later in summer. Only the light changes, and how long boats without a lit lighthouse wait. Working hours stay as they are. Click: the next one."
+ }
+}

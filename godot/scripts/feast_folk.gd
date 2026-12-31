@@ -42,6 +42,7 @@ func _make(M: MoversView, r: Resource) -> void:
 			m.set_shader_parameter("colour", load("res://kit/people/%s_c.webp" % kind))
 			m.set_shader_parameter("bumps", load("res://kit/people/%s_n.webp" % kind))
 			m.set_shader_parameter("woman", kind == "woman")
+			m.set_shader_parameter("flame", Color(Feast.cfg.look.flame[0], Feast.cfg.look.flame[1], Feast.cfg.look.flame[2]))
 			m.set_shader_parameter("places", ImageTexture.create_from_image(E[kind][level][0]))
 			m.set_shader_parameter("turns", ImageTexture.create_from_image(E[kind][level][1]))
 			m.set_shader_parameter("rows", int(E[kind][level][2]))
@@ -67,8 +68,8 @@ func begin() -> void:
 	_n.fill(0)
 
 
-## One of them: from this posture to that one, and how far.
-func put(kind: String, where: Transform3D, look: Color, from: int, to: int, on: float, far: bool) -> void:
+## One of them: from this posture to that one, and how far. warm: how much of the light on the water falls on them.
+func put(kind: String, where: Transform3D, look: Color, from: int, to: int, on: float, far: bool, warm := 0.0) -> void:
 	var i := 0 if kind == "man" else 3
 	for k: int in [2] if far else [0, 1]:
 		var n := _n[i + k]
@@ -76,7 +77,7 @@ func put(kind: String, where: Transform3D, look: Color, from: int, to: int, on: 
 		if n >= m.instance_count:
 			return
 		m.set_instance_transform(n, where)
-		m.set_instance_color(n, Color(from, to, on, 1.0))
+		m.set_instance_color(n, Color(from, to, on, warm))
 		m.set_instance_custom_data(n, look)
 		_n[i + k] = n + 1
 

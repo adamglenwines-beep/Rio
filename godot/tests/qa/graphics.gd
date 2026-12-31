@@ -81,7 +81,7 @@ func _state() -> Dictionary:
 		elif k != &"plants":
 			ends += g.visibility_range_end
 	return {"edges": [vp.msaa_3d, vp.screen_space_aa], "size": snappedf(vp.scaling_3d_scale, 0.001), "shadows": [m.sun.shadow_enabled, m.moon.shadow_enabled, Quality._told.map], "soft": Quality._told.filter,
-		"corners": m.env.ssao_enabled, "glow": m.env.glow_enabled, "clouds": m.cloud_shadows.visible, "sea": [m.valley_water.get_shader_parameter("sea2_on"), m.valley_water.get_shader_parameter("y4_far"), m.valley_water.get_shader_parameter("peb_fade")],
+		"corners": m.env.ssao_enabled, "glow": m.env.glow_enabled, "brush": Brush.on, "mirror": Quality.on("mirror"), "neighbour": Quality.on("neighbour"), "clouds": m.cloud_shadows.visible, "rain": m.rain != null, "sea": [m.valley_water.get_shader_parameter("sea2_on"), m.valley_water.get_shader_parameter("y4_far"), m.valley_water.get_shader_parameter("peb_fade")],
 		"plants": [snappedf(trees, 1.0), snappedf(m.hill_grass._far(), 0.01) if m.hill_grass else 0.0], "small": [snappedf(ends, 1.0), vp.mesh_lod_threshold, m.cam.get_cull_mask_value(5)], "limit": Engine.max_fps, "wait": DisplayServer.window_get_vsync_mode(), "counter": page.counter.visible, "chart": Quality.on("chart")}
 
 

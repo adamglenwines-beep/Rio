@@ -115,7 +115,8 @@ func _do_growers() -> void:
 		var why := Uses.can(T.near[0], u)
 		check(why.contains("Terraces tool"), "before: no %s: %s" % [u, why])
 	await _walls3()
-	for i in 3:
+	for i in 3:                                                # (the houses are made anew when the town is worked out)
+		T.near[i] = f.plots.houses.filter(func(h) -> bool: return h.kind != "annex" and (h.m as Vector2).distance_to(T.near[i].m) < 0.1)[0]
 		check(Uses.can(T.near[i], uses[i]) == "", "now a house can be a %s (%s)" % [uses[i], Uses.can(T.near[i], uses[i])])
 		f.picked = T.near[i].m
 		f.choose_function(uses[i])
@@ -126,7 +127,19 @@ func _do_growers() -> void:
 		check(_put(k) or k == "oil_stall", "a place for the %s" % k)
 	f.refresh()
 	f.finish_steps()
-	var w := await _day(4.0)
+	# ---- GROW1: they grow first, and everything that speaks of a harvest says so
+	var w := await _day()
+	for e in [["lemons", "lemon_grower", 0], ["wine", "winemaker", 1], ["oil", "olive_grower", 2]]:
+		check(_made(w, e[0]) == 0 and not (w.idle as Dictionary).has(e[1]), "young: no %s made, and he does not stand idle" % e[0])
+		var tab: Array = f.card_tabs(_growers()[e[1]]).function
+		check(tab.any(func(l) -> bool: return l.has("growth")) and _tab(e[1]) == "", "young: the %s's card shows how far they are: %s" % [e[1], str(tab.map(func(l): return l.get("words", "")))])
+		check(f.terraces().waiting(Terraces.walls[e[2]]) == 1, "young: his terrace knows who waits for it: %s" % f.terraces().card(Terraces.walls[e[2]])[1])
+		print("Crops: young: production says: ", ProdFacts.growing([0], e[0]))
+	check(f.gatherers(0).is_empty(), "young: nobody goes to pick")
+	print("Crops: young: the goal card says: %s | %s" % [f.terraces_next(), str(GoalBox._after(f))])
+	check(f.terraces_next().contains("sunrise"), "young: the goal card says how long")
+	load("res://tests/qa/qa.gd").grown(f)
+	w = await _day(4.0)
 	for e in [["lemons", 0], ["wine", 1], ["oil", 2]]:
 		check(_made(w, e[0]) > 0, "%s made in a day: %d; %s" % [e[0], _made(w, e[0]), str(w.goods.get(e[0]))])
 	_vines()
@@ -170,6 +183,9 @@ func _do_growers() -> void:
 	check(f.gatherers(0).is_empty(), "and goes to pick nothing")
 	f.terraces().plant(Terraces.wall(ids[0]), "lemons")
 	f.finish_steps()
+	w = await _day()
+	check(_made(w, "lemons") == 0, "GROW1: planted again a day later, they are new trees")
+	load("res://tests/qa/qa.gd").grown(f)
 	w = await _day()
 	check(_made(w, "lemons") > 0, "planted again he works again: %d" % _made(w, "lemons"))
 	check(f.terraces().pull_down(Terraces.wall(ids[1])), "the wall with the vines pulled down: %s" % f.terraces().said)
@@ -297,3 +313,64 @@ func _do_look() -> void:
 		await _cam(v[1], v[2], v[3], v[4])
 		await _pic(v[0])
 	_bare(false)
+
+
+## GROW1: the same three terraces on the day they are planted and as the years go by, and what the cards show meanwhile.
+func _do_grow() -> void:
+	var T := await _make_town()
+	await _walls3()
+	f.set_tool("select")
+	for i in 3:
+		f.picked = T.near[i].m
+		f.choose_function(["lemon_grower", "winemaker", "olive_grower"][i])
+		f.finish_steps()
+	f.close_picker()
+	await _days(1.0)
+	for age in [1, 12, 20, 34, 48]:
+		_aged(age)
+		_bare(true)
+		m._set_time(12.0)
+		await _cam(spot + Vector2(2, 0), 70.0, -30.0, 46.0)
+		await _pic("grow_%02d" % age)
+		if age in [1, 20]:
+			await _cam(spot + Vector2(2, 4), 78.0, -20.0, 24.0)
+			await _pic("grow_near_%02d" % age)
+		_bare(false)
+	_aged(6)
+	await _cam(spot, 60, -40, 62)
+	for i in 3:
+		f.open_terrace(Terraces.walls[i])
+		await _frames(6)
+		await _pic("grow_card_%s" % Terraces.walls[i].crop)
+	_aged(22)
+	f.open_terrace(Terraces.walls[1])
+	await _frames(6)
+	await _pic("grow_card_part")
+	f.close_picker()
+	_aged(6)
+	for use in ["lemon_grower", "winemaker"]:
+		var home: Vector2 = _growers()[use].m
+		await _cam(home, 60, -40, 50)
+		f.picked = home
+		f._fill_picker()
+		for t in [["people", "family_0"], ["function", "work"]]:
+			(f.picker_box.get_node("HomeCard") as HomeCard).open_side(t[1], true)
+			await _frames(12)
+			await _pic("grow_%s_%s" % [use, t[0]])
+		f.close_picker()
+	await _crop("Vines")
+	await _pic("grow_tool")
+	print("Crops: grow: PASS")
+
+
+## Every terrace planted so many sunrises ago.
+func _aged(days: int) -> void:
+	for w in Terraces.walls:
+		w["since"] = Records.today - days
+		w.erase("fields")
+	Terraces.version += 1
+	Terraces.turn += 1
+	f.terrace_view._day = -1
+	f.refresh()
+	f.finish_steps()
+	f.terrace_view.all_now()

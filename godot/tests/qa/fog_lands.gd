@@ -62,8 +62,10 @@ func run(m) -> void:
 		ok("cover %s" % var_to_bytes(UnknownSea.cover).hex_encode().md5_text() in was, "the map of what was seen is the same as before the save")
 		ok(Chart.known(others[0]) and _drawn(m, others[0]), "%s is drawn" % others[0])
 		_hidden(m, others.slice(1))
-		var b: Button = f.game_ui.find_child("NewGame_capraia", true, false)
-		b.pressed.emit()
+		(f.game_ui.find_child("NewGame", true, false) as Button).pressed.emit()   # START1: the land is chosen on the screen a new game begins with
+		var scr = f.game_ui.get_node("StartScreen")
+		(scr.find_child("Land_capraia", true, false) as Button).pressed.emit()
+		(scr.find_child("Start", true, false) as Button).pressed.emit()
 		await m.get_tree().process_frame
 		for q in m.get_tree().root.find_children("*", "Button", true, false):
 			if (q as Button).text.strip_edges() == str(f.game_ui.cfg.ask.leave) and (q as Button).is_visible_in_tree():

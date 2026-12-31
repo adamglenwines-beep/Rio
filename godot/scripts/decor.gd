@@ -103,6 +103,45 @@ static func along(a: Vector3, b: Vector3, every: float) -> Array:
 	return out
 
 
+## Washing along it: pieces of different widths, a little unevenly apart, never one over the other: [[where its middle is, which way it runs there, what hangs there], ...]
+static func hung(a: Vector3, b: Vector3, K: Dictionary, id: int) -> Array:
+	var c := curve(a, b)
+	var long := 0.0
+	for i in c.size() - 1:
+		long += c[i].distance_to(c[i + 1])
+	var room := long - 2.0 * float(K.ends)
+	var names: Array = (K.hang as Dictionary).keys()
+	var row := []                                                  # [what, where along the line its middle is]
+	var gone := 0.0
+	var before := ""
+	while row.size() < 200:
+		var gap := 0.0 if row.is_empty() else lerpf(K.gap[0], K.gap[1], float(absi(hash([id, row.size(), "gap"])) % 1000) / 999.0)
+		var from := absi(hash([id, row.size(), "what"])) % names.size()
+		var what := ""
+		for k in names.size():                                     # (not two of a kind side by side, and at the end what still has room)
+			var n := str(names[(from + k) % names.size()])
+			if n != before and gone + gap + float(K.hang[n][0]) <= room:
+				what = n
+				break
+		if what == "":
+			break
+		var wide := float(K.hang[what][0])
+		row.append([what, gone + gap + wide * 0.5])
+		gone += gap + wide
+		before = what
+	var out := []
+	var i := 0
+	var past := 0.0
+	for q in row:
+		var at: float = float(K.ends) + (room - gone) * 0.5 + float(q[1])
+		while i < c.size() - 2 and past + c[i].distance_to(c[i + 1]) < at:
+			past += c[i].distance_to(c[i + 1])
+			i += 1
+		var d := maxf(c[i].distance_to(c[i + 1]), 0.001)
+		out.append([c[i].lerp(c[i + 1], clampf((at - past) / d, 0.0, 1.0)), (c[i + 1] - c[i]) / d, q[0]])
+	return out
+
+
 # ------------------------------------------------------------------ saved
 
 static func to_save() -> Array:

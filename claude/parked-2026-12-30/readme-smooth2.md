@@ -1,0 +1,7 @@
+Two of the stops that the new round found on Adam's PC are mended. Nothing looks or works differently.
+
+- **After you set down a building** the game no longer stands still to work out anew who can walk where. It now does so a few questions at a time, with a picture in between. In the cloud the longest picture after a building went from 250 to 411 ms down to 57 to 96 in a town of 271 families, and from 76 to 104 down to 37 to 70 in the smaller one. After one of the six buildings a longer one is left (about 150 and 105 ms): the neighbours' yards, which are other work. At 10x in the large town it helps only about half the time: when a carrier asks for a way before the new map is ready, the old stop of about a quarter of a second is still there.
+- **In the first seconds after a load** the people of the streets, the carriers and the day's plan now share one allowance in each picture; each had its own. The long pictures there are 5 to 20 ms shorter (cloud), and in the large town the carriers are out after 7.0 s instead of 8.5. The one long stop right after the load is still there.
+- The walking map that comes out is the same as before, checked in both towns.
+- The numbers from Adam's PC for this version are still to come. The list of what is left, longest first: `docs/reports/smooth.md`.
+- New: `tests/qa/place_stop.gd` (six buildings, one after another, and how long the pictures take after each).

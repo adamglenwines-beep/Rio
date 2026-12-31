@@ -24,6 +24,12 @@ static func surname(id: String, floor: int) -> String:
 	return str(L[posmod(hash(id + "name") + floor * (1 + posmod(hash(id + "step"), L.size() - 1)), L.size())])
 
 
+## LH1: the floor of its lowest family (the one that keeps a lighthouse, when this house does).
+static func first_floor(f, id: String) -> int:
+	var fams := families(f, id)
+	return int(fams[0].floor) if not fams.is_empty() else 1
+
+
 ## The families of a house, lowest floor first.
 static func families(f, id: String) -> Array:
 	var fams: Array = (f.fam_by_house.get(id, []) as Array).duplicate()
@@ -92,9 +98,13 @@ static func doing(f, h: Dictionary, fam: Dictionary, i: int) -> Dictionary:
 				return {"say": say(W + "rests")}
 		elif not bool(y.get("soft", false)) and i >= int(y.get("of", n_fams)) - int(y.get("n", n_fams)):
 			return {"say": say(W + "idle"), "bad": true}
+	if not by_day and i == 0 and Lighthouse.keeps(f, Play.plot_id(h)):   # LH1
+		return {"say": say(W + "light")}
 	if not by_day:
 		return {"say": say(W + "night")}
 	if str(f.trade.get("jobs", {}).get(id, "")) != "":
+		if not Trades.growing(use, h.get("near", {})).is_empty():   # GROW1
+			return {"say": say(W + "waits")}
 		if Trades.no_ground(use, h.get("near", {})):
 			return {"say": say(W + "idle"), "bad": true}
 		var wp: Dictionary = f.work_place(h)

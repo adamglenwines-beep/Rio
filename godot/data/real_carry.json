@@ -87,8 +87,10 @@
    "tuna",
    "shellfish",
    "lemons",
+   "vegetables",
    "bread",
-   "salted_fish"
+   "salted_fish",
+   "cheese"
   ]
  },
  "live_stock": {"about": "O11 step 4 (28 Dec 2026): the goods of a town's stock lie as crates in its store houses (or on its loose heap) and are carried there from their makers' doors by somebody. goods: the names of the stock (wood is timber here; firewood is fuel, in live_goods). sold: those of them a stall sells from the stock, and how many crates lie on it: days = enough for days_out days of the families that buy there, share = a part of what the town has (trades.json stall_share), the rest waits for the trading ship. Whatever a building, a workshop or a boat needs still leaves the stock at once. [] = the stock is only a number, as before.",
@@ -122,9 +124,9 @@
   "words": {"full": "the town held enough %s", "none": "no %s at its door"}
  },
  "waits": {
-  "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all who could are out; load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
+  "about": "O11 step 8: goods that wait for a carrier, as the cards, the map and the records say it (scripts/carry_now.gd). %d = crates. red_after_h: hours a heap must have lain before the map marks it red (a heap that goes with the next carrier is no fault). words: none = nobody in the town could carry it; busy = all carriers are out; kept = who is free is kept for a building; theirs = the building's own mules are out; steps = only a cart is free, and steps are on the way; beasts = only porters are free, and a mule is needed (IDLE1); load = somebody waits for a full load; own = its own family fetches it first; night; no_way = no lane; full = no room where it is to go.",
   "red_after_h": 3,
-  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "barred": "%d wait: you forbade it", "full": "%d wait: no room there", "rest": "%d wait: the store has enough", "fill": "%d wait for a full load"},
+  "words": {"none": "%d wait: no carriers", "busy": "%d wait: carriers busy", "kept": "%d wait: free ones are kept", "theirs": "%d wait for this building's mules", "steps": "%d wait: steps, no cart", "beasts": "%d wait for a mule", "load": "%d wait for a full load", "own": "%d wait for their family", "night": "%d wait for morning", "no_way": "%d wait: no lane", "barred": "%d wait: you forbade it", "full": "%d wait: no room there", "rest": "%d wait: the store has enough", "fill": "%d wait for a full load"},
   "rows": {"keeper": "Its family fetches too", "keeper_job": "%s families fetch too", "fetches": "Fetches for the %s", "here": "Here", "coming": "On its way", "aside": "Put by", "tip_here": "Lies here now.", "tip_coming": "Somebody is bringing it now.", "tip_aside": "Paid for: a building site or a boat gets it.", "all": "all", "tip_free": "%s: %d of %d are free now.", "names": {"porter": "Porters", "mule": "Mules", "cart": "Carts"}, "from": "from %s"},
   "short": {"about": "Too few carriers: so many crates still lay there at dusk, so many days running. It is said in the top bar's list of what cannot go on, in the tip of porters and mules, and on a stable's and a cart shed's card. The scripted player builds a stable at the same sign (fresh_start.json reflex.carry).", "crates": 12, "days": 2, "words": "Too few carriers for %d days: %d crates left over. Add mules."},
   "refresh_s": 0.5

@@ -127,12 +127,17 @@ static func used(key: String) -> void:
 
 
 ## What lies at the site is built in now: {good: n}. (Its stone leaves o.parts in "poured".)
-static func pour(key: String) -> Dictionary:
+## HARB1: only = no more than this of each good ({good: n}; empty = all).
+static func pour(key: String, only := {}) -> Dictionary:
 	var out := {}
 	var o: Dictionary = orders.get(key, {})
 	var T: Dictionary = LiveFish.towns.get(int(o.get("town", -1)), {})
 	for b in T.get("places", {}).get(key, []):
 		out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
+	for g in (out.keys() if not only.is_empty() else []):
+		out[g] = mini(int(out[g]), int(only.get(g, 0)))
+		if int(out[g]) <= 0:
+			out.erase(g)
 	for g in out:
 		LiveFish._take(T.places[key], int(out[g]), g)
 		T.count.eaten = int(T.count.eaten) + int(out[g])
@@ -141,6 +146,25 @@ static func pour(key: String) -> Dictionary:
 	for g in out:                                             # (what has been built in is wanted no more)
 		o.need[g] = int(o.need.get(g, 0)) - int(out[g])
 	return out
+
+
+## HARB1: what lies at a site now: {good: n}.
+static func lies(key: String) -> Dictionary:
+	var out := {}
+	for b in (LiveFish.towns.get(int(orders.get(key, {}).get("town", -1)), {}) as Dictionary).get("places", {}).get(key, []):
+		out[LiveFish.food_of(b)] = int(out.get(LiveFish.food_of(b), 0)) + int(b[0])
+	return out
+
+
+## HARB1: a boat puts goods down at a site: they are this site's from the first moment, and lie there already.
+static func brought(f, tid: int, T: Dictionary, key: String, good: String, n: int, parts := {}) -> void:
+	var o: Dictionary = orders[key]
+	o.need[good] = int(o.need.get(good, 0)) + n
+	Origins.pour(parts, o.parts)
+	(T.get_or_add("sites", {}) as Dictionary)[key] = {"at": o.at}
+	LiveFish._put(T, key, [[n, int(T.day), good]])
+	T.count.start = int(T.count.start) + n
+	_patch(f, tid, T, key)
 
 
 # ---------------------------------------------------------------- the store houses

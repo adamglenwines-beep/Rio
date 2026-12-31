@@ -71,11 +71,14 @@ static func fresh() -> void:
 # ---------------------------------------------------------------- what is built in the way of the waves
 
 ## The straight pieces that stand in the way of waves, two points each, on the packed map: finished breakwalls, and the faces of finished quays that stand in the
-## water (piers and docks stand on posts and let the waves through). One still being built calms nothing yet, neither for the boats nor in the picture.
+## water (piers and docks stand on posts and let the waves through). HARB1: of one still being built its finished stretch, for the boats and in the picture (HarbourSite.calms).
 static func segments(services: Array, to_map: Callable) -> PackedVector2Array:
 	var out := PackedVector2Array()
-	for s in services:
-		if not str(s.kind) in ["breakwall", "quay"] or s.has("site"):
+	for o in services:
+		if not str(o.kind) in ["breakwall", "quay"]:
+			continue
+		var s := HarbourSite.calms(o)
+		if s.is_empty():
 			continue
 		var ring := PackedVector2Array()
 		if str(s.kind) == "breakwall" and s.has("pts"):

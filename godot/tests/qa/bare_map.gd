@@ -80,6 +80,8 @@ func _do_words() -> void:
 	f.refresh()
 	f.finish_steps()
 	print("Crops: the goal card says: %s" % f.terraces_next())
+	check(f.terraces_next().contains("16 sunrises"), "GROW1: the goal card says how long the lemon trees still grow")
+	load("res://tests/qa/qa.gd").grown(f)
 	check(f.terraces_next().contains("lemon grower"), "then it leads to the grower")
 	f.terrace_view.all_now()
 	check(m._own_icons.size() == 1, "his terrace has an icon on the map (%d)" % m._own_icons.size())

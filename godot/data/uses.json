@@ -55,7 +55,7 @@
    "pick": "A fishing family (boat store below, home above)",
    "now": "a fishing family's house",
    "one": "fishing house",
-   "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Its 5 fish feed five other families; its own table is fed besides. A house of two families has two gozzos; with three it crews a leudo too, which also brings 5 tuna a day; with four, two leudos. A fishing house stops at level 4. Only near the shore.",
+   "tip": "One adult fishes from the family's boat, the other carries the catch to the fish stall. Its 5 fish feed five other families; its own table is fed besides. A house of two families has two gozzos; with three it crews a leudo too, which also brings 5 tuna a day, and more while the tuna run in spring; with four, two leudos. A fishing house stops at level 4. Only near the shore.",
    "colour_name": "red",
    "brush": "fishing"
   },
@@ -265,6 +265,17 @@
    "tip": "Bakes focaccia from one flour of the town's stock each day: bread for eight families, itself included, carried to the bread stall. Flour comes from a mill, which grinds imported grain. Idle with no flour.",
    "colour_name": "wheat yellow",
    "brush": "baker"
+  },
+  "cheesemaker": {
+   "label": "Cheesemakers",
+   "colour": [0.68, 0.62, 0.55],
+   "ground": "workshop",
+   "pick": "A cheesemaker family (dairy below, home above)",
+   "now": "a cheesemaker's house",
+   "one": "cheesemaker's house",
+   "tip": "Milks the goats of a pen within 70 m and makes cheese: a crate a day for every four goats. It keeps for ever, is sold at the bread stall, and level 4 homes take it as their delicacy. One family works one pen.",
+   "colour_name": "warm grey",
+   "brush": "cheesemaker"
   },
   "olive_grower": {
    "label": "Olive growers",

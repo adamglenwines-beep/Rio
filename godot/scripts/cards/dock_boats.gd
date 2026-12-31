@@ -108,6 +108,10 @@ func _list() -> void:
 		var p := CardKit.picture(h, r.pic, 60, 0.45 if r.dim else 1.0)
 		if r.boats.size() > 1:
 			DockRoutes._times(p, r.boats.size())
+		if str(r.get("mark", "")) != "":                         # LH1: it waits outside for daylight
+			var mk := CardKit.picture(p, CardKit.mark(str(r.mark), "gold", 26), 26)
+			mk.name = "Mark"
+			mk.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 0)
 		var v := CardKit.column(h, 0)
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL

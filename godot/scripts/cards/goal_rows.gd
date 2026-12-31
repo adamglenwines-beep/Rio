@@ -5,6 +5,7 @@ extends VBoxContainer
 
 var ui                                                         # GameUI
 var rows := []
+var level := {}                                                # GOAL2: the town's next level (GoalBox.level)
 var asked := {}                                                # GoalBox: what the finder said last of each need
 var _key := ""
 var _drawn := ""
@@ -29,15 +30,18 @@ func tell() -> void:
 	GoalBox.ready()
 	var f = ui.field
 	var homes: Dictionary = ui.bar_facts.get("homes", {}) if int(ui.bar_facts.get("town", -1)) == Towns.active else {}
+	var facts: Dictionary = ui.bar_facts.get("level", {}) if int(ui.bar_facts.get("town", -1)) == Towns.active else {}
 	var b := Towns.book()
 	var counts: Array = (GoalBox.cfg.needs as Dictionary).keys().map(func(n): return ui._need_count(str(n)))
 	var now := str([Towns.active, f.tool, f.place_kind, PlotDraw.version, PlotDraw.drawing.size(), PlotDraw.picked, Play.families(Towns.active), Play.room_by.get(Towns.active, 0), Play.waiting_by.get(Towns.active, 0), f.services.size(),
-		f.plots.paths.size(), counts, b.purse, homes.get("need", {}), homes.get("waits", false), b.goal, f.food_at_home(Towns.active), f._steps.is_empty()])
+		f.plots.paths.size(), counts, b.purse, homes.get("need", {}), homes.get("waits", false), b.goal, f.food_at_home(Towns.active), f._steps.is_empty(), facts.get("level", 0), facts.get("wants", []), Records.today])
 	if now != _key or Time.get_ticks_msec() - _ms >= int(float(GoalBox.cfg.again_s) * 1000.0):
 		_key = now
 		_ms = Time.get_ticks_msec()
-		rows = GoalBox.rows(f, homes, asked)
-		var as_ := str(rows)
+		level = GoalBox.level(facts)
+		rows = GoalBox.rows(f, homes, asked, facts)
+		MapLayers.goal_says(rows)                              # RINGS1: what they speak of is marked on the ground
+		var as_ := str([level, rows])
 		if as_ != _drawn:
 			_drawn = as_
 			_fill()
@@ -49,12 +53,66 @@ func _fill() -> void:
 		if c != price_box:
 			remove_child(c)
 			c.queue_free()
+	if not level.is_empty():
+		_level()
 	var i := 0
 	for r in rows:
 		_row(r, i)
 		i += 1
 	if price_box != null:
 		move_child(price_box, -1)
+
+
+## Is there anything in the box? (A town at its highest level where nobody goes without has no need of it.)
+func any() -> bool:
+	return not GoalBox.at_top() or not level.is_empty() or not rows.is_empty() or price_box != null
+
+
+## GOAL2: how high the town stands, and what its next level still wants: pictures with how many there are and how many it takes. A click opens the town's own panel.
+func _level() -> void:
+	var W: Dictionary = GoalBox.cfg.level
+	var p := PanelContainer.new()
+	p.name = "NextLevel"
+	var sb := CardKit.box_style("well", "edge", 1)
+	sb.set_corner_radius_all(5)
+	sb.set_content_margin_all(6)
+	p.add_theme_stylebox_override("panel", sb)
+	add_child(p)
+	var v := CardKit.column(p, 4)
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	CardKit.pips(v, int(level.level), int(level.of), int(level.of))
+	var flow := HFlowContainer.new()
+	flow.name = "Wants"
+	flow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flow.add_theme_constant_override("h_separation", int(W.gap))
+	flow.add_theme_constant_override("v_separation", 2)
+	v.add_child(flow)
+	for w in level.items:
+		_want(flow, w)
+	if (level.items as Array).is_empty():                      # (the highest level; or all is there, and the town rises when its families are next counted)
+		CardKit.label(flow, str(W.top) % Towns.level_name(int(level.level)) if str(level.name) == "" else str(W.all), int(GoalBox.cfg.text), "800", "good")
+	var b := CardKit.bare(p, "Go", func() -> void:
+		ui._why_go({"do": "well", "tid": Towns.active}, ""), StyleBoxEmpty.new(), CardKit.box_style("over"))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.tooltip_text = GameUI.wrap_tip(str(level.tip)) if str(level.tip) != "" else str(W.tip)
+
+
+static func _want(parent: Node, w: Dictionary) -> void:
+	var W: Dictionary = GoalBox.cfg.level
+	var r := CardKit.row(parent, 4)
+	r.name = "W_" + str(w.id)
+	var pic := CardKit.picture(r, str(w.pic), int(W.pic))
+	if str(w.tint) != "":
+		pic.self_modulate = Color(str(w.tint))
+	if str(w.sign) != "":                                      # (houses at this level or more)
+		var l := CardKit.label(pic, str(w.sign), int(W.sign), "800", "gold")
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
+		l.add_theme_constant_override("outline_size", 6)
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	if str(w.corner) != "":
+		var c := CardKit.picture(pic, str(w.corner), int(W.corner))
+		c.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	CardKit.label(r, "%d/%d%s" % [int(w.have), int(w.want), str(w.unit)], int(GoalBox.cfg.price_text), "800", "wait").name = "N"
 
 
 func _row(R: Dictionary, nth: int) -> void:

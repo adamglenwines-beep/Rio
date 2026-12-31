@@ -137,7 +137,8 @@
    "reach": 220,
    "goods": [
     "shellfish",
-    "salted_fish"
+    "salted_fish",
+    "cheese"
    ]
   },
   "piazza": {
@@ -302,9 +303,9 @@
    "box_name": "bright blue"
   },
   "lighthouse": {
-   "about": "Z1 (18 Dec 2026): a placeholder lighthouse, looks only: no light, no function, no cost, no workers. A Blender model (data/kit_buildings8.json, tools/kit/props/buildings8.py) with its own stone base; the ground is fitted under it as for the other buildings. Placed from the Build menu (Harbour), best on a cliff top.",
+   "about": "Z1 (18 Dec 2026), LH1 (30 Dec 2026): while it is lit, boats tie up in its town's harbour at any hour; without it they lie off until first light (data/lie_off.json, scripts/lie_off.gd). It is lit when a grown-up of a house without a trade keeps it (scripts/lighthouse.gd). Cost: coin.json costs, stone_costs and upkeep; its light: data/lighthouse.json. A Blender model (data/kit_buildings8.json, tools/kit/props/buildings8.py) with its own stone base; the ground is fitted under it as for the other buildings. Placed from the Build menu (Harbour), best on a cliff top.",
    "name": "lighthouse",
-   "serves": "nothing: a placeholder to look at (plan Z1)",
+   "serves": "boats: with its light they come in at night too",
    "needs_spring": false,
    "props": [
     {
@@ -511,6 +512,7 @@
    "box_name": "orange"
   },
   "store_house": {
+   "min_y": 0.3,
    "door": [
     0,
     1
@@ -906,7 +908,7 @@
   },
   "lemon_stall": {
    "name": "lemon stall",
-   "serves": "lemons (another food), if lemon growers in reach bring fruit and a plain home in reach gives a seller",
+   "serves": "lemons and vegetables (two more foods), if lemon growers or gardens in reach bring some and a plain home in reach gives a seller",
    "needs_spring": false,
    "props": [
     {
@@ -954,6 +956,18 @@
       0.35
      ],
      "yaw": 20
+    },
+    {
+     "about": "VEG1: a crate beside it while there are vegetables to sell",
+     "prop": "vegetable_crate",
+     "at": [
+      -1.32,
+      0,
+      0.4
+     ],
+     "yaw": 12,
+     "from_stock": 1,
+     "good": "vegetables"
     }
    ],
    "box": [
@@ -1336,6 +1350,7 @@
    ],
    "box_name": "terracotta"
   },
+  "goat_pen": {"about": "GOAT1 (30 Dec 2026): the shed of a goat pen; always on a plot of four corners (data/own_plots.json kinds.goat_pen, which has the wall, the goats and how steep it may be). half = the shed. whole: it keeps its footprint clear of other buildings.", "door": [0, 1], "name": "goat pen", "serves": "cheese: one cheesemaker family within 70 m makes a crate a day for every four goats", "needs_spring": false, "props": [{"prop": "goat_shed", "at": [0, 0, 0], "yaw": 0}], "half": [2.6, 1.5], "whole": true, "too_steep": 1.2, "pad": 1.5, "pad_material": "rubble", "base_margin": 0.0, "box": [0.62, 0.58, 0.5], "box_name": "grey"},
   "lime_kiln": {
    "door": [
     0,
@@ -2091,6 +2106,11 @@
   }
  },
  "levels_most": 99,
+ "heathens": {
+  "about": "HEATHEN1 (31 Dec 2026): a game begun as HEATHENS! (game_start.json, faith: none). needs = the needs no family asks for then, at any level. The buildings that serve them can still be built: serves = what their cards say they are for.",
+  "needs": ["faith", "chapel", "church"],
+  "serves": "as decoration"
+ },
  "why_not": {
   "about": "Issue 10 (v1.148): the short reason a house card gives after 'NO'. %s and %d are filled in by Households.why_not; climb_ratio = an effort more than this many times the straight distance is put down to climbing (or a long way round), not to distance.",
   "climb_ratio": 2.0,

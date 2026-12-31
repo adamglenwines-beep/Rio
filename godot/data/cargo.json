@@ -50,6 +50,10 @@
    "prop": "lemon_basket",
    "scale": 1.4
   },
+  "vegetables": {
+   "prop": "vegetable_crate",
+   "scale": 1.1
+  },
   "wine": {
    "prop": "barrel",
    "scale": 1.0
@@ -81,6 +85,10 @@
   },
   "flour": {
    "prop": "sack",
+   "scale": 1.2
+  },
+  "cheese": {
+   "prop": "cheese_crate",
    "scale": 1.2
   },
   "bread": {

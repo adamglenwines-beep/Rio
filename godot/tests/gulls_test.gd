@@ -37,6 +37,7 @@ func _initialize() -> void:
 	_follow("gozzo", 0.0, 1.0)
 	_follow("tartana", 15.0, 10.0)
 	_sit()
+	_homeless()
 	_same()
 	print("gulls: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
@@ -167,6 +168,24 @@ func _sit() -> void:
 		R.step(1.0 / 30.0)
 		t += 1
 	ok(R.birds[0].mode == "sit", "and sit down (%.0f s)" % (t / 30.0))
+
+
+## A boat goes and another comes in the same picture, while gulls are still on their way to the first one.
+func _homeless() -> void:
+	var R := Gulls.new()
+	R.top = _top
+	R.flocks = {"a": _flock(Vector2.ZERO, Vector2.ZERO, 5)}
+	R.step(0.01)
+	var late := R.birds.filter(func(b): return b.wait > 0.0)
+	ok(not late.is_empty(), "some are still on their way")
+	R.flocks = {"b": _flock(Vector2(0, 40), Vector2.ZERO, 5)}
+	for b in late:
+		b.wait = 0.001
+	R.step(0.03)
+	ok(late.all(func(b): return b.mode == "gone"), "whose boat is gone, goes away")
+	for i in 300:
+		R.step(0.1)
+	ok(R.birds.size() == 5 and R.birds.all(func(b): return b.home == "b"), "only the new boat's gulls are left")
 
 
 func _same() -> void:

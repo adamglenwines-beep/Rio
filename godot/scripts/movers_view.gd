@@ -335,7 +335,8 @@ func _build() -> void:
 			var since := [t0, 0]
 			for q in field.ways_missing(field.gatherers.bind(tid)):
 				await field.way_ahead(q[0], q[1], func() -> bool:
-					if Time.get_ticks_usec() - since[0] > 20000:
+					field.hungry("the people")
+					if Time.get_ticks_usec() - since[0] > int(field.purse(20.0) * 1000.0):   # SMOOTH1
 						since[1] += Time.get_ticks_usec() - since[0]
 						await get_tree().process_frame
 						since[0] = Time.get_ticks_usec()
@@ -384,7 +385,8 @@ func _build() -> void:
 				var asked := []
 				Movers.day(hh, houses, sellers, 7 + tid, gs, known, asked)
 				for q in asked:
-					if Time.get_ticks_usec() - t0 > WAYS_US:
+					field.hungry("the people")
+					if Time.get_ticks_usec() - t0 > int(field.purse(WAYS_US / 1000.0) * 1000.0):
 						spent += Time.get_ticks_usec() - t0
 						await get_tree().process_frame
 						t0 = Time.get_ticks_usec()
@@ -574,8 +576,9 @@ func _process(_delta: float) -> void:
 
 
 func _walk_all(_delta: float) -> void:
-	var folk := guests + HoistShow.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
+	var folk := guests + HoistShow.crews + WorksYard.crews                     # T3-hoist: and the men of a leudo who go ashore and come back
 	HoistShow.crews.clear()
+	WorksYard.crews.clear()                                   # HARB1: the masons at the harbour
 	visible = (on or not folk.is_empty() or not guests_quick.is_empty() or more.is_valid())
 	if (not visible and not _some) or field == null:           # (E2: when the last one has gone, the lanes and the hands are emptied once more)
 		return
@@ -633,6 +636,8 @@ func _walk_all(_delta: float) -> void:
 			if out_by < 0.0:                                    # (PAIR1)
 				room = w.room[0 if bool(w.back) else 1]
 				out_by = maxf(out_by, -lerpf(room[int(w.i) - 1], room[int(w.i)], float(w.u)))
+		if g.has("past"):                                      # FEAST2: round the people of the evening
+			out_by += Walker.past_at(g.past, float(w.walked))
 		var at: Vector2 = (w.at as Vector2) + Vector2(-d.y, d.x) * out_by
 		var f := 0
 		var look: Color = g.look

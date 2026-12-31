@@ -19,13 +19,20 @@
   "about": "UI2 (28 Dec 2026): the production screen (scripts/production_ui.gd, after docs/mockups/new-cards/production). list = its left part, row = the height of a line, chart = the size of the graph, dots_to = up to so many weeks the graph has a dot for each. most_days = the longest a stock is said to last. made, short, want, spoiled, store, miss = the colours of the bars and lines (miss = the band where families go without). mend = what would mend a shortage: the reason a maker or a stall gave that day (records.json idle) -> words, and a picture (none = the good's own; no_input has the picture of what is missing); a reason that is not here is only told in the box 'Why'.",
   "width": 1480, "height": 800, "list": 800, "row": 59, "chart": [628, 300], "dots_to": 12, "most_days": 20,
   "made": "#86bd8e", "short": "#e8765a", "want": "#d9b25a", "spoiled": "#a9b23a", "store": "#c9bd9f", "miss": "#e8765a40", "track": "#ffffff1f",
+  "work_about": "NUM1 (31 Dec 2026, scripts/cards/prod_work.gd): soon = the small sign after a change of work: how many families have begun and in how many sunrises it shows in the numbers. idle = why the makers of a good stand idle, in a few words (a reason that is not here has the words of records.json).",
+  "soon": {"who_one": "1 new family", "who": "%d new families", "one": "shows at the next sunrise", "more": "shows in %d sunrises"},
+  "idle": {"no_input": "no %s to work with", "enough": "they rest, the town has enough", "store_full": "they stop at your limit", "growing": "their trees still grow", "winter": "not in winter", "out_of_reach": "nobody takes what they make", "no_carrier": "nobody fetches what they made", "no_workers": "nobody lives there"},
   "mend": {
+   "begun": {"words": "New makers have begun"},
+   "idle": {"words": "Its makers stand idle"},
    "no_input": {"words": "Bring in more %s", "reserve": "Keep back less %s"},
    "no_hull": {"words": "Order a gozzo", "pic": "gozzo"},
    "no_boat": {"words": "Order a boat", "pic": "gozzo"},
    "no_press": {"words": "Build an olive press", "pic": "olive_press"},
    "no_terrace": {"words": "Plant a terrace nearby", "pic": "olives"},
+   "growing": {"words": "First harvest in %d sunrises", "one": "First harvest at the next sunrise", "more": "More of it in %d sunrises", "buy": "Until then the ship can bring it"},
    "no_pans": {"words": "Lay out more salt pans", "pic": "salt_worker"},
+   "no_pen": {"words": "Build a goat pen nearby", "pic": "goat_pen"},
    "no_workers": {"words": "A family is missing here", "pic": "families"},
    "no_carrier": {"words": "More porters or mules", "pic": "porters"},
    "no_way": {"words": "Join it to a lane", "pic": "porters"},
@@ -39,13 +46,13 @@
    "add": {"words": "Add %d %s famil%s", "sub": "One gives about %d"}
   },
   "mend_why": {
-   "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it. enough / makers (REV1): the makers there are can make what the families use up; makers = but on the last day less was made than they wanted (a new workshop, or everybody wants one at once).",
+   "about": "FIX1 (28 Dec 2026): families go without, but there is nothing to build or add for it: the reason that stands beside 'Short by' then. served = they have bought it since the day was written down; the lines with a number are small ones under it. enough / less (REV1, NUM1): the makers there are can make all that is wanted; less, idle, rested = but on the last day they did not, and why (it said 'There are enough makers' beside 'Short by 11').",
    "served": "They have it by now", "new": "They moved in today", "other_food": "Other food was left over", "food_left": "Food was left over", "crates": "%d crates last night", "little_food": "Too little food is made", "enough_for": "Enough for %d of %d families",
-   "enough": "Enough is made", "makers": "There are enough makers", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
+   "enough": "Enough is made", "less": "Less was made than could be", "could": "%d of %d", "idle": "Its makers stood idle", "rested": "Its makers had rested", "came": "Too little came in", "on_stalls": "It lies on the stalls", "none_left": "None left on the stalls"
   },
   "mend_by": {
    "about": "FOOD1 (28 Dec 2026): which of the lines above belongs to a first cause (data/first_cause.json) that the finder is sure of. A cause that is not named here has no line: the old one stays.",
-   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "no_pans": "no_pans",
+   "no_seller": "no_workers", "no_worker": "no_workers", "keep_back": "no_input", "stop_at": "store_full", "no_boat": "no_hull", "no_press": "no_press", "no_terrace": "no_terrace", "growing": "growing", "no_pans": "no_pans", "no_pen": "no_pen",
    "no_carrier": "no_carrier", "few_carriers": "no_carrier", "maker_no_way": "no_way", "store_far": "out_of_reach", "maker_far": "out_of_reach", "no_stall": "out_of_reach",
    "no_coin": "no_coin", "route_stopped": "route", "route_empty": "route", "spoiled": "stalls", "no_maker": "nobody", "no_import": "bring", "few_bought": "bring", "poor_place": "add", "few_makers": "add"
   }
@@ -71,14 +78,14 @@
   "production": {
    "title": "Production", "all": "All towns", "island": "This island", "level": "Level", "az": "A to Z", "more_towns": "+%d", "towns": "Which town",
    "made": "Made", "want": "Wanted", "in_store": "In store", "weeks": "Weeks", "days": "Days", "all_time": "All", "now": "now",
-   "short_by": "Short by", "families": "families", "idle": "Idle", "waiting": "Waiting", "fix": "To fix it", "enough": "Enough", "grows": "The stock grows", "falls": "The stock falls", "even": "About even", "not_asked": "Not asked for yet", "none_left": "None left",
+   "short_by": "Short by", "barred": "Does not reach", "families": "families", "idle": "Idle", "waiting": "Waiting", "fix": "To fix it", "enough": "Enough", "grows": "The stock grows", "falls": "The stock falls", "even": "About even", "not_asked": "Not asked for yet", "none_left": "None left",
    "makers": "%s families", "maker": "%s family", "from": "Where from", "spoiled": "%s spoiled", "stored": "%s in store", "purse": "%s coin", "carried": "%s carried",
-   "chain": "Open chain", "map": "Show on map", "map_off": "Stop showing", "nothing": "Nothing recorded yet", "off": "Records are switched off",
+   "chain": "Open chain", "map": "Show on map", "map_off": "Stop showing", "nothing": "The first day is not over yet", "off": "Records are switched off",
    "why": "Why", "makes": "Who makes it", "uses": "Who uses it", "nobody": "Nobody", "no_cause": "Every maker worked a full day",
-   "more_want": "%d more famil%s want%s it than on day %d",
+   "more_want": "%d more famil%s need%s it than on day %d",
    "limit": "Stop at", "reserve": "Keep back", "copy": "Copy to", "copy_island": "This island", "copied": "Copied to %d", "no_limit": "no limit",
    "tip": {"limit": "Makers stop when so much is in store", "reserve": "Workshops leave so much in store", "copy": "Give other towns these limits, for every good"},
-   "hover": {"lasts": "Lasts", "days": "%d days", "day": "1 day", "days_plus": "%d+ days", "under_day": "Under a day", "unused": "Nobody uses it", "stopped": "A maker stands idle", "short": "%d families without", "want": "Want it", "got": "Got it", "a_week": "A day, on average", "span": "In %d days", "last": "Last day", "own": "By the makers", "porter": "By porters", "mule": "By mule", "cart": "By cart", "waited": "Still waiting", "road": "On the way", "stock": "In store now", "missed": "Missed", "taken": "Taken", "never": "Never spoils", "keeps": "Keeps %d days", "keeps_one": "Keeps one day", "auto": "Stops by itself at", "from": "From"}
+   "hover": {"lasts": "Lasts", "days": "%d days", "day": "1 day", "days_plus": "%d+ days", "under_day": "Under a day", "unused": "Nobody uses it", "stopped": "A maker stands idle", "short": "%d families without", "want": "Need it", "got": "Got it", "barred": "Enough is there, it does not reach them", "by_families": "Families took", "by_workshops": "Workshops, buildings", "by_away": "Sent away", "by_missed": "Went without", "a_week": "A day, on average", "span": "In %d days", "last": "Last day", "own": "By the makers", "porter": "By porters", "mule": "By mule", "cart": "By cart", "waited": "Still waiting", "road": "On the way", "stock": "In store now", "missed": "Missed", "taken": "Taken", "never": "Never spoils", "keeps": "Keeps %d days", "keeps_one": "Keeps one day", "auto": "Stops by itself at", "from": "From"}
   },
   "house": {
    "level": "Level %d", "less_rent": "Without it %d coin less rent", "stays": "Needed for Level %d", "nobody": "No family yet", "market": "Market", "town": "Town", "next": "New needs at level %d", "up": "Upgrade to Level %d", "top": "Top level", "building": "Level %d: %d hours", "waits": "Level %d: goods on the way",
@@ -86,10 +93,10 @@
    "auto_level": "Every Level %d house by itself", "auto": "Every house by itself", "call_off": "Call it off", "no_look": "Not looked at yet",
    "home": "At home", "today": "Eaten today", "own": "Own catch", "never": "Nothing yet", "metres": "%d m", "walk": "Walk %d, most %d", "no_way": "No way", "rain": "Rainwater", "build": "Build %s", "hungry": "Hungry", "last": "The last one",
    "adults": "Adults", "children": "Children", "tax_day": "Tax a day", "tax_week": "Tax a week", "wealth": "Wealth", "larder": "Larder", "lacks": "Lacks", "people": "People", "piazza": "Piazza", "well": "Well", "works": "Works", "shops": "Shops",
-   "change": "Change work", "work": "Work", "deliver": "Deliver to", "nearest": "The nearest", "mules": "Mules here", "mules_free": "%d of %d free", "plain": "Plain home", "in_reach": "In reach", "none_market": "None in the market", "none_reach": "None in reach",
+   "change": "Change work", "work_makes": "One family: %s a day.", "work_from": "One family: %s a day, from %s.", "work_here": "Here: %d.", "work_more": "Here: %d. The town could use %d more.", "work_enough": "Here: %d. That is enough.", "work_none": "Here: 0. None is needed now.", "work_idle": "Here: %d, and some stand idle: %s.", "work_barred": "Here: %d. Enough is made, but it does not reach everybody.", "work_new": "New at this work: %s", "work": "Work", "deliver": "Deliver to", "nearest": "The nearest", "mules": "Mules here", "mules_free": "%d of %d free", "plain": "Plain home", "in_reach": "In reach", "none_market": "None in the market", "none_reach": "None in reach",
    "wrong": "%s: %s",
    "doing": {"sea": "At sea", "fishing": "Fishing", "rod_out": "To the shore", "rod": "Fishing ashore", "carries": "Carrying %s", "fetches": "Fetching", "back": "On the way home", "stall": "At the %s", "shopping": "Shopping", "shopped": "Home from the stall",
-    "rests": "Resting", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "at": "At %s", "house": "Working at home"}
+    "rests": "Resting", "waits": "Carries for the town", "idle": "Idle", "night": "At home", "home": "At home", "yard": "At the boatyard", "light": "Keeps the lighthouse lit", "at": "At %s", "house": "Working at home"}
   },
   "title": "%s %s", "beach": "beach",
   "spring": "Choose a spring",
@@ -102,7 +109,7 @@
   "land": "By land", "to": "to %s", "to_store": "to %s, %s",
   "paused": "Paused", "pause": "Pause", "go_on": "Go on", "remove": "Delete the route", "more": "One boat more", "fewer": "One boat fewer", "often": "More often", "seldom": "Less often",
   "pick": "Pick a route", "none": "No routes yet",
-  "boat": {"about": "about", "free": "Free", "home": "Home", "there": "There", "out": "Out", "sails": "Sails", "fishing": "Fishing", "exploring": "Exploring %s", "on_way": "On its way home", "founding": "Founding %s", "a_town": "a town", "loading": "Loading", "call_off": "Call off", "call_off_tip": "Boat and load go back", "built": "Being built", "ready": "Ready in %d days", "ready_1": "Ready tomorrow", "short": "%d days", "short_1": "Tomorrow", "wood": "Waits for wood", "stands": "Waits", "no_workers": "No workers", "none": "No boats yet",
+  "boat": {"about": "about", "free": "Free", "home": "Home", "lies_off": "Waits for daylight", "rough": "Rough sea", "rough_off": "Waits for a calm sea", "there": "There", "out": "Out", "sails": "Sails", "fishing": "Fishing", "exploring": "Exploring %s", "on_way": "On its way home", "founding": "Founding %s", "a_town": "a town", "loading": "Loading", "call_off": "Call off", "call_off_tip": "Boat and load go back", "built": "Being built", "ready": "Ready in %d days", "ready_1": "Ready tomorrow", "short": "%d days", "short_1": "Tomorrow", "wood": "Waits for wood", "stands": "Waits", "no_workers": "No workers", "none": "No boats yet",
    "lies": {"deck": "At the dock", "beach": "On the beach", "buoy": "At a buoy", "else": "In harbour"},
    "off": "Take off route", "explore": "Explore", "show": "Show me", "last": "The route ends", "charted": "Every island is charted", "send": "Send the %s", "explore_isle": "Explore %s", "from_fishing": "From the fishing",
    "space": "Space", "seats": "Families", "workers": "Workers", "brought": "Last brought", "work": "Days of work", "wright": "Boatwright", "wright_no": "None", "wright_yes": "At work", "all": "All routes, a day"},
@@ -112,8 +119,8 @@
    "sail": "Set sail", "there": "There", "after": "%s at sea, after loading", "auto": "Pick boats for me", "needs": "Needs", "plots": "%d plots give way", "none": "No free spring", "no_place": "Where?", "fishing": "Fishing", "sites": "Being built", "nobody_busy": "No boat is busy", "wait": "%s: %s"},
   "order": {"title": "Order a boat", "town": "For which town", "many": "How many", "wood": "Wood", "coin": "Coin", "go": "Order: ready in %d days", "go_1": "Order: ready tomorrow", "done": "%s builds it"},
   "why": {"no_yard": "No boatyard", "yard_works": "Boatyard still being built", "no_wright": "No free boatwright", "orders": "%d orders: the most", "short_wood": "Not enough wood", "short_coin": "Not enough coin", "going": "A boat is on its way", "no_boat": "No boat free", "one_boat": "One at least", "no_dock": "No dock: %s", "depth": "Too shallow: %s", "berth": "No free berth: %s", "none": "No %s", "busy": "No %s free", "beach": "No beach: %s", "nobody": "Nobody lives there yet", "twice": "There is one already", "coin": "Coin goes by boat", "one": "The last boat", "daily": "Every day already", "most": "%d days at most", "empty": "Sailed empty", "store_none": "None at that store house", "trip": "One trip takes %d days", "empty_load": "Nothing aboard", "few": "Too few boats", "no_place": "Choose a spring first", "short_stone": "Not enough stone", "no_family": "No family free", "all_aboard": "All there is", "nothing_less": "Nothing aboard", "none_free": "No %s free"},
-  "row": {"aboard": "Aboard", "there": "There", "last": "Last trip", "waiting": "On the quay", "stayed": "Left behind", "no_carrier": "No carrier free", "beach": "Beach, a day", "beach_most": "%d a day on a beach", "costs": "Coin a day", "from": "From", "into": "Into", "hold": "A trip", "road": "On the road", "time": "Takes", "trips": "Trips"},
-  "make": {"to": "To", "what": "What", "by": "By", "sails": "Sails", "from": "Loads at", "into": "Lands in", "quay": "The quay", "stalls": "The stalls", "wants": "Still wants", "go": "Start the route", "has": "Here now"},
+  "row": {"aboard": "Aboard", "there": "There", "last": "Last trip", "weeks": "In %d weeks", "did": "%d trips, %d crates", "waiting": "On the quay", "stayed": "Left behind", "no_carrier": "No carrier free", "beach": "Beach, a day", "beach_most": "%d a day on a beach", "costs": "Coin a day", "from": "From", "into": "Into", "hold": "A trip", "road": "On the road", "time": "Takes", "trips": "Trips"},
+  "make": {"to": "To", "what": "What", "by": "By", "sails": "Sails", "from": "Loads at", "into": "Lands in", "quay": "The quay", "stalls": "The stalls", "wants": "Still wants", "go": "Start the route", "has": "Here now", "lacks": "Short of", "without": "Families without", "idle": "Idle for want of it", "homes": "No new homes without it"},
   "here": {"title": "The dock", "berths": "Berths", "deep": "Deep enough", "deepest": "Deepest berth", "metres": "%s m", "delete": "Delete", "back": "Back"}
  }
 }

@@ -108,23 +108,24 @@ static func hours(boat: String, metres: float) -> Dictionary:
 
 
 ## Where the boat is at this time of day (`phase` 0 dawn to 1 the next dawn) on its course from the dock to the landing. H = hours(). Returns
-## {"at", "heading", "state": "home" / "out" / "camp" / "back", "aboard": workers are on the boat}.
-static func at(course: PackedVector2Array, phase: float, H: Dictionary, boat := "gozzo", ends := {}) -> Dictionary:
+## {"at", "heading", "state": "home" / "out" / "camp" / "back", "aboard": workers are on the boat}. berth: it has a place of its own at the dock.
+static func at(course: PackedVector2Array, phase: float, H: Dictionary, boat := "gozzo", ends := {}, berth := false) -> Dictionary:
 	var o: Array = H.out
 	var h: Array = H.home
 	var st := "home"
 	var u := 0.0
 	var day := float(Coin.cfg.rent.every_seconds)
 	var long := SeaLanes.length(course)
+	var e := SailPace.ends(course, "lane" if berth else 0.0, 0.0)   # SAIL1
 	if phase >= float(o[0]) and phase < float(h[1]):
 		st = "camp"
 		u = 1.0
 		if phase < float(o[1]):
 			st = "out"
-			u = ComesIn.gone((phase - float(o[0])) / maxf(0.0001, float(o[1]) - float(o[0])), float(H.gather), (float(o[1]) - float(o[0])) * day, long, boat)   # N35
+			u = SailPace.gone((phase - float(o[0])) / maxf(0.0001, float(o[1]) - float(o[0])), float(H.gather), (float(o[1]) - float(o[0])) * day, long, boat, e)   # N35
 		elif phase >= float(h[0]):
 			st = "back"
-			u = 1.0 - ComesIn.behind(ends, (phase - float(h[0])) / maxf(0.0001, float(h[1]) - float(h[0])), float(H.gather), (float(h[1]) - float(h[0])) * day, long, boat)
+			u = 1.0 - SailPace.behind(ends, (phase - float(h[0])) / maxf(0.0001, float(h[1]) - float(h[0])), float(H.gather), (float(h[1]) - float(h[0])) * day, long, boat, SailPace.turned(e))
 	var w := SeaLanes.along(course, u)                       # K2: the boat keeps to its course round the land
 	var round_ := 1.0 if st == "back" else 0.0
 	if st == "camp":                                          # N35: it swings round for home once it has landed its people, not in the very moment it is there

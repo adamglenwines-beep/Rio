@@ -72,6 +72,75 @@ static func signs_at(dist: float) -> float:
 	return 1.0 - smoothstep(float(cfg.signs_from), float(cfg.signs_gone), dist)
 
 
+## RINGS1 (30 Dec 2026): is this kind of spot marked at all (data/map_layers.json marked.never)? Fish is not: it can be caught anywhere, and its spots are for the rules alone.
+static func marked(kind: String) -> bool:
+	ready()
+	return not (cfg.marked.never as Array).has(kind)
+
+
+## ... and close by, with rings, tints and signs, just now? Only what the tool in hand needs, unless the clean view is off (then every layer that is ticked).
+static func near(layer: String, kind: String) -> bool:
+	return ticked(layer) and marked(kind) and (not clean_on() or needs.has(layer) or needs.has(kind))
+
+
+static var needs := []                     # the layers and kinds that are shown close by now
+static var _hand := []                     # [the tool, the building or the work in it] they were found for
+static var _asked := {}                    # who asks for more -> {"show": [layers or kinds], "tools": [with these tools in hand]}
+
+
+## What the player has in hand (asked every frame: nothing is worked out unless it is another tool).
+static func in_hand(tool: String, building: String, work: String) -> void:
+	var now := [tool, building if tool == "place" else work if tool == "paint" else ""]
+	if now != _hand:
+		_hand = now
+		_find_needs()
+
+
+## What a tool needs to be seen: layers or kinds of spot.
+static func needed_by(tool: String, what := "") -> Array:
+	ready()
+	if tool == "place":
+		Households.ready()
+		Outposts.ready()
+		var S = Households.cfg.services.get(what, {})
+		if S is Dictionary and bool(S.get("needs_spring", false)):
+			return ["springs"]
+		return (Outposts.cfg.kinds as Dictionary).keys() if S is Dictionary and bool(S.get("outpost", false)) else []
+	if tool == "paint":
+		Trades.ready()
+		var T = Trades.cfg.trades.get(what, {})
+		return [str(T.near)] if T is Dictionary and T.has("near") else []
+	return (cfg.marked.tools as Dictionary).get(tool, [])
+
+
+## Something on the screen speaks of a kind of spot (a line of the goal box, a hint): it is shown as well while one of these tools is in hand. Nothing to show: it has gone.
+static func point_to(who: String, show := [], tools := []) -> void:
+	var now := {"show": show, "tools": tools}
+	if show.is_empty() and _asked.erase(who) or not show.is_empty() and _asked.get(who, {}) != now:
+		if not show.is_empty():
+			_asked[who] = now
+		_find_needs()
+
+
+## The lines of the goal box, as they stand there now.
+static func goal_says(rows: Array) -> void:
+	ready()
+	for id in cfg.marked.goals:
+		var G: Dictionary = cfg.marked.goals[id]
+		point_to("goal " + str(id), G.show if rows.any(func(r) -> bool: return str(r.id) == id) else [], G.tools)
+
+
+static func _find_needs() -> void:
+	var tool := str(_hand[0]) if not _hand.is_empty() else ""
+	var now := needed_by(tool, str(_hand[1]) if not _hand.is_empty() else "").duplicate()
+	for who in _asked:
+		if (_asked[who].tools as Array).has(tool):
+			now.append_array(_asked[who].show)
+	if now != needs:
+		needs = now
+		version += 1
+
+
 static func set_quiet(q: bool) -> void:
 	if q != quiet:
 		quiet = q

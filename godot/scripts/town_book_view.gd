@@ -149,6 +149,10 @@ func open() -> void:
 	button.queue_redraw()
 
 
+func page() -> Control:                                       # FIT1: (what it lies over steps aside)
+	return _page
+
+
 func close() -> void:
 	visible = false
 	button.queue_redraw()
@@ -446,6 +450,7 @@ func _entry(e: Dictionary, dated: bool) -> void:
 	row.add_child(pin)
 	if str(e.get("art", "")) != "":
 		_picture(v, str(e.art))
+	Photo.on_page(v, e)                                         # PHOTO1: a picture the player put there
 	if not TownBookFacts.still(f, e):
 		return
 	pin.draw.connect(func():
@@ -514,7 +519,7 @@ static func to_print(tid: int) -> Dictionary:
 	for y in Y:
 		var E := []
 		for e in TownBook.entries(tid):
-			if TownBook.year_of(e) == y:
+			if TownBook.year_of(e) == y and not e.has("photo"):      # (PHOTO1: the printed copy has drawings only)
 				E.append({"week": TownBook.date_words(int(e.week), false), "text": str(e.text), "art": str(e.get("art", ""))})
 		B.years.append({"head": _year_words(y), "entries": E})
 	return B

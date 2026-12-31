@@ -501,6 +501,12 @@ func go(share: float, was: float, upto: float, grow: float, things: Array) -> vo
 		_now = [share, was, upto, grow]
 		for k in _mats:
 			_say(_mats[k])
+	turn_things(share, was, upto, grow, things)
+
+
+## The things that have a turn (at_turn) alone. (HARB1: a pier is made of nothing else.)
+static func turn_things(share: float, was: float, upto: float, grow: float, things: Array) -> void:
+	ready()
 	for n: Node3D in things:
 		var t := float(n.get_meta("turn"))
 		if bool(n.get_meta("until")):

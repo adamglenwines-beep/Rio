@@ -195,6 +195,7 @@
   "potter",
   "furniture_maker",
   "baker",
+  "cheesemaker",
   "olive_grower",
   "salt_worker"
  ],
@@ -235,6 +236,7 @@
   "cistern",
   "cart_shed",
   "lime_kiln",
+  "goat_pen",
   "mill",
   "boatyard",
   "salting_house"
@@ -881,10 +883,12 @@
   "on": true
  },
  "spread": {
-  "about": "v1.274: after a change the rules are worked out at once and the drawing follows over the next frames, so the picture keeps moving. frame_ms: how long the drawing may go on in one frame before it waits for the next (a single step can take longer; since V3, 25 Dec 2026, the long steps stop and go on in the next frame, the end of a day is worked out a part at a time, and only the island where something changed is drawn again; --wholetown on the command line: as before). ways_ms (27 Dec 2026): how long in one frame the ways that the day's plan is going to ask for may be found ahead, before the plan itself is made. crowded_ms: work that can wait (a part of the day's end, the day's plan, who walks where) waits for the next frame when so much of this one is used already, but never longer than crowded_most frames. on: false = all in one go. Scripted tests always draw at once. dawn_ms (28 Dec 2026): how long in one picture the plan of the day that begins may be worked on (the clock stands until it is ready)",
+  "about": "v1.274: after a change the rules are worked out at once and the drawing follows over the next frames, so the picture keeps moving. purse_ms (SMOOTH1): the day's plan, the carriers and the people of the streets look for new ways a little in each picture: so much for all of them together. map_ms (SMOOTH1): after a building the walking map is asked all it was asked before, in bundles of about so many ms, on all processors at once. frame_ms: how long the drawing may go on in one frame before it waits for the next (a single step can take longer; since V3, 25 Dec 2026, the long steps stop and go on in the next frame, the end of a day is worked out a part at a time, and only the island where something changed is drawn again; --wholetown on the command line: as before). ways_ms (27 Dec 2026): how long in one frame the ways that the day's plan is going to ask for may be found ahead, before the plan itself is made. crowded_ms: work that can wait (a part of the day's end, the day's plan, who walks where) waits for the next frame when so much of this one is used already, but never longer than crowded_most frames. on: false = all in one go. Scripted tests always draw at once. dawn_ms (28 Dec 2026): how long in one picture the plan of the day that begins may be worked on (the clock stands until it is ready)",
   "on": true,
   "frame_ms": 12.0,
   "ways_ms": 24.0,
+  "map_ms": 5.0,
+  "purse_ms": 26.0,
   "dawn_ms": 25.0,
   "crowded_ms": 25.0,
   "crowded_most": 20

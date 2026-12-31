@@ -40,7 +40,7 @@ func on() -> bool:
 
 # ------------------------------------------------------------------ what lies here
 
-## {"own"} a filled gap, {"gap"} one that can be filled, {"wait"}, {"sea"} too close to the sea, or {}.
+## {"own"} a filled gap, {"gap"} one that can be filled, {"wait"}, {"sea"} in the water, or {}.
 func look(all := false) -> Dictionary:
 	if not f._hover_ok:
 		return {}
@@ -70,10 +70,10 @@ func surroundings(at: Vector2) -> Dictionary:
 	return _T
 
 
-## What can fill a gap of this size here, what suits best first.
-func offers(area: float, at: Vector2) -> Array:
+## What can fill a gap of this size here, what suits best first. By the sea only what suits a shore (`where` in data/gaps.json: "shore", "both", or inland when nothing is said).
+func offers(area: float, at: Vector2, shore := false) -> Array:
 	var size := "small" if area <= float(Fills.cfg.small_most) else "large"
-	var ids: Array = Fills.cfg.fills.keys().filter(func(k): return Fills.cfg.fills[k].size == size)
+	var ids: Array = Fills.cfg.fills.keys().filter(func(k): return Fills.cfg.fills[k].size == size and str(Fills.cfg.fills[k].get("where", "inland")) in ["both", "shore" if shore else "inland"])
 	return Suits.sorted(ids, func(k): return Fills.cfg.fills[k].speaks, surroundings(at))
 
 
@@ -120,6 +120,8 @@ func build(fill: String, g: Dictionary, was := {}) -> Dictionary:
 		Records.note(int(book.id), "stone", "building", int(P[1]))
 	var m := {"fill": fill, "at": at, "area": float(g.area), "floors": (g.floors as Array).map(func(q): return {"poly": q.poly, "y": q.y}), "steps": g.steps, "open": g.open,
 		"coin": int(P[0]), "stone": int(P[1]), "parts": parts, "town": town, "seed": hash([snappedf(at.x, 0.1), snappedf(at.y, 0.1), fill])}
+	if bool(g.get("shore", false)):
+		m["shore"] = true
 	var with := furnish(F, g, surroundings(at), int(m.seed))
 	m["things"] = with.things
 	m["rows"] = with.rows
@@ -535,7 +537,7 @@ func choose(fill: String) -> void:
 		if str(g.fill) == fill:
 			return
 		var was := g
-		g = {"at": was.at, "area": was.area, "floors": was.floors, "steps": was.steps, "open": was.open}
+		g = {"at": was.at, "area": was.area, "floors": was.floors, "steps": was.steps, "open": was.open, "shore": was.get("shore", false)}
 		if short_of(fill, float(was.area), was.at, was) != "":
 			_say(short_of(fill, float(was.area), was.at, was))
 			return

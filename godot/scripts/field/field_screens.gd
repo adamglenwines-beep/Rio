@@ -234,8 +234,8 @@ func food_panel_lines(tid: int) -> Array:
 		foods.append({"key": str(g), "n": n, "name": Records.name_of(str(g)).capitalize()})
 	var L := TownBar.food_lines(fams, GameUI.cfg.need_groups.food, foods, Records.foods_seen, food_at_home(tid))
 	var feeds := 0
-	for d in foods:                                            # TB1: for how many families it is enough
-		feeds += int(d.n) * StockLive.serves(str(d.key))
+	for d in foods:                                            # TB1: is it enough for a day? (NUM1: crates beside crates)
+		feeds += int(d.n)
 	var wanted := needed_a_day(tid, "food")
 	if wanted > 0:
 		L[-1]["under"] = TownBar.needed_line(wanted, feeds)
@@ -290,7 +290,7 @@ func used_goods(tid: int, only_fuel := false) -> Array:
 		var n := int(stock.get(g, 0)) if bool(Trades.cfg.goods[g].get("kept", false)) else int(there.get(key, 0))
 		var wanted := needed_a_day(tid, key)
 		if n > 0 or wanted > 0:
-			out.append({"key": key, "n": n, "name": Records.name_of(key).capitalize(), "line": TownBar.needed_line(wanted, n * StockLive.serves(str(g))), "short": wanted > 0 and _short_yesterday(tid, key)})
+			out.append({"key": key, "n": n, "name": Records.name_of(key).capitalize(), "line": TownBar.needed_line(wanted, n), "short": wanted > 0 and _short_yesterday(tid, key)})
 	return out
 
 
@@ -555,8 +555,9 @@ func bar_facts(tid: int) -> Dictionary:
 	# the town
 	var lv := int(b.get("level", 1))
 	var n_levels: int = (Towns.cfg.town_levels.levels as Array).size()
+	var wants := Towns.level_wants(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else []
 	out["level"] = {"level": lv, "name": Towns.level_name(lv), "of": n_levels, "next": Towns.level_name(lv + 1) if lv < n_levels else "",
-		"missing": Towns.level_missing(lv + 1, town_counts(tid), town_kinds(tid)) if lv < n_levels else [], "points": int(b.get("points", 0))}
+		"wants": wants, "missing": wants.map(func(w): return w.words), "points": int(b.get("points", 0))}
 	return out
 
 
@@ -616,6 +617,8 @@ func route_lines(r: Dictionary, names: Dictionary) -> String:
 		t += "\nSTOPPED: %s." % Routes.no_depth_words(int(r.get("berth_town", r.from)), str(r.boat), names)
 	elif bool(r.get("no_berth", false)):
 		t += "\nWAITING: %s." % Routes.no_berth_words(int(r.get("berth_town", r.from)), names)
+	elif bool(r.get("rough", false)):                          # ROUGH1
+		t += "\nWAITING: %s." % str(RoughSea.cfg.words.route)
 	return t
 
 
@@ -777,7 +780,7 @@ func stone_lines() -> String:
 		t += "\nChoose Functions and make a house near a stone spot a quarry family."
 	if (trade.get("stores", []) as Array).is_empty():
 		t += "\nWith no store house the town keeps only a heap of %d." % int(Trades.cfg.stores.loose_stone)
-	t += "\nStone is needed for the chapel and for founding another town. Each town has its own stock."
+	t += "\nStone is needed for " + ("bigger homes" if GameStart.heathens() else "the chapel") + " and for founding another town. Each town has its own stock."
 	return t
 
 
@@ -882,7 +885,7 @@ func approval_facts(tid: int) -> Dictionary:
 			continue
 		step = maxi(step, 3 if str(s.kind) in ["church", "church_rustic"] else (2 if str(s.kind) == "chapel" else (1 if str(s.kind) == "shrine" else 0)))
 	var b := Towns.book(tid)
-	return {"families": n, "wealth": float(sum.get("wealth", 0.0)), "foods": foods, "faith_step": step,
+	return {"families": n, "wealth": float(sum.get("wealth", 0.0)), "foods": foods, "faith_step": -1 if GameStart.heathens() else step,
 		"osteria": int(w.get("goods", {}).get("wine", {}).get("sold", 0)) > 0, "waiting": int(Play.waiting_by.get(tid, 0)),
 		"broke": int(b.purse) == 0 and int(b.last_upkeep) > int(b.last_rent) and int(b.rent_days) > 0}
 
@@ -1202,7 +1205,7 @@ func _ui() -> void:
 			place_kind = order[(order.find(place_kind) + 1) % order.size()]
 		set_tool("place"))
 	reach_btn = _button(box, " Reach: %s " % reach_view, "v1.53: shows over each house which needs have a service in reach of its door, walking along the lanes (climbing counts extra): blue water, orange food, brown fuel, white faith. Small red markers are out of reach.", func():
-		var order: Array = ["off", "all"] + Array(Households.cfg.view.needs)
+		var order: Array = ["off", "all"] + Array(Households.cfg.view.needs).filter(func(n): return not Households.drops(str(n)))
 		reach_view = order[(order.find(reach_view) + 1) % order.size()]
 		reach_btn.text = " Reach: %s " % reach_view
 		_draw_reach()
@@ -1299,7 +1302,7 @@ func _ui() -> void:
 	picker.visible = false
 	layer.add_child(picker)
 	picker_box = VBoxContainer.new()
-	picker.add_child(picker_box)
+	picker_fit = FitScroll.between(picker, picker_box)       # FIT1: a card that is longer than the room there is scrolls (GameUI._place_popup)
 	_view_labels()
 	game_ui = GameUI.new()
 	game_ui.field = self
@@ -1323,11 +1326,27 @@ func terraces_next() -> String:
 			var bad: Dictionary = planted[-1]
 			var B := Terraces.crop_of(str(bad.crop))
 			var why := Terraces.lack(bad)
-			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area)})
+			return str(Terraces.cfg.say.next_lack[why]).format({"what": B.what, "who": Trades.cfg.trades[B.trade].name, "area": roundi(Terraces.sown_area(bad) if why == "small" else Terraces.free_area(bad)), "least": int(Terraces.cfg.crops.least_area), "best": Terraces.best_words(bad) if why == "soil" else ""})
+		var G := terraces_growing()                                # GROW1: nothing to pick yet
+		if not G.is_empty():
+			return str(Terraces.cfg.say.next_growing).format(G)
 		if not plots.houses.any(func(h) -> bool: return h.kind != "annex" and Trades.planted(str(h.get("use", "home")))):
 			var C := Terraces.crop_of(str(good[-1].crop))
 			return TerraceTool.say("next_grower") % [C.what, str(Trades.cfg.trades[C.trade].name), int(Trades.cfg.trades[C.trade].near_within)]
 	return ""
+
+
+## GROW1: his planted terraces when none of them bears anything yet: the one that will first: {"what", "n" (in words), "at", "icon"}; {} = one bears already, or none is planted.
+func terraces_growing() -> Dictionary:
+	var best := {}
+	if land == "island" and Terraces.some and Terraces.walls.all(func(w) -> bool: return Terraces.fields(w).is_empty()):
+		for r in Terraces.growing_all():
+			if best.is_empty() or int(r.left) < int(best.left):
+				best = r
+	if best.is_empty():
+		return {}
+	var W: Dictionary = Terraces.cfg.say.grow
+	return {"what": Terraces.crop_of(str(best.kind)).what, "n": str(W.one) if int(best.left) == 1 else str(W.many) % int(best.left), "at": best.at, "icon": Terraces.crop_of(str(best.kind)).icon}
 
 
 ## N42: how full the active town's plots are, for the goal box when nothing is missing.
@@ -1398,7 +1417,7 @@ func tool_hint() -> String:
 		elif place_kind == "dockhouse" and land == "island":   # H3
 			t = str(harbour_cfg().dockhouse.words.hint)
 		else:
-			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.cfg.services[place_kind].serves]
+			t = "Click the ground to place a %s (serves %s)." % [place_text(), Households.serves(place_kind)]
 	else:
 		t = "Click a lane, a placed thing or a terrace wall to delete it."
 	if water_shown():                                         # W1: what the marking along the lanes means, or what the stretch under the mouse says
@@ -1428,7 +1447,7 @@ func _status() -> void:
 		if note != "":
 			t += "\n" + note
 	elif tool == "place":
-		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.cfg.services[place_kind].serves]
+		t = "Click the ground to place a %s (serves %s). Click the Place button again for the next thing." % [place_text(), Households.serves(place_kind)]
 		if PressYard.as_use(place_kind) != "":                 # O2
 			PressYard.ready()
 			t = str(PressYard.cfg.words.hint) % Coin.price(place_kind)
@@ -1467,6 +1486,8 @@ func _status() -> void:
 
 func zd_hint() -> String:
 	PlotDraw.ready()
+	if singles().on() or (singles().one(PlotDraw.picked) and PlotDraw.drawing.is_empty()):      # PLOT1
+		return singles().hint()
 	var d := PlotDraw.drawing
 	var sn := PlotDraw.say("snap_on" if PlotDraw.snap_on else "snap_off")
 	if d.is_empty() and PlotDraw.picked < 0:

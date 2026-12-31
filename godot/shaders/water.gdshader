@@ -1,4 +1,5 @@
 shader_type spatial;
+stencil_mode write, 64;             // MIRROR1: a mark where the sea is seen, for the mirror that is laid over it (sea_mirror.gdshader)
 // The sea: rolling waves, turquoise by the land and deeper blue further out, ripples that catch the sun.
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
@@ -187,6 +188,14 @@ uniform vec2 shadow_size[16];                 // half its length, half its width
 uniform float shadow_amount = 0.5;            // how dark a boat's shadow is on the floor
 uniform float shadow_soft = 0.06;             // how much softer it gets per metre of depth
 uniform float floor_contrast = 1.5;           // the floor pictures' light and dark made stronger (1 = as they are)
+// SHADOW1 (31 Dec 2026): one shadow for a boat (data/water.json, floor; scripts/boat_shade.gd). Clear water has nothing on its face for a shadow to lie on: the
+// engine's own one there goes, and the one on the floor stays, where a sun's ray bent at the surface puts it. Where the floor is too deep to be seen, a soft dark cloud in
+// the water beside the hull takes its place, without a mast's lines. A boat in a hill's shade has neither. boat_one = 0 gives two shadows, as before.
+uniform float boat_one = 1.0;
+uniform vec4 shadow_rig[16];                  // the hull's height over the water, the rig's, how far that reaches to the side, and how much sun the boat gets
+uniform float boat_face = 0.08;               // how much of the shadow on the face of the water is left
+uniform vec3 boat_cloud = vec3(0.85, 5.0, 11.0);   // how dark the cloud in deep water is, and the depths between which it takes over from the shadow on the floor
+varying float boat_lift;                      // how much of the engine's shadow is taken away here
 uniform float caustic_tile = 2.4;
 uniform float caustic_speed = 0.02;
 uniform vec2 caustic_depth = vec2(0.5, 3.0);  // strongest between these depths
@@ -517,6 +526,70 @@ varying vec3 wpos;
 varying flat uint boats_near;         // SEA5: which of the boats can touch this triangle (a bit for each): almost everywhere none, so no dot need ask them
 varying vec2 rest;                    // where this bit of water sits when the sea is still
 
+// SHADOW1: the sun's way in the water: metres aside for each metre down
+vec2 sun_bent() {
+	return sun_dir.xz / (boat_one > 0.5 ? sqrt(refract_index * refract_index - dot(sun_dir.xz, sun_dir.xz)) : sun_dir.y);
+}
+
+// Is a boat between this bit of the water's face and the sun? 1 = yes. Its hull and its rig are taken as two boxes that the ray up to the sun goes through or misses.
+float boat_between(vec2 p) {
+	if (boat_one < 0.5 || sun_dir.y < 0.05) {
+		return 0.0;
+	}
+	vec2 s = sun_dir.xz / sun_dir.y;
+	float most = 0.0;
+	for (int i = 0; i < shadow_count; i++) {
+		vec4 rig = shadow_rig[i];
+		vec2 dv = p - shadow_boats[i].xy;
+		vec2 mid = dv + s * rig.y * 0.5;
+		float far_ = shadow_size[i].x + rig.z + 2.0 + length(s) * rig.y * 0.5;
+		if (rig.w <= 0.0 || dot(mid, mid) > far_ * far_) {
+			continue;
+		}
+		vec2 zw = shadow_boats[i].zw;
+		vec2 a = vec2(dot(dv, zw), dv.x * zw.y - dv.y * zw.x);
+		vec2 b = vec2(dot(s, zw), s.x * zw.y - s.y * zw.x);
+		b = mix(b, vec2(0.0001), lessThan(abs(b), vec2(0.0001)));
+		for (int k = 0; k < 2; k++) {
+			vec2 box = shadow_size[i] + (k == 0 ? vec2(0.45) : vec2(1.8, 0.45 + rig.z - shadow_size[i].y));
+			vec2 h0 = (-box - a) / b;
+			vec2 h1 = (box - a) / b;
+			vec2 lo = min(h0, h1);
+			vec2 hi = max(h0, h1);
+			float through = min(min(hi.x, hi.y), (k == 0 ? rig.x : rig.y) + 0.5) - max(max(lo.x, lo.y), -0.5);
+			most = max(most, smoothstep(0.0, 0.25, through) * rig.w);
+		}
+	}
+	return most;
+}
+
+// The cloud under a boat in deep water: the light that comes back up from the first metres is missing where the hull keeps the sun out. Three depths, softer the deeper.
+float boat_under(vec2 p, vec3 to_eye) {
+	if (boat_one < 0.5 || sun_dir.y < 0.05) {
+		return 0.0;
+	}
+	vec2 aside = sun_bent() - to_eye.xz / sqrt(refract_index * refract_index - dot(to_eye.xz, to_eye.xz));      // (down along the look, and from there up to the sun)
+	float sum = 0.0;
+	for (int i = 0; i < shadow_count; i++) {
+		vec2 dv = p - shadow_boats[i].xy;
+		float far_ = shadow_size[i].x + 3.0 + 5.0 * length(aside);
+		if (shadow_rig[i].w <= 0.0 || dot(dv, dv) > far_ * far_) {
+			continue;
+		}
+		vec2 zw = shadow_boats[i].zw;
+		float here = 0.0;
+		for (int k = 0; k < 3; k++) {
+			float down = k == 0 ? 0.9 : (k == 1 ? 2.6 : 5.0);
+			vec2 q = dv + aside * down;
+			vec2 l = vec2(dot(q, zw), q.x * zw.y - q.y * zw.x) / (shadow_size[i] + 0.15 * down);
+			float soft = (0.35 + 0.3 * down) / shadow_size[i].y;
+			here += (k == 0 ? 0.42 : (k == 1 ? 0.34 : 0.24)) * (1.0 - smoothstep(max(1.0 - soft, 0.0), 1.0 + soft, length(l)));
+		}
+		sum = max(sum, here * shadow_rig[i].w);
+	}
+	return sum;
+}
+
 // sea round one: where the waves think a spot is (scripts/sea.gd bend() does the same sums)
 vec2 bend(vec2 p) {
 	return p + roll_bend * vec2(sin(p.y * 0.023 + 1.1) + 0.5 * sin(p.y * 0.061 + p.x * 0.013), sin(p.x * 0.019 + 0.4) + 0.5 * sin(p.x * 0.053 - p.y * 0.017));
@@ -715,6 +788,7 @@ void fragment() {
 		if (sea3_on > 0.5) {
 			col = body3;
 		}
+		col *= 1.0 - boat_cloud.x * boat_under(uv, normalize(CAMERA_POSITION_WORLD - wpos)) * smoothstep(0.05, 0.3, sun_dir.y);      // SHADOW1
 	} else {
 	float relief = 0.0;
 	float steep = 0.0;
@@ -1023,7 +1097,7 @@ void fragment() {
 	// shadows of boats: where the sun's ray up from this bit of floor meets a hull at the surface
 	float shade = 0.0;
 	if (sun_dir.y > 0.05) {
-		vec2 sp = fq + sun_dir.xz / sun_dir.y * fdep;
+		vec2 sp = fq + sun_bent() * fdep;
 		float soft = 0.12 + fdep * shadow_soft;
 		for (int i = 0; i < shadow_count; i++) {
 			vec2 dv = sp - shadow_boats[i].xy;
@@ -1037,7 +1111,7 @@ void fragment() {
 			float al = clamp(lz / sz.x, -1.0, 1.0);
 			float hw = sz.y * sqrt(max(1.0 - al * al * al * al, 0.0));
 			float inside = (1.0 - smoothstep(-soft, soft, abs(lx) - hw)) * (1.0 - smoothstep(-soft, soft, abs(lz) - sz.x));
-			shade = max(shade, inside);
+			shade = max(shade, inside * (boat_one > 0.5 ? shadow_rig[i].w : 1.0));      // (SHADOW1: none in a hill's shade)
 		}
 	}
 	float sun_up = smoothstep(0.05, 0.3, sun_dir.y);
@@ -1118,9 +1192,13 @@ void fragment() {
 	if (sea3_on > 0.5) {
 		body = body3;
 	}
+	float cloud = boat_one * smoothstep(boat_cloud.y, boat_cloud.z, fdep);      // SHADOW1: how much the cloud beside the hull takes over here
 #ifndef OLD_FLOOR
 	body *= mix(vec3(1.0), beds_blue, s1b * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep)));
-	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up);
+	body *= (1.0 - beds_deep * dark * (1.0 - smoothstep(beds_deep_gone.x, beds_deep_gone.y, fdep))) * (1.0 - beds_boat * shade * sun_up * (1.0 - cloud));
+	if (cloud > 0.0) {
+		body *= 1.0 - boat_cloud.x * cloud * boat_under(uv, normalize(CAMERA_POSITION_WORLD - wpos)) * sun_up;
+	}
 #endif
 	col = fl * trans + body * (1.0 - trans);
 	col = mix(col, soft_wet_colour, (1.0 - smoothstep(0.0, soft_edge_depth, dep)) * soft_wet_mix);
@@ -1586,6 +1664,7 @@ void fragment() {
 	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);
 	ALBEDO = col;
+	boat_lift = (1.0 - boat_face) * (1.0 - foam) * boat_between(wpos.xz);      // SHADOW1 (on foam a shadow does lie)
 #ifdef OLD_SEA
 	ROUGHNESS = mix(rough, 0.7, foam);
 	SPECULAR = gloss * (1.0 - 0.7 * foam);
@@ -1687,7 +1766,7 @@ void fragment() {
 // and the glints for the sun and the moon.
 void light() {
 	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
-	vec3 fall = LIGHT_COLOR * ATTENUATION;
+	vec3 fall = LIGHT_COLOR * (LIGHT_IS_DIRECTIONAL ? mix(ATTENUATION, 1.0, boat_lift) : ATTENUATION);      // SHADOW1
 	DIFFUSE_LIGHT += fall * nl / PI;
 #ifndef OLD_OPEN
 	bool glint_here = LIGHT_IS_DIRECTIONAL && open_lie.w > 0.0;

@@ -376,6 +376,8 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 		P["ship"] = {"key": key, "day": int(T.get("day", 0)) + (int(TradePost.cfg.ship.every_days) if post.has("called") else maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days))), "hour": Coin.hour(float(TradePost.cfg.ship.sail.in_to)), "goods": []}
 		if not bool(T.get("boats_told", true)):                  # (at sunrise the plan is for the day that begins; "called" is over by then)
 			P.ship.day = int(P.ship.day) + 1
+		while RoughSea.closed(f, RoughSea.day() + int(P.ship.day) - int(T.get("day", 0)) - RoughSea.turning, Vector2.INF, tid):   # ROUGH1
+			P.ship.day = int(P.ship.day) + 1
 		for g in TradePost.cfg.goods:
 			if post.export.has(g):
 				_ways_of(f, T, P, key, q, str(g), from_all, stalls, way, "ship_out", {})
@@ -844,6 +846,10 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 	var name := good if _stock_good(good) else GoodsLive.key_of(good)
 	var to := _named(f, tid, store)
 	var key := key_at(T.plan.quay_at, "" if to == "" else "to" + to)
+	var into := _yard(f, tid, T, name, n, why, parts) if to == "" else 0      # HARB1: what a work at the harbour still needs is put down in its yard
+	n -= into
+	if n <= 0:
+		return
 	LiveFish._put(T, key, [[n, int(T.day), name]])
 	T.count.start = int(T.count.start) + n
 	_came(T, name, why, n)
@@ -861,6 +867,24 @@ static func land(f, tid: int, good: String, n: int, why: String, parts := {}, st
 		if D != null:
 			D._at(fetch_hour(T, key, name), "")
 	T["next"] = minf(float(T.get("next", INF)), float(T.hour))   # (it is looked at now)
+
+
+## HARB1: stone and wood that a boat brings to a town with a quay, pier or breakwall being built near its landing place go straight into the roped yard beside it, as much as that work takes in the next sunrises.
+## The rest lies on the quay and goes to the store house, as ever. Returns how much. (It is the town's, and in the work, at once: it never was in the stock.)
+static func _yard(f, tid: int, T: Dictionary, name: String, n: int, why: String, parts: Dictionary) -> int:
+	if not name in HarbourSite.GOODS or not BuildLive.on():
+		return 0
+	var got := 0
+	for s in f.services:
+		if got >= n or int(s.get("town", 0)) != tid or not s.has("site") or not HarbourSite.waits(s) or not HarbourSite.paced(s.site) or (s.site.get("yard", []) as Array).is_empty():
+			continue
+		if WorksYard.middle(s.site.yard).distance_to(T.plan.quay_at) > float(WorksYard.cfg().boats):
+			continue
+		var more := mini(n - got, int(HarbourSite.asks(s).get(name, 0)))
+		if more > 0:
+			f.yard_got(s, name, more, why, Origins.take(parts, more) if name == "stone" else {})
+			got += more
+	return got
 
 
 static func _came(T: Dictionary, good: String, why: String, n: int) -> void:
@@ -979,9 +1003,11 @@ static func after(f, tid: int, T: Dictionary, book: Dictionary) -> void:
 
 ## A route's load is in the other town.
 static func _there(f, r: Dictionary, n: int, parts := {}) -> void:
+	var to := int(r.to)
+	if on(to) and not f.town_sites().has(to) and (n > 0 or not Routes.is_land(r)):
+		Routes.brought(r, n)                                    # IDLE1
 	if n <= 0:
 		return
-	var to := int(r.to)
 	if on(to) and not f.town_sites().has(to):
 		land(f, to, str(r.good), n, "route_in", parts, str(r.get("to_store", "")))
 		return

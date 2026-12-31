@@ -495,6 +495,8 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
 - Shown by a small script: 64 jobs that ask for remembered heights crash 8 times of 8, `height_afresh()` 0 of 8.
 - Rule: a function that runs in a `WorkerThreadPool` group task reads only, or takes a `Mutex` for what it writes. Look at what it *calls*, too. `tests/foot_ways_test.gd` watches this one.
 - Reading a data file the first time it is needed is writing as well: read it before the threads begin.
+- Seen again on 31 Dec 2026 (v1.603): a list that is made when first asked for (`Households._kept.grid`) was first asked for by all processors at once, in a new town. v1.602 crashed in 11 of 11 runs of up to 60 tries each, v1.603 in none
+  of 340 tries. Memory that was spoiled this way can also bring the game down a little later, in something harmless. `tests/side_by_side_test.gd` watches this one.
 
 ## When a graphics driver stops answering: how to read Godot's last lines (26 Dec 2026)
 - Once, on Adam's PC, the screen went black while v1.433 showed an empty island, and Windows wrote that the NVIDIA driver had stopped responding (event 4101, the only one in its list). Short black flashes had been seen there
@@ -546,3 +548,8 @@ its own last line, not by the way it ended. Stop the `godot` process itself: its
   (`SeaTraffic._meets_all`).
 - **Ask less often before computing faster.** The ways of 271 families asked about 101,603 bits of way, of which 7,185 were different.
 - `FreezeLog.now()` reads the kernel's own count on Linux. On some rented machines that goes in steps of 4 ms: set `FreezeLog._linux = false` for finer numbers.
+
+## With F5, a game cannot ask Godot to open it again (31 Dec 2026)
+- `OS.set_restart_on_exit` does nothing when the game was started from Godot's own window (its documentation says so). Why: Godot opens the new game at the very end of closing, and its window stops the old one as soon as that no longer
+  talks to it. Read in Godot's source (`main.cpp`, `editor_run.cpp`), and seen with a stand-in for that window.
+- A process that the game starts itself while it still runs (`OS.create_process` in `_exit_tree`) lives on. `EngineDebugger.is_active()` says whether the game was started that way.

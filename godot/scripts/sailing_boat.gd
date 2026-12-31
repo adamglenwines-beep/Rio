@@ -1,6 +1,6 @@
 class_name SailingBoat
 extends RefCounted
-## T2: draws a tartana or leudo under sail: hands the numbers of scripts/sailing.gd (the rules) to the graphics card (big_rig.gdshader the sail
+## T2: draws a tartana or leudo (SAIL1: and the sailing gozzo) under sail: hands the numbers of scripts/sailing.gd (the rules) to the graphics card (big_rig.gdshader the sail
 ## and ropes, big_hull.gdshader the rudder and tiller) and puts the two men aboard (kit/props/bigboats/crew_play.gd). One for each boat, kept
 ## on it as the meta "sailing"; plot_field calls go() each frame, after it has moved the boat. Only a few numbers a boat and frame; a boat out
 ## of the picture costs a look at where it is, and is as it must be when it comes back. Nobody is aboard a boat that lies tied up.
@@ -35,6 +35,7 @@ var _gear := Vector2.ZERO               # are its real net, its real poles drawn
 var _lay := -1                          # how its net lies on the deck: 0 painted, 1 before a cast, 2 after one
 var _helm := 1.0                        # how much of the rudder's angle the tiller shows: none while nobody holds it
 var _works := false                     # the two men are at the net now (TarShow draws them)
+var small := false                      # SAIL1: a sailing gozzo: its yard stays up, only the sail is rolled up and out
 var crewed := true                     # is there a place for the men on this kind of boat (crew.res); the sailing gozzo (T4) can sail without
 var _own := 0.0
 var _seen := 1.0                        # Y8: how much of its people is there (StepAshore.aboard)
@@ -52,22 +53,30 @@ var _tiller := 99.0
 var _rope := -9.0
 
 
-## The sailing of this boat; null for one that is not a new tartana or leudo. key: whose boat it is (it picks the men's clothes).
+## Does this boat set its sail and take it in? The new tartana and leudo, and since SAIL1 the new sailing gozzo.
+static func can(node: Node3D) -> bool:
+	return node.has_meta(&"big_boat") or node.has_meta(&"sail_gozzo") and SailPace.on()
+
+
+## The sailing of this boat; null for one that has no such sail. key: whose boat it is (it picks the men's clothes).
 static func of(node: Node3D, key: String) -> SailingBoat:
-	if not node.has_meta("big_boat"):
+	if not can(node):
 		return null
 	if node.has_meta("sailing"):
 		return node.get_meta("sailing")
 	var b := SailingBoat.new()
 	b.boat = node
 	b._who = hash(key)
-	b._fishes = key.begins_with("fish:") and str(node.get_meta("big_boat")) == "tartana"
+	var kind := str(node.get_meta("big_boat", "gozzo"))
+	b._fishes = key.begins_with("fish:") and kind == "tartana"
 	b._own = float(posmod(b._who, 997)) / 997.0
-	b.rule = Sailing.new(str(node.get_meta("big_boat")), b._own)
-	b.hull = node.get_node("Boat/Hull")
+	b.rule = Sailing.new(kind, b._own)
+	b.small = kind == "gozzo"
+	b.crewed = not b.small                                   # (nobody is aboard the sailing gozzo, as before)
+	b.hull = node.get_node("Boat/Fittings" if b.small else "Boat/Hull")   # what its rudder is a part of
 	b.rig = node.get_node("Boat/Rig")
 	node.set_meta("sailing", b)
-	if _files.is_empty() and CrewPlay.data.is_empty():
+	if not b.small and _files.is_empty() and CrewPlay.data.is_empty():
 		_files = [CrewPlay.FILE, "res://kit/people/man_c.webp", "res://kit/people/man_n.webp"]
 		for p: String in _files:
 			ResourceLoader.load_threaded_request(p)
@@ -314,7 +323,7 @@ func _show(far: float) -> void:
 	var r := rule
 	var still := far > float(Sailing.cfg().crew.far)          # from so far nobody sees a sail breathe
 	var a := Vector4(r.open, r.side, r.full, 0.0 if still else r.flutter)
-	var b := Vector4(r.yard, r.sheet, r.jib, _own)
+	var b := Vector4(1.0 if small else r.yard, r.sheet, r.jib, _own)
 	var least := 0.02 if still else 0.0004
 	if absf(a.x - _sail.x) + absf(a.y - _sail.y) + absf(a.z - _sail.z) + absf(a.w - _sail.w) > least:
 		_sail = a

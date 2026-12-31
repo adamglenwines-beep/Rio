@@ -157,14 +157,39 @@ func set_lanes(lanes: Array, piazzas := [], key := 0) -> void:
 		if _asked.has(sort):
 			_ask_ahead(_asked[sort])
 			FreezeLog.fine("map: asked ahead", _fn)
-		_asked.erase(sort)
-		_asked[sort] = _kept
-		while _asked.size() > 12:
-			_asked.erase(_asked.keys()[0])
-		_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept, _grounds]
-		_graph_order.append(gkey)
-		while _graph_order.size() > 8:
-			_graphs.erase(_graph_order.pop_front())
+		_keep_graph(gkey, sort)
+
+
+func _keep_graph(gkey: int, sort: String) -> void:
+	_asked.erase(sort)
+	_asked[sort] = _kept
+	while _asked.size() > 12:
+		_asked.erase(_asked.keys()[0])
+	_graphs[gkey] = [_p, _y, _nb, _net, _pz, _piazzas, _kept, _grounds]
+	_graph_order.append(gkey)
+	while _graph_order.size() > 8:
+		_graphs.erase(_graph_order.pop_front())
+
+
+## SMOOTH1 (30 Dec 2026): the map set_lanes() would make, made beforehand and put with the others, on an object of its own and a little in each picture: `breathe` is asked between two pieces
+## (true: it is not wanted any more). In one go it stopped the game for 0.2 to 0.5 s after each building set down. The answers are the same.
+static func lanes_ahead(lanes: Array, piazzas: Array, key: int, breathe: Callable) -> void:
+	if not graph_keep or key == 0 or _graphs.has(key):
+		return
+	ready()
+	var H := Households.new()
+	H._set_lanes_build(lanes, piazzas)
+	H._note_doors()
+	if await breathe.call():
+		return
+	var sort := ""
+	for z in H._piazzas:
+		sort += str(z.at)
+	if _asked.has(sort):
+		if await H._ask_ahead(_asked[sort], breathe):
+			return
+	if not _graphs.has(key):                                   # (somebody could not wait and has made it meanwhile)
+		H._keep_graph(key, sort)
 
 
 ## What a walking map is known by: all it is made from.
@@ -943,13 +968,12 @@ static var _asked := {}                # by the piazzas taken in: what was kept 
 var _jobs := []
 var _done := []
 
-func _ask_ahead(was: Dictionary) -> void:
+## `breathe` (SMOOTH1): asked between two bundles of questions; true = given up.
+func _ask_ahead(was: Dictionary, breathe := Callable()) -> bool:
 	if _p.is_empty():
-		return
-	if _kept.grid.is_empty():
-		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
-	_plain_stretches()
-	_side_by_side(was.asked_h.keys(), func(i: int) -> void: _done[i] = _hooks_work(_jobs[i][0], _jobs[i][1]))
+		return false
+	if await _side_by_side(was.asked_h.keys(), func(i: int) -> void: _done[i] = _hooks_work(_jobs[i][0], _jobs[i][1]), breathe):
+		return true
 	for i in _jobs.size():
 		_kept.hooks[_jobs[i]] = _done[i]
 	var jobs := []                                             # [[the ways on], steepest, which list, its key]
@@ -961,21 +985,39 @@ func _ask_ahead(was: Dictionary) -> void:
 	for key in was.asked_t:
 		jobs.append([hooks(key[0], key[1]), key[2], "trees", key])
 	_kept.asked_h.clear()
-	_side_by_side(jobs, func(i: int) -> void: _done[i] = spread(_jobs[i][0], _jobs[i][1]))
+	if await _side_by_side(jobs, func(i: int) -> void: _done[i] = spread(_jobs[i][0], _jobs[i][1]), breathe):
+		return true
 	for i in jobs.size():
 		_kept[jobs[i][2]][jobs[i][3]] = _done[i][0] if jobs[i][2] == "maps" else _done[i]
 	_jobs = []
 	_done = []
+	return false
 
 
-func _side_by_side(jobs: Array, work: Callable) -> void:
+func _side_by_side(jobs: Array, work: Callable, breathe := Callable()) -> bool:
 	_jobs = jobs
 	_done = []
 	_done.resize(jobs.size())
 	if jobs.is_empty():
-		return
-	var g := WorkerThreadPool.add_group_task(work, jobs.size(), -1, true)
-	WorkerThreadPool.wait_for_group_task_completion(g)
+		return false
+	if _kept.grid.is_empty():                                  # (v1.603) what they all look things up in is there before they start. In a new town nobody had asked yet: they all made it at once, and the game closed
+		_make_grid(float(cfg.effort.max_off_lane) + 0.5)
+	_plain_stretches()
+	if not breathe.is_valid():
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(work, jobs.size(), -1, true))
+		return false
+	var from := 0                                              # in bundles: the game waits for each (nothing may change while they read), but for no more than a few ms
+	var n := OS.get_processor_count()
+	while from < jobs.size():
+		n = mini(n, jobs.size() - from)
+		var t := Time.get_ticks_usec()
+		var at := from
+		WorkerThreadPool.wait_for_group_task_completion(WorkerThreadPool.add_group_task(func(i: int) -> void: work.call(at + i), n, -1, true))
+		from += n
+		n = clampi(int(n * float(Play.cfg.get("spread", {}).get("map_ms", 5.0)) * 1000.0 / maxf(1.0, Time.get_ticks_usec() - t)), OS.get_processor_count(), n * 4)
+		if await breathe.call():
+			return true
+	return false
 
 
 ## v1.274: the lane points that can lie within `most` metres of a spot, in their own order (a few squares of a grid
@@ -1338,6 +1380,7 @@ func _cisterns(town: Dictionary, tn: int, mine: Array, per: Dictionary, at: Dict
 func evaluate(town: Dictionary) -> Array:
 	var eff := house_efforts(town)
 	var supply: Dictionary = town.get("supply", {})
+	var asked := {}                                            # level -> its needs in this game (HEATHEN1)
 	var out := []
 	for h in town.get("houses", []):
 		var hl := house_level_of(str(h.id))
@@ -1345,12 +1388,13 @@ func evaluate(town: Dictionary) -> Array:
 			var key := "%s/%d" % [h.id, f]
 			var level: int = rung(hl, f)                         # overnight 1: the family's rung
 			levels[key] = level
-			var L: Dictionary = cfg.levels[str(level)]
+			if not asked.has(level):
+				asked[level] = asks(level)
 			var needs := {}
 			var lacks := []                                    # O16: needs that count apart (households.json needs.<need>.apart): no poorer without, but the house stays at its level
 			var of := 0
 			var met := 0
-			for need in L.needs:
+			for need in asked[level]:
 				var e: float = eff[need][h.id]
 				var reach := float(cfg.needs[need].reach)
 				var yes := e <= reach
@@ -1427,14 +1471,24 @@ static func place_check(kind: String, at: Vector2, springs: Array, services: Arr
 	if S.needs_spring:
 		var best := -1
 		var bd := float(cfg.springs.snap)
+		var free := GameStart.anywhere()                         # START1: wells anywhere: near a free spring it still goes to the spring, else it stands where the click was
+		if free:
+			at = at.snapped(Vector2.ONE * float(GameStart.cfg.wells_any.grid))
 		for i in springs.size():
+			if free and services.any(func(s): return (s.at as Vector2).distance_to(springs[i]) < 0.5):
+				continue
 			var d := at.distance_to(springs[i])
 			if d <= bd:
 				bd = d
 				best = i
-		if best < 0:
+		if best < 0 and free:
+			for s in services:
+				if (Towns.is_well(str(s.kind)) or Towns.is_second(str(s.kind))) and (s.at as Vector2).distance_to(at) < float(GameStart.cfg.wells_any.apart):
+					return {"ok": false, "at": at, "why": str(GameStart.cfg.wells_any.near)}
+		elif best < 0:
 			return {"ok": false, "at": at, "why": "A %s needs a spring: click on or near one of the blue rings." % S.name}
-		at = springs[best]
+		if best >= 0:
+			at = springs[best]
 		for s in services:
 			if (s.at as Vector2).distance_to(at) < 0.5:
 				return {"ok": false, "at": at, "why": "That spring is already in use."}
@@ -1530,6 +1584,31 @@ static func set_needs_new(v: bool) -> void:
 		cfg.levels[lv] = cfg.levels_before[lv]
 		cfg.levels_before[lv] = was
 	cfg["_old_needs"] = not v
+
+
+## HEATHEN1: the needs a family at this level has in this game: those of households.json, without Faith's in a game begun as HEATHENS!
+static func asks(level: int) -> Array:
+	ready()
+	var all: Array = cfg.levels[str(level)].needs
+	return all.filter(func(n): return not drops(str(n))) if GameStart.heathens() else all
+
+
+## Is this a need nobody has in this game?
+static func drops(need: String) -> bool:
+	ready()
+	return GameStart.heathens() and (cfg.heathens.needs as Array).has(need)
+
+
+## Is this building there for its looks only in this game (a shrine, a chapel, a church among heathens)?
+static func for_looks(kind: String) -> bool:
+	ready()
+	return GameStart.heathens() and (cfg.heathens.needs as Array).any(func(n): return (cfg.needs[n].from as Array).has(kind))
+
+
+## What a building is for, in words.
+static func serves(kind: String) -> String:
+	ready()
+	return str(cfg.heathens.serves) if for_looks(kind) else str(cfg.services[kind].get("serves", ""))
 
 
 static func upgrade_cost(level: int) -> Dictionary:

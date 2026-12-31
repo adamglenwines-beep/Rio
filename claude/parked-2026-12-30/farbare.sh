@@ -1,0 +1,14 @@
+#!/bin/bash
+# farfull.sh DIR NAME : everything a version needs before it goes out, all at once on GitHub's machines: rule tests, the 12 stories, the scripted game his way (words), the picture check on the late save, a clean start,
+# the late save in real frames. Ends "ALL DONE NAME". ONLY="tests stories fresh redraw newgame play" picks some.
+S=/tmp/claude-0/s/694582732614/scratchpad; D=$1; N=$2; cd $D; t0=$SECONDS; ONLY=${ONLY:-tests stories fresh redraw newgame play}
+export XDG_DATA_HOME=/tmp/claude-0/s/694582732614/scratchpad/xdg-lbare; sv="$XDG_DATA_HOME/godot/app_userdata/Borgo Godot Test/saves"; mkdir -p "$sv"; [ -e "$sv/late.save" ] || cp "$S/xdg-base/godot/app_userdata/Borgo Godot Test/saves/late.save" "$sv/late.save"
+want() { [[ " $ONLY " == *" $1 "* ]]; }
+say() { echo "$1 ($((SECONDS-t0)) s)"; }
+want tests && ( LOGS=$S/logs/t-$N J=4 NAME="$N rule tests" $S/far.sh 1500 $S/logs/$N-tests.log bash tools/run/tests.sh > $S/logs/$N-tests.far 2>&1; say "rule tests: $(grep -a "passed\|failed" $S/logs/$N-tests.log | tail -1 | cut -c1-200)"; grep -a "^FAILED\|^CRASH\|^TIME\|^SILENT" $S/logs/$N-tests.log | head ) &
+want stories && ( LOG=$S/logs/$N-stories.log T=1500 NAME="$N stories" $S/far.sh 1800 $S/logs/$N-stories-out.log bash tools/run/stories.sh "" > $S/logs/$N-stories.far 2>&1; say "stories: $(grep -a "Stories:" $S/logs/$N-stories-out.log | tail -1 | cut -c1-200)" ) &
+want fresh && ( QUIET=1500 T=2600 NAME="$N scripted game" $S/far.sh 2800 $S/logs/$N-fresh.out bash tools/run/fresh_start.sh $S/logs/$N-fresh.log > $S/logs/$N-fresh.far 2>&1; say "scripted game: $(grep -a "Fresh start: PASS\|Fresh start: FAIL\|STUCK" $S/logs/$N-fresh.log | tail -1 | cut -c1-200)"; grep -a "to compare two runs" $S/logs/$N-fresh.log | tail -1 | cut -c1-240 ) &
+want redraw && ( LOG=$S/logs/$N-redraw.log NAME="$N picture check" $S/far.sh 1800 $S/logs/$N-redraw-out.log bash tools/run/redraw_check.sh late > $S/logs/$N-redraw.far 2>&1; say "picture check: $(grep -a "Redraw check:" $S/logs/$N-redraw-out.log | tail -1 | cut -c1-240)" ) &
+want newgame && ( NAME="$N clean start" $S/far.sh 1500 $S/logs/$N-newgame.log godot --headless --path godot -- --play --plotdraw --askplots --qa=res://tests/qa/new_game.gd > $S/logs/$N-newgame.far 2>&1; say "clean start: script errors $(grep -ac 'SCRIPT ERROR' $S/logs/$N-newgame.log), $(grep -a "New game:" $S/logs/$N-newgame.log | tail -1 | cut -c1-200)" ) &
+want play && ( NAME="$N late save in real frames" $S/far.sh 1500 $S/logs/$N-play.log godot --headless --path godot -- --play --plotdraw --askplots --playtimes=late > $S/logs/$N-play.far 2>&1; say "playtimes: script errors $(grep -ac 'SCRIPT ERROR' $S/logs/$N-play.log), $(tail -1 $S/logs/$N-play.log | cut -c1-120)"; grep -a "works" $S/logs/$N-play.log | awk -F'|' '{print $2,$NF}' | tail -20 | tr '\n' ';' | cut -c1-900; echo ) &
+wait; touch $S/wake; echo "ALL DONE $N"

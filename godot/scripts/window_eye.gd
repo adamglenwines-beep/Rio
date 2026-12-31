@@ -183,7 +183,7 @@ func _begin(tid: int) -> void:
 
 func _next_band() -> void:
 	if not _bands.is_empty() and _bands[-1] == null:            # (nothing is painted just now, the game's window is put away for instance)
-		if absf(f.live_hour() - float(_row.hour)) > 3.0 * float(C().late):
+		if absf(f.live_hour() - TownWindow.hour_on(_row, _day)) > 3.0 * float(C().late):
 			_shut()                                             # (then on another day)
 			state = ""
 		return

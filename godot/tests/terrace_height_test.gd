@@ -70,7 +70,7 @@ func _init() -> void:
 	PlotField.valley_parts(0.0, 0.0)
 	Terraces.ready()
 	Terraces.reset()
-	ok("three heights, the normal one among them", Terraces.heights().size() == 3 and Terraces.H in Terraces.heights())
+	ok("four heights, the normal one among them", Terraces.heights().size() == 4 and Terraces.H in Terraces.heights())
 	var at := Vector2(84, 20)
 	var P := place(at, 24.0)
 	ok("a place where every height fits", P.ok)
@@ -102,7 +102,7 @@ func _init() -> void:
 		Terraces.from_save(kept)
 		ok("%.1f m: saved and loaded" % h, Terraces.walls.size() == 1 and absf(Terraces.high_of(Terraces.walls[0]) - h) < 0.001 and far_apart(heights(mid), was) < 0.001)
 		Terraces.remove(Terraces.walls[0].id)
-	ok("higher: more stone and more flat ground", stone[0] < stone[1] and stone[1] < stone[2] and area[0] < area[1] and area[1] < area[2], "%s %s" % [stone, area])
+	ok("higher: more stone and more flat ground", stone[0] < stone[1] and stone[1] < stone[2] and stone[2] < stone[3] and area[0] < area[1] and area[1] < area[2] and area[2] < area[3], "%s %s" % [stone, area])
 	print("Heights: %d m of wall at %s m: %s stone, %s m2" % [roundi(P.long), Terraces.heights(), stone, area.map(func(a): return roundi(a))])
 	# ---- higher and lower again
 	stone = Terraces.heights().map(func(h): return Terraces.stone_for(P.long, h))

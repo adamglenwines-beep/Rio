@@ -1,0 +1,14 @@
+# SMOOTH1 notes
+- step 1: yardstick (scripts/freeze_log.gd, data/freeze_log.json, graphics_page.gd counter), pc/smooth_test.gd (days -28). Then hand back.
+- step 2: mend stops, longest first
+- 01:25 the lead: test 081 (town270, his PC, v1.575 beside BOAT1): first minute 19 stops over 140 ms (16 before), longest 1706 -> 534, next 361, 314 -> 208, 204. In nearly each of the first 12 s: the game's rules 31-38 (5-8 times a second?), carriers 14-36, other game scripts 10-38, THE REST 30-124 (10-20 in the old version): find out what waits there. First second: other scripts 202, fishing boats 99, moorings 78. Later: live fish the hours 63 + rules 66 (34 s), house bigger + carriers 70, a family. Usual picture after a minute 45.8 -> 46.1 (late 40.1 -> 41.0): noise? the round must say. STEP 2, step 1 first.
+- step 1: committed 3 times; log now also tells 'work that waited for the next picture' apart from 'the rest' (try4.log). gh.sh = the round on GitHub, go.sh = here, menu.sh = picture of the graphics page; full.out = whole check
+- FOUND (step 2): a building placed: 190-480 ms (cloud) in "worked out ahead": Households._ask_ahead waits for a group task (main thread idle, so the fine pieces did not show it). Mend: batches of jobs, one batch a picture (Households.lanes_ahead on an own object, stored in _graphs), called from plot_field._town_ahead instead of walk_map
+- FOUND: 'the rest' of the first 12 s = MoversView._build (people's ways, 20 ms a picture, goes on at process_frame): on top of field_live ways (spread.ways_ms 24) and the carriers' ways (live_view ways_load_ms 20) and Ahead 6. Mend planned: one purse a picture shared by those who are hungry (~26 ms in all).
+- step 2 code so far: Households.lanes_ahead (same_map.gd checks it is the same), play.json spread.map_ms
+- STEP 1 = commit 2f854b5cb9ff33af755026f01ce70b347ff2e706; after it: step 2
+- STEP 1 state = branch wt-smooth1 (HEAD); step 2 code on branch wt-smooth1-step2 (rebase on wt-smooth1 afterwards). full.out: newgame had 3 left over, mended; rechecks in full-b.out
+- pc_test.gd on the PC now has -25 and -29 of others: give the lead the two ENTRIES for -28, never my copy. smooth_test.gd: 'alongside' parse mended 01:48
+- 02:05 STEP 1 HANDED BACK = b2edc4f4 on wt-smooth1. All checks passed (newgame-c.log 0 left over; full.out, full-b.out).
+- step 2 on wt-smooth1-step2, rebased. same_map: the same: true for both. Purse, 2 turns each, cloud: late no difference (3rd/2nd longest 95-98 against 102-105), town270 2nd..8th longest about 10-25 ms shorter, people out at 7.0-7.2 s against 9.0-9.2; longest one (picture 2) unchanged 215-237: that is next (route boats 31, outposts' boats 25, who walks where 21, way: shorter 19; picture 1 drawn: fountain 95). Building-placed mend not yet measured.
+- step 2 first part HANDED BACK 8632d5db7e19957e7ed468960792347f1e026b95 on wt-smooth1-step2 (v1.583 merged; full2.out all passed). What is left: docs/reports/smooth.md, end.

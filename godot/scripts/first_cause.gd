@@ -275,11 +275,13 @@ static func _uneven(C: Dictionary, want: int) -> Dictionary:
 
 ## Does this fault only say that nobody makes this good here and nobody brings it? (of a food: then it is none of this town's foods)
 static func _nobody(q: Dictionary, g: String) -> bool:
-	return str(q.cause) in ["no_maker", "no_import"] and str(q.good) == g
+	return str(q.cause) in ["no_maker", "no_import"] and str(q.good) == g or str(q.cause) == "growing" and NewTime.foods().has(g)      # (GROW1: lemons that come in months are no answer to an empty table today)
 
 
 static func _makes(C: Dictionary, fam: Dictionary, g: String) -> bool:
 	var use := str((C.houses.get(str(fam.house), {}) as Dictionary).get("use", "home"))
+	if g == Gardens.good() and int(fam.get("floor", 0)) == 0 and not Gardens.of_home(str(fam.house)).is_empty():      # VEG1: its own garden
+		return true
 	return Trades.cfg.trades.has(use) and GoodsLive.key_of(str(Trades.cfg.trades[use].get("good", ""))) == g
 
 
@@ -450,10 +452,10 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 			idle += int(y.get("n", 0))
 			if why != "out_of_reach":
 				could += n if not why in ["store_full"] else 0.0
-		elif why in ["poor_ground", "no_hull", "out_of_reach"]:   # they work, but bring less
+		elif why in ["poor_ground", "no_hull", "out_of_reach", "young"]:   # they work, but bring less
 			var have := made / maxf(1.0, float(hands))
 			n = float(y.get("n", 0)) * maxf(0.0, each - have)
-			add.call("no_boat" if why == "no_hull" else "poor_place", n, y.get("at"), id)
+			add.call("no_boat" if why == "no_hull" else "growing" if why == "young" else "poor_place", n, y.get("at"), id)
 			continue
 		elif why == "enough":
 			could += n

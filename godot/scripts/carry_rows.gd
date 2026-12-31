@@ -78,7 +78,7 @@ static func _waits(list: Array) -> Array:
 		e.since = maxf(float(e.since), float(w.since))
 	var out := by.values()
 	out.sort_custom(func(a, b): return [-float(a.since), str(a.good)] < [-float(b.since), str(b.good)])
-	return out.slice(0, 4).map(func(e): return {"wait": str(cfg().words[e.why]) % int(e.n), "good": e.good, "red": str(e.why) in ["none", "no_way"] or (str(e.why) == "busy" and float(e.since) >= float(cfg().red_after_h))})
+	return out.slice(0, 4).map(func(e): return {"wait": str(cfg().words[e.why]) % int(e.n), "good": e.good, "red": str(e.why) in ["none", "no_way"] or (str(e.why) in CarryNow.NOBODY and str(e.why) != "barred" and float(e.since) >= float(cfg().red_after_h))})
 
 
 static func _carriers(field, tid: int) -> Array:
@@ -86,7 +86,7 @@ static func _carriers(field, tid: int) -> Array:
 	if T.is_empty():
 		return []
 	var few := CarryNow.short_words(T)
-	return [{"carriers": CarryNow.carriers(T, field.town_mules(tid))}] + ([] if few == "" else [{"wait": few, "good": "", "pic": "stuck", "red": true}]) + _waits(CarryNow.waits_of(tid).filter(func(w): return str(w.why) in ["none", "busy", "no_way"]))
+	return [{"carriers": CarryNow.carriers(T, field.town_mules(tid))}] + ([] if few == "" else [{"wait": few, "good": "", "pic": "stuck", "red": true}]) + _waits(CarryNow.waits_of(tid).filter(func(w): return str(w.why) in CarryNow.NOBODY + ["no_way"] and str(w.why) != "barred"))
 
 
 func _process(delta: float) -> void:

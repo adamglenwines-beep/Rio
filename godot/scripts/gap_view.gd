@@ -192,7 +192,33 @@ func _edges(m: Dictionary, me := -1):
 				if what in [0, 1] and m.has("wall") and (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
 					what = 3                                                 # FS1: the low wall round a church's ground
 				out.append([p, q, gp, gq, k, what, o])
+	if m.has("ring"):                                          # GOAT1: a pen's wall goes round its plot on the hill as it is: each piece with the ground's height at both its ends
+		var P: PackedVector2Array = m.ring
+		var cw := -1.0 if Geometry2D.is_polygon_clockwise(P) else 1.0
+		for i in P.size():
+			if me >= 0 and f.pace.over() and await f.pace.gone("plots of buildings", me):
+				return null
+			var a := P[i]
+			var b := P[(i + 1) % P.size()]
+			var l := a.distance_to(b)
+			if l < 0.06:
+				continue
+			var o := Vector2(b.y - a.y, a.x - b.x) / l * cw
+			var n := maxi(1, roundi(l / float(G.step)))
+			for j in n:
+				var p := a.lerp(b, float(j) / n)
+				var q := a.lerp(b, float(j + 1) / n)
+				var mid := (p + q) * 0.5
+				if (m.wall as Array).any(func(w): return mid.distance_squared_to(w) < 0.0009):
+					out.append([p, q, _hill(p, o, float(m.thick)), _hill(q, o, float(m.thick)), 0, 3, o, [PlotField.height(p.x, p.y), PlotField.height(q.x, q.y)]])
+				else:
+					out.append([p, q, 0.0, 0.0, 0, 0, o])
 	return out
+
+
+## The lowest ground under a wall of this thickness.
+static func _hill(p: Vector2, o: Vector2, thick: float) -> float:
+	return minf(PlotField.height(p.x, p.y), PlotField.height(p.x + o.x * thick, p.y + o.y * thick))
 
 
 func _ground(m: Dictionary, p: Vector2, o: Vector2, lane: bool) -> float:
@@ -233,7 +259,7 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 			return null
 		var what: int = edges[i][5]
 		var j := i
-		while j + 1 < edges.size() and edges[j + 1][5] == what and edges[j + 1][4] == edges[i][4] and (edges[j + 1][0] as Vector2).distance_to(edges[j][1]) < 0.01:
+		while j + 1 < edges.size() and edges[j + 1][5] == what and edges[j + 1][4] == edges[i][4] and (edges[j + 1][0] as Vector2).distance_to(edges[j][1]) < 0.01 and edges[j + 1].size() == edges[i].size():
 			j += 1
 		if what != 0:
 			var y := float(m.floors[edges[i][4]].y)
@@ -244,6 +270,10 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 				var e: Array = edges[mini(k, j)]
 				var g: float = e[2] if k <= j else e[3]
 				line.append(e[0] if k <= j else e[1])
+				if e.size() > 7:                                      # GOAT1: on the hill
+					bot.append(g - float(G.under))
+					top.append(float(e[7][0 if k <= j else 1]) + float(m.high))
+					continue
 				bot.append(minf(g, y) - float(G.under) if what in [1, 3] else y - 0.02)
 				top.append(y if what == 1 else (y + float(m.high) if what == 3 else maxf(g, y) + float(G.over)))
 			var o: Vector2 = edges[i][6]
@@ -257,8 +287,15 @@ func _floor(m: Dictionary, edges: Array, me := -1):
 				var outer := PackedVector2Array()
 				for k in line.size():
 					outer.append(line[k] + (edges[mini(i + k, j)][6] as Vector2) * thick)
-				sw.wall(line, bot, top, side, tint, true, thick + 0.06, Callable(), 0.0)
-				sw.wall(outer, bot, top, -side, tint, false, 0.0, Callable(), 0.0)
+				if m.has("ring"):                                     # GOAT1: each face looks away from the other, so that the cap stones lie over both (with `side` as it is above both look at each other and a gap stays open between them)
+					side = -side
+					var C: Dictionary = StoneWall.w()
+					var under := PackedFloat32Array(Array(top).map(func(t): return t - float(C.cap.height)))
+					sw.wall(line, bot, top, side, tint, true, thick + 2.0 * (float(C.proud) + float(C.cap.overhang)), Callable(), 0.0)
+					sw.wall(outer, bot, under, -side, tint, false, 0.0, Callable(), 0.0)
+				else:
+					sw.wall(line, bot, top, side, tint, true, thick + 0.06, Callable(), 0.0)
+					sw.wall(outer, bot, top, -side, tint, false, 0.0, Callable(), 0.0)
 				for e in [0, line.size() - 1]:
 					var ends := PackedVector2Array([line[e], outer[e]])
 					sw.wall(ends, PackedFloat32Array([bot[e], bot[e]]), PackedFloat32Array([top[e], top[e]]), side * (1.0 if e == 0 else -1.0), tint, false, 0.0, Callable(), 0.0)
@@ -386,7 +423,7 @@ static func pieces(id: String, variant: String, colours: Dictionary) -> Array:
 		return _pieces[key]
 	var out := []
 	if id == "hay":                                             # FS1
-		out.append([Plants.hay(), Transform3D.IDENTITY, ""])
+		out.append([Plants.hay() if variant != "plain" else Plants.hay_plain(), Transform3D.IDENTITY, ""])
 	elif id.begins_with("tree:"):
 		var M := IslandTrees.meshes(id.trim_prefix("tree:"))
 		for part in ["trunk", "leaves", "far"]:
@@ -583,7 +620,7 @@ func panel(tool, g: Dictionary) -> void:
 	row.add_theme_constant_override("separation", 8)
 	box.add_child(row)
 	var was: Dictionary = g if g.has("fill") else {}
-	for fill in tool.offers(float(g.area), mid):
+	for fill in tool.offers(float(g.area), mid, bool(g.get("shore", false))):
 		var F: Dictionary = C.fills[fill]
 		var P := Fills.price(fill, float(g.area))
 		var short: String = tool.short_of(fill, float(g.area), mid, was)

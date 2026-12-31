@@ -4,7 +4,7 @@ extends RefCounted
 ## kit/props/boats/gozzo_vela.glb: the rowing gozzo's own hull with its paint and grain, and on it mast, rudder, tiller and oars
 ## (kit/props/gozzo/sail_gozzo.res, made by tools/bake_sail_gozzo.gd) and the rig of the big boats (scripts/big_rig.gd: yard, sail and
 ## ropes in one mesh). Three parts. Numbers: data/sail_gozzo.json. Drawing only: berths, room, loads, speed and the tartana's length still
-## read the old model's size (kit_boats.json). The sail is up at sea and rolled up at a berth, as before; nobody is aboard.
+## read the old model's size (kit_boats.json). SAIL1: under way its sail is set and taken in as the big boats' is (scripts/sailing_boat.gd); nobody is aboard.
 ## Off (Test tools "New sailing gozzo", --oldsailgozzo): the boat of v1.403, all of them white and blue.
 
 const MODEL := "gozzo_vela"

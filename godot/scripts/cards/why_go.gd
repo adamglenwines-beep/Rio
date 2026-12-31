@@ -22,8 +22,17 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 	if A.is_empty() or not bool(A.sure) or not cfg.causes.has(cause):
 		return {}
 	var g := str(A.good)
-	if cause in ["no_maker", "no_import"] and can_buy(f, tid, g):   # TRADE1
+	var G := grows(f, tid, g) if cause in ["no_maker", "no_import", "growing"] else {}      # GROW1
+	if cause != "growing" and bool(G.get("more", false)):         # (young vines bear a part: somebody to work there comes first)
+		G = {}
+	if cause in ["no_maker", "no_import", "growing"] and can_buy(f, tid, g):   # TRADE1
 		cause = "buy_it"
+	elif not G.is_empty() and (TradePost.of(Towns.book(tid)).import as Dictionary).has(GoodsLive.sum_name(g) if not Routes.stored(g) else g) and f.has_trade_post(tid):
+		cause = "few_bought"
+	elif not G.is_empty():
+		cause = "growing"
+	elif cause == "growing":
+		return {}
 	var W: Dictionary = cfg.causes[cause]
 	var maker := maker_of(g)
 	var kind := str(W.get("place", ""))
@@ -44,6 +53,9 @@ static func line(f, tid: int, A: Dictionary, need: String) -> Dictionary:
 		words = str(cfg.materials.none)
 	if words.contains("{good}") and g == "":
 		return {}
+	if cause == "growing":
+		words = str(W.more if bool(G.more) else W.one if int(G.left) == 1 else W.words).format({"what": G.what, "n": G.left})
+		A = A.merged({"at": G.at}, true)
 	words = words.replace("{place}", place_name(kind)).replace("{good}", Records.name_of(g)).replace("{maker}", maker_name(maker)).replace("{family}", family_name(maker))
 	return {"cause": cause, "words": HouseFacts.cap(words), "go": _go_of(f, tid, str(W.get("go", "")), A, kind, maker, g)}
 
@@ -61,7 +73,32 @@ static func can_buy(f, tid: int, g: String) -> bool:
 	if not TradePost.can_import(sum) or not f.has_trade_post(tid) or TradePost.of(Towns.book(tid)).import.has(sum):
 		return false
 	var maker := maker_of(g)
-	return maker == "" or Trades.cfg.trades.has(maker) and free_home(f, tid, maker) == null
+	return maker == "" or Trades.cfg.trades.has(maker) and (free_home(f, tid, maker) == null or not bool(grows(f, tid, g).get("more", true)))
+
+
+## GROW1: this good comes from trees or vines that still grow on this town's terraces, and from none that bear all they can: {"what", "left" (sunrises until the first of it, or until there is more), "more" (some
+## bears already), "at" (the terrace)}; {} = no.
+static func grows(f, tid: int, g: String) -> Dictionary:
+	var maker := maker_of(g)
+	if maker == "" or not Trades.planted(maker) or not Terraces.some:
+		return {}
+	var T: Dictionary = Trades.cfg.trades[maker]
+	var best := {}
+	var isle := Island.which_at(Towns.book(tid).at)
+	for w in Terraces.walls:
+		if str(w.crop) != str(T.near) or int(w.isle) != isle:
+			continue
+		if not Terraces.young(w):
+			if not Terraces.fields(w).is_empty():
+				return {}
+			continue
+		for r in Terraces._fields(w):
+			if float(r.bears) >= 1.0:
+				return {}
+			var some := float(r.bears) > 0.0
+			if best.is_empty() or some and not best.more or some == best.more and int(r.left) < int(best.left):
+				best = {"what": Terraces.crop_of(str(w.crop)).what, "left": int(r.left), "more": some, "at": r.at}
+	return best
 
 
 static func new_here(T: Dictionary, f: String) -> bool:
@@ -214,7 +251,7 @@ static func free_home(f, tid: int, use: String):
 	var best = null
 	var most := -1
 	for h in f.plots.houses:
-		if str(h.get("kind", "")) == "annex" or str(h.get("use", "home")) != "home" or int(h.get("town", 0)) != tid or int(Play.homes.get(Play.plot_id(h), 0)) <= 0 or Uses.can(h, use) != "":
+		if str(h.get("kind", "")) == "annex" or str(h.get("use", "home")) != "home" or int(h.get("town", 0)) != tid or int(Play.homes.get(Play.plot_id(h), 0)) <= 0 or Uses.can(h, use) != "" or not Trades.growing(use, h.get("near", {})).is_empty():      # (GROW1: no work there yet)
 			continue
 		var n := Trades.supplies(use, h.get("near", {}))
 		if n > most:
@@ -332,3 +369,7 @@ static func _open(f, at) -> void:
 			f.picked = null
 			f._fill_service_popup(s)
 			return
+	var w := Terraces.wall_at(at) if Terraces.some else {}     # GROW1: his terrace
+	if not w.is_empty():
+		f.set_tool("select")
+		f.open_terrace(w)

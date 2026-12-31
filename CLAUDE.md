@@ -51,6 +51,8 @@ changes, change it there in the same commit.
      `godot/project.godot` in Godot and presses F5.
 - Add a section per version to `godot/README.md`, and the run's notes to `PROGRESS.md`.
 - If the user dislikes a round, they can ask to roll `main` back to an earlier version.
+- **Old notes are in archives, each with an index in its `README.md` (Adam, 30 Dec 2026): read the index, then only the part you need.** Finished jobs: `claude/archive/`. Versions up to v1.559: `docs/version-notes/`. Earlier runs: `docs/progress-archive/`. A finished job goes to the archive word for word, with a line in the index.
+- **The job list is split (Adam, 31 Dec 2026). Read `claude/jobs/README.md`, the short index, then only the file of the job in hand: `claude/jobs/<JOB>.md`.** At the start of a chat that builds, read `claude/jobs/rules.md` once. Never read `claude/plots-checks-and-cliffs-plan.md` again, whatever older notes say: it is the old list, kept as it was, and nothing is ticked or added there. A new job: its own file and a line in the index. A finished job: its words go to `claude/archive/`, with a line in the index there, and its line leaves the job index.
 - **Never delete sections from `PROGRESS.md`.** When a run finishes, move its notes to an
   "Earlier runs" section (or to `docs/progress-archive/`); don't overwrite them.
 - For visual changes, take before/after screenshots (postcard, aerial, and close-ups

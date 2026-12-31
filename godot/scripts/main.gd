@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.584 · A lighter roadside shrine, and two more to choose from"
+const VERSION := "v1.607 · An old painting while it opens, wet roofs, R turns what is in hand, quieter gulls"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -80,6 +80,14 @@ var _roof_now := false              # R1: build every near roof at once (picture
 
 
 func _ready() -> void:
+	var painting: LoadingScreen = null
+	if LoadingScreen.wanted(_opened):                         # LOAD1: an old painting while the game opens or a saved town is loaded (never in a scripted game)
+		painting = LoadingScreen.open(get_tree())
+		process_mode = Node.PROCESS_MODE_DISABLED              # (nothing of the town is there yet: it must not be asked for anything)
+		await painting.drawn()
+		if not is_inside_tree():
+			return
+		process_mode = Node.PROCESS_MODE_INHERIT
 	if OS.has_feature("template"):
 		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report=") and not Lands.mine(a))   # (FR1: a report opens as he plays)
@@ -87,6 +95,9 @@ func _ready() -> void:
 		LiveFish.off = true
 	var his_way := FreshStart.his_way(p1_args)                # C1 (v1.354): --freshstart plays the way Adam does: nothing is switched, so plots are drawn and none come by themselves, as in a game he opens
 	var draw_test := p1_args.any(func(a): return str(a).get_slice("=", 0) == "--drawtest")   # C1: that starts the stories (tests/qa/stories.gd), which play that way too
+	Hints.by_itself = (p1_args.is_empty() or p1_args.has("--hints")) and not p1_args.has("--nohints")   # HELP1: a note on the screen would take a click that a scripted game means for the ground
+	if not _opened:
+		Hints.reset()
 	if not p1_args.is_empty() and not his_way and not draw_test and not p1_args.has("--askplots") and not Engine.has_meta("p1_mode_set"):   # P1: scripted games and tests keep plots along every road unless they ask (once: a load keeps the save's setting)
 		Engine.set_meta("p1_mode_set", true)
 		Suggest.ready()
@@ -132,6 +143,7 @@ func _ready() -> void:
 		PlotField.land = "island" if Island.ready() and not OS.get_cmdline_user_args().has("--valley") else "valley"
 	views = PLOT_VIEWS
 	_plot_field(wall_shader)
+	NeighbourTown.start(self)                                # NEIGH1: the neighbour town on its rock across the water
 	_shore_bake()
 
 	_set_parallax(parallax_mode if full_renderer else 1)
@@ -142,6 +154,8 @@ func _ready() -> void:
 	cam.set_view(views[0])
 	if field:
 		field.cam = cam
+		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
+		cam.hand_turns = field.hand_turns                       # R turns what is in hand, or else tilts the camera
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
@@ -173,7 +187,7 @@ func _ready() -> void:
 		make.call_deferred()
 	if opening:                                  # the game opens looking at the valley mouth from above the sea
 		Play.ready()
-		var pv: Array = Island.cfg.start_view if PlotField.land == "island" else Play.cfg.start_view
+		var pv: Array = (NeighbourTown.cfg.view if NeighbourTown.on() else Island.cfg.start_view) if PlotField.land == "island" else Play.cfg.start_view
 		if PlotField.land == "island" and start_isle > 0:        # --isle=name / --playisland=name: open on that island
 			pv = Island.start_view(start_isle)
 		cam.set_view({"name": "play", "target": Vector3(pv[0], pv[1], pv[2]), "yaw": float(pv[3]), "pitch": float(pv[4]), "dist": float(pv[5]), "fov": float(pv[6])})
@@ -221,12 +235,19 @@ func _ready() -> void:
 		preload("res://scripts/news_buttons.gd").start(field.game_ui)   # AHOY1: good news at the edge of the screen
 	LightSliders.start(self, field)                            # LOOK1: before the fault report, which hears the keys first
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
+	PhotoView.start(self, field)                               # PHOTO1: the camera button (after the ones above: it hears the keys before them)
 	FaultReport.start(self, field)                             # FR1: the last child of all
+	if painting != null:
+		painting.stands(field)                                 # LOAD1: from here on it goes as soon as the town stands
 	if FaultReport.open_from_start(self, field):
 		return
 	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
 		field.load_game(Lands.to_open())
 		return
+	if opening and field != null and field.game_ui != null and StartScreen.wanted():
+		var start := StartScreen.open(field.game_ui, true)                      # START1: a player opens the game: which land, Calm, Normal or Hard
+		if painting != null:
+			painting.behind(start)                               # LOAD1: the New game screen stands before the painting
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 
@@ -274,6 +295,7 @@ func _extra_one(spec: Dictionary, wall_shader: Shader, tex_shader: Shader) -> Me
 		wm.set_shader_parameter("detail_tex", load("res://textures/plaster_detail.jpg"))
 		wm.set_shader_parameter("brick_tex", load("res://textures/brick.jpg"))
 		wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1
 	var mi := House.build(spec, mats, wm)
 	mi.name = spec.name
 	return mi
@@ -311,6 +333,8 @@ func _house_wall_mat(wall_shader: Shader, spec: Dictionary) -> ShaderMaterial:
 	wm.set_shader_parameter("noise_tex", load("res://textures/noise.png"))
 	if spec.has("bare_tint"):                             # M4: no plaster: the wall's own rough stone shows
 		Look.level1_wall(wm, spec)                        # H1: a built stone wall in honey stone
+	else:
+		Brush.paint(wm, int(spec.get("seed", 1)), float(spec.get("wear", 0.35)))      # BRUSH1: the hand that painted it
 	return wm
 
 
@@ -826,6 +850,7 @@ func _environment() -> void:
 	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
+		Rain.see(self, false)                                # RAIN1
 		sea_fog = SeaFog.start(self, valley_water)           # FOG1: the cover over the unknown sea, another such sheet
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting()
@@ -865,10 +890,17 @@ func _shadow_reach() -> void:
 
 
 ## Everything that changes with the hour: sun position and colour, sky, shade, moon, lamps, windows.
+## time_h: the clock's hour. light_h: the hour whose light there is then (WINTER1, scripts/day_length.gd): all below goes by it.
+var light_h := 12.0
+var _evening := 0.0                                        # how much later the sun sets on the day this was last worked out for
+
+
 func _apply_time() -> void:
+	_evening = DayLength.evening()
+	light_h = fposmod(DayLength.light(time_h), 24.0)
 	if base.is_empty() or sun == null:
 		return
-	var a := (time_h - 6.0) / 12.0 * PI
+	var a := (light_h - 6.0) / 12.0 * PI
 	var hgt := sin(a)
 	var dir := Vector3(cos(a), sin(a) * cos(SUN_TILT), sin(a) * sin(SUN_TILT))
 	var day: float = smoothstep(-0.08, 0.22, hgt)          # 0 at night, 1 in full daylight
@@ -878,7 +910,7 @@ func _apply_time() -> void:
 
 	sun.visible = hgt > -0.03
 	if sun.visible:
-		sun.look_at_from_position(LightSet.sun_way(dir, time_h) * 40.0, Vector3.ZERO)      # LOOK4: higher or lower, only where it stands; all below goes by the clock
+		sun.look_at_from_position(LightSet.sun_way(dir, light_h) * 40.0, Vector3.ZERO)      # LOOK4: higher or lower, only where it stands; all below goes by the clock
 	sun.light_color = Color(1.0, 0.64, 0.38).lerp(Color(1.0, 0.85, 0.66), smoothstep(0.0, 0.45, hgt)).lerp(Color(1.0, 0.94, 0.82), smoothstep(0.55, 0.95, hgt))
 	sun.light_energy = base.sun * smoothstep(-0.03, 0.2, hgt)
 	if cloud_shadows != null:
@@ -889,8 +921,8 @@ func _apply_time() -> void:
 	bounce.light_energy = base.bounce * day
 	if terrace_mat != null and TerraceLook.on():          # D2: the flat face of a terrace has light of its own by day only: it glowed at night beside the walls
 		terrace_mat.set_shader_parameter("fill", float(TerraceLook.cfg.wall.flat_fill) * day)
-	var sh := LightSet.over(Look.shade_at(hgt), time_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
-	sea_due = LightSet.sea(time_h)                          # LIGHT3
+	var sh := LightSet.over(Look.shade_at(hgt), light_h)     # S1: darker shade by day (data/look.json s1), for a sun this high; LOOK1: the light sliders on top
+	sea_due = LightSet.sea(light_h)                          # LIGHT3
 	fill.light_color = Color(0.62, 0.66, 0.95) * (sh.get("fill_tint", Color.WHITE) as Color)
 	sun.light_energy *= lerpf(1.0, sh.sun, day)
 	sun.light_color *= Color.WHITE.lerp(sh.sun_colour, day)
@@ -918,10 +950,10 @@ func _apply_time() -> void:
 		"hill_col": Color(0.02, 0.03, 0.05).lerp(Color(0.30, 0.42, 0.36), day),
 		"ground_col": Color(0.03, 0.035, 0.06).lerp(Color(0.50, 0.50, 0.56), day),
 		"night": night,                                      # (for _palette_sky; the shader has night_blue and stars)
-		"cloud_offset": wind * (time_h * -0.0126)}
+		"cloud_offset": wind * (light_h * -0.0126)}
 	if sea_fog != null:
 		sea_fog.hour(low, night, sky_due)                     # FOG1
-	NightSky.hour(sky_due, time_h, night)                        # N41: stars, and the clouds before them
+	NightSky.hour(sky_due, light_h, night)                        # N41: stars, and the clouds before them
 	var disc: DirectionalLight3D = sun if sun.visible else fill     # V2: the light the sky's glow and disc stand at (what Godot gave the sky as its first light)
 	var dc := disc.light_color.srgb_to_linear()
 	sky_due["light_dir"] = disc.global_transform.basis.z.normalized()
@@ -929,7 +961,7 @@ func _apply_time() -> void:
 	env.fog_light_color = hor.lerp(Color(0.74, 0.83, 0.94), day * 0.7)
 	env.fog_density = base.fog * lerpf(1.8, 1.0, day)
 	env.fog_density *= lerpf(1.0, float(Look.cfg.a1.day_keep), day)   # A1: no haze by day, a trace kept far off
-	env.fog_density = LightSet.haze(env.fog_density, time_h)                              # LOOK1
+	env.fog_density = LightSet.haze(env.fog_density, light_h)                              # LOOK1
 	env.ambient_light_color = Color(0.20, 0.26, 0.48).lerp(sh.shade_colour, day)      # v1.282: the colour of shade by day (less violet)
 	env.ambient_light_energy = base.ambient * lerpf(0.42, 1.0, day)
 	Cliffs.daylight(day, low)                            # D1
@@ -953,7 +985,7 @@ func _apply_time() -> void:
 	glass.emission_enabled = true
 	glass.emission = Color(1.0, 0.70, 0.36)
 	glass.emission_energy_multiplier = 1.0 * lamps
-	WindowRooms.hour(time_h, lamps, day)                     # V11: which windows are lit
+	WindowRooms.hour(DayLength.window(time_h), lamps, day)                     # V11: which windows are lit
 	for pg in PropKit.lamp_glow:
 		pg.emission_energy_multiplier = lerpf(1.5, 7.0, lamps)
 	if is_inside_tree():
@@ -965,10 +997,14 @@ func _apply_time() -> void:
 	if time_slider and not is_equal_approx(time_slider.value, time_h):
 		time_slider.set_value_no_signal(time_h)
 	_palette_sky()
+	if rain != null:
+		rain.dull(day)                                    # RAIN1: greyer while it rains
 	_sky_new = true
 	_sky_paint()
 
 
+var brush_btn: Button                 # BRUSH1: the switch in Test tools
+var rain: Rain                        # RAIN1: there only while it is switched on
 var _sky_new := false                 # there are newer numbers than the sky has
 var _sky_at := -100.0                 # the hour it was last given its numbers at
 
@@ -976,11 +1012,11 @@ var _sky_at := -100.0                 # the hour it was last given its numbers a
 func _sky_paint() -> void:
 	if not _sky_new:
 		return
-	var moved := absf(time_h - _sky_at)
-	if moved > 0.0 and moved < LessPainting.sky_step(time_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
+	var moved := absf(light_h - _sky_at)
+	if moved > 0.0 and moved < LessPainting.sky_step(light_h) and not _sky_seen():       # (the same hour again: other colours were chosen)
 		return
 	_sky_new = false
-	_sky_at = time_h
+	_sky_at = light_h
 	for k in sky_due:
 		sky_mat.set_shader_parameter(k, sky_due[k])
 
@@ -1040,10 +1076,11 @@ func _process(delta: float) -> void:
 	_shadow_reach()                                      # V4
 	_corner_shade()
 	_sky_paint()
-	NightSky.tick(time_h, delta)                         # N41: the stars turn
+	NightSky.tick(light_h, delta)                         # N41: the stars turn
 	_far_islands()
 	_floor_light()
 	if valley_sea:
+		Sea.storm = RoughSea.storm(field.day_phase()) if field != null and field.land == "island" else 0.0   # ROUGH1
 		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
@@ -1052,8 +1089,6 @@ func _process(delta: float) -> void:
 			sea_map_panel.offset_left += sea_map_shift - shift
 			sea_map_panel.offset_right += sea_map_shift - shift
 			sea_map_shift = shift
-	if sea_map_panel != null and field != null and field.picker != null:   # O12: the small map steps aside while a card lies over it (as the goal card does): the card's buttons under it took no click
-		sea_map_panel.visible = not (field.picker.visible and field.picker.get_global_rect().intersects(sea_map_panel.get_global_rect()))
 	var seen_now := Chart.version * 8 + (sea_fog.sighted() if sea_fog != null else 0)      # FOG1: or one was sighted
 	if seen_now != _chart_v and not other_islands.is_empty():   # X3: an island was charted (or the switch moved)
 		_chart_v = seen_now
@@ -1064,6 +1099,8 @@ func _process(delta: float) -> void:
 		var h: float = Coin.hour(field.day_phase())
 		if absf(h - time_h) > 0.015:
 			_set_time(h)
+	if DayLength.evening() != _evening:                  # WINTER1: another season (a town was loaded, or the button was pressed)
+		_apply_time()
 
 
 ## GS1: something was chosen in the Menu's Graphics (Quality calls everybody in the group "graphics").
@@ -1071,8 +1108,14 @@ func graphics_changed(what: Array) -> void:
 	Quality.apply(get_viewport(), env, sun, moon, valley_water, what)
 	if "clouds" in what:
 		_apply_time()
+	if "brush" in what and brush_btn != null:                 # BRUSH1 (the marks themselves: quality.gd)
+		brush_btn.text = " Brush marks: on " if Brush.on else " Brush marks: off "
+	if "rain" in what:                                        # RAIN1
+		Rain.see(self)
 	if "small" in what:
 		_reach_told = []                                      # (_shadow_reach: the loose things the camera leaves out)
+	if "neighbour" in what:                                   # NEIGH1: the town across the water comes or goes
+		NeighbourTown.switched(self)
 	if "plants" in what and hill_grass:                       # L1: less grass on the lighter settings
 		hill_grass.take_colours()
 		hill_grass.clear()
@@ -1186,7 +1229,7 @@ func _ui() -> void:
 		var tb := Button.new()
 		tb.text = " %s " % preset[0]
 		tb.focus_mode = Control.FOCUS_NONE
-		tb.pressed.connect(func(): _set_time(preset[1]))
+		tb.pressed.connect(func(): _set_time(DayLength.clock(preset[1])))
 		trow.add_child(tb)
 	# F2: the sun follows the game's clock unless this is off
 	var follow := CheckBox.new()
@@ -1221,6 +1264,30 @@ func _ui() -> void:
 				field.movers.dirty = true
 			field.refresh(false))
 	row.add_child(rcarry)
+	var tun := Button.new()                                   # TUNA1
+	TunaRun.ready()
+	tun.name = "TunaRunSwitch"
+	tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+	tun.tooltip_text = str(TunaRun.C().words.button_tip)
+	tun.focus_mode = Control.FOCUS_NONE
+	tun.pressed.connect(func():
+		TunaRun.next_mode()
+		tun.text = " %s " % str(TunaRun.C().words.button[TunaRun.mode])
+		if field != null:
+			field._live_sig = ""
+			field.refresh(false))
+	row.add_child(tun)
+	var rgh := Button.new()                                   # ROUGH1
+	RoughSea.ready()
+	rgh.name = "RoughSeaTomorrow"
+	rgh.text = " Rough sea tomorrow "
+	rgh.tooltip_text = str(RoughSea.cfg.words.button_tip)
+	rgh.focus_mode = Control.FOCUS_NONE
+	rgh.pressed.connect(func():
+		RoughSea.tomorrow()
+		if field != null and field.game_ui:
+			field.game_ui.toast(str(RoughSea.cfg.words.button_done)))
+	row.add_child(rgh)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"
@@ -1332,6 +1399,16 @@ func _ui() -> void:
 		NewTime.on = not NewTime.on
 		newtime_btn.text = " New time: on " if NewTime.on else " New time: off ")
 	row.add_child(newtime_btn)
+	Brush.ready()                                             # BRUSH1
+	var brb := Button.new()
+	brb.text = " Brush marks: on " if Brush.on else " Brush marks: off "
+	brb.name = "BrushSwitch"
+	brb.tooltip_text = "BRUSH1: the strokes of the lime brush on painted walls. Off = the smooth walls of before. How deep, how broad, which way: data/brush.json"
+	brb.focus_mode = Control.FOCUS_NONE
+	brb.pressed.connect(func():
+		Quality.set_one("brush", "off" if Brush.on else "now"))      # the same switch as the row in Menu, Graphics
+	brush_btn = brb
+	row.add_child(brb)
 	HousePlants.ready()
 	var plb := Button.new()
 	plb.text = " Plants: on " if HousePlants.on else " Plants: off "
@@ -1483,6 +1560,7 @@ func _exit_tree() -> void:
 	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the last in the line"))
 	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
+	Lands.gone()                                              # (v1.603: another land was chosen: open it, when nothing of this game is at work any more)
 
 
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.

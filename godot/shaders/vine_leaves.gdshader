@@ -10,6 +10,10 @@ varying flat vec3 tone;
 
 void vertex() {
 	tone = INSTANCE_CUSTOM.rgb;
+	if (UV2.x < 0.5) {                                         // GROW1: a young vine: fewer leaves, low on its stake
+		float g = INSTANCE_CUSTOM.a;
+		VERTEX = vec3(VERTEX.x * g, VERTEX.y * mix(0.55, 1.0, g) * mix(0.6, 1.0, g), VERTEX.z * g);
+	}
 }
 
 void fragment() {

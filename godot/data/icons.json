@@ -89,6 +89,16 @@
       "shows": "A round loaf with three cuts, and a small roll",
       "from": "new model: icon_models.bread()"
     },
+    "vegetables": {
+      "file": "res://ui/icons/vegetables.png",
+      "master": "godot/ui/icons/master/vegetables.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "A crate of cabbages, tomatoes and onions, a pot of basil in front",
+      "from": "godot/kit/props/goods/vegetable_crate.glb, plants/pot_herbs.glb (Basil)"
+    },
     "salted_fish": {
       "file": "res://ui/icons/salted_fish.png",
       "master": "godot/ui/icons/master/salted_fish.png",
@@ -281,6 +291,16 @@
       ],
       "shows": "A rush-seated ladder-back chair and a small table with a drawer",
       "from": "godot/kit/props/furniture/furniture.glb"
+    },
+    "cheese": {
+      "file": "res://ui/icons/cheese.png",
+      "master": "godot/ui/icons/master/cheese.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "GOAT1: a round goat cheese with a wedge cut out, on a leaf",
+      "from": "new model: icon_models.cheese()"
     }
   },
   "build_cards": {
@@ -613,6 +633,26 @@
       ],
       "shows": "A small paved square with two market stalls",
       "from": "drawn by tools/icons/make_piazzetta_icon.py (not rendered from a model: a piazzetta has no model of its own)"
+    },
+    "goat_pen": {
+      "file": "res://ui/icons/goat_pen.png",
+      "master": "godot/ui/icons/master/goat_pen.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "GOAT1: a horned goat from the side behind a low dry-stone wall",
+      "from": "the game's own goat (tools/kit/goat/goat.py) and icon_models.goat()"
+    },
+    "cheesemaker": {
+      "file": "res://ui/icons/cheesemaker.png",
+      "master": "godot/ui/icons/master/cheesemaker.png",
+      "size": [
+        256,
+        192
+      ],
+      "shows": "GOAT1: a wooden tray of small round cheeses, a cut cheese in front",
+      "from": "godot/kit/props/buildings/cheese_crate.glb + icon_models.cheese()"
     }
   }
 }

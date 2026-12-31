@@ -497,6 +497,24 @@ func springs() -> Array:
 	return out
 
 
+## START1, wells anywhere: is the ground round `at` fit for a well and its piazza? A spring always is. "" or why not.
+func _well_ground(at: Vector2) -> String:
+	if springs().any(func(q): return at.distance_to(q) < 0.5):
+		return ""
+	var A: Dictionary = GameStart.cfg.wells_any
+	var hs := level_heights(at)
+	if hs.is_empty() or float(hs.min()) < float(A.above_sea):
+		return str(A.wet)
+	if float(hs.max()) - float(hs.min()) > float(A.drop):
+		return str(A.steep)
+	var own := PackedVector2Array(Towns.piazza(at))
+	for s in services:
+		for q in service_shapes(s):
+			if q.size() > 2 and not Geometry2D.intersect_polygons(own, PackedVector2Array(q)).is_empty():
+				return str(A.full)
+	return ""
+
+
 ## The place tool (v1.53): put the chosen service where the ground was clicked, if it may go
 ## there. Returns "" or the reason it may not.
 ## F3: `take_plots` = the player has been warned and still wants it there: approved plots in
@@ -560,9 +578,13 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if Towns.is_second(kind):
 		second_of = second_town(at)
 		if second_of.is_empty():
-			return "A second well stands on a spring within %d m of its town's well." % int(Towns.cfg.second_well.near)
+			return "A second well stands %swithin %d m of its town's well." % ["" if GameStart.anywhere() else "on a spring ", int(Towns.cfg.second_well.near)]
 	if (Towns.is_well(kind) or Towns.is_second(kind)) and hill:       # follow-on B: its outline from the ground, before anything is measured against it
 		Towns.set_shape(at, PiazzaShape.at_spring(at))
+		if GameStart.anywhere():                               # START1: ground that no spring vouches for
+			var bad := _well_ground(at)
+			if bad != "":
+				return bad
 	var extra := {}
 	if not on_deck.is_empty():                                # H3: on its dock or pier
 		extra = {"dir": on_deck.dir, "level": level, "on": str(on_deck.get("on", "pier"))}
@@ -1006,6 +1028,7 @@ func _named_places() -> Array:
 func _save_services() -> void:
 	if SaltPans.know(services) and terrace_view != null and is_instance_valid(terrace_view.main):   # O14: their icon on the map from far off
 		terrace_view.main.terrace_icons()
+	Goats.know(services)                                       # GOAT1
 	saved_services = []
 	for s in services:
 		var keep := {"land": land, "kind": s.kind, "at": s.at, "off": s.get("off", [])}

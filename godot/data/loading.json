@@ -1,0 +1,19 @@
+{
+ "_about": "LOAD1: the loading screen (scripts/loading_screen.gd). Every picture in godot/pictures/loading/ is used, with or without a line here. pictures: file name -> painter, title, year; whole = the picture whole on a dark ground (else it fills the screen, cut at the edges); keep = which part stays when it is cut (0 left or top, 1 right or bottom); name_at = where the name Borgo stands, in shares of the screen (a whole picture has it on the ground beside it). A picture without a line is shown whole when it is tall or narrower than small_px.",
+ "folder": "res://pictures/loading",
+ "words": {"name": "Borgo", "loading": "Loading"},
+ "small_px": 1600,
+ "tall_ratio": 1.2,
+ "fade_s": 0.45,
+ "wait_most_s": 0.4,
+ "ground": [0.075, 0.07, 0.075],
+ "ink": [0.97, 0.94, 0.86],
+ "name_px": 84,
+ "pictures": {
+  "corrodi-ligurian-coast.jpg": {"painter": "Hermann Corrodi", "title": "Villaggio di montagna sulla costa ligure", "year": "", "keep": [0.5, 0.5], "name_at": [0.6, 0.22]},
+  "fischer-rapallo-1912.jpg": {"painter": "Paul Fischer", "title": "Gadeparti i Rapallo", "year": "1912", "keep": [0.5, 0.35], "name_at": [0.7, 0.79]},
+  "monet-bordighera-1884.jpg": {"painter": "Claude Monet", "title": "Bordighera", "year": "1884", "keep": [0.5, 0.45], "name_at": [0.27, 0.22]},
+  "signac-capo-di-noli-1898.jpg": {"painter": "Paul Signac", "title": "Capo di Noli", "year": "1898", "whole": true},
+  "signorini-riomaggiore-1892.jpg": {"painter": "Telemaco Signorini", "title": "View of the village of Riomaggiore", "year": "1892 to 1894", "whole": true}
+ }
+}

@@ -3,7 +3,9 @@
 > **22 Dec 2026: PC only, no live link (Adam).** Ignore everything below about the browser version, the web export,
 > `godot-web/`, its size limit, the Pages deploy and the live link. The rule is in `CLAUDE.md`, "Workflow".
 
-**Newest (27 Dec 2026): `handoff-2026-12-27-to-the-new-chat.md`**. Start there. The brief is `plots-checks-and-cliffs-plan.md` (Part K, Part N and KA9 still have open boxes); its finished parts are in `plots-checks-and-cliffs-done.md`.
+**Newest (30 Dec 2026): `handoff-2026-12-30-to-the-new-chat.md`**. Start there. Finished jobs of the run: `archive/README.md` (an index; read only the job you need).
+
+**Before that (27 Dec 2026):** `handoff-2026-12-27-to-the-new-chat.md`. The brief is `plots-checks-and-cliffs-plan.md` (Part K, Part N and KA9 still have open boxes); its finished parts are in `plots-checks-and-cliffs-done.md`.
 
 **Before that (26 Dec 2026, plots, checks and cliffs run):** `handoff-2026-12-26-plots-checks-cliffs-run.md` (v1.340 to v1.441, finished: undo and rows of houses, checks that play Adam's way, cliffs and terraces, curved quays, ramps, boats with crews,
 nets, sails and hoists, quicker building, the sea, its floor and its shore, light at night, the foot of the houses, boat ramps, a lower Gorgona). It ends with numbered questions to Adam; his answers decide what gets a second version. Its brief is `plots-checks-and-cliffs-plan.md`, which has grown since.

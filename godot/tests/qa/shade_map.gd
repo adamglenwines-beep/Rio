@@ -13,6 +13,8 @@ func run(m_) -> void:
 	tree = m.get_tree()
 	map = m.get_node("ShadeMap")
 	Play.cfg["autosave"] = false
+	ShadeMap.ready()
+	ShadeMap.cfg.ahead.merge({"apart": [0.0, 0.0], "words": [0.0, 0.0], "programs": [0.0, 0.0]}, true)      # (stops do not matter here)
 	Growth.speed = "paused"
 	m.get_viewport().disable_3d = true                           # (a whole picture takes seconds without a graphics card: only the photos are painted)
 	for i in 40: await tree.process_frame

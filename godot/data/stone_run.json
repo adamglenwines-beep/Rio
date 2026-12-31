@@ -177,6 +177,13 @@
    "button": "Cloud shadows",
    "tip": "V5: large soft shadows of clouds drift with the wind over land, roofs, trees and sea by day. Off = none"
   },
+  "rain_now": {
+   "on": false,
+   "off": "--norain",
+   "start": "--rain",
+   "button": "Rain now",
+   "tip": "RAIN1: rain at once, whatever the day and whatever Graphics says. Off = it rains only when its hour has come, and only with Rain on in Menu, Graphics"
+  },
   "fog": {
    "on": true,
    "off": "--nofog",

@@ -2,12 +2,12 @@
  "about": "GS1 (28 Dec 2026): Menu, Graphics: how finely the PC version draws the picture. scripts/quality.gd sets everything, scripts/graphics_page.gd is the page in the Menu. The player's choice is kept in user://graphics.json, apart from the saved games; a broken or half file counts as 'now' for whatever is missing. 'now' is the picture as it was before GS1, and what everybody starts with: change it only when the look of the game itself is to change. (Before: three settings, full, smooth and smoothest, v1.273.)",
  "start": "now",
  "order_about": "The rows of the page, from top to bottom.",
- "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "plants", "small", "chart", "limit", "wait", "counter"],
+ "order": ["edges", "size", "shadows", "soft", "corners", "glow", "brush", "clouds", "rain", "sea", "mirror", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
- "aside": ["chart", "limit", "wait", "counter"],
+ "aside": ["brush", "rain", "neighbour", "chart", "limit", "wait", "counter"],
  "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
  "levels": {
-  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "plants": "less", "small": "less"}},
+  "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "mirror": "off", "plants": "less", "small": "less"}},
   "medium": {"word": "Medium", "tip": "A little softer than now, without the soft dark in corners.", "set": {"size": "two_thirds", "corners": "off", "sea": "calm"}},
   "high": {"word": "High", "tip": "The finest picture, for a strong graphics card.", "set": {"edges": "fine", "size": "full", "shadows": "fine", "soft": "very", "plants": "more", "small": "more"}},
   "now": {"word": "As now", "tip": "The game as it looks when it is first opened.", "set": {}}
@@ -69,12 +69,28 @@
     "now": {"word": "On", "cost": "light", "ms": [1.1, 1.1, 1.0], "do": {"on": true}}
    }
   },
+  "brush": {
+   "about": "BRUSH1: the brush marks on painted walls (scripts/brush.gd, data/brush.json). The one switch: the button in Test tools and the start word --nobrush set this too. Their cost is not measured on a real card yet.",
+   "word": "Brush marks", "tip": "The strokes of the brush on painted walls, seen from close by. Off: smooth walls.",
+   "choices": {
+    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "now": {"word": "On", "cost": "light", "do": {"on": true}}
+   }
+  },
   "clouds": {
    "about": "The drifting shadows of clouds (scripts/cloud_shadows.gd): one sheet over the whole picture, by day.",
    "word": "Cloud shadows", "tip": "Large soft shadows that drift over land and sea by day.",
    "choices": {
     "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
     "now": {"word": "On", "cost": "light", "ms": [0.5, 0.5, 0.6], "do": {"on": true}}
+   }
+  },
+  "rain": {
+   "about": "RAIN1: rainy spells, for the looks only (scripts/rain.gd, data/rain.json). Off = nothing of it is drawn or worked out. Its cost is not measured on a real card yet.",
+   "word": "Rain", "tip": "Now and then some hours of rain, mostly in autumn and winter. Only for the looks: nothing in the game changes with it.",
+   "choices": {
+    "now": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "on": {"word": "On", "cost": "light", "do": {"on": true}}
    }
   },
   "sea": {
@@ -84,6 +100,14 @@
     "plain": {"word": "Plain", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0], "sea2_on": 0.0}},
     "calm": {"word": "Simple", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"y4_far": [-2.0, -1.0], "peb_fade": [-2.0, -1.0]}},
     "now": {"word": "As now", "cost": "light", "ms": [0.1, 0.0, 0.0], "do": {}}
+   }
+  },
+  "mirror": {
+   "about": "MIRROR1: calm water near land mirrors houses, boats and piers (data/sea_mirror.json, scripts/sea_mirror.gd). Only worked out while the camera looks low over the water, so from the usual height it costs nothing. On Adam's card at High 2.4 to 2.8 ms from low down with 20 steps (30 Dec 2026, pc test 088); 14 steps since.",
+   "word": "Mirror on the water", "tip": "Calm water mirrors houses, boats and lit windows. Only when you look low over the harbour.",
+   "choices": {
+    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "now": {"word": "On", "cost": "medium", "do": {"on": true}}
    }
   },
   "plants": {
@@ -114,6 +138,14 @@
     "thirty": {"word": "30", "cost": "", "do": {"most": 30}},
     "sixty": {"word": "60", "cost": "", "do": {"most": 60}},
     "now": {"word": "No limit", "cost": "", "do": {"most": 0}}
+   }
+  },
+  "neighbour": {
+   "about": "NEIGH1 (Adam, 30 Dec 2026: on by default, can be switched off): the neighbour town on its rock off Capraia (data/neighbour.json). Not timed yet, so no ms and no word for its cost.",
+   "word": "Neighbour town", "tip": "The town on the rock across the water from Porto Vecchio. Off if the game runs slowly when you look at it.",
+   "choices": {
+    "off": {"word": "Off", "cost": "", "do": {"on": false}},
+    "now": {"word": "On", "cost": "", "do": {"on": true}}
    }
   },
   "wait": {

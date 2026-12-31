@@ -1,0 +1,43 @@
+{
+ "about": "GOAT1 (30 Dec 2026, Adam: 'CHEESE!!!'): goat pens. The pen is a building on a plot of four corners: how it is laid out, what it costs and how steep it may be is data/own_plots.json, kinds.goat_pen. Here: the goats. Rules: scripts/goats.gd. What they do: scripts/goat_herd.gd. Drawing: scripts/goats_view.gd. on = false: no goats are drawn (the cheese goes on). Metres, seconds at 1x, hours of the day.",
+ "on": true,
+ "pen": {
+  "m2_a_goat": 40.0,
+  "goats": [3, 12],
+  "goats_a_crate": 4.0,
+  "families": 1,
+  "stand_in": 1.5,
+  "grazed": 0.2,
+  "eaten": 0.2
+ },
+ "about_pen": "m2_a_goat = one goat for so many m2 of the plot, at least and at most `goats`. goats_a_crate = so many goats give a crate of cheese a sunrise (rounded; a small pen gives one). families = so many cheesemaker families work one pen. stand_in = the cheesemaker stands so far inside the gate. For the looks: grazed = how trodden its ground is (0 to 1: the grass is short); eaten = no wild plant in it has a larger radius than this (metres).",
+ "day": {"up": 6.6, "lie": [11.8, 14.6], "shed": 17.4, "spread": 0.8, "lying": 0.8, "climb": 0.16, "feet": 0.6},
+ "about_day": "Hours. up = they come out of the shed; lie = between these most of them lie down (lying = how many do); shed = they go in for the night (the sun is down at 18.2, and the night passes quickly). spread = the first and the last goat are so many hours apart. climb = how often one goes to a rock when it chooses what to do next; feet = and how often it only puts its front feet on it.",
+ "go": {"speed": 0.62, "stride": 0.62, "fastest": 4.0, "hop_speed": 1.5, "room": 0.75, "pass": 0.34, "apart": 1.1, "jump": 1.5, "steepest": 1.7, "lean": 0.95, "net": 2.4},
+ "about_go": "speed = metres a second at 1x; a faster game makes them quicker, at most `fastest` times. stride = metres for one round of its four legs. hop_speed = how fast it flies on to a rock. room = a standing goat keeps so far from walls, pass = a walking one. apart = two goats do not stand nearer. jump = the highest hop. steepest = ground it goes up (metres up for one along). lean = how far its body follows a slope. net = metres between the spots it finds its way over when something is in the way.",
+ "beds": {"rows": 4, "across": 3, "long": 1.32, "deep": 0.5, "back": 1.10, "front": 0.75},
+ "gate": {"opens": 1.9, "wide": 82.0, "quick": 2.2, "far": 150.0},
+ "about_gate": "The gate of slats: it opens while somebody on foot who walks is nearer to it than `opens` metres, to so many degrees (wide), so quickly; not drawn further off than `far`.",
+ "about_beds": "Their places in the shed: rows from the back to the front, so many across; long = from one to the next along the shed, deep = from row to row, back = the first row begins so far behind the shed's middle, front = they line up so far before its door.",
+ "look": {
+  "size": [0.86, 1.06],
+  "often": [0.45, 0.20, 0.15, 0.20],
+  "first": [[0.44, 0.25, 0.13], [0.40, 0.39, 0.39], [0.80, 0.72, 0.59], [0.42, 0.22, 0.11]],
+  "second": [[0.10, 0.08, 0.07], [0.24, 0.23, 0.23], [0.42, 0.29, 0.18], [0.13, 0.09, 0.07]],
+  "third": [[0.86, 0.82, 0.74], [0.78, 0.77, 0.75], [0.90, 0.86, 0.78], [0.88, 0.84, 0.77]],
+  "where": [[0.0, 0.0, 0.0, 0.0], [0.55, 0.0, 0.0, 0.0], [0.7, 0.35, 0.55, 0.6], [1.0, 1.0, 1.0, 0.9]],
+  "far": 190.0,
+  "shadow": 90.0,
+  "at_once": 4
+ },
+ "about_look": "size = the smallest and the largest (1 = 0.75 m at the shoulder). The four coats of Adam's sheet (31 Dec 2026): brown with dark legs, grey, cream, brown with white patches. often = the share of each in a herd, first = its main colour, second = legs, belly, face and the line down the back, third = its white: where = how much of that at [the blaze on the face, patches on the flanks, the lower legs, the belly]. far = no goats further from the camera than this, and nothing is worked out for them; shadow = nor a shadow from here on; at_once = pens looked after at the same time, the nearest first.",
+ "words": {
+  "goats": "%d goats",
+  "tended": "Worked by",
+  "nobody": "No cheesemaker near: no cheese",
+  "rate": "Cheese each week",
+  "rate_day": "Cheese each sunrise",
+  "tip": "%d m²",
+  "full": "%d cheesemaker famil%s idle: one family works a goat pen, and every pen within %d m has its family. Build another goat pen"
+ }
+}

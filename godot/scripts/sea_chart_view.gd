@@ -207,7 +207,7 @@ func _try_over() -> void:
 
 ## How dark it is outside (0 by day, 1 at night), as the lamps have it.
 func _night() -> float:
-	return 1.0 - smoothstep(-0.12, 0.12, sin((float(main.time_h) - 6.0) / 12.0 * PI))
+	return 1.0 - smoothstep(-0.12, 0.12, sin((float(main.light_h) - 6.0) / 12.0 * PI))
 
 
 func _shut() -> void:

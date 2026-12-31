@@ -179,7 +179,7 @@ static func _one(R: Dictionary, S: Dictionary, land: Callable, seen = null) -> D
 			var g: float = land.call(at(R, (k - 0.5) * da, [float(R.r0), float(R.rw), float(R.r1)][i])) if seen == null else _near(R, (k - 0.5) * da, i, land, seen)
 			if g > y - k * rise + float(K.into):
 				return {"why": "hill"}
-			if g < y - k * rise - float(K.over):
+			if g < y - k * rise - maxf(float(K.over), float(S.get("over", 0.0))):
 				return {"why": "deep"}
 	if seen == null or not seen.has("land"):                             # (the landing is the same in every try)
 		for q: Vector2 in [Vector2(-0.8, 0.3), Vector2(0.8, 0.3), Vector2(-0.8, 0.95), Vector2(0.4, 0.95)]:

@@ -63,6 +63,7 @@ const READ_BUMPS := "
 		IRRADIANCE = sm_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(sm_t, 0.0)).xyz));
 	}
 "
+const MADE := "user://shade_map_made.json"
 const GLOBALS := [&"sm_from", &"sm_over", &"sm_sky", &"sm_sun", &"sm_fill", &"sm_fill_way", &"sm_bounce", &"sm_bounce_way"]
 
 static var cfg := {}
@@ -70,6 +71,11 @@ static var wanted := -1                    # -1: as the data say; 0, 1: the butt
 static var _left := 1.0                    # how much of the soft dark in corners is drawn (corners_left)
 static var _globals := false               # the shaders' shared numbers are there (they stay until the game closes)
 static var _copies := {}                   # a shader (its id on the card; for twins: what they can) -> [its copy, or null; the shader]. They stay: the next time is quicker
+# Copies that are still being made, a little at a time (_cook): what they are for -> {"make": gives the copy, "own", "s": the copy, "at": 0 asked, 1 the words are being translated, 2 the card's programs are being made,
+# "when": (ms) that should be done, "cold": never made on this machine, "meshes": one of each build that will wear it, "rids"}
+static var _pot := {}
+static var _made := {}                     # what this machine has made before and keeps on its disk (user://shade_map_made.json): that takes a moment only
+static var salt := 0                       # (tests: other than 0 = copies this machine has never seen)
 
 var main
 var step := "off"
@@ -82,6 +88,12 @@ var _foot := false                          # the foot of the walls has been tol
 var why := ""                              # what is wrong, if anything
 var _told := {}                            # the shaders' numbers, as they were last told
 # the materials
+var _hold := false                         # nothing is given out yet: the copies are not all ready
+var _next_made := 0                        # when (ms) the next copy may be begun
+var _slow := 1.0                           # this machine needs so many times longer than the data say
+var _gave := 0                             # when (ms) a copy was last given to the card: did the picture after it wait?
+var _given := 0                            # materials that got their copies in this picture: Godot then goes through everything that wears them
+var _asked := 0                            # copies asked for since it was switched on, for the button
 var _todo := []                            # nodes to look at
 var _fresh := []                           # nodes that have just come
 var _mats := {}                            # material id -> [the material (weak), its own shader's id]
@@ -101,6 +113,7 @@ var _hm_at := Vector2.ZERO
 var _lm_at := Vector2.ZERO
 var _land := PackedFloat32Array()
 var _row := 0
+var _stage := 0                            # a new box: how far it is
 var _houses := -1
 var _tiles := Vector2i.ZERO
 var _due := {}                             # square -> when (ms) it may be looked at
@@ -188,7 +201,9 @@ func put_button(page: Node, at: int) -> void:
 
 func _say() -> void:
 	if btn != null:
-		btn.text = " %s: %s " % [cfg.words.button, cfg.words.off if step == "off" else cfg.words.on if step == "ready" else cfg.words.wait]
+		var t := " %s: %s " % [cfg.words.button, cfg.words.off if step == "off" else cfg.words.on if step == "ready" else str(cfg.words.wait) + (" (%d / %d)" % [_asked - _pot.size(), _asked] if _hold and _asked > 0 else "")]
+		if btn.text != t:
+			btn.text = t
 
 
 func switch(yes: bool) -> void:
@@ -200,10 +215,14 @@ func switch(yes: bool) -> void:
 		return
 	if not _make_globals():
 		return
+	_read_made()
 	step = "paint"
 	weight = 0.0
 	_todo = [main]
 	_whole = false
+	_hold = true
+	_asked = _pot.size()
+	_next_made = 0
 	_seen_most = 20000
 	if not get_tree().node_added.is_connected(_came):
 		get_tree().node_added.connect(_came)
@@ -248,6 +267,10 @@ func _end() -> void:
 		get_tree().node_added.disconnect(_came)
 	_tell_lights(false)
 	_swap(true)
+	for k in _pot:                                               # (what is begun goes on by itself; it is looked at again the next time)
+		_out_of_sight(_pot[k])
+		_pot[k].at = mini(_pot[k].at, 1)
+	_keep_made()
 	_mats = {}
 	_twins = {}
 	_put = []
@@ -291,17 +314,24 @@ static func word(m: Material) -> String:
 
 
 ## So many thousandths of a second for the nodes: new ones first, then all of them round and round (a material may be given to a node later).
+## At first (_hold) they are only asked what they will need; when all of it is ready they go round once more and get it.
 func _paint(ms: float) -> void:
 	var t0 := Time.get_ticks_usec()
-	var made := false
-	while Time.get_ticks_usec() - t0 < ms * 1000.0 and not made:
+	_given = 0
+	while Time.get_ticks_usec() - t0 < ms * 1000.0 and _given < int(cfg.ahead.give):
 		var n
 		if not _fresh.is_empty():
 			n = _fresh.pop_back()
 			if is_instance_valid(n) and n.is_inside_tree():
-				made = _node(n, _whole)
+				_node(n, _whole)
 			continue
 		if _todo.is_empty():
+			if _hold:
+				if not _pot.is_empty():
+					return
+				_hold = false
+				_todo = [main]
+				return                                               # (first the box: _process)
 			_whole = true
 			_todo = [main]
 			if _seen.size() > _seen_most:                         # (what is gone need not be remembered)
@@ -318,13 +348,13 @@ func _paint(ms: float) -> void:
 			continue
 		_todo.append_array(n.get_children())
 		if n is GeometryInstance3D:
-			made = _node(n, false)
+			_node(n, false)
 
 
-## One thing: its materials get their copies; what the small view is not to see goes on a layer of its own; what is built makes its square due. true = a new shader was made (enough for one picture).
-func _node(n: GeometryInstance3D, new: bool) -> bool:
+## One thing: its materials get their copies; what the small view is not to see goes on a layer of its own; what is built makes its square due. If a copy is not ready yet, it keeps what it has and is asked again the next time round.
+func _node(n: GeometryInstance3D, new: bool) -> void:
 	if n is Label3D or n is SpriteBase3D or n is GPUParticles3D or n is CPUParticles3D:
-		return false
+		return
 	var mesh: Mesh = n.mesh if n is MeshInstance3D else (n.multimesh.mesh if n is MultiMeshInstance3D and n.multimesh != null else null)
 	var over := n.material_override
 	var ms := [over] if over != null else []
@@ -336,9 +366,12 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 			ms.append(o if o != null else mesh.surface_get_material(i))
 	var id := n.get_instance_id()
 	var seen: Array = _seen.get(id, [])
-	var made := false
 	if seen != ms or new:
 		var built := false
+		var all := not _hold
+		for m: Material in ms + [n.material_overlay]:
+			if m != null and not word(m) in cfg.leave:
+				all = _known(m, mesh) and (m.next_pass == null or _known(m.next_pass, mesh)) and all
 		for i in ms.size():
 			var m: Material = ms[i]
 			if m == null:
@@ -352,9 +385,11 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 				_lay(n, HID)
 			if n.layers == SunReach.THIN and w == "roof_tiles":
 				_lay(n, SunReach.THIN | TOP)
-			made = _give(m) or made
+			if not all:
+				continue
+			_give(m)
 			if m.next_pass != null:
-				made = _give(m.next_pass) or made
+				_give(m.next_pass)
 			if m is BaseMaterial3D and _twins.get(m) != null:
 				var t: RID = _twins[m].get_rid()
 				if over != null:
@@ -366,12 +401,12 @@ func _node(n: GeometryInstance3D, new: bool) -> bool:
 				elif not _meshes.has([mesh, i]):
 					RenderingServer.mesh_surface_set_material(mesh.get_rid(), i, t)
 					_meshes[[mesh, i]] = true
-		if n.material_overlay != null:
-			made = _give(n.material_overlay) or made
-		_seen[id] = ms
+		if all:
+			if n.material_overlay != null:
+				_give(n.material_overlay)
+			_seen[id] = ms
 		if new and built and n.layers & (1 | SunReach.WALL) and n.is_visible_in_tree():
 			_changed(n.global_transform * n.get_aabb())
-	return made
 
 
 func _lay(n: VisualInstance3D, to: int) -> void:
@@ -398,28 +433,138 @@ static func _set_layers(n: VisualInstance3D, to: int) -> void:
 	RenderingServer.instance_geometry_set_visibility_range(g.get_instance(), g.visibility_range_begin, g.visibility_range_end, g.visibility_range_begin_margin, g.visibility_range_end_margin, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
 
 
-## Its shader gets its copy, or it gets its twin. true = something was made.
-func _give(m: Material) -> bool:
+## Its shader gets its copy, or it gets its twin (both have been made by then: _known).
+func _give(m: Material) -> void:
 	if m is BaseMaterial3D:
-		if _twins.has(m):
-			return false
-		_twins[m] = _twin(m)
-		return _twins[m] != null
+		if not _twins.has(m):
+			_twins[m] = _twin(m)
+			_given += 1
+		return
 	var own: RID = m.shader.get_rid() if m is ShaderMaterial and m.shader != null else RID()
-	if not own.is_valid():
-		return false
 	var id := m.get_instance_id()
-	if _mats.has(id) and _mats[id][1] == own:
-		return false
-	var made := false
-	if not _copies.has(own):
-		made = true
-		_copies[own] = [_copy(m.shader.code), m.shader]            # (its own shader is held too: as long as this list knows its number, nobody else may get it)
+	if not own.is_valid() or not _copies.has(own) or _mats.has(id) and _mats[id][1] == own:
+		return
 	_mats[id] = [weakref(m), own]
+	_given += 1
 	var c = _copies[own][0]
 	if c != null:
 		RenderingServer.material_set_shader(m.get_rid(), c.get_rid())
-	return made
+
+
+# ---------------------------------------------------------------- the copies, made ahead
+
+## Is there a copy for this material? If not, it is asked for: `mesh` is what will wear it.
+func _known(m: Material, mesh: Mesh) -> bool:
+	var key
+	if m is BaseMaterial3D:
+		if _twins.has(m) or not _can_twin(m):
+			return true
+		key = str(_parts(m))
+	elif m is ShaderMaterial and m.shader != null:
+		key = m.shader.get_rid()
+	else:
+		return true
+	if _copies.has(key):
+		return true
+	if not _pot.has(key):
+		_asked += 1
+		_pot[key] = {"at": 0, "when": 0, "cold": true, "meshes": {}, "rids": [], "s": null, "own": null if m is BaseMaterial3D else m.shader,
+			"make": (func() -> Shader: return _twin_shader(m)) if m is BaseMaterial3D else (func() -> Shader: return _copy(m.shader.code))}
+	if mesh != null and _pot[key].at < 2:
+		var M: Dictionary = _pot[key].meshes                         # (the card's programs differ with what a surface holds: colours, second coordinates ...)
+		if mesh is ArrayMesh:
+			for i in mesh.get_surface_count():
+				var how := [mesh.surface_get_primitive_type(i), mesh.surface_get_format(i), mesh.shadow_mesh != null]
+				if not M.has(how):
+					M[how] = mesh
+		elif not M.has(mesh.get_class()):
+			M[mesh.get_class()] = mesh
+	return false
+
+
+## One step of making a copy, every picture. Godot translates a new shader on other processors, and the card's programs as well; but whoever uses it before that is done waits for it: on Adam's PC up to three
+## seconds each, for 76 of them (measured 30 Dec 2026). So a copy is begun and left alone for a while; then something nobody sees wears it, so that the programs are made; and only after that the town gets it.
+func _cook() -> void:
+	if _pot.is_empty():
+		return
+	var A: Dictionary = cfg.ahead
+	var now := Time.get_ticks_msec()
+	if _gave > 0 and now - _gave > int(float(A.waited) * 1000.0) + int(1000.0 / maxf(Engine.get_frames_per_second(), 1.0)):
+		_slow = minf(_slow * 1.25, float(A.slowest))              # (the picture waited all the same)
+	_gave = 0
+	var begun := false
+	for key in _pot.keys():
+		var P: Dictionary = _pot[key]
+		var k := 0 if P.cold else 1
+		match int(P.at):
+			0:
+				if begun or now < _next_made or _hold and not _todo.is_empty():      # (first everybody is asked: which builds will wear it?)
+					continue
+				begun = true
+				P.s = (P.make as Callable).call()
+				P.erase("make")
+				if P.s == null:
+					_copies[key] = [null, P.own]                     # (not lit, or not understood)
+					_pot.erase(key)
+					continue
+				P.s.get_rid()                                        # (only now does Godot begin: a shader's words lie idle until somebody asks for its number)
+				P.cold = not _made.has(str(P.s.code.hash()))
+				k = 0 if P.cold else 1
+				P.at = 1
+				P.when = now + int(float(A.words[k]) * 1000.0 * _slow)
+				_next_made = now + int(float(A.apart[k]) * 1000.0 * _slow)
+			1:
+				if now < P.when or _gave > 0:
+					continue
+				_gave = now
+				P.at = 2
+				P.when = now + int(float(A.programs[k]) * 1000.0 * _slow)
+				P.mat = ShaderMaterial.new()
+				P.mat.shader = P.s
+				var had := {}
+				for mesh: Mesh in P.meshes.values():
+					if had.has(mesh):
+						continue
+					had[mesh] = true
+					var r := RenderingServer.instance_create2(mesh.get_rid(), main.get_world_3d().scenario)
+					RenderingServer.instance_geometry_set_material_override(r, P.mat.get_rid())
+					RenderingServer.instance_set_layer_mask(r, 0)       # (no camera and no light looks for it)
+					P.rids.append(r)
+			2:
+				if now < P.when:
+					continue
+				_out_of_sight(P)
+				_made[str(P.s.code.hash())] = 1
+				_copies[key] = [P.s, P.own]                          # (its own shader is held too: as long as this list knows its number, nobody else may get it)
+				_pot.erase(key)
+	_say()
+	if _pot.is_empty():
+		_keep_made()
+
+
+static func _out_of_sight(P: Dictionary) -> void:
+	for r in P.rids:
+		RenderingServer.free_rid(r)
+	P.rids = []
+
+
+## What was made is only on the disk for this Godot and this card.
+static func _machine() -> String:
+	return "%s, %s" % [Engine.get_version_info().string, RenderingServer.get_video_adapter_name()]
+
+
+static func _keep_made() -> void:
+	if salt == 0 and not _made.is_empty():
+		var f := FileAccess.open(MADE, FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify({"for": _machine(), "made": _made}))
+
+
+static func _read_made() -> void:
+	if _made.is_empty() and FileAccess.file_exists(MADE):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(MADE))
+		if d is Dictionary and d.get("for") == _machine() and d.get("made") is Dictionary:
+			_made = d.made
 
 
 ## All of them back to their own (true), or to the copies again (false).
@@ -446,54 +591,67 @@ func _swap(back: bool) -> void:
 			RenderingServer.mesh_surface_set_material(q[0].get_rid(), q[1], m.get_rid() if back or _twins.get(m) == null else _twins[m].get_rid())
 
 
-## A twin of one of Godot's own materials, with the things those of the game use (counted 30 Dec 2026: 45 kinds in two towns). null: it is left as it is: seen through, without light of its own from outside, or glowing by itself
-## (those change with the hour, and at night they are what counts).
+## A twin of one of Godot's own materials, with the things those of the game use (counted 30 Dec 2026: 45 kinds in two towns). false: it is left as it is: seen through, without light of its own from outside, or
+## glowing by itself (those change with the hour, and at night they are what counts).
+static func _can_twin(m: BaseMaterial3D) -> bool:
+	return not (m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or m.emission_enabled or m.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] \
+			or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or m.grow or m.disable_ambient_light)
+
+
+## What it can: those with the same parts share one shader.
+static func _parts(m: BaseMaterial3D) -> Dictionary:
+	return {"cull": m.cull_mode, "vc": m.vertex_color_use_as_albedo, "srgb": m.vertex_color_is_srgb, "tex": m.albedo_texture != null, "metal": m.metallic_texture != null, "rough": m.roughness_texture != null,
+		"mc": m.metallic_texture_channel, "rc": m.roughness_texture_channel, "bumps": m.normal_enabled and m.normal_texture != null, "three": m.uv1_triplanar, "world": m.uv1_world_triplanar, "cut": m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR}
+
+
+static func _twin_shader(m: BaseMaterial3D) -> Shader:
+	var parts := _parts(m)
+	var three: bool = parts.three
+	var get_ := func(t: String) -> String: return ("three(%s, pos)" if three else "texture(%s, UV)") % t
+	var ch := ["r", "g", "b", "a", "r"]
+	var c := "shader_type spatial;\nrender_mode blend_mix, depth_draw_opaque, %s, diffuse_burley, specular_schlick_ggx;\n" % ["cull_back", "cull_front", "cull_disabled"][m.cull_mode]
+	c += "uniform vec4 albedo : source_color;\nuniform float roughness;\nuniform float metallic;\nuniform float specular;\nuniform float cut;\nuniform float normal_scale;\nuniform vec3 uv1_scale;\nuniform vec3 uv1_offset;\nuniform float sharp;\n"
+	for t in [["tex", "texture_albedo : source_color"], ["metal", "texture_metallic : hint_default_white"], ["rough", "texture_roughness : hint_default_white"], ["bumps", "texture_normal : hint_roughness_normal"]]:
+		if parts[t[0]]:
+			c += "uniform sampler2D %s, filter_linear_mipmap, repeat_enable;\n" % t[1]
+	if three:
+		c += "varying vec3 pos;\nvarying vec3 share;\nvec4 three(sampler2D t, vec3 p) { return texture(t, p.xy) * share.z + texture(t, p.xz) * share.y + texture(t, p.zy * vec2(-1.0, 1.0)) * share.x; }\n"
+	c += "void vertex() {\n"
+	if m.vertex_color_is_srgb:
+		c += "if (!OUTPUT_IS_SRGB) { COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) * (1.0 / (1.0 + 0.055)), vec3(2.4)), COLOR.rgb * (1.0 / 12.92), lessThan(COLOR.rgb, vec3(0.04045))); }\n"
+	if three:
+		c += "vec3 n = %s;\nshare = pow(abs(n), vec3(sharp));\nshare /= dot(share, vec3(1.0));\npos = %s * uv1_scale + uv1_offset;\npos *= vec3(1.0, -1.0, 1.0);\n" % (
+			["normalize(MODEL_NORMAL_MATRIX * NORMAL)", "(MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz"] if m.uv1_world_triplanar else ["NORMAL", "VERTEX"])
+		c += "TANGENT = vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * (abs(n.y) + abs(n.z));\nBINORMAL = vec3(0.0, 1.0, 0.0) * (abs(n.x) + abs(n.z)) + vec3(0.0, 0.0, -1.0) * abs(n.y);\n"
+		if m.uv1_world_triplanar:
+			c += "TANGENT = inverse(MODEL_NORMAL_MATRIX) * normalize(TANGENT);\nBINORMAL = inverse(MODEL_NORMAL_MATRIX) * normalize(BINORMAL);\n"
+	else:
+		c += "UV = UV * uv1_scale.xy + uv1_offset.xy;\n"
+	c += "}\nvoid fragment() {\nvec4 a = %s;\n" % (get_.call("texture_albedo") if parts.tex else "vec4(1.0)")
+	if m.vertex_color_use_as_albedo:
+		c += "a *= COLOR;\n"
+	c += "ALBEDO = albedo.rgb * a.rgb;\nMETALLIC = metallic%s;\nROUGHNESS = roughness%s;\nSPECULAR = specular;\n" % [(" * %s.%s" % [get_.call("texture_metallic"), ch[m.metallic_texture_channel]]) if parts.metal else "",
+		(" * %s.%s" % [get_.call("texture_roughness"), ch[m.roughness_texture_channel]]) if parts.rough else ""]
+	if parts.cut:
+		c += "ALPHA = albedo.a * a.a;\nALPHA_SCISSOR_THRESHOLD = cut;\n"
+	if parts.bumps:
+		c += "NORMAL_MAP = %s.rgb;\nNORMAL_MAP_DEPTH = normal_scale;\n" % get_.call("texture_normal")
+	return _copy(c + "}\n")
+
+
+## null: _can_twin.
 static func _twin(m: BaseMaterial3D) -> ShaderMaterial:
-	if m.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED or m.emission_enabled or m.transparency in [BaseMaterial3D.TRANSPARENCY_ALPHA, BaseMaterial3D.TRANSPARENCY_ALPHA_HASH, BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS] \
-			or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or m.grow or m.disable_ambient_light:
+	if not _can_twin(m):
 		return null
-	var three := m.uv1_triplanar
-	var bumps := m.normal_enabled and m.normal_texture != null
-	var parts := {"cull": m.cull_mode, "vc": m.vertex_color_use_as_albedo, "srgb": m.vertex_color_is_srgb, "tex": m.albedo_texture != null, "metal": m.metallic_texture != null, "rough": m.roughness_texture != null,
-		"mc": m.metallic_texture_channel, "rc": m.roughness_texture_channel, "bumps": bumps, "three": three, "world": m.uv1_world_triplanar, "cut": m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR}
-	var key := str(parts)
+	var key := str(_parts(m))
 	if not _copies.has(key):
-		var get_ := func(t: String) -> String: return ("three(%s, pos)" if three else "texture(%s, UV)") % t
-		var ch := ["r", "g", "b", "a", "r"]
-		var c := "shader_type spatial;\nrender_mode blend_mix, depth_draw_opaque, %s, diffuse_burley, specular_schlick_ggx;\n" % ["cull_back", "cull_front", "cull_disabled"][m.cull_mode]
-		c += "uniform vec4 albedo : source_color;\nuniform float roughness;\nuniform float metallic;\nuniform float specular;\nuniform float cut;\nuniform float normal_scale;\nuniform vec3 uv1_scale;\nuniform vec3 uv1_offset;\nuniform float sharp;\n"
-		for t in [["tex", "texture_albedo : source_color"], ["metal", "texture_metallic : hint_default_white"], ["rough", "texture_roughness : hint_default_white"], ["bumps", "texture_normal : hint_roughness_normal"]]:
-			if parts[t[0]]:
-				c += "uniform sampler2D %s, filter_linear_mipmap, repeat_enable;\n" % t[1]
-		if three:
-			c += "varying vec3 pos;\nvarying vec3 share;\nvec4 three(sampler2D t, vec3 p) { return texture(t, p.xy) * share.z + texture(t, p.xz) * share.y + texture(t, p.zy * vec2(-1.0, 1.0)) * share.x; }\n"
-		c += "void vertex() {\n"
-		if m.vertex_color_is_srgb:
-			c += "if (!OUTPUT_IS_SRGB) { COLOR.rgb = mix(pow((COLOR.rgb + vec3(0.055)) * (1.0 / (1.0 + 0.055)), vec3(2.4)), COLOR.rgb * (1.0 / 12.92), lessThan(COLOR.rgb, vec3(0.04045))); }\n"
-		if three:
-			c += "vec3 n = %s;\nshare = pow(abs(n), vec3(sharp));\nshare /= dot(share, vec3(1.0));\npos = %s * uv1_scale + uv1_offset;\npos *= vec3(1.0, -1.0, 1.0);\n" % (
-				["normalize(MODEL_NORMAL_MATRIX * NORMAL)", "(MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz"] if m.uv1_world_triplanar else ["NORMAL", "VERTEX"])
-			c += "TANGENT = vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * (abs(n.y) + abs(n.z));\nBINORMAL = vec3(0.0, 1.0, 0.0) * (abs(n.x) + abs(n.z)) + vec3(0.0, 0.0, -1.0) * abs(n.y);\n"
-			if m.uv1_world_triplanar:
-				c += "TANGENT = inverse(MODEL_NORMAL_MATRIX) * normalize(TANGENT);\nBINORMAL = inverse(MODEL_NORMAL_MATRIX) * normalize(BINORMAL);\n"
-		else:
-			c += "UV = UV * uv1_scale.xy + uv1_offset.xy;\n"
-		c += "}\nvoid fragment() {\nvec4 a = %s;\n" % (get_.call("texture_albedo") if parts.tex else "vec4(1.0)")
-		if m.vertex_color_use_as_albedo:
-			c += "a *= COLOR;\n"
-		c += "ALBEDO = albedo.rgb * a.rgb;\nMETALLIC = metallic%s;\nROUGHNESS = roughness%s;\nSPECULAR = specular;\n" % [(" * %s.%s" % [get_.call("texture_metallic"), ch[m.metallic_texture_channel]]) if parts.metal else "",
-			(" * %s.%s" % [get_.call("texture_roughness"), ch[m.roughness_texture_channel]]) if parts.rough else ""]
-		if parts.cut:
-			c += "ALPHA = albedo.a * a.a;\nALPHA_SCISSOR_THRESHOLD = cut;\n"
-		if bumps:
-			c += "NORMAL_MAP = %s.rgb;\nNORMAL_MAP_DEPTH = normal_scale;\n" % get_.call("texture_normal")
-		_copies[key] = [_copy(c + "}\n"), null]
+		_copies[key] = [_twin_shader(m), null]
 	var t := ShaderMaterial.new()
 	t.shader = _copies[key][0]
 	t.render_priority = m.render_priority
 	t.next_pass = m.next_pass
 	for k in [["albedo", m.albedo_color], ["roughness", m.roughness], ["metallic", m.metallic], ["specular", m.metallic_specular], ["cut", m.alpha_scissor_threshold], ["normal_scale", m.normal_scale], ["uv1_scale", m.uv1_scale],
-			["uv1_offset", m.uv1_offset], ["sharp", m.uv1_triplanar_sharpness], ["texture_albedo", m.albedo_texture], ["texture_metallic", m.metallic_texture], ["texture_roughness", m.roughness_texture], ["texture_normal", m.normal_texture if bumps else null]]:
+			["uv1_offset", m.uv1_offset], ["sharp", m.uv1_triplanar_sharpness], ["texture_albedo", m.albedo_texture], ["texture_metallic", m.metallic_texture], ["texture_roughness", m.roughness_texture], ["texture_normal", m.normal_texture if m.normal_enabled else null]]:
 		if k[1] != null:
 			t.set_shader_parameter(k[0], k[1])
 	return t
@@ -529,7 +687,7 @@ static func _copy(words_: String) -> Shader:
 	if "return" in body:
 		return null
 	var s := Shader.new()
-	s.code = code.left(at) + WORDS + body + (READ_BUMPS if "NORMAL_MAP" in body else READ_PLAIN) + code.substr(i - 1)
+	s.code = code.left(at) + WORDS + body + (READ_BUMPS if "NORMAL_MAP" in body else READ_PLAIN) + ("" if salt == 0 else "\tIRRADIANCE.r *= 1.0 + 0.00000012 * float(%d);\n" % salt) + code.substr(i - 1)
 	return s
 
 
@@ -590,7 +748,7 @@ func _tell() -> void:
 	var e: Environment = main.env
 	var a := _lin(e.ambient_light_color, e.ambient_light_energy)
 	var sky := (a + f * maxf(fw.y, 0.0)) * float(cfg.sky)
-	var h := LightSet.height(float(main.time_h))
+	var h := LightSet.height(float(main.light_h))
 	var day := smoothstep(float(cfg.day[0]), float(cfg.day[1]), h)
 	var was: float = main.base.bounce * smoothstep(-0.08, 0.22, h)      # (what the hour alone would give the bounce: main.gd _apply_time; what is left is the shade's own numbers and his slider)
 	var s: Vector3 = _lin(main.sun.light_color, main.sun.light_energy if main.sun.visible else 0.0) * float(cfg.sun) * (main.bounce.light_energy / maxf(was, 0.0001))
@@ -621,12 +779,19 @@ func _inside() -> float:
 # ---------------------------------------------------------------- every picture
 
 func _process(dt: float) -> void:
+	_cook()
+	if not _whole and step == "box":                              # (nothing is given out before the box is there: the map is a picture, and whoever wears a copy when it changes is gone through anew by Godot,
+		_make_box()                                                # all in one picture: 140 to 290 ms on Adam's PC, 30 Dec 2026)
+		return
 	_paint(float(cfg.ms) if _whole else 4.0)
 	if step == "paint":
 		if not _whole:
+			if not _hold and town < 0 and main.field != null and main.field.plots != null:
+				_where()
 			return
 		_tell_lights(true)
 		step = "land"
+		return
 	_tell()
 	var f = main.field
 	if f == null or f.plots == null:
@@ -637,6 +802,8 @@ func _process(dt: float) -> void:
 		return
 	var real := dt / maxf(Engine.time_scale, 0.001) if Engine.time_scale > 0.0 else 1.0 / 60.0
 	match step:
+		"box":
+			_make_box()
 		"land":
 			_land_rows()
 		"look":
@@ -699,10 +866,9 @@ func _where() -> void:
 	if best < 0:
 		return
 	box = want.grow(0.0) if not same else want.merge(AABB(want.position - Vector3(8, 0, 8), want.size + Vector3(16, 0, 16)))      # (it grows: some room to spare)
-	_make_box()
-	if not _t.is_empty():
-		step = "land"
-		_say()
+	step = "box"
+	_stage = -1
+	_say()
 
 
 func _box_for(id: int) -> AABB:
@@ -733,7 +899,32 @@ func _box_for(id: int) -> AABB:
 	return AABB(Vector3(from.x, low, from.y), Vector3(size.x, layers * float(C.layer), size.y))
 
 
+## A new box, one thing a picture.
 func _make_box() -> void:
+	_stage += 1
+	match _stage:
+		1:
+			_lay_out()
+			RenderingServer.call_on_render_thread(_make_programs)
+		2:
+			RenderingServer.call_on_render_thread(_make_on_card)
+			if _t.is_empty() or not _t.has("work_set"):
+				why = "the card has no room for it"
+				_end()
+		3:
+			_make_eye()
+		4:
+			_pic = Texture3DRD.new()
+			_pic.texture_rd_rid = _t.map
+			var R := RenderingServer
+			R.global_shader_parameter_set(&"sm_from", Vector4(box.position.x, box.position.y, box.position.z, _n.y))
+			R.global_shader_parameter_set(&"sm_over", Vector4(1.0 / box.size.x, 1.0 / box.size.y, 1.0 / box.size.z, 1.0 / (_n.y * 6)))
+			R.global_shader_parameter_set(&"sm_map", _pic)
+		5:
+			step = "land" if _whole else "paint"
+
+
+func _lay_out() -> void:
 	_n = Vector3i(int(box.size.x), roundi(box.size.y / float(cfg.box.layer)), int(box.size.z))
 	var sq := float(cfg.look.square)
 	var spare := 10.0
@@ -748,18 +939,6 @@ func _make_box() -> void:
 	_due = {}
 	_jobs = []
 	passes = 0
-	RenderingServer.call_on_render_thread(_make_on_card)
-	if _t.is_empty():
-		why = "the card has no room for it"
-		_end()
-		return
-	_pic = Texture3DRD.new()
-	_pic.texture_rd_rid = _t.map
-	var R := RenderingServer
-	R.global_shader_parameter_set(&"sm_map", _pic)
-	R.global_shader_parameter_set(&"sm_from", Vector4(box.position.x, box.position.y, box.position.z, _n.y))
-	R.global_shader_parameter_set(&"sm_over", Vector4(1.0 / box.size.x, 1.0 / box.size.y, 1.0 / box.size.z, 1.0 / (_n.y * 6)))
-	_make_eye()
 
 
 func _drop_box() -> void:
@@ -927,7 +1106,7 @@ static func _sampler(rd: RenderingDevice, soft: bool) -> RID:
 	return rd.sampler_create(s)
 
 
-func _make_on_card() -> void:
+func _make_programs() -> void:
 	var rd := RenderingServer.get_rendering_device()
 	var t := {}
 	for k in [["look", "res://shaders/shade_map_look.glsl"], ["work", "res://shaders/shade_map_work.glsl"]]:
@@ -938,6 +1117,15 @@ func _make_on_card() -> void:
 		t[k[0] + "_pipe"] = rd.compute_pipeline_create(t[k[0]])
 	t.hard = _sampler(rd, false)
 	t.soft = _sampler(rd, true)
+	_t = t
+
+
+func _make_on_card() -> void:
+	if _t.is_empty():
+		return
+	var rd := RenderingServer.get_rendering_device()
+	var t := _t
+	_t = {}
 	var n := int(float(cfg.land.metres) / float(cfg.land.dot))
 	var D := RenderingDevice
 	for k in [["high", D.DATA_FORMAT_R32_SFLOAT, _hm.x, _hm.y, 1], ["paint", D.DATA_FORMAT_R8G8B8A8_UNORM, _hm.x, _hm.y, 1], ["dark", D.DATA_FORMAT_R32_SFLOAT, _hm.x, _hm.y, 1],

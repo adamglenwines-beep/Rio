@@ -5,17 +5,17 @@
  "why_days": 8,
  "spans": [
   {
-   "name": "Day",
+   "name": "1 day",
    "days": 1,
    "tip": "The last day only, as two bars."
   },
   {
-   "name": "Week",
+   "name": "7 days",
    "days": 7,
    "tip": "The last 7 days."
   },
   {
-   "name": "Month",
+   "name": "30 days",
    "days": 30,
    "tip": "The last 30 days."
   },
@@ -177,11 +177,16 @@
   "no_boat": "no boat",
   "no_carrier": "waiting for a carrier",
   "out_of_reach": "out of reach",
+  "rough_sea": "rough sea",
   "poor_ground": "half a harvest: yellow ground",
+  "tuna_run": "the tuna are here",
   "nothing_to_sell": "nothing to sell",
   "no_coin": "no coin",
   "no_press": "no olive press",
+  "no_pen": "no free goat pen near",
   "no_terrace": "no planted terrace near that is big enough",
-  "no_hull": "no boat to fish from"
+  "no_hull": "no boat to fish from",
+  "growing": "the trees are still growing",
+  "young": "the vines are still young"
  }
 }

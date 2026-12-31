@@ -51,7 +51,7 @@ static func to_open() -> String:
 
 ## A flag of this file's: it chooses the ground and says nothing about how the game is played (main.gd: a run with other flags is a scripted one).
 static func mine(arg: String) -> bool:
-	return arg.begins_with("--land=") or arg.begins_with("--open=")
+	return arg.begins_with("--land=") or arg.begins_with("--open=") or GameStart.mine(arg)
 
 
 static func _flag(name: String) -> String:
@@ -62,7 +62,7 @@ static func _flag(name: String) -> String:
 
 
 ## What the program is started with to stand on `land`, with the save `slot` opened ("" = a new game).
-static func start_words(land: String, slot := "") -> PackedStringArray:
+static func start_words(land: String, slot := "", begin := {}) -> PackedStringArray:
 	ready()
 	var out := PackedStringArray()
 	if not OS.has_feature("template"):
@@ -79,10 +79,35 @@ static func start_words(land: String, slot := "") -> PackedStringArray:
 		out.append("--land=" + land)
 	if slot != "":
 		out.append("--open=" + slot)
+	if not begin.is_empty():                                                 # START1: what was chosen for the new game there
+		out.append(GameStart.flag_of(begin))
 	return out
 
 
 ## Close the game and open it again on another land.
-static func go(tree: SceneTree, land: String, slot := "") -> void:
-	OS.set_restart_on_exit(true, start_words(land, slot))
+static func go(tree: SceneTree, land: String, slot := "", begin := {}) -> void:
+	SaveGame.settle()                                          # (a save still being written is finished first: the new game may read it)
+	var words := start_words(land, slot, begin)
+	if by_editor():
+		_again = words
+	else:
+		OS.set_restart_on_exit(true, words)
 	tree.quit()
+
+
+## v1.603: started with F5, from Godot's own window? Then Godot does not open the game again by itself (its documentation, OS.set_restart_on_exit). The reason: its window stops a game
+## the moment that game no longer talks to it, and Godot would open the new one only after that. So the game does it, as its last act before.
+static func by_editor() -> bool:
+	return EngineDebugger.is_active()
+
+
+static var _again := PackedStringArray()      # what the game is to be opened again with, once this one has put everything away
+
+## The last thing the game does (main.gd, _exit_tree).
+static func gone() -> void:
+	if _again.is_empty():
+		return
+	var words := _again
+	_again = PackedStringArray()
+	if OS.create_process(OS.get_executable_path(), words) <= 0:
+		push_warning("The game could not be opened again on the other land")

@@ -95,7 +95,7 @@ static func harvest(kind: String, near: Dictionary) -> float:
 static func rank(kind: String, d: float, soil: float) -> float:
 	var T: Dictionary = Trades.cfg.trades[Terraces.crop_of(kind).trade] if Terraces.is_crop(kind) else {}
 	var most := float(T.get("near_within", INF))
-	return d if d <= most and soil >= 1.0 else d + most if d <= most else d + 2.0 * most
+	return d + 2.0 * most * (1.0 - minf(soil, 1.0)) if d <= most else d + 2.0 * most      # (GROW1: and young vines after yellow ground, the less they bear the later)
 
 
 ## A wall's ground for a crop: {sown (square metres of its flat where it grows), full (of those, with a full harvest), level (of the wall: FULL where half of

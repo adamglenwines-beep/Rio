@@ -40,6 +40,12 @@ static func settle(kept: Dictionary, h: Dictionary, lived_in := false) -> Dictio
 	return out
 
 
+## LEVELS (31 Dec 2026): is this house sunk into a terrace, because it took its floor from a road below the wall before v1.602? Asked once of each house (kept "seen"): then its floor is
+## settled anew. flat = how high the terrace lies before its door (NAN = none there).
+static func sunk(kept: Dictionary, today: float, flat: float, step: float) -> bool:
+	return not is_nan(flat) and today - float(kept.gives.floor_y) > step and absf(today - flat) < step
+
+
 ## The player raised or lowered a piazza. kept = what the house was given; was = what would have been worked out just before, with "step" = how far the paving went under
 ## its whole front (0 = its front is not on it); now = what would be worked out since. A house on the paving goes with it; one on a lane that went too is settled anew,
 ## or, where it had kept its floor against something built later, goes as far as the lane did. Where nothing before its door went, nothing changes.

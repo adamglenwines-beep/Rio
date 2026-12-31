@@ -376,6 +376,21 @@ def b_mule():
     IM.mule()
 
 
+def b_cheese():
+    IM.cheese()
+
+
+def b_goat_pen():
+    IM.goat()
+
+
+def b_cheesemaker():
+    imp("props/buildings/cheese_crate.glb", rotz=-8)
+    before = set(bpy.data.objects)
+    IM.cheese()
+    IM._move_new(before, TR((0.02, -0.42, 0.0), (0, 0, 0.0), scale=0.62))
+
+
 def b_approval():
     IM.laurel_wreath()
 
@@ -416,6 +431,52 @@ def b_grapes():
 
 def b_clay():
     imp("props/goods/clay_heap.glb", keep="Fill2")
+
+
+def leafy(objs):
+    """VEG1: the slot "Plants" (leaves, fruit and pots of the potted plants) gets its colours in the game from plants_atlas.png times the baked shading;
+    Blender finds no picture in the .glb, so it is hung on here (as plants.gdshader does it)."""
+    img = bpy.data.images.load(os.path.join(KIT, "props/plants/plants_atlas.png"), check_existing=True)
+    for o in objs:
+        for i, m in enumerate(o.data.materials):
+            if m is None or not m.name.startswith("Plants"):
+                continue
+            m = m.copy()
+            m.name = "i_leafy"
+            m["ao_hooked"] = True
+            o.data.materials[i] = m
+            nt = m.node_tree
+            b = nt.nodes["Principled BSDF"]
+            tx = nt.nodes.new("ShaderNodeTexImage")
+            tx.image = img
+            at = nt.nodes.new("ShaderNodeAttribute")
+            at.attribute_name = o.data.color_attributes[0].name
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MULTIPLY"
+            mix.inputs[0].default_value = 1.0
+            nt.links.new(tx.outputs["Color"], mix.inputs[6])
+            nt.links.new(at.outputs["Color"], mix.inputs[7])
+            hsv = nt.nodes.new("ShaderNodeSeparateColor")     # the pots are grey in that picture and painted in the game: clay
+            hsv.mode = "HSV"
+            grey = nt.nodes.new("ShaderNodeMapRange")
+            for k, v in ((1, 0.10), (2, 0.25), (3, 1.0), (4, 0.0)):
+                grey.inputs[k].default_value = v
+            clay = nt.nodes.new("ShaderNodeMix")
+            clay.data_type = "RGBA"
+            clay.blend_type = "MULTIPLY"
+            clay.inputs[7].default_value = (0.95, 0.30, 0.13, 1.0)
+            nt.links.new(tx.outputs["Color"], hsv.inputs[0])
+            nt.links.new(hsv.outputs[1], grey.inputs[0])
+            nt.links.new(grey.outputs[0], clay.inputs[0])
+            nt.links.new(mix.outputs[2], clay.inputs[6])
+            nt.links.new(clay.outputs[2], b.inputs["Base Color"])
+            nt.links.new(tx.outputs["Alpha"], b.inputs["Alpha"])
+            b.inputs["Roughness"].default_value = 0.95
+
+
+def b_vegetables():                                     # VEG1 (30 Dec 2026): what the gardens give: a crate of vegetables, a pot of basil before it
+    leafy(imp("props/goods/vegetable_crate.glb") + imp("props/plants/pot_herbs.glb", keep="Basil", loc=(0.36, -0.24, 0), scale=0.8))
 
 
 def b_pottery():
@@ -564,6 +625,9 @@ ICONS = {
     "tuna": ("A", b_tuna, 0, 62, "A big plump tuna, dark blue with yellow fins", "new model: icon_models.tuna()",
              {"roll": -30}),
     "bread": ("A", b_bread, 20, 38, "A round loaf with three cuts, and a small roll", "new model: icon_models.bread()", {}),
+    "cheese": ("A", b_cheese, 20, 34, "GOAT1: a round goat cheese with a wedge cut out, on a leaf", "new model: icon_models.cheese()", {}),
+    "goat_pen": ("B", b_goat_pen, 62, 12, "GOAT1: a horned goat from the side behind a low dry-stone wall", "the game's own goat (tools/kit/goat/goat.py) and icon_models.goat()", {}),
+    "cheesemaker": ("B", b_cheesemaker, -28, 34, "GOAT1: a wooden tray of small round cheeses, a cut cheese in front", "godot/kit/props/buildings/cheese_crate.glb + icon_models.cheese()", {}),
     "fuel": ("A", b_fuel, 25, 24, "A small upright bundle of split firewood tied with two cords",
              "new model: icon_models.firewood_bundle()", {}),
     "faith": ("A", b_faith, 28, 14, "A stone roadside cross on a stepped plinth",
@@ -619,6 +683,8 @@ ICONS = {
     "grapes": ("A", b_grapes, 0, 62, "A bunch of dark grapes with two vine leaves", "new model: icon_models.grape_bunch()", {"roll": -12}),
     "clay": ("A", b_clay, 30, 34, "A heap of brown clay with loose clods on it",
              "godot/kit/props/goods/clay_heap.glb (Fill2)", {}),
+    "vegetables": ("A", b_vegetables, 24, 30, "A crate of cabbages, tomatoes and onions, a pot of basil in front",
+                   "godot/kit/props/goods/vegetable_crate.glb, plants/pot_herbs.glb (Basil)", {}),
     "pottery": ("A", b_pottery, 18, 24, "A jug with a handle, half glazed in cream, and a small bowl", "new model: icon_models.pottery()", {}),
     "furniture": ("A", b_furniture, 12, 24, "A rush-seated ladder-back chair and a small table with a drawer", "godot/kit/props/furniture/furniture.glb", {}),
     "olives": ("A", b_olives, 0, 66, "An olive twig: narrow leaves, green olives and two ripe dark ones", "new model: icon_models.olive_twig()",

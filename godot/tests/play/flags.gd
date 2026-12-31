@@ -134,6 +134,8 @@ func run() -> void:
 						game.field.load_game(a2.trim_prefix("--qasave="))
 						return
 			var qa = load(arg.trim_prefix("--qa=")).new()
+			HarbourSite.ready()                                        # HARB1: some thirty check scripts build a pier or a quay and go on at once: for them the masons need no time. Those that look at the works turn it on again (harbour_works.gd, new_game.gd)
+			HarbourSite.cfg.masons.on = false
 			game._qa_now = qa                                          # (kept while it waits for frames)
 			qa.run(game)
 		if arg == "--hidesea":                             # issue 1, for pictures: every mesh drawn with the water shader hidden

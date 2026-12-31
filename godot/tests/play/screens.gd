@@ -567,15 +567,23 @@ func _bar_test() -> void:
 	gu.menu.visible = false
 	var fam0 := _bar_num("families")
 	var name0: String = gu.town_btn.text
+	await _in_click((gu.town_btn as Control).get_global_rect().get_center())      # FIT1: the name opens the town's own panel, once more closes it; the arrow beside it goes to the next town
+	for fr in 6:
+		await game.get_tree().process_frame
+	var g_door: bool = Towns.active == tid and game.field.picker.visible and game.field.picker_box.find_child("WellCard", true, false) != null
 	await _in_click((gu.town_btn as Control).get_global_rect().get_center())
+	for fr in 6:
+		await game.get_tree().process_frame
+	g_door = g_door and not game.field.picker.visible
+	await _in_click((gu.next_btn as Control).get_global_rect().get_center())
 	for fr in 6:
 		await game.get_tree().process_frame
 	gu.update()
 	for fr in 3:
 		await game.get_tree().process_frame
 	var g_town: bool = Towns.active != tid and gu.town_btn.text != name0 and _bar_num("families") == str(Play.families(Towns.active))
-	ok = ok and g_menu and g_town
-	out.append("Menu: Test tools is there and opens by a click, and is no longer on the bar: %s; a click on the name plate went from '%s' (families %s) to '%s' (families %s): %s" % [g_menu, name0, fam0, gu.town_btn.text, _bar_num("families"), g_town])
+	ok = ok and g_menu and g_town and g_door
+	out.append("Menu: Test tools is there and opens by a click, and is no longer on the bar: %s; a click on the name plate opened the town's panel, another closed it: %s; a click on the arrow went from '%s' (families %s) to '%s' (families %s): %s" % [g_menu, g_door, name0, fam0, gu.town_btn.text, _bar_num("families"), g_town])
 	await _bar_shot("second-town")
 	print("Bar test: %s (input events only)\n  %s" % ["PASS" if ok else "FAIL", "\n  ".join(out)])
 	game.get_tree().quit()

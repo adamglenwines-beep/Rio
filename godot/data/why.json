@@ -27,6 +27,8 @@
   "no_worker": {"words": "The {maker}'s house stands empty", "go": "at"},
   "no_press": {"words": "Too few olive presses", "go": "place", "place": "olive_press"},
   "no_terrace": {"words": "The {maker} has no terrace near", "go": "at"},
+  "growing": {"words": "The {what} bear in {n} sunrises", "one": "The {what} bear at the next sunrise", "more": "Young {what}: more in {n} sunrises", "go": "at"},
+  "no_pen": {"words": "The {maker} has no free goat pen near", "go": "at"},
   "no_pans": {"words": "The {maker} has no salt pans near", "go": "at"},
   "no_boat": {"words": "The {maker} has no boat", "go": "dock"},
   "maker_no_way": {"words": "No lane from the {maker}'s house", "go": "lane"},
@@ -55,7 +57,7 @@
  "food": {
   "served": "Bought: eaten at sunrise", "new": "Moved in today: eats tomorrow", "no_maker": "Nobody brings in food yet", "few_makers": "Too little food for everybody"
  },
- "food_trades": ["fishing", "anchovy", "shellfish", "lemon_grower"],
+ "food_trades": ["fishing", "anchovy", "shellfish", "lemon_grower", "cheesemaker"],
  "buttons": {"place": "Build %s", "work": "Choose a %s family", "at": "Go there", "lane": "Draw a lane", "good": "Open production"},
  "materials": {
   "homes": "No new homes: %s missing", "nobody_comes": "Nobody comes: %s missing for the next home.", "upgrade": "%s missing", "ready": "%d house%s could move up, but %s %s missing.", "ready_some": "%d house%s could move up. Enough in stock for %d.",

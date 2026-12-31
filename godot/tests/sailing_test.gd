@@ -242,7 +242,19 @@ func _drawn() -> void:
 			ok(one.rests(Vector3(9, 0, 0), true, []) and one.rule.lean == 0.0 and one.rule.open == 0.0, "%s: tied up with all put away it asks for nothing" % id)
 			ok(not one.rests(Vector3(9, 0, 0), false, []), "%s: until it leaves" % id)
 		SailingBoat.all = true
-	ok(SailingBoat.of(PropKit.add(holder, "gozzo", Vector3.ZERO, 0.0), "test") == null and SailingBoat.of(PropKit.add(holder, "gozzo_vela", Vector3.ZERO, 0.0, "Sailing"), "test") == null, "other boats are left as they are")
+	ok(SailingBoat.of(PropKit.add(holder, "gozzo", Vector3.ZERO, 0.0), "test") == null, "other boats are left as they are")
+	var g := PropKit.add(holder, "gozzo_vela", Vector3.ZERO, 0.0, "Afloat")   # SAIL1: the sailing gozzo sets its sail, too, and nobody is aboard
+	var gs := SailingBoat.of(g, "test")
+	for i in 60:
+		gs.go(Transform3D(Basis.IDENTITY, Vector3(0, 0, i * DT)), {"tied": false, "since": i * DT - 5.0, "until": INF}, DT, DT, 1.0, Vector3.ZERO, [])
+	var rig: MeshInstance3D = g.get_node("Boat/Rig")
+	ok(rig.get_instance_shader_parameter(&"sail").x == 0.0 and rig.get_instance_shader_parameter(&"trim").x == 1.0, "the sailing gozzo: its sail is rolled up along its yard until it is clear")
+	for i in 400:
+		gs.go(Transform3D(Basis.IDENTITY, Vector3(0, 0, 2.0 + i * DT)), {"tied": false, "since": i * DT, "until": INF}, DT, DT, 1.0, Vector3.ZERO, [])
+	ok(rig.get_instance_shader_parameter(&"sail").x > 0.99 and gs.men() == 0 and str(g.get_meta("sail_state")) == "sea", "then it is set")
+	for i in 900:
+		gs.go(Transform3D(Basis.IDENTITY, Vector3(0, 0, 15.0)), {"tied": true}, DT, DT, 1.0, Vector3.ZERO, [])
+	ok(gs.rule.settled and rig.get_instance_shader_parameter(&"sail").x == 0.0 and absf(rig.get_instance_shader_parameter(&"trim").y - float(SailGozzo.numbers().states.berth.sheet)) < 0.001, "and rolled up as any other at its berth")
 	StoneRun.set_on("big_boats", false)
 	ok(SailingBoat.of(PropKit.add(holder, "leudo", Vector3.ZERO, 0.0, "Sailing"), "test") == null, "and so are the old big boats")
 	StoneRun.set_on("big_boats", true)

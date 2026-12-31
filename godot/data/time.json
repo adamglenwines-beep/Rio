@@ -71,8 +71,10 @@
   "tuna",
   "shellfish",
   "lemons",
+  "vegetables",
   "bread",
-  "salted_fish"
+  "salted_fish",
+  "cheese"
  ],
  "ready_at": {
   "about": "T5: the hour each food is ready where it is made (fish lands 9:00 to 10:30 as `landing`). Anchovy boats land by dawn; shellfish gatherers, lemon growers and bakers carry from their spot. Claude's picks.",
@@ -80,8 +82,9 @@
   "tuna": 9.0,
   "shellfish": 9.0,
   "lemons": 9.5,
+  "vegetables": 8.5,
   "bread": 7.5,
-  "salted_fish": 8.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0, "furniture": 10.0
+  "salted_fish": 8.0, "cheese": 9.0, "fuel": 7.0, "wine": 7.0, "oil": 8.0, "pottery": 8.0, "clothing": 8.0, "furniture": 10.0
  },
  "variety_keep": 3,
  "ways_tried": 1,

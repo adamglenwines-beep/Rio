@@ -191,6 +191,12 @@ func _all_there() -> void:
 
 ## May a thing of this kind stand here? "" or a word of decorations.json. `hard`: only what cannot be: in a wall, on a lane, in the water (for a piece that stands there already).
 func stand_why(p: Vector2, K: Dictionary, but := {}, hard := false) -> String:
+	if K.has("long"):                                            # a bench, a heap of nets: each of its three rounds has to be free
+		for q in rounds(p, K, float(K.get("yaw", 0.0))):
+			var w := stand_why(q[0], _round_of(K), but, hard)
+			if w != "":
+				return w
+		return ""
 	var G: Dictionary = Decor.cfg.ground
 	var y := f.walk_y(p)
 	if y < float(G.sea) or PlotField.land == "island" and Island.which(p.x, p.y) < 0:
@@ -275,10 +281,34 @@ var _feet := {}                             # what stands on the ground, by squa
 var _feet_seen := -1
 
 
+## The room a thing takes that looks this way: [[where, how much], ...], its middle first.
+static func rounds(p: Vector2, K: Dictionary, yaw: float) -> Array:
+	var out := [[p, float(K.r)]]
+	if K.has("long"):
+		var side := Vector2(cos(deg_to_rad(yaw)), -sin(deg_to_rad(yaw))) * float(K.long)
+		out.append_array([[p + side, float(K.r)], [p - side, float(K.r)]])
+	return out
+
+
+static func _round_of(K: Dictionary) -> Dictionary:
+	var one := K.duplicate()
+	one.erase("long")
+	return one
+
+
+## The same kind, looking this way (only a long thing needs to know).
+static func _looking(K: Dictionary, yaw: float) -> Dictionary:
+	if not K.has("long"):
+		return K
+	var q := K.duplicate()
+	q["yaw"] = yaw
+	return q
+
+
 ## What of a piece stands on the ground: [[where, how much room], ...]
 static func feet_of(m: Dictionary) -> Array:
 	if m.has("at"):
-		return [[m.at, float(Decor.kind(m.k).r)]]
+		return rounds(m.at, Decor.kind(m.k), float(m.get("yaw", 0.0)))
 	if m.has("a"):
 		return [m.a, m.b].filter(func(e): return e.on == "pole").map(func(e): return [Vector2(e.p.x, e.p.z), float(Decor.cfg.line.pole.r)])
 	return []
@@ -509,6 +539,38 @@ func wall_spot(w: Dictionary, half: Array, high: float, least: float, seek: Arra
 	return {"why": "flat"}
 
 
+## A place for a thing that leans (oars) at this wall or a little along it: {"at", "yaw"} or {"why"}. w: a spot on the wall and the way out of it.
+func lean_spot(w: Dictionary, K: Dictionary, far: float, but := {}) -> Dictionary:
+	var L: Dictionary = K.lean
+	var o: Vector2 = w.o
+	var why := ""
+	var du := 0.0
+	while du <= far + 0.001:
+		for u: float in ([du, -du] if du > 0.0 else [0.0]):
+			var c := Vector2(w.p.x, w.p.z) + o.orthogonal() * u
+			var no := stand_why(c + o * float(L.out), K, but)
+			if no == "":
+				var s := wall_spot({"p": Vector3(c.x, -1000.0, c.y), "o": o}, L.half, float(L.high), float(L.high) - 0.3, [0.0, 0.0])     # (-1000: at its own height over the ground, wherever the pointer is)
+				if not s.has("why"):
+					var at := (Vector2(s.p.x, s.p.z) + (s.o as Vector2) * float(L.out)).snappedf(0.001)
+					no = stand_why(at, K, but)
+					if no == "":
+						return {"at": at, "yaw": fposmod(rad_to_deg(atan2(s.o.x, s.o.y)), 360.0)}
+				else:
+					no = s.why
+			if why == "":
+				why = no
+		du += 0.2
+	return {"why": why}
+
+
+## The wall a leaning thing has behind it, as an end of a line has it.
+func _wall_behind(m: Dictionary, K: Dictionary) -> Dictionary:
+	var o := Vector2.from_angle(PI * 0.5 - deg_to_rad(float(m.yaw)))
+	var c := (m.at as Vector2) - o * float(K.lean.out)
+	return {"p": Vector3(c.x, f.walk_y(c + o * 0.5) + float(K.lean.high), c.y), "o": o}
+
+
 # ------------------------------------------------------------------ the piece under the pointer
 
 ## The piece as it would be here: {"m", "why"}.
@@ -516,14 +578,34 @@ func make() -> Dictionary:
 	var K := Decor.kind(kind)
 	match str(K.get("how", "")):
 		"ground":
+			if K.has("lean"):
+				var w := _wall_meant(1.8)
+				if w.is_empty():
+					return {"m": {}, "why": "wall"}
+				var s := lean_spot(w, K, float(Decor.cfg.wall.seek[0]))
+				if s.has("why"):
+					return {"m": {"k": kind, "at": Vector2(w.p.x, w.p.z) + (w.o as Vector2) * float(K.lean.out), "yaw": rad_to_deg(atan2(w.o.x, w.o.y)), "look": 0}, "why": s.why}
+				return {"m": {"k": kind, "at": s.at, "yaw": s.yaw, "look": 0}, "why": ""}
 			if not f._hover_ok:
 				return {"m": {}, "why": ""}
-			var p := free_near(f._hover, K, float(Decor.cfg.ground.seek))
+			var from: Vector2 = f._hover
+			var faces := _facing(from) if K.has("faces") else 0.0
+			if K.has("back"):
+				var w := _wall_meant(1.3)
+				if not w.is_empty():
+					faces = rad_to_deg(atan2(w.o.x, w.o.y))
+					if turn == 0:                                # right up to the wall
+						var c := Vector2(w.p.x, w.p.z)
+						from += (w.o as Vector2) * (float(K.r) + float(K.house) + 0.02 - (from - c).dot(w.o))
+			K = _looking(K, faces + turn * float(K.turn))
+			var p := free_near(from, K, float(Decor.cfg.ground.seek))
 			var ok := p != Vector2.INF
-			var why := "" if ok else stand_why(f._hover, K)
+			var why := "" if ok else stand_why(from, K)
 			if not ok:
-				p = f._hover
-			var m := {"k": kind, "at": p, "yaw": fposmod((_facing(p) if K.has("faces") else 0.0) + turn * float(K.turn) + (View._chance([_nth, kind]) * 360.0 if K.has("tree") else 0.0), 360.0), "look": look % int(K.get("looks", 1))}
+				p = from
+			if K.has("faces") and not K.has("back"):
+				faces = _facing(p)
+			var m := {"k": kind, "at": p, "yaw": fposmod(faces + turn * float(K.turn) + (View._chance([_nth, kind]) * 360.0 if K.has("tree") else 0.0), 360.0), "look": look % int(K.get("looks", 1))}
 			if K.has("size"):
 				m["size"] = snappedf(lerpf(K.size[0], K.size[1], View._chance([_nth, kind, turn])), 0.001)
 			return {"m": m, "why": why}
@@ -628,9 +710,10 @@ func _hangs(m: Dictionary) -> String:
 	var a := view.tie(m.a, m.b)
 	var b := view.tie(m.b, m.a)
 	var c := Decor.curve(a, b)
+	var K := Decor.kind(m.k)
 	for i in c.size():
 		var y := f.walk_y(Vector2(c[i].x, c[i].z))
-		if c[i].y - y < float(L.clear) - (0.2 if i < 2 or i > c.size() - 3 else 0.0):
+		if c[i].y - y < float(L.clear) + float(K.get("low", 0.0)) - (0.2 if not K.has("drop") and (i < 2 or i > c.size() - 3) else 0.0):
 			return "low"
 	var parts := 3
 	var last_ := c.size() - 1
@@ -644,6 +727,20 @@ func _hangs(m: Dictionary) -> String:
 			q -= d * 0.12
 		if p.distance_to(q) > 0.1 and not hit(p, d, p.distance_to(q)).is_empty():
 			return "through"
+		if K.has("drop"):                                         # washing: the room its cloth hangs and swings in
+			var more := float(K.ends) - 0.12
+			if k == 0:
+				p += d * more
+			if k == parts - 1:
+				q -= d * more
+			var side := d.cross(Vector3.UP).normalized() * float(K.blow)
+			for s: Vector3 in [side, -side]:
+				var foot := s - Vector3.UP * float(K.drop)
+				if not hit(p, foot.normalized(), foot.length()).is_empty() or not hit(q, foot.normalized(), foot.length()).is_empty():
+					return "through"
+				for deep: float in [0.5, 1.0]:
+					if p.distance_to(q) > 0.1 and not hit(p + foot * deep, d, p.distance_to(q)).is_empty():
+						return "through"
 	return ""
 
 
@@ -746,6 +843,14 @@ func turned(by: int) -> bool:
 	return true
 
 
+## Is a decoration in hand that R and T turn, or give another look?
+func turns() -> bool:
+	if not on() or bin:
+		return false
+	var K := Decor.kind(kind)
+	return K.has("looks") or K.has("cloth") or K.has("turn")
+
+
 ## Esc, or a right-click: the first end of a line is let go.
 func closes() -> bool:
 	if not on() or first.is_empty() and not bin:
@@ -789,6 +894,9 @@ func under() -> Dictionary:
 			var c := Decor.curve(m.a.p, m.b.p, 6)
 			for i in 6:
 				bits.append([c[i], c[i + 1], 0.35])
+				if Decor.kind(m.k).has("drop"):                    # (the cloth itself can be pointed at)
+					var half := Vector3.UP * float(Decor.kind(m.k).drop) * 0.5
+					bits.append([c[i] - half, c[i + 1] - half, 0.45])
 			for e in [m.a, m.b]:
 				if e.on == "pole":
 					bits.append([e.p, (e.p as Vector3) - Vector3.UP * 4.0, 0.25])
@@ -913,6 +1021,17 @@ func stays(m: Dictionary) -> bool:
 
 
 func _stand_again(m: Dictionary, what: String, K: Dictionary) -> bool:
+	if K.has("lean"):
+		var e := _wall_behind(m, K)
+		if _waits(e) or stand_why(m[what], K, m, true) == "" and flat(e.p, e.o, K.lean.half):
+			return true
+		var s := lean_spot(e, K, 1.2, m)
+		if s.has("why"):
+			return false
+		m.merge(s, true)
+		Decor.version += 1
+		return true
+	K = _looking(K, float(m.get("yaw", 0.0)))
 	if stand_why(m[what], K, m, true) == "":
 		return true
 	var p := free_near(m[what], K, float(Decor.cfg.ground.seek), m)

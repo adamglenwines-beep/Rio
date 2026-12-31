@@ -8,6 +8,8 @@ extends Node3D
 @abstract func _apply_time() -> void
 @abstract func _palette_env() -> void
 
+const BoatShade := preload("res://scripts/boat_shade.gd")      # SHADOW1
+
 var field: PlotField
 var views := []                  # the list in use
 
@@ -248,6 +250,7 @@ func _island_ground(mat: Material) -> void:
 	add_child(sea)
 	add_child(Wakes.new(sea))                                 # T2: foam behind a moving tartana or leudo
 	add_child(GullsView.new(self, sea))                       # GULL1: gulls behind the boats that have fish aboard
+	add_child(GoatsView.new(self))                            # GOAT1
 	HiddenThings.hills(far)                                   # HI1: what stands behind a hill need not be drawn
 	for o in other_islands:
 		HiddenThings.hills(o.far)
@@ -724,14 +727,18 @@ func _island_boulders() -> void:
 
 
 ## K7: the player has built a terrace wall, or taken one away: the rings and tints that cross that ground lie on it again.
-var _mark_rings := {}                     # island -> [the drawn rings, what they were made of, their colours, the places]
+var _mark_rings := {}                     # island -> [[the drawn rings of one kind, what they were made of, their colours, the places], ...]
 
 
 func marks_on_new_ground(i: int, r: Rect2) -> void:
-	if not _mark_rings.has(i) or not (_mark_rings[i][3] as Array).any(func(q): return r.grow(float(q.radius) + 1.0).has_point(q.at)):
-		return
+	for M in _mark_rings.get(i, []):
+		if (M[3] as Array).any(func(q): return r.grow(float(q.radius) + 1.0).has_point(q.at)):
+			_mark_on_new_ground(M, r)
+
+
+func _mark_on_new_ground(M: Array, r: Rect2) -> void:
 	var changed := false
-	var mb: MeshBuilder = _mark_rings[i][1]
+	var mb: MeshBuilder = M[1]
 	for sort in mb.surf:
 		var v: PackedVector3Array = mb.surf[sort].v
 		for k in v.size():
@@ -741,7 +748,7 @@ func marks_on_new_ground(i: int, r: Rect2) -> void:
 				v[k].y = y
 		mb.surf[sort].v = v
 	if changed:
-		(_mark_rings[i][0] as MeshInstance3D).mesh = mb.commit(_mark_rings[i][2])
+		(M[0] as MeshInstance3D).mesh = mb.commit(M[2])
 
 
 ## Signs over the island's resources and springs (I1): a word on a coloured disc that always
@@ -751,13 +758,13 @@ func _island_marks() -> void:
 	var root := Node3D.new()
 	root.name = "IslandMarks"
 	add_child(root)
-	var list := Island.resources()
+	var list := Island.resources().filter(func(r) -> bool: return MapLayers.marked(str(r.kind)))      # RINGS1: fish is never marked
 	Households.ready()
 	for q in Households.cfg.springs.get("island", []):
 		list.append({"kind": "spring", "at": Vector2(q[0], q[1]), "radius": 0.0})
 	for q in Island.springs():                              # the other islands' own springs (J1)
 		list.append({"kind": "spring", "at": q, "radius": 0.0})
-	var mbs := {}                                            # X3: one mesh of rings and tints per island
+	var mbs := {}                                            # X3: one mesh of rings and tints per island (RINGS1: and per kind: [island, kind])
 	var tint := StandardMaterial3D.new()
 	tint.albedo_color = Color(M.woods_tint[0], M.woods_tint[1], M.woods_tint[2], M.woods_tint[3])
 	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -766,9 +773,9 @@ func _island_marks() -> void:
 	for r in list:
 		var at: Vector2 = r.at
 		var r_isle := maxi(Island.which_at(at), 0)
-		if not mbs.has(r_isle):
-			mbs[r_isle] = MeshBuilder.new()
-		var mb: MeshBuilder = mbs[r_isle]
+		if not mbs.has([r_isle, str(r.kind)]):
+			mbs[[r_isle, str(r.kind)]] = MeshBuilder.new()
+		var mb: MeshBuilder = mbs[[r_isle, str(r.kind)]]
 		var y := maxf(PlotField.height(at.x, at.y), 0.0)
 		var col := Color(M.colours[r.kind][0], M.colours[r.kind][1], M.colours[r.kind][2])
 		var lbl := Label3D.new()
@@ -785,6 +792,7 @@ func _island_marks() -> void:
 		lbl.visibility_range_end = float(M.show_within)
 		lbl.set_meta("isle", str(Island.isles[r_isle].name))
 		lbl.set_meta("layer", "springs" if r.kind == "spring" else "resources")   # overnight 5: Map layers
+		lbl.set_meta("kind", str(r.kind))
 		root.add_child(lbl)
 		map_signs.append(lbl)
 		_map_icon(root, r, Vector3(at.x, y + float(M.height), at.y), col, str(Island.isles[r_isle].name))
@@ -816,16 +824,21 @@ func _island_marks() -> void:
 						var p := at + Vector2(cos(a), sin(a)) * rr * (0.85 + 0.15 * sin(a * 3.0 + at.x))
 						q.append(Vector3(p.x, PlotField.height(p.x, p.y) + 0.12, p.y))
 					mb.quad("tint", q[0], q[1], q[2], q[3], Vector3.UP)
-	for k in mbs:
+	for ik in mbs:
+		var k := int(ik[0])
+		if (mbs[ik] as MeshBuilder).surf.is_empty():           # (vines and springs have a sign only)
+			continue
 		var mi := MeshInstance3D.new()
-		mi.mesh = (mbs[k] as MeshBuilder).commit(ring_mats)
-		_mark_rings[k] = [mi, mbs[k], ring_mats, list.filter(func(r): return float(r.radius) > 0.0 and maxi(Island.which_at(r.at), 0) == k)]
-		mi.name = "WoodsTint" if int(k) == 0 else "WoodsTint_%d" % int(k)
+		mi.mesh = (mbs[ik] as MeshBuilder).commit(ring_mats)
+		_mark_rings.get_or_add(k, []).append([mi, mbs[ik], ring_mats, list.filter(func(r): return float(r.radius) > 0.0 and str(r.kind) == ik[1] and maxi(Island.which_at(r.at), 0) == k)])
+		mi.name = "Marks_%s_%d" % [ik[1], k]
 		root.add_child(mi)
-		var kn := str(Island.isles[int(k)].name)
+		var kn := str(Island.isles[k].name)
 		chart_hide[kn] = (chart_hide.get(kn, []) as Array) + [mi]
 		_chart_v = -1
 		mi.set_meta("layer", "resources")                     # overnight 5: the rings and woods tint
+		mi.set_meta("kind", ik[1])
+		mi.set_meta("isle", kn)
 	terrace_icons()                                          # K7, step 4: (a loaded game has some already)
 	# a sign hides when the ground stands between it and the camera (checked four times a second)
 	var tick := Timer.new()
@@ -842,11 +855,11 @@ func _island_marks() -> void:
 				(chart_labels[cn] as Node3D).visible = not Chart.known(str(cn)) and MapLayers.shown("resources") and not UnknownSea.on()
 		for c in root.get_children():
 			if c is MeshInstance3D and c.has_meta("layer"):
-				(c as Node3D).visible = MapLayers.shown(str(c.get_meta("layer")))
+				(c as Node3D).visible = MapLayers.near(str(c.get_meta("layer")), str(c.get_meta("kind"))) and Chart.known(str(c.get_meta("isle")))
 			var l := c as Label3D
 			if l == null:
 				continue
-			if not signs or not MapLayers.shown(str(l.get_meta("layer", "resources"))):
+			if not signs or not MapLayers.near(str(l.get_meta("layer", "resources")), str(l.get_meta("kind"))):
 				l.visible = false
 				continue
 			var seen := true
@@ -1029,12 +1042,16 @@ func _water_numbers(m: ShaderMaterial) -> void:
 			m.set_shader_parameter(key, load("res://textures/" + fv))
 		elif fv is Array and fv.size() == 2:
 			m.set_shader_parameter(key, Vector2(fv[0], fv[1]))
+		elif key == "boat_cloud":                            # SHADOW1: numbers too, no colour
+			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]))
 		elif fv is Array and fv.size() == 3:                 # (V1: bed_mean is a number to divide by, no colour: as a Color it would arrive as 0)
 			m.set_shader_parameter(key, Vector3(fv[0], fv[1], fv[2]) if key == "bed_mean" else Color(fv[0], fv[1], fv[2]))
 		elif key == "floor_steps":
 			m.set_shader_parameter(key, int(fv))
 		else:
 			m.set_shader_parameter(key, float(fv))
+	if "--twoshadows" in OS.get_cmdline_user_args():          # SHADOW1: as before it
+		m.set_shader_parameter("boat_one", 0.0)
 	for key in ["rough", "gloss"]:                           # (soft: the rolling sea is steep, and a sharp mirror shows the painted sky as hard-edged blots)
 		m.set_shader_parameter(key, float(wcfg.rolling[key]))
 	SeaMend.numbers(m, wcfg)                                 # V12
@@ -1138,9 +1155,26 @@ func _shore_bake() -> void:
 				print("Depth map (island): ", Time.get_ticks_msec() - t0, " ms")
 		if valley_sea:
 			valley_sea.set_shore(r.img, r.rect)
+		if PlotField.land == "island":
+			_mirror_begin(r)                                   # MIRROR1
 		if OS.get_cmdline_user_args().has("--timing"):
 			print("Shore map (valley): ", r.lines, " lines, ", r.ms, " ms")
 	_shore_switch()
+
+
+## MIRROR1: calm water near land mirrors what stands beside it (sea_mirror.gd). r: the shore map.
+func _mirror_begin(r: Dictionary) -> void:
+	var was := get_node_or_null("SeaMirror")
+	if was != null:
+		remove_child(was)
+		was.queue_free()
+	if not Quality.can():
+		return
+	var M := SeaMirror.numbers()
+	var mirror := SeaMirror.new()
+	mirror.setup(valley_water, SeaMirror.squares(Island.isles, r.img, (valley_water.get_shader_parameter("depth_tex") as Texture2D).get_image(), r.rect,
+			func(p: Vector2) -> Vector2: return Island.to_map(p, 1), float(M.tile), float(M.land[1])))
+	add_child(mirror)
 
 
 var sea_due := LightSet.SEA            # LIGHT3: how strong and how bright the sea's own colours are at this hour (main.gd _apply_time)
@@ -1193,6 +1227,8 @@ func _floor_light() -> void:
 	near.sort_custom(func(a, b): return a[0] < b[0])
 	var pos := []
 	var size := []
+	var rigs := []                                             # SHADOW1
+	var to_sun := sun.global_transform.basis.z.normalized() if sun else Vector3.UP
 	for i in mini(near.size(), 16):
 		var nd: Node3D = near[i][1]
 		var z := nd.global_transform.basis.z
@@ -1200,12 +1236,14 @@ func _floor_light() -> void:
 		d = d.normalized() if d.length() > 0.001 else Vector2(0, 1)
 		pos.append(Vector4(nd.global_position.x, nd.global_position.z, d.x, d.y))
 		size.append(Vector2(float(near[i][2].half_len), float(near[i][2].half_wid)))
+		rigs.append(BoatShade.of(near[i][2], nd, to_sun, get_process_delta_time()))
 	valley_water.set_shader_parameter("shadow_count", pos.size())
 	if OS.get_cmdline_user_args().has("--timing") and Engine.get_process_frames() % 120 == 1:
 		print("Floor light: sun towards %s, %d boat shadows" % [sun.global_transform.basis.z.normalized() if sun else Vector3.ZERO, pos.size()])
 	if pos.size() > 0:
 		valley_water.set_shader_parameter("shadow_boats", pos)
 		valley_water.set_shader_parameter("shadow_size", size)
+		valley_water.set_shader_parameter("shadow_rig", rigs)
 
 
 ## Ocean run W1: the sea floor's height (metres, under 0 = under water) for every square of the shore
@@ -1318,6 +1356,8 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "fog":                                          # FOG1: the chart, the signs and the cards ask again too
 		Chart.version += 1
+	if what == "rain_now" and cloud_shadows != null:           # RAIN1 (the full renderer only)
+		Rain.see(self as Node)
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
 	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay

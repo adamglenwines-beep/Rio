@@ -85,7 +85,7 @@ func _films(out: String) -> void:
 	var c: PackedVector2Array = hm._leg(sp, B._sea)
 	var metres := BoatRoutes.length(c)
 	var whole := metres / 3.2
-	var lane: float = f._lane(c)
+	var lane := SailPace.ends(c, "lane", "lane")
 	var day := float(Coin.cfg.rent.every_seconds)
 	var stay := float(QA.arg("stay", "63"))
 	var node: Node3D = PropKit.add(f, "leudo", Vector3(sp.at.x, 0, sp.at.y), rad_to_deg(float(sp.yaw)), "Afloat")
@@ -137,7 +137,7 @@ func _films(out: String) -> void:
 			HoistShow.all = true
 			HoistShow.of(node, "qa:leudo").stow("on" if on else "off", cargo if (t < stay or on) and QA.arg("when", "") != "evening" else {})
 			if f._sails(node, tf, doing == ""):
-				f._under_sail(node, "qa:leudo", tf, doing, (t if t < stay else t - stay) / day, -whole / day if t < stay else 0.0, 0.0 if t < stay else whole / day, c, 0.12, lane, lane)
+				f._under_sail(node, "qa:leudo", tf, doing, (t if t < stay else t - stay) / day, -whole / day if t < stay else 0.0, 0.0 if t < stay else whole / day, c, 0.12, Vector2(lane.x, lane.x))
 			if doing == "":
 				f._berthed(node, "qa:leudo", tf, t, stay, sp.how == "deck", not on)
 			else:

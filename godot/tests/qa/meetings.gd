@@ -54,6 +54,10 @@ func run(m_) -> void:
 				Voyages.landed()
 			if Chart.go(step if i > 0 else 0.0):
 				Chart.news()
+			if i == 0:                                         # LH1: who lay off the harbour comes in at first light
+				LieOff.dawn(f)
+				f.plan_routes()
+			LieOff.look(f, Coin.clock)
 			for e in _sends:
 				if absf(i * step / length - float(e[0])) < step / length * 0.51 and not Chart.going(e[1]):
 					Chart.seen.erase(e[1])
@@ -312,6 +316,9 @@ func _same(bs: Array, phase: float) -> void:
 		if k == "?":
 			_off[b.key + " unknown"] = [0.0, 0, ""]
 			continue
+		var node = f._route_boats.get(int(k.get_slice(":", 1))) if k.begins_with("route:") else null
+		if node != null and str(node.get_meta(&"lies_off", "")) == "in" and by.has(k + ":in"):   # LH1: it comes in from off the harbour: laid out as a boat of its own
+			k += ":in"
 		var T: Dictionary = p._tracks[by[k]]
 		var j := int(round(at)) % p._n
 		var d := (T.at[j] as Vector2).distance_to(b.at)
@@ -343,6 +350,7 @@ func _more() -> void:
 	for i in mini(3, was.size()):
 		var r: Dictionary = was[i].duplicate(true)
 		r.id = 900 + i
+		r.erase("go")                                           # (its day is its own)
 		r.from = was[i].to
 		r.to = was[i].from
 		r.boat = ["tartana", "gozzo", "tartana"][i]

@@ -48,7 +48,7 @@ func _init() -> void:
 				ok(v != null and (v.is_equal_approx(Vector3(B[k][0], B[k][1], B[k][2])) if B[k] is Array else is_equal_approx(v, float(B[k]))), "%s reaches the shader" % k)
 	# --- the same walls as before: stones, rows, coping
 	var walls := TerraceLook.walls()
-	ok(walls.size() == (TerraceLook.SHAPES + 1) * 2 and walls[0].get_surface_count() == 1, "the walls are still built of single stones (TH1: each shape twice, the second for walls higher than normal)")
+	ok(walls.size() == (TerraceLook.SHAPES + 1) * 3 and walls[0].get_surface_count() == 1, "the walls are still built of single stones (TH1: each shape three times, for normal, higher and the highest walls)")
 	ok(float(C.wall.stand_out) == 0.07 and C.top.height[0] == 0.13 and C.top.height[1] == 0.25 and C.top.out[0] == 0.06 and C.top.out[1] == 0.13, "their shape and their top row have the measures of v1.367")
 	print("Terrace blend tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)

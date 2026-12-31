@@ -53,6 +53,16 @@ func _initialize() -> void:                                # (not _init: there i
 	Quality.set_one("limit", "sixty", false)
 	for l in C.levels:
 		ok(Quality.set_level(l, false) and Quality.level() == l and Quality.choice("limit") == "sixty", "level %s, and the limit stays" % l)
+	# BRUSH1, RAIN1: matters of taste, so a level leaves them alone; the marks follow their row at once
+	Brush.ready()
+	ok(Brush.on and not Rain.on(), "brush marks on and rain off at first")
+	Quality.set_one("brush", "off", false)
+	Quality.set_one("rain", "on", false)
+	ok(not Brush.on, "the row takes the brush marks away")
+	for l in C.levels:
+		ok(Quality.set_level(l, false) and Quality.level() == l and not Brush.on and Quality.choice("rain") == "on", "level %s leaves brush marks and rain as chosen" % l)
+	Quality.back(false)
+	ok(Brush.on and Quality.choice("rain") == "now", "back to as now: marks on, rain off")
 	Quality.set_level("low", false)
 	Quality.back(false)
 	ok(Quality.chosen.is_empty(), "back to as now: everything")

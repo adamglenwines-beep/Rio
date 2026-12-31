@@ -1,6 +1,6 @@
 # Next run sheet (started 28 Dec 2026)
 
-**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
+**DRAFT. BUILD NOTHING FROM THIS FILE YET, except what the running list names: PLACE (PL1), STEPS (ST1), BREAK (BW1), HANDCART (HC1), the unseen half of WHY (WHY1), LOOK and NUDGE (LOOK1 to LOOK3) the stone pine (TREE1), NEWCOMER (NEW1), START (START1, FAIR1), growing trees (GROW1), and all of IDEAS (SHIP1, HARB1, MASON1, WINTER1, ROUGH1, HARD1, STATUE1, GLASS1, GOAT1, VEG1, EXPLORE1, SHAPE1), and SPLIT (ARCH1, ARCH2).** It is for the run after the one going now (`claude/plots-checks-and-cliffs-plan.md`).
 Code: do not start, plan, mock up or look into anything here until Adam has talked it over and this line says "go".
 
 Everything below is Claude's recommendation, made for Adam from reading the game's rules at `147d7b1` (28 Dec, v1.490).
@@ -30,6 +30,14 @@ Everything below is Claude's recommendation, made for Adam from reading the game
 - **SPEC:** each town specialises: Fishing, Terraces, Quarry and carry, Merchants, or Generalist. **Design approved by Adam, 30 Dec, 3:25 pm: for the next run, LOW PRIORITY, placeholder graphics.** Not for the run that is finishing up.
 - **WOODS:** areas to grow trees and areas to cut, as in Foundation. Adam wants it, 30 Dec, 3:00 pm. The details are to talk over.
 - **YARD:** the store house's plot sets what lies outside, its level what fits inside. Adam's idea, 30 Dec, 3:00 pm. To talk over.
+- **CATS:** a cat for every placed chair, walking about by day and gone at night. Adam's idea, added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **DECOPLUS:** existing models as decorations, bunting and lights that go on click after click, and 12 new pieces from his Gemini sheet. Added at his word, 30 Dec, 6:16 pm. **Discuss first.**
+- **Path and steps, blank walls:** a fault and an idea of Adam's, 30 Dec, 5:16 and 5:27 pm, for the next run.
+- **SPLIT:** shorten the running list, and split code files again where it helps. Adam, 30 Dec, 6:18 pm. At the start of the next run.
+- **SOUND2:** a listening test: about five new short sounds made with Susuki Foley, kept outside the game. Added at Adam's word, 30 Dec, 8:40 pm. For the next run.
+- **LOGI:** one Logistics screen that shows and sets every delivery in a town. Added at Adam's word, 30 Dec, 11:36 pm. **Discuss first.**
+- **STORES:** a store house can send goods to other store houses. Adam, 30 Dec, 11:36 pm: it "must be able to". The rules are to talk over.
+- **STALLS:** market stalls get the same delivery options as the other buildings. Adam, 30 Dec, 11:37 pm. **Discuss first.**
 
 Where it comes from: what players loved and disliked in Manor Lords. They loved watching a small town live. They disliked not being told why
 something went wrong, and a late game with little left to do.
@@ -75,6 +83,9 @@ something went wrong, and a late game with little left to do.
 | low | **SPEC** · Towns that specialise | Five paths of three steps; work earns the steps; a shrine or statue wakes them | 2 to 3 rounds |
 | - | **WOODS** · Areas to grow and to cut | As in Foundation | Not known yet |
 | - | **YARD** · The store house and its yard | Plot size: stone and timber outside. Level: workers and indoor space | Not known yet |
+| - | **CATS** · A cat for every chair | Sleeps, walks, goes home at night; the walk first | 4 to 6 rounds |
+| - | **DECOPLUS** · Existing models as decorations | About 40 models; lines that go on; 12 new pieces to choose from | 1 to 2 rounds, without the new pieces |
+| first | **SPLIT** · Files that have grown too large | The running list first, then three code files if the run works in them | Less than 1 round for the list; about 1 for the code |
 
 **Why this order.** Seasons make things go short on purpose. If the game cannot say why, that feels unfair, so WHY comes first.
 
@@ -896,6 +907,179 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 
 ---
 
+## To talk over: CATS · A cat for every chair
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:13 pm, of the Gemini sheet: "Great idea with the cat! New discussion for next repo run: 1 cat per placed chair. it should be animated and walk around the town. doesn't sleep on chair at night (goes into a house or fades out)". 6:16 pm: "add this to next repo run, discuss first".
+
+**The look to aim for:** number 3 on the sheet in the private repo `Rio-reference`, `briefs/decorations-2-2026-12-30/` (a ginger cat asleep on a green rush chair). Model it anew, never copy the picture here.
+
+### What Adam has said
+1. One cat for every chair the player places, however many there are.
+2. By day it sleeps on its chair, walks and sits about the town.
+3. It sits by fish stalls and landed boats, walks along low walls, and rubs against or follows a villager.
+4. At night the chair is empty: the cat goes into a house, or fades out.
+5. A click: it meows, has a name, and the camera follows it.
+
+### Claude's picks, agreed by Adam (30 Dec, 6:21 pm)
+- Only for looks: no food, no money, never in anyone's way. Delete the chair and its cat goes too.
+- It stays within about 40 m of its chair. Far from the camera it is neither drawn nor worked out.
+- Several coats (ginger, black, tabby, white with patches). Each cat keeps its own coat and an Italian name, such as Micio or Nerina.
+- At dusk it walks to the nearest house and is gone at the door. No house near: it fades out. A camera that follows it stops at the door.
+
+### In this order (a guess: 4 to 6 rounds)
+1. Chair, sleeping cat, walk, going home at night, the click. **Adam judges the walk before anything else is built:** the rest depends on it.
+2. Sitting by fish stalls and landed boats.
+3. Rubbing against and following a villager. The two must line up, or the cat slides through the legs.
+4. Low walls. The riskiest. Still wrong after three tries: leave it out.
+
+**There already, to look at first (not read closely):** the walking mule (`kit/people/mule.res`), clicking a walker and following with the camera (DAY1, `one_day_view.gd`), gulls that come and go by the hour (`gulls.gd`).
+**How far (guesses):** about 85% of a real cat from his usual height, 60 to 70% close up. From high up it is mostly something small that moves.
+
+---
+
+## To talk over: DECOPLUS · Existing models as decorations, and lines that go on
+**Discuss first. Not a go to build.** Adam, 30 Dec, 6:05 pm: "could a player hypothetically place any 3d asset we already have? that would prevent us from making a million new ones (eg crabbing pots, pot plants, flowers, oars, washing lines like bunting etc etc)". And: "with bunting and lights, rather than ending after 1 click, continue lights until double click or enter pressed. right click goes back 1". 6:16 pm: "add this to next repo run, discuss first".
+
+### 1. Models the game has already
+- About 40 would suit. Harbour: lobster pot, eel trap, leaning oars, net heap, net rack, rope coil, grapnel, bollards. Plants: geranium, herbs, ivy, succulents, painted pots, urn, pot clusters, window boxes, wall pots. Street and osteria: benches, cafe set, handcart, trough, umbrella, bougainvillea, barrels, jars, baskets, crates.
+- `decor_tool.gd` can stand a `model` on the ground already (the pots do). Each needs its room and how it stands or hangs, in `decorations.json`. A guess: 1 to 2 rounds.
+- **Leave out:** buildings, boats, churches and wells, because players expect those to work.
+- **Goods (agreed by Adam, 30 Dec, 6:21 pm):** only empty crates and barrels may be placed, so that food he sees is always real. No fish, sacks, full baskets or full crates.
+- **Washing** between two points like bunting, with the new cloth of WASH1, so after it.
+- **First:** the speed test with 200 decorations on his PC (from DECO1), still to run.
+
+### 2. Bunting and lights that go on
+- Each click adds a stretch from where the last one ended. A stretch stays 24 m at most.
+- Double click or Enter ends the line. The second press of a double click must not add a stretch.
+- Right click takes back the last point. (Today it lets go of the first end.)
+- Claude's pick: each stretch is kept as its own piece, so if a house goes, only its stretches go with it.
+
+### 3. The 12 new ones Adam made with Gemini
+Same sheet as CATS. **The order, agreed by Adam (30 Dec, 6:21 pm):** first flower boat, ship's bell, hand pump and beehives; then drying table, figurehead, dovecote and sundial (the middle is Claude's pick); last bicycle, bird cage and climbing jasmine, because thin spokes, wires and leaves are the hardest. The chair comes with CATS.
+
+---
+
+## To talk over: LOGI · One Logistics screen
+**Discuss first. Not a go to build.** Adam, 30 Dec, 11:36 pm: "This logistic display is good, but I need to be able to see it all on a Logistics Screen - add this to NEXT repo run to discuss".
+
+### What is there already (read in the code at v1.598, not played)
+- The settings are spread over many cards. A house: "Deliver to", in the box that opens when the mouse rests on its work picture (`home_card.gd`). A store house: "Supplied by", "Deliver to", its goods and its workers (`store_card.gd`). Who may carry: the pictures beside the arrows of one good (`who_pills.gd`). Between towns: the dock card.
+- Adam could not find "Deliver to" on the fishing house's card, even with written steps: nothing on the card shows that it is there.
+- The Logistics button (J) holds only stairs and "Steps into a ramp".
+- All choices stand in one table (`choices.gd`), so a screen can show and set the same ones. It must keep none of its own.
+- **IDLE1 on the running list** puts a row for every carrier into Logistics, and why it stands still. LOGI should grow from that, not be a second screen.
+
+### Claude's pick, to talk over
+1. One row for each building that sends or stores goods: its picture, what comes in from where, what goes out to where, who carries. Pictures first, few words.
+2. What he has chosen himself looks different from what the town does by itself ("Nearest").
+3. Pick by good, by building, or only what is stuck.
+4. Change it in the row, or click the row: the camera goes there and the map opens to choose, as now.
+5. Pointing at a row shows its arrows on the map.
+6. The cards keep their own settings. "Deliver to" also moves to where it can be seen on the house card.
+
+## To talk over: STORES · From one store house to another
+**Wanted by Adam, not a go to build yet.** 30 Dec, 11:36 pm: "A store house must be able to send goods to other stores".
+- **Today (v1.598):** it cannot. "Deliver to" on a store house offers only stalls and workshops (`StoreFacts.takers`), and `o11-plan.md` says "No moving between stores".
+- **Claude's pick:** store houses and dockhouses of the same town can be picked under "Deliver to" and "Supplied by", for each good. Only when he picks it; never by itself.
+- The receiving store's "Fetch below" and "Fill to" decide how much is sent. Full loads, as for every store.
+- **Must not happen:** goods going round in a circle between two stores, or a store emptied that its own stalls need.
+- To another town it stays with boats and land routes, on the dock card.
+
+## To talk over: STALLS · The same options on a market stall
+**Wanted by Adam, not a go to build yet.** 30 Dec, 11:37 pm: "And market stalls also need to have the same options that you've given the other builings". Belongs with LOGI and STORES.
+- **Today (read in the code at v1.598, not played):** a stall can only be chosen from the other end, on a house's or store house's card. Its own pop-up has none of these settings.
+- `Choices.allows` already asks what is picked at both ends, so "Supplied by" on a stall looks like mostly a card's work. Not tried.
+- **Claude's pick:** a stall card in the style of the store house's: "Supplied by" (several store houses or makers), "Fetch below" and "Fill to" for each good it sells, and porters, mules and carts only for this stall.
+- **"Deliver to" does not carry over as it is:** nobody delivers from a stall, families come and fetch. It could mean which homes, or which part of the town, a stall serves. Ask him.
+- Rule of 21 Dec that stands unless he changes it: mules never go from a stall to a home.
+
+## Fault: LEVELS · Houses, paving, gaps and roads at a terrace wall
+**Wanted by Adam.** 30 Dec, 11:28 to 11:43 pm, with two marked pictures from his Save 1: "Roads can't go through terraces like this one does", and "add all of this". Found by running v1.599 on a copy of that save (saved 11:30 pm in v1.598, Porto Vecchio, day 134).
+
+**The shared cause.** The game does read the new ground after a terrace is built (4.80 m there). These rules look only at the flat map, or at an average, and never ask whether a wall or a drop lies between.
+
+1. **A house takes its floor from a road below the wall.** House `zone:18:4` (front middle 46.87, -101.94) stands on ground at 4.80 m, but its floor is at 2.31 m: sunk by 2.5 m. The lower road's middle line is about 3.5 to 3.9 m from its front, inside `floor.lane_within` (4.5), and `HouseFloor.at_door` does not compare heights. Working it out afresh gives 2.31 again, so nothing stale is to blame. Its neighbour `zone:21:1` is right (4.80), because its road is on the terrace.
+   - *Mend:* a road well above or below the ground at the door does not count for the floor, nor as what the house faces. If nothing at its level lies before it, the ground gives the floor.
+2. **House paving runs over the wall down to that road.** `Plots._apron` reaches up to `fill.apron_max` (4 m) by flat distance; here about 2.4 m, from 4.2 or 4.7 m down to about 2.4 m. Adam saw it as a "road created by house".
+   - *Mend:* paving stops at a terrace wall or a drop.
+3. **"Fill a gap" sinks its floor into the terrace.** The court before those two houses has floors at 4.18 and 4.68 m where the flat is 4.80: `gap_ground.gd _cut` averages in the lower ground at the terrace's edge and ends. It does stay on top of the wall.
+   - *Mend:* on a terrace's flat, use the flat's own height, and keep the edge strip out of the average.
+4. **A road can be drawn straight through a finished terrace wall.** Tried at (46.94, -94.0), wall 2.4 m high: from below, from above, begun on the wall and begun on the flat. None was refused, and the one begun on the wall was really built. **So beginning in the middle of the terrace is not the cause.**
+   - *Why:* `_no_cliff` refuses only when the ground is too steep for 4 m or more (`lane.cliff.least`); a wall is that steep for about 1.2 m. `_route_round` counts only terraces still being built as in the way (`terrace_works()`), not finished ones. The Cart road tool has a wall check already (`cart_roads.gd`).
+   - *Mend:* a finished wall is in the way. The road bends round its open end where there is room; else that stretch is red, with a short reason. A road on the flat, or along the foot, stays allowed. A click on the wall itself begins on the flat or at the foot, whichever side the road goes.
+   - *Not settled:* his second picture shows a red stretch, which means the game refused that part. Probably the planned house close beside it, not the wall. That terrace is not in the copy of the save that was looked at.
+
+**Added by Adam, 31 Dec, 6:07 am: one more wall height, and deeper flats.** "1 new hgt 4.7m (ie stair max)", "increase 14m max to what you recommend (30m??)". This replaces his 6:05 am wish for 6.4 and 9.6 m.
+- **New height: 4.8 m** (Adam's final choice, 31 Dec, 6:27 am: "back to 4.8 and 1 more step"), beside 1.6, 2.4 and 3.2 (`terraces.json heights`). It fits the 0.8 m rule. Stairs go from 26 to 27 steps (`stairs.json most`; 4.86 m), so one flight reaches the top.
+- **Deepest flat: 21 m, not 14** (`limits.most_deep`; agreed by Adam). A 4.8 m wall then fits hills as gentle as a 3.2 m wall does today. 30 m would flatten very wide strips of hill. Not measured on the islands. Check the speed of the preview and the look of a 21 m flat.
+- A button picture for it (`plan.icons` has three; four are needed). After mends 1 to 4. A guess: 1 to 2 more rounds.
+
+**Houses that are sunk already:** an approved house keeps its floor (`HouseFloor.settle`), so the new rule alone does not lift this one. Lift such houses once, when a town is loaded.
+
+**Done when**
+- In that town the house stands at 4.80 m with its door showing, no paving crosses the wall, and a new court there lies level with the flat.
+- The four roads above go round the wall or are refused. Roads on the flat and along the foot still work.
+- Houses on ordinary slopes keep their floors, and the scripted game's houses stand where they did.
+
+**To build the test anew:** wall on Capraia, K 1, high 2.4, from (46.46, -90.02) by (48.72, -103.0) to (48.91, -115.92). House outline (47.08, -104.62), (46.66, -99.26), (40.32, -99.76), (40.74, -105.12). Lower road by (44.11, -88.49), (48.72, -91.04), (51.15, -104.86).
+
+**A guess:** 3 to 4 rounds for all of it. 1, 2 and 4 matter most.
+
+---
+
+## Fault: the path does not join the steps
+Adam, 30 Dec, 5:16 pm: "Path doesn't join steps properly", "for NEXT repo run". Seen on v1.588 (as he believes), in a new town.
+- His screenshot: a path being drawn from the shore round to the foot of the stone steps up to the well's piazza. The pale path strip ends beside the foot of the steps, with its blue edges broken and crossing there, and does not meet them cleanly.
+- Not yet looked into in the code.
+
+---
+
+## Idea: big blank walls
+Adam, 30 Dec, 5:27 pm, on a picture of a bare stone side wall: "Need more decorations for big blank walls like this - would be good to be able to add windows, balconies etc too". Asked whether the game should do it by itself or he should choose, he said 5:30 pm: "Both - I like the customisability".
+1. The game dresses big side walls by itself (windows, shutters, balconies, climbing plants), varied from house to house.
+2. He can also click a wall and choose what goes on it.
+- He also said he loves the decorations: "Well done on these!!"
+
+---
+
+## SOUND2 · New short sounds, made in layers: a listening test
+**For the next run.** Adam, 30 Dec, 8:40 pm, of Claude's proposal for about five short sounds as a listening test outside the game: "Let's add that to the next repo run." SOUND1 is taken (v1.549, `claude/sound-of-the-place.md`), so this is SOUND2.
+
+**The tool:** Susuki Foley, https://github.com/Baylel-Games/susuki/tree/main/tools/foley (read at 0.3.1, not tried). A command-line tool in Rust, MIT, that installs apart from its engine. It layers made-up sounds, WAV recordings and takes from TinyAudio (MIT, about 356 MB, runs on the processor). Borgo stays in Godot, and nothing of the tool goes into the game: only finished sound files would.
+
+**What is there already:** sea, wind, cicadas, crickets, murmur, mallet on stone, wood, saw, hooves, gulls and bells, all CC0 recordings. Do not make these again.
+
+**The test**
+1. Five short sounds the game lacks. Adam has not chosen them. Claude's picks, if he names no others: a boat's hull running up on pebbles; oars and a creaking rope; a full crate set down; wooden shutters; footsteps on stone.
+2. Up to three takes of each, numbered, as WAV files he can open and play. If a CC0 recording of the same thing is easy to find, put it beside them without saying which is which.
+3. Try the tool without TinyAudio first. Its takes are about ten seconds and may hold stray noise, so they need cutting.
+4. Nobody but Adam can judge them: Claude cannot listen. Measure loudness, length and clipping, and say no more than that.
+5. **Nothing goes into the game until he has listened and said yes.** Then SOUND1's rules hold: its slider and switch, sounds only where the thing really happens, no work sounds at 5x and 10x.
+6. Keep the recipes, so that one layer can be changed. The downloaded model does not go into this repo.
+
+**Done when** he has the files and knows how to play them. One round, then he judges. If the tool will not build or the sounds are plainly broken, say so and stop.
+
+---
+
+## SPLIT · Files that have grown too large
+Adam, 30 Dec, 6:18 pm: "also add to next repo run, consider splitting files again (like before) if of benefit / gotten too large". Read as: measure when the run starts, and split only where it helps.
+
+**Measured at `02ae9a4` (v1.589), in bytes:**
+- Since S2 (v1.532) three of the game's files are over its line of 100,000 again: `field/field_harbour.gd` 114,453, `game_ui.gd` 111,564, `field/field_live.gd` 101,783. Close below: `plots.gd` 95,258, `field/field_daily.gd` 94,520, `field/field_ground.gd` 93,381, `field/field_cards.gd` 91,109.
+- Not in the game itself: `tests/play/flags.gd` 121,102 and `tools/kit/props/buildings.py` 116,013. Leave these unless they get in the way.
+- **The running list `claude/plots-checks-and-cliffs-plan.md` is 250,181.** About half of it (124,933) is finished jobs. The standing rule has it read again in full after every chunk.
+
+**Claude's pick, in this order:**
+1. **The lists first: the clearer saving. GO (Adam, 30 Dec, 6:21 pm: "YES! move finished jobs to archive").** The first thing the next run does, now that the chat of 27 to 30 December has closed. It is ARCH1 on the running list.
+   - **Several archive files, one a subject** (his idea), in `claude/archive/`: about eight, for example sea and harbour, boats, houses and plots, carrying and stores, screens, looks and light, speed, town rules and trade. Not one a job: 162 small files are harder to search.
+   - **One short index,** `claude/archive/README.md`: one line for each job: name, version, subject file, what it did in a few words. Code reads the index only when it needs an old job, then only that job. The archive is never part of what is read after every chunk.
+   - Jobs move word for word. Nothing is deleted. Count them before and after: every finished job is in exactly one archive file and in the index.
+   - Rules inside a finished job that still hold stay in the list, together under one heading. Unfinished jobs, and those with a round still open, stay too.
+   - Then put right what points to the old places, `CLAUDE.md` among them.
+2. **The three code files over the line,** only if the next run has jobs in them (harbour, screens, carrying). By S2's rules: moving only, one file at a time, each its own version, one clear subject a file, and all checks and the speed exactly the same before and after. S2 found that this saves little usage; the gain is fewer clashes between helpers and finding one's place sooner.
+3. **When:** at the start of the run, before other jobs, with no helper at work in those files. The code files (ARCH2) only after the parked side branches have been joined.
+
+---
+
 ## How sure I am
 - **WHY:** quite sure. Most of the facts are in the game already. The hard part is few words.
 - **SEA:** sure of the idea, not of the numbers. They will change once it is played.
@@ -971,6 +1155,17 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 31. All seven, or first the four that tell most (builder, logistics, pretty, the one who is told nothing)?
 32. Would he play a town for an evening on the newest version, so that they can go on from it?
 
+**LOGI**
+33. One town at a time, or all towns on one screen?
+34. Rows by building, or by good?
+
+**STORES**
+35. Should the sending store keep some back for its own stalls first?
+36. Is a pick a limit (only these), or a preference (these first, then others)? Today it is a limit, and it was not clear to him.
+
+**STALLS**
+37. Should a stall have a "Deliver to", meaning which homes may shop there, or is "Supplied by" with amounts and carriers enough?
+
 ## Adam's answers
 - 28 Dec, 12:34 pm. WHY: "approved in concept but not execution".
 - 28 Dec, 12:34 pm. HOME: "As iteration 1, it's not bad, but agree it needs work. Maybe add to 2nd repo as a discussion point. Do a little research or thinking first."
@@ -1005,3 +1200,9 @@ Sent away = by boat, by land to another of his towns, or with the trading ship. 
 - 30 Dec, 3:17 pm. PLAYERS: "Add to NEXT repo run considering personas playing again." His other answers on the first six are jobs FIT1 to SEA6 on the running list.
 - 30 Dec, 3:05 to 3:25 pm. SPEC, in the project chat: "Gods in HEATHENS, saints in faith". "I want them to be a little mutually exclusive". "I actually like 4 specialisations: Fishing, Terraces, Quarry and carry, Merchants". "crop type is limited by island fertility, not selecting a perk". His own steps for the quarry and the merchants. Then, of the whole: "Rest approved. Wrap up, add to next run sheet, low priority". 3:26 pm: "change bred Tough carry to 2 and 1". 3:27 pm, on step 3 helping all towns: "this completely breaks the town specialisation and should not be applied. All specialisations are town specific". 3:29 pm: the old perks "Keep them somewhere, as a generalist"; quarry step 3 "25% less stone needed for all building costs".
 - 30 Dec, 3:34 pm. PLAYERS: "Add these feedback notes and ideas for next time to the NEXT repo run. Low priority".
+- 30 Dec, 6:16 pm. CATS and DECOPLUS: "add this to next repo run, discuss first". On a card before that: every chair has a cat; it sits by fish stalls and landed boats, walks along low walls, rubs against or follows a villager, "also walk sit sleep"; a click gives a meow, a name and the camera.
+- 30 Dec, 6:18 pm. SPLIT: "consider splitting files again (like before) if of benefit / gotten too large". And yes to copying the path fault and the blank walls into this file.
+- 30 Dec, 6:21 pm. SPLIT: "YES! move finished jobs to archive - any benefit of moving them to separate archive files so it can read the ones it wants, not all of them?" CATS and DECOPLUS: "Yes to all your questions, agree": the cat picks, the order of the new pieces, and only empty crates and barrels.
+- 30 Dec, 8:40 pm. SOUND2: "Let's add that to the next repo run. Call it sound1 if that's not already taken, or something else of your choosing."
+- 30 Dec, 11:36 pm. LOGI: "I need to be able to see it all on a Logistics Screen - add this to NEXT repo run to discuss". STORES: "A store house must be able to send goods to other stores".
+- 30 Dec, 11:37 pm. STALLS: "And market stalls also need to have the same options that you've given the other builings".

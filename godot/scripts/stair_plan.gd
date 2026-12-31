@@ -20,6 +20,13 @@ var want := ""                             # ST4: what he wants on the open stai
 var skip := []                             # the heads of the flight that is being changed: it is not in its own way
 var fits := {}                             # "go left", "wide grand" ... -> "" (it fits) or the word why not; for what is open now
 var _fits_for := 0
+var refused := [Vector2.INF, "", ""]       # TERR1: the last click for which there was no room: [its spot, why, what was said]; said on while the pointer stays there
+var _along := []                           # TERR1: why none has room along the terrace's wall: [to the left, to the right]
+
+
+## What is said of a flight that has no room here, after a click that found none beside it either.
+func still(F: Dictionary) -> String:
+	return str(refused[2]) if F.has("why") and str(F.why) == refused[1] and (F.get("top", Vector2.ZERO) as Vector2).distance_to(refused[0]) < 1.0 else ""
 
 
 func _init(tool) -> void:
@@ -74,7 +81,9 @@ func click(F: Dictionary) -> void:
 		var other := _other(F)
 		if other.is_empty():
 			close()
-			t._say(t.say(F))
+			var no: String = t.say(F) if _along.is_empty() else _no_way()
+			refused = [F.get("top", Vector2.INF), str(F.why), no]
+			t._say(no)
 		else:
 			begin(other)
 	else:
@@ -91,9 +100,21 @@ func on_plan() -> bool:
 
 ## Where the usual shapes have no room: one that has. (Only asked at a click.)
 func _other(F: Dictionary) -> Dictionary:
-	if not F.has("edge") or not str(F.why) in ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"]:
+	_along = []
+	var wall: bool = F.has("edge") and F.edge.on == "terrace"
+	if not F.has("edge") or not str(F.why) in ["deep", "sea", "hill", "building", "plot", "road", "steps", "door", "bend"] + (["ramp", "way"] if wall else []):
 		return {}
 	_look()
+	if wall:                                                       # TERR1 (Adam, 31 Dec 2026): first those that go down along the wall, to the left or the right, there or a little further along
+		for two in [["left", "right"], ["u_left", "u_right"]]:
+			for by: float in Own.cfg.along_wall.slide:
+				for go: String in two:
+					var G: Dictionary = t._flight(F.edge, by, 0, Shape.full(pick.merged({"go": go, "wide": "normal"}, true)))
+					if not G.is_empty() and str(G.get("why", "stone")) == "stone":
+						_done()
+						return G
+					if by == 0.0 and not go.begins_with("u_"):
+						_along.append(str(G.get("why", "bend")))
 	for steep: String in [str(pick.steep)] + Shape.STEEP.filter(func(k): return k != str(pick.steep)):      # (ST4: steeper or gentler ones only where none so steep as his last fit)
 		for go: String in Shape.GO:
 			var G: Dictionary = t._flight(F.edge, 0.0, 0, Shape.full(pick.merged({"go": go, "wide": "normal", "steep": steep}, true)))
@@ -102,6 +123,15 @@ func _other(F: Dictionary) -> Dictionary:
 				return G
 	_done()
 	return {}
+
+
+## Why no stairs go down along the terrace's wall either, to the left and to the right.
+func _no_way() -> String:
+	var A: Dictionary = Own.cfg.along_wall
+	var why := _along.map(func(k):
+		var w := Own.words(k)
+		return w.left(1).to_lower() + w.substr(1))
+	return str(A.one) % why[0] if why[0] == why[1] else str(A.two) % why
 
 
 func begin(F: Dictionary) -> void:
@@ -251,6 +281,7 @@ func clear() -> void:
 	close()
 	pick = {"go": "", "wide": "normal", "sides": "open", "steep": "usual", "with": ""}
 	want = ""
+	refused = [Vector2.INF, "", ""]
 
 
 func _after() -> void:

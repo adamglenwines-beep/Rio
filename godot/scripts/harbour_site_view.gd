@@ -17,7 +17,7 @@ func _init(field: PlotField) -> void:
 ## K-quay: is it shown stone by stone?
 static func by_stones(s: Dictionary) -> bool:
 	HarbourSite.ready()
-	return str(s.kind) == "quay" and QuayLaying.on() or str(s.kind) in ["terrace", "slipway"]      # (N11: a boat ramp)
+	return str(s.kind) == "quay" and QuayLaying.on() or str(s.kind) in ["terrace", "slipway"] or HarbourSite.paced(s.get("site", {}))      # (N11: a boat ramp) (HARB1: a pier and a breakwall)
 
 
 ## K-quay: the ground of a quay that is being laid is dug level as soon as the first stone is there: {"poly"}, or {}.
@@ -37,6 +37,10 @@ static func step(s: Dictionary) -> int:
 	HarbourSite.ready()
 	if not by_stones(s):
 		return HarbourSite.step(s.site)
+	if str(s.kind) == "breakwall":                              # HARB1: its finished stretch
+		return floori(HarbourSite.ready_stretch(s) * float(HarbourSite.cfg.steps) + 0.0001)
+	if str(s.kind) == "pier":
+		return floori(float(HarbourSite.laid(s)[0]) * float(HarbourSite.cfg.steps) + 0.0001)
 	var R: Array = QuayLaying.cfg.risen
 	var n := float(HarbourSite.cfg.steps)
 	return floori(clampf((float(HarbourSite.laid(s)[0]) - float(R[0])) / (float(R[1]) - float(R[0])), 0.0, 1.0) * n + 0.0001)
@@ -59,6 +63,8 @@ static func part(s: Dictionary) -> Dictionary:
 			p.merge(c, true)
 		"breakwall":
 			p["whole"] = s.pts
+			if HarbourSite.paced(s.get("site", {})):
+				go = HarbourSite.ready_stretch(s)
 			p["pts"] = HarbourSite.cut_line(s.pts, go)
 			p.erase("land")
 			if (p.pts as Array).size() < 2:
@@ -205,7 +211,14 @@ func draw(root: Node3D, s: Dictionary) -> void:
 			var whole := Node3D.new()
 			whole.name = "Built"
 			root.add_child(whole)
-			lay = f.quays().draw(whole, s, true, true) if str(s.kind) != "slipway" else f.draw_ramp_works(whole, s)
+			match str(s.kind):
+				"slipway": lay = f.draw_ramp_works(whole, s)
+				"breakwall": lay = f.draw_wall_works(whole, s)
+				"pier":
+					var all := s.duplicate()
+					all["laid"] = true
+					f._draw_harbour(whole, all)
+				_: lay = f.quays().draw(whole, s, true, true)
 		p = {}
 	if not p.is_empty():
 		var built := Node3D.new()
@@ -216,6 +229,8 @@ func draw(root: Node3D, s: Dictionary) -> void:
 			"breakwall": f._draw_breakwall(built, p)
 			"pier": f._draw_harbour(built, p)
 	_stakes(root, s, p, lay)
+	if HarbourSite.paced(s.site):                              # HARB1
+		WorksYard.draw(self, root, s, f.works_spot(int(s.get("town", 0))))
 	var mark := Label3D.new()                                # how far it is, over it, as over a house that is ready to move up
 	mark.name = "Mark"
 	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -237,7 +252,7 @@ func draw(root: Node3D, s: Dictionary) -> void:
 	var i := 0
 	if stones:                                                  # all three sizes of its heap: look() shows the one that fits
 		var heaps := []
-		for size in ([2, 3] if not at.is_empty() else []):
+		for size in ([2, 3] if not at.is_empty() and not HarbourSite.paced(s.site) else []):      # (HARB1: what waits lies in the roped yard)
 			heaps.append(_heap(root, s, "stone", size, at[0]))
 		_begin(s, root, lay, heaps)
 		return
@@ -287,24 +302,37 @@ func look() -> void:
 			_work.remove_at(i)
 			if not f.services.has(w[0]) and str(w[0].kind) == "quay":                         # (taken away before it was finished)
 				f.quays().laid(w[0])
+			if not f.services.has(w[0]) and str(w[0].kind) == "breakwall":
+				f.wall_works_over(w[0])
 			continue
 		if str(w[0].kind) != "slipway" and not HarbourSite.is_one(w[0]) and not HarbourSite.still_laid(w[0]):
 			_work.remove_at(i)
 			for c in (w[1] as Node).get_children():
 				c.free()
-			f.quays().draw(w[1], w[0])
-			f.quays().laid(w[0])
+			match str(w[0].kind):
+				"breakwall":
+					f._draw_breakwall(w[1], w[0])
+					f.wall_works_over(w[0])
+				"pier": f._draw_harbour(w[1], w[0])
+				_:
+					f.quays().draw(w[1], w[0])
+					f.quays().laid(w[0])
 			f._moored_sig = ""                                   # (now the boats may tie up to it)
 			continue
 		_show(w)
+		if HarbourSite.is_one(w[0]) and HarbourSite.paced(w[0].site):      # HARB1: the masons between the yard and the work
+			WorksYard.walk(f, w[0])
 
 
 func _show(w: Array) -> void:
 	var s: Dictionary = w[0]
 	var L := HarbourSite.laid(s)
-	if HarbourSite.timed(s) and w[6] != floori(float(L[0]) * 100.0):      # N11: how far it is, over it, as it goes on
+	if (HarbourSite.timed(s) or HarbourSite.is_one(s) and HarbourSite.paced(s.site)) and w[6] != floori(float(L[0]) * 100.0):      # N11: how far it is, over it, as it goes on
 		w[6] = floori(float(L[0]) * 100.0)
 		say(w[1], s)
+	if w[2] == null and not (w[3] as Array).is_empty():          # HARB1: a pier: whole pieces only
+		var g := maxf(float(L[2]) * float(QuayLaying.cfg.settle), 0.0002)
+		QuayLaying.turn_things(lerpf(float(L[3]), float(L[1]) + g, float(L[4])), float(L[3]), float(L[1]), g, w[3])
 	if w[2] != null:
 		var lay: QuayLaying = w[2]
 		if lay.left:
@@ -358,6 +386,7 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary, lay: QuayLaying = null)
 	if ring.size() < 3:
 		return
 	var L: Dictionary = HarbourSite.cfg.look
+	var turns_ := lay != null or str(s.kind) == "pier" and HarbourSiteView.by_stones(s) and HarbourSite.share(s.site) > 0.0      # (each is pulled out when the work comes to it)
 	var at := PackedVector2Array()                              # a stake at every corner that is one, and evenly between
 	var turns := HarbourSiteView.corners(ring, 0.3, 0.5, 0.0) if str(s.kind) == "pier" else HarbourSiteView.corners(ring, 1.5, 0.6, float(L.stake_apart))
 	if turns.is_empty():
@@ -396,21 +425,21 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary, lay: QuayLaying = null)
 			var yaw := rad_to_deg(atan2(-d.y, d.x))
 			var stake := PropKit.add(root, "townsite_stake", Vector3(a.x, ya, a.y), yaw, "Stake", {}, big)
 			var bed := PlotField.height(a.x, a.y) if lay == null else PlotField.height_raw(a.x, a.y)
-			if lay != null and stake:                              # K-quay: it is pulled out when the stones come to it
+			if turns_ and stake:                              # K-quay: it is pulled out when the stones come to it
 				QuayLaying.at_turn(stake, _gone_at(s, lay, a), true)
 			if bed < 0.0:
 				var pole := PropKit.add(root, "dock_pile_shaft", Vector3(a.x, ya + 0.1, a.y), 0.0)
 				if pole:
 					pole.scale = Vector3(float(L.pole), maxf(0.2, ya + 0.4 - bed), float(L.pole))
-					if lay != null:
+					if turns_:
 						QuayLaying.at_turn(pole, _gone_at(s, lay, a), true)
 		if tied[i]:                                              # (the last stretch of rope before what stands is let go)
-			if lay != null:
+			if turns_:
 				ropes = MeshBuilder.new()
 			_rope(ropes, Vector3(a.x, ya + 0.76 * big, a.y), Vector3(b.x, yb + 0.76 * big, b.y))
-			if lay != null:
+			if turns_:
 				QuayLaying.at_turn(_marked(root, ropes), minf(_gone_at(s, lay, a), _gone_at(s, lay, b)), true)
-	if lay == null and not ropes.surf.is_empty():
+	if not turns_ and not ropes.surf.is_empty():
 		_marked(root, ropes)
 
 
@@ -418,6 +447,10 @@ func _stakes(root: Node3D, s: Dictionary, p: Dictionary, lay: QuayLaying = null)
 func _gone_at(s: Dictionary, lay: QuayLaying, q: Vector2) -> float:
 	if lay is RampLaying:                                         # N11
 		return (lay as RampLaying).stake(q)
+	if lay is WallLaying:                                         # HARB1
+		return lay.number(lay.turn(Vector3(q.x, 0.0, q.y), QuayLaying.WALL))
+	if str(s.kind) == "pier":
+		return clampf((q - (s.at as Vector2)).dot((s.dir as Vector2).normalized()) / Piers.length(int(s.n)), 0.001, 0.98)
 	var wet := PlotField.height_raw(q.x, q.y) < float(s.y_deck) - 0.4
 	return maxf(0.001, lay.number(lay.turn(Vector3(q.x, float(s.y_deck) - (0.8 if wet else 0.0), q.y), QuayLaying.WALL if wet else QuayLaying.PAVING)))
 

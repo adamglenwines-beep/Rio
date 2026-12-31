@@ -78,6 +78,10 @@ func to(p: Vector2) -> Dictionary:
 			out.kind = "edge"
 			out.point = e.point
 			out["edge"] = e
+	if out.kind == "free" and not f.cart_mode and M != null:   # TERR1: near stairs: if it ends here, it ends at their first step (PlotField.route_round)
+		var s: Array = f.stairs().joins.near(out.point, from)
+		if not s.is_empty():
+			out["stairs"] = s
 	if had.size() == 1 and M != null:                          # it began at an edge: straight out from there first
 		var e0: Dictionary = M.catch(from, Vector2.INF, _sites())
 		if not e0.is_empty() and (e0.point as Vector2).distance_to(from) < 0.05:
@@ -220,7 +224,11 @@ func preview(mb: MeshBuilder, pts: Array, closed: bool, R: Dictionary) -> void:
 				w = "Joins the quay, %s." % _steps(dh, float(W.rise), "")
 		if w != "" and (at_end or says == ""):
 			says = w
-	if R.has("edge") and R.edge.has("flight"):
+	if R.has("stairs"):
+		says = str(f.stairs().joins.cfg().words)
+		var side := (R.stairs[1] as Vector2).orthogonal() * float(R.stairs[3])
+		_bar(mb, (R.stairs[0] as Vector2) + side, (R.stairs[0] as Vector2) - side, float(R.stairs[2]), false)
+	elif R.has("edge") and R.edge.has("flight"):
 		says = "Joins the steps of the %s." % str(R.edge.k)
 	elif R.has("edge") and bool(R.edge.site):
 		says = "Joins the quay that is being built."

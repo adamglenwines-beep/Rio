@@ -67,9 +67,9 @@
     "first": "Light: v1.559",
     "first_tip": "The light by day as it was from v1.559 to v1.563, the first new one, without your sliders. Off: today's light. Moving a slider or the old and new key takes you back too.",
     "sets": {
-      "morning": ["Morning", "The light at 7:20. The sun is held there while you set it. Click again to let it go."],
+      "morning": ["Morning", "The light an hour and twenty minutes after sunrise. The sun is held there while you set it. Click again to let it go."],
       "noon": ["Noon", "The light at 12:00. The sun is held there while you set it. Click again to let it go."],
-      "late": ["Late", "The light at 16:40, late afternoon. The sun is held there while you set it. Click again to let it go."]
+      "late": ["Late", "The light of late afternoon, well before sunset. The sun is held there while you set it. Click again to let it go."]
     },
     "copy_tip": "Copy this light to the other two hours.",
     "uncopy_tip": "Take the copy back.",

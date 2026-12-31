@@ -11,6 +11,7 @@ var main: Node3D
 var panel: PanelContainer
 var test_btn: Button
 var before_btn: Button                     # LIGHT1: the light of before 30 December
+var dusk_btn: Button                       # WINTER1: when the sun sets
 var first_btn: Button                      # LIGHT3: the light of v1.559
 var rows := {}                             # slider -> {"bar": HSlider, "n": Button}
 var _look: Button
@@ -78,8 +79,24 @@ func _into_test_tools() -> void:
 	if map != null:
 		map.put_button(page, 3)
 	u.test_window.visibility_changed.connect(_one_of_two)
+	dusk_btn = Button.new()                                    # WINTER1
+	dusk_btn.name = "DuskButton"
+	dusk_btn.tooltip_text = str(DayLength.cfg.words.tip)
+	dusk_btn.focus_mode = Control.FOCUS_NONE
+	dusk_btn.pressed.connect(func() -> void:
+		DayLength.next_mode()                                  # (main.gd sees it in its next frame)
+		LieOff.again()
+		_say_dusk())
+	dusk_btn.visibility_changed.connect(_say_dusk)             # (another week may have begun since)
+	page.add_child(dusk_btn)
+	page.move_child(dusk_btn, 3)
+	_say_dusk()
 	if main.field.feast != null:                               # FEAST1
 		main.field.feast.put_button(page, 3)
+
+
+func _say_dusk() -> void:
+	dusk_btn.text = " %s " % DayLength.button_words()
 
 
 ## LIGHT1: the light of before 30 December, or today's; LIGHT3: or that of v1.559 (first). Whatever he does with the sliders takes him back to today's.
@@ -391,7 +408,7 @@ func _input(e: InputEvent) -> void:
 
 ## The set shown counts in full only around its hour: at another hour the sun is held there.
 func _hold_if_low() -> void:
-	if _held.is_empty() and LightSet.weights(float(main.time_h))[shown] < 1.0:
+	if _held.is_empty() and LightSet.weights(float(main.light_h))[shown] < 1.0:
 		_hold(shown)
 
 
@@ -400,7 +417,7 @@ func _hold(k: String) -> void:
 	if _held.is_empty():
 		_held = {"follows": main.sun_follows, "at": main.time_h}
 	main.sun_follows = false
-	main._set_time(float(LightSet.cfg.hours[k]))
+	main._set_time(DayLength.clock(float(LightSet.cfg.hours[k])))        # (WINTER1: when the sun stands there on this day)
 
 
 func _let_go() -> void:
@@ -418,7 +435,7 @@ func _process(_d: float) -> void:
 		main._apply_time()
 		_show()
 	if panel != null and panel.visible and not _busy:
-		if _held.is_empty() and not _drag and LightSet.set_of(float(main.time_h)) != shown:       # the day goes on: the sliders of the hour it is
+		if _held.is_empty() and not _drag and LightSet.set_of(float(main.light_h)) != shown:       # the day goes on: the sliders of the hour it is
 			_before = {}
 			_show()
 		var seen: bool = main.env.ssao_enabled                   # from high up, or with the dark corners off in Menu, Graphics, this slider does nothing
@@ -431,7 +448,7 @@ func _show() -> void:
 		return
 	var W: Dictionary = LightSet.cfg.words
 	if _held.is_empty() and not _drag:
-		shown = LightSet.set_of(float(main.time_h))
+		shown = LightSet.set_of(float(main.light_h))
 	for k in rows:
 		(rows[k].bar as HSlider).set_value_no_signal(LightSet.at[shown][k])
 		var off: bool = LightSet.at[shown][k] != float(LightSet.cfg.own[shown][k])

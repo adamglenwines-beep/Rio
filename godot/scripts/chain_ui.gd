@@ -136,17 +136,18 @@ func _box(r: Rect2, kind: String) -> void:
 	canvas.draw_style_box(sb, r)
 
 
+## (NUM1: what is drawn says week for day too, as every label does.)
 func _text(at: Vector2, words: String, size: int, colour: Color, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	canvas.draw_string(canvas.get_theme_default_font(), at, words, align, width, size, colour)
+	canvas.draw_string(canvas.get_theme_default_font(), at, NewTime.weekly(words), align, width, size, colour)
 
 
 func _width(words: String, size: int) -> float:
-	return canvas.get_theme_default_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	return canvas.get_theme_default_font().get_string_size(NewTime.weekly(words), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 
 
-## A line of straight pieces with an arrowhead at its end. Red and thicker when `ok` is false.
+## A line of straight pieces with an arrowhead at its end. Amber and thicker when `ok` is false (NUM1: goods were left behind; red is for families that go without).
 func _arrow(pts: Array, ok: bool) -> void:
-	var colour := _c("line") if ok else _c("bad")
+	var colour := _c("line") if ok else _c("wait")
 	var w := 2.0 if ok else 3.0
 	for i in range(1, pts.size()):
 		canvas.draw_line(pts[i - 1], pts[i], colour, w, true)
@@ -156,11 +157,11 @@ func _arrow(pts: Array, ok: bool) -> void:
 	canvas.draw_colored_polygon(PackedVector2Array([tip, tip - d * 12.0 + side * 6.0, tip - d * 12.0 - side * 6.0]), colour)
 
 
-## The two lines of an arrow: the word above, the figure below (green, or red and marked when goods are left behind).
+## The two lines of an arrow: the word above, the figure below (green, or amber when goods are left behind).
 func _arrow_words(mid: Vector2, label: String, amount: float, ok: bool, beside := false) -> void:
 	var T := int(GameUI.cfg.sizes.quiet)
 	var fig := str(GameUI.cfg.chain.words.a_day) % Chain.num(amount)
-	var fc := _c("good") if ok else _c("bad")
+	var fc := _c("good") if ok else _c("wait")
 	if beside:
 		_text(mid + Vector2(10, -4), label, T, GameUI.col("quiet"))
 		_text(mid + Vector2(10, T + 2), fig, T + 1, fc)
@@ -170,7 +171,8 @@ func _arrow_words(mid: Vector2, label: String, amount: float, ok: bool, beside :
 
 
 ## A building box with its resource box joined under it. Returns the resource box.
-func _maker(at: Vector2, w: float, who: String, n: int, good_name: String, made: float, ok: bool) -> Rect2:
+## without: families go without it because too little is made (red); else what is not right is amber.
+func _maker(at: Vector2, w: float, who: String, n: int, good_name: String, made: float, ok: bool, without := false) -> Rect2:
 	var H := int(GameUI.cfg.sizes.text)
 	var top := Rect2(at, Vector2(w, 42))
 	_box(top, "building")
@@ -179,8 +181,19 @@ func _maker(at: Vector2, w: float, who: String, n: int, good_name: String, made:
 	var low := Rect2(at + Vector2(0, 45), Vector2(w, 38))
 	_box(low, "resource")
 	_text(low.position + Vector2(14, 25), good_name, H, GameUI.col("text"))
-	_text(low.position + Vector2(22 + _width(good_name, H), 25), str(GameUI.cfg.chain.words.a_day) % Chain.num(made), H, _c("good") if ok else _c("bad"))
+	_text(low.position + Vector2(22 + _width(good_name, H), 25), str(GameUI.cfg.chain.words.a_day) % Chain.num(made), H, _c("bad") if without else _c("good") if ok else _c("wait"))
 	return low
+
+
+## The lines under a maker's box: why its makers stand idle (NUM1), and where else the good went. Returns where they end.
+func _under(s: Dictionary, low: Rect2, wide: float) -> float:
+	var T := int(GameUI.cfg.sizes.quiet)
+	var y := low.end.y
+	for l in [[str(s.idle), _c("wait")], [str(s.also), GameUI.col("quiet")]]:
+		if l[0] != "":
+			_text(Vector2(low.position.x, y + 18.0), l[0], T, l[1], wide)
+			y += 18.0
+	return y + 6.0 if y > low.end.y else y
 
 
 ## A blue box: a place where a good waits.
@@ -190,7 +203,7 @@ func _stop(sr: Rect2, head: String, what: String, held: float, bad: bool) -> voi
 	_box(sr, "store")
 	_text(sr.position + Vector2(8, 24), head, H, GameUI.col("text"), sr.size.x - 16.0, HORIZONTAL_ALIGNMENT_CENTER)
 	_text(sr.position + Vector2(14, 48), what, T, GameUI.col("text"))
-	_text(sr.position + Vector2(8, 48), Chain.num(held) + (" !" if bad else ""), H, _c("bad") if bad else GameUI.col("text"), sr.size.x - 22.0, HORIZONTAL_ALIGNMENT_RIGHT)
+	_text(sr.position + Vector2(8, 48), Chain.num(held) + (" !" if bad else ""), H, _c("wait") if bad else GameUI.col("text"), sr.size.x - 22.0, HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func _paint() -> void:
@@ -224,16 +237,16 @@ func _paint() -> void:
 		_text(wr.position + Vector2(8, 50), str(wk.recipe), T, GameUI.col("text"), 314.0, HORIZONTAL_ALIGNMENT_CENTER)
 		_text(wr.position + Vector2(8, 72), str(W.can_make) % int(wk.can), H, GameUI.col("text"), 314.0, HORIZONTAL_ALIGNMENT_CENTER)
 		if str(wk.why) != "":
-			canvas.draw_multiline_string(canvas.get_theme_default_font(), wr.position + Vector2(10, 94), str(W.waiting) % str(wk.why), HORIZONTAL_ALIGNMENT_CENTER, 310.0, T, 3, _c("bad"))
+			canvas.draw_multiline_string(canvas.get_theme_default_font(), wr.position + Vector2(10, 94), str(W.waiting) % str(wk.why), HORIZONTAL_ALIGNMENT_CENTER, 310.0, T, 3, _c("wait"))
 		var res := Rect2(wr.position + Vector2(0, wr.size.y + 3.0), Vector2(330, 38))
 		_box(res, "resource")
 		_text(res.position + Vector2(14, 25), str(wk.good_name), H, GameUI.col("text"))
-		_text(res.position + Vector2(22 + _width(str(wk.good_name), H), 25), str(W.a_day) % Chain.num(float(wk.made)), H, _c("good") if bool(wk.made_ok) else _c("bad"))
+		_text(res.position + Vector2(22 + _width(str(wk.good_name), H), 25), str(W.a_day) % Chain.num(float(wk.made)), H, _c("bad") if bool(wk.without) else _c("good") if bool(wk.made_ok) else _c("wait"))
 		market_at = Vector2(xr, res.end.y + 50.0)
 		also_words = str(wk.also)
 		for i in src.size():
 			var s: Dictionary = src[i]
-			var low := _maker(Vector2(x0, 10.0 + row_h * i), col_w, str(s.who), int(s.n), str(s.name), float(s.made), bool(s.made_ok))
+			var low := _maker(Vector2(x0, 10.0 + row_h * i), col_w, str(s.who), int(s.n), str(s.name), float(s.made), bool(s.made_ok), bool(s.without))
 			rows_end = low.end.y
 			var y := low.position.y + 19.0
 			var from := Vector2(low.end.x, y)
@@ -255,9 +268,7 @@ func _paint() -> void:
 				_arrow_words(Vector2(lx, y), str(s.label), float(s.carried), bool(s.carried_ok))
 			if not (s.side as Dictionary).is_empty():         # families want this input too: its own way to the market
 				branch = {"low": low, "y": y, "store": s.store, "ok": bool(s.side.ok), "amount": float(s.side.carried), "name": str(s.name)}
-			if str(s.also) != "":
-				_text(Vector2(x0, low.end.y + 18.0), str(s.also), T, GameUI.col("quiet"), xs + sw - x0)
-				rows_end = low.end.y + 24.0
+			rows_end = _under(s, low, xs + sw - x0)
 		if not (model.out as Dictionary).is_empty() and not market_rows.is_empty():
 			var a := Vector2(res.position.x + 165.0, res.end.y)
 			_arrow([a, Vector2(a.x, market_at.y)], bool(model.out.ok))
@@ -265,7 +276,7 @@ func _paint() -> void:
 		also_at = Vector2(xr, market_at.y + market_h + 20.0)
 	else:
 		var s: Dictionary = src[0]
-		var low := _maker(Vector2(x0, 40.0), col_w, str(s.who), int(s.n), str(s.name), float(s.made), bool(s.made_ok))
+		var low := _maker(Vector2(x0, 40.0), col_w, str(s.who), int(s.n), str(s.name), float(s.made), bool(s.made_ok), bool(s.without))
 		rows_end = low.end.y
 		var y := low.position.y + 19.0
 		market_at = Vector2(xr, y - market_h * 0.5)
@@ -284,9 +295,7 @@ func _paint() -> void:
 		if not market_rows.is_empty():
 			_arrow([from, Vector2(xr, y)], bool(s.carried_ok))
 			_arrow_words(Vector2(lx, y), str(s.label), float(s.carried), bool(s.carried_ok))
-		if str(s.also) != "":
-			_text(Vector2(x0, low.end.y + 18.0), str(s.also), T, GameUI.col("quiet"), xr - x0 - 20.0)
-			rows_end = low.end.y + 24.0
+		rows_end = _under(s, low, xr - x0 - 20.0)
 	# the market at the end: supply against demand
 	var side_y := -1.0
 	if not market_rows.is_empty():
@@ -330,9 +339,9 @@ func _paint() -> void:
 		lines.append([str(W.carry_free), "", ""])
 	else:
 		for g in K.lost:
-			lines.append([str(W.lost) % str(g), str(W.a_day) % Chain.num(float(K.lost[g])), "bad"])
+			lines.append([str(W.lost) % str(g), str(W.a_day) % Chain.num(float(K.lost[g])), "wait"])
 		if float(K.waiting) > 0.0:
-			lines.append([str(W.waiting_carrier), Chain.num(float(K.waiting)), "bad"])
+			lines.append([str(W.waiting_carrier), Chain.num(float(K.waiting)), "wait"])
 		for k in ["porters", "mules", "carts"]:
 			lines.append([str(W[k]), str(W.busy) % [int(K[k][0]), int(K[k][1])], ""])
 		if str(K.cart_note) != "":
@@ -345,7 +354,7 @@ func _paint() -> void:
 	_text(kr.position + Vector2(8, 24), str(W.carriers), H, GameUI.col("text"), 254.0, HORIZONTAL_ALIGNMENT_CENTER)
 	for i in lines.size():
 		var yy := kr.position.y + 46.0 + 21.0 * i
-		var lc := _c("bad") if str(lines[i][2]) == "bad" else GameUI.col("text")
+		var lc := _c("wait") if str(lines[i][2]) == "wait" else GameUI.col("text")
 		_text(Vector2(kr.position.x + 14.0, yy), str(lines[i][0]), T, GameUI.col("quiet") if str(lines[i][2]) == "note" else GameUI.col("text"))
 		_text(Vector2(kr.position.x + 8.0, yy), str(lines[i][1]), T, lc, 248.0, HORIZONTAL_ALIGNMENT_RIGHT)
 	# what the colours mean
@@ -354,5 +363,8 @@ func _paint() -> void:
 	canvas.draw_line(Vector2(kx, ly - 5.0), Vector2(kx + 26.0, ly - 5.0), _c("line"), 2.0)
 	_text(Vector2(kx + 32.0, ly), str(W.key_ok), T, GameUI.col("quiet"))
 	var kx2 := kx + 44.0 + _width(str(W.key_ok), T)
-	canvas.draw_line(Vector2(kx2, ly - 5.0), Vector2(kx2 + 26.0, ly - 5.0), _c("bad"), 3.0)
+	canvas.draw_line(Vector2(kx2, ly - 5.0), Vector2(kx2 + 26.0, ly - 5.0), _c("wait"), 3.0)
 	_text(Vector2(kx2 + 32.0, ly), str(W.key_bad), T, GameUI.col("quiet"))
+	var kx3 := kx2 + 44.0 + _width(str(W.key_bad), T)
+	_text(Vector2(kx3, ly), "12", T, _c("bad"))
+	_text(Vector2(kx3 + 22.0, ly), str(W.key_red), T, GameUI.col("quiet"))

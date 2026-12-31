@@ -7,14 +7,17 @@ extends "res://tests/qa/stories.gd"
 ## drawn thing. Variables that may stay as they are, with the reason, are in KEPT.
 
 const KEPT := {
-	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "calm _isles", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
+	"read from a file, or a model, material or empty holder made, when first needed": ["calm cfg", "gardens cfg", "calm _isles", "wakes _mesh", "comes_in cfg", "tar_net cfg", "tar_net C", "tar_net room", "tar_show file", "tar_show _cord", "tar_show _wood", "tar_show _rope", "tar_show _stick", "tar_catch _fish_mesh", "tar_catch _drop_mesh", "tar_catch _fish_look", "tar_catch _drop_look", "tar_catch _bags", "tar_catch _fps", "tar_catch _bag_mesh", "tar_catch _bag_look", "tar_catch rings", 
 		"soft_foot cfg", "sand_edge hour", "soft_foot _mat", "soft_foot _yard_mat", "soft_foot _sums", "soft_foot _shapes", "soft_foot _chip_mat", "Field: soft_foot",    # (V10)
 		"first_pass on", "first_pass _dot", "first_pass _pic", "first_pass _white", "first_pass _eye", "hidden_things _on", "hidden_things _houses", "hidden_things _eye",    # (HI1: the flag for the first painting, its picture, and where the camera stands: set anew before every picture)
 		"sea_chart_rules cfg", "sea_chart_rules spots", "sea_chart_view allowed",    # (CHART1: numbers read from the file; whether this run may show the chart)
 		"unknown_sea cfg", "unknown_sea w", "unknown_sea h", "unknown_sea _reach", "unknown_sea _rings", "unknown_sea version", "unknown_sea before", "sea_chart _veil", "sea_chart _veil_for", "SeaFog: _version", "SeaFog: _look", "SeaFog: _then",    # (FOG1: the numbers, how far the coasts lie, which never change; a number that goes up when something of the map is opened, and the pictures and timers that follow it)
+		"hints cfg", "hints by_itself",    # (HELP1: the hints' data; whether this run is one that he opened himself)
 		"lands cfg", "lands home",    # (CT1: the ground of this run; another one means that the program starts again)
 		"decor cfg", "decor_view _parts", "decor_view _mats", "decor_view _red", "decor_view _own", "decor_view _lamps_of", "decor_view _lit_now",    # (DECO1: read from the file; the pieces' meshes and materials, made when first needed)
+		"weathering _mats", "weathering _own",    # (BRUSH1: the paints of the placed buildings, made when first needed)
 		"own_stairs cfg",    # (N5)
+		"lie_off cfg", "lie_off asked", "lie_off spent", "lie_off no_room", "lighthouse _next", "lighthouse _for", "lighthouse_view cfg", "lighthouse_view _halo",    # (LH1: numbers from their files, the soft shine's picture; when who keeps a light was last looked at)
 		"news cfg",    # (AHOY1)
 		"why_go cfg", "first_cause cfg", "prod_facts held",    # (WHY2: words and numbers read from their files; how the Production screen asks for the stock)
 		"one_day cfg", "one_day_roofs _faces",    # (DAY1: the words and numbers from the file; the faces of a building's model, made when first asked)
@@ -34,21 +37,27 @@ const KEPT := {
 		"stands cfg", "on_quay cfg", "on_quay _offs", "house_floor _cfg", "site_ground _mat",
 		"fault_report cfg", "fault_report delivered", "last_acts list",    # (FR1: its numbers, the switches as delivered, and what he did in the last ten minutes, a new game too)
 		"sun_reach cfg", "sun_reach _sheet", "sun_reach _flat", "sun_reach _box", "sun_reach _twins",    # (V4)
-		"shade_map cfg", "shade_map wanted", "shade_map _left", "shade_map _globals", "shade_map _copies", "shade_map _none",    # (LIGHT2: numbers from the file, the button, the shaders' second copies)
+		"shade_map cfg", "shade_map wanted", "shade_map _left", "shade_map _globals", "shade_map _copies", "shade_map _none", "shade_map _pot", "shade_map _made", "shade_map salt",    # (LIGHT2: numbers from the file, the button, the shaders' second copies)
 		"cargo cfg", "harbour_site cfg", "kiln_smoke cfg", "dressing cfg", "fresh_start cfg", "carrying cfg",
 		"island_trees _meshes", "lane_stone _foot_mat", "prop_kit data", "prop_kit pieces", "prop_kit _scenes", "prop_kit _mats", "prop_kit textured",
 		"prop_kit _id", "prop_kit _meshes", "roof_tiles _tex_mean", "game: parallax_mats", "HillGrass: _pebble", "HillGrass: _pebble_mat", "Field: mats",
 		"rope_toss cfg", "rope_toss _way", "toss_show parts", "toss_show _ways", "toss_show _coil", "toss_show _clip", "toss_show _sizes", "toss_show _corners",    # (T5: its numbers, the movement, the coil on the foredeck, which corners make a rope's triangles)
 		"berthing cfg",    # (Y2)
+		"RedFlags: _poles", "RedFlags: _cloths",    # (ROUGH1: the empty poles and cloths, made for the first rough day; whether one is drawn is asked with "drawn" below)
 		"who_carries _names", "new_time _kept",    # (O11: "porter:0", "porter:1" ... written out once)
 		"rod_pose cfg", "rod_pose clips", "rod_pose bones", "rod_pose rows", "rod_pose _rest", "rod_pose _fist", "angler_man _man", "angler_man _looks", "angler_man _cane", "angler_man _thread",
 		"angler_man _cork", "angler_man _fishy", "angler_man _stick",    # (N1: the numbers, his movements, his meshes and clothes, the rod, the line, the cork, the fish and the forked stick)
 		"terrace_laying _meshes", "terrace_laying _shader_",    # (N17: the walls' stones with their middles, and the shader that leaves out what is not laid)
 		"sea_speed cfg",
+		"sail_pace _on",    # (SAIL1: whether the game was started with --oldsailpace: the command line, not the town)
 		"meets cfg", "steps_bank cfg", "steps_bank _stone_mat", "steps_bank _stones", "steps_bank _slabs",
 		"quay_laying cfg", "quay_laying _shaders",    # (K-quay: its numbers, and the shaders that leave out what is not laid)
 		"boat_ramp cfg", "boat_ramp _mats", "boat_ramp _rope", "boat_ramp _posts", "boat_ramp _laid", "boat_ramp last_tris", "rope_toss _loop", "ramp_winch _new",    # (Y6: its numbers, materials and the bollards, made when first needed)
+		"GameUI: _parts_left", "GameUI: _more_parts",    # (FPS2: the bar's words still to be brought up to date, filled anew twice a second and empty again a few pictures later. Seen as a left over once, 30 Dec)
+		"Field: _zd_ys_of",    # (PLOT1: what the ground is known by just now: worked out again for the new empty island. The heights kept under it, _zd_ys, must be gone, and are looked at here)
 		"Field: _cam_t",    # (a small timer that runs by itself, 0 to 0.4 s: when the camera was last looked at. Seen as a left over 2 times in 60 clean starts, 26 Dec)
+		"Lighthouses: _next", "Lighthouses: spent",    # (the same: 0 to 0.4 s until it looks again, and how long the last look took, 30 Dec)
+		"Coming_0: pic", "Coming_1: pic", "Coming_2: pic", "Coming_3: pic",    # (COMING1: the picture of a hidden place in the row; it gets the right one before it is shown again)
 		"Wakes: _look", "Field: _catch_t", "SitePiles: _wait",    # (the same: 0 to 0.5 s until they look again, 28 Dec)
 		"place_sound cfg", "PlaceSounds: cfg", "PlaceSounds: rules", "PlaceSounds: held", "PlaceSounds: back", "PlaceSounds: still", "PlaceSounds: hands", "PlaceSounds: loops", "PlaceSounds: spots", "PlaceSounds: ringing",
 		"PlaceSounds: us", "PlaceSounds: _pic", "PlaceSounds: _files",    # (SOUND1: its numbers and files; what is heard follows where one looks, by the real clock)
@@ -73,8 +82,9 @@ const KEPT := {
 		"town_window cfg", "town_window version", "town_window epoch",    # (WINDOW1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
+		"sea wave_no", "SeaMirror: _wave_no",    # (ROUGH1: counts how often the waves were worked out)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
-		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
+		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _minute_t", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",
 		"net_show _fed", "net_show _ticked", "net_show _clock", "Field: works_ms", "Field: cottages_ms", "Movers: frame_us", "GroundCover: ms", "GroundCover: use_ms", "GroundCover: use_ways", "GroundCover: use_squares",    # (LOOK2: the last two)
 		"night_sky _turned", "sea _clock", "sea _clock_frame", "sea _pace", "sea _step", "big_boats _clock", "sailing_boat clock", "Wakes: _clock", "Wakes: _turn", "Wakes: _part"],
@@ -89,6 +99,8 @@ var full := false                         # was there enough of a town to prove 
 func run(main) -> void:
 	m = main
 	f = m.field
+	HarbourSite.ready()
+	HarbourSite.cfg.masons.on = true                          # HARB1 (tests/play/flags.gd turns it off for check scripts)
 	Growth.speed = "paused"                                   # (the speed is a setting: New game leaves it as it is)
 	f.new_game()
 	await _settle()

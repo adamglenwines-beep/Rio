@@ -7,6 +7,7 @@ extends RefCounted
 ##   {"id", "from": town id, "boat", "cargo": {good: amount}, "settlers", "a": Vector2 start,
 ##    "b": Vector2 landing, "site": Vector2 the well site it sails for, "secs": how long the whole way takes
 ##    (N34, sea_speed.gd), "gone": how long it has been under way; both in seconds of the game's clock,
+##    LH1: "lies": where it waits for first light, if it does (lie_off.gd); "path" ends there and "secs" has that waiting in it;
 ##    "fleet": the id of the first boat of those that sail together (UI6): each has its own load, none casts off before
 ##    all are loaded, all take as long as the slowest; "gone" below 0 = it leaves so much later than the first}
 ## When it lands, its stone, wood and coin count toward the construction site (Founding); the rest
@@ -106,7 +107,7 @@ static func go(seconds: float) -> bool:
 
 ## Does this boat still lie at the quay: its own load is on its way there, or (UI6) that of another boat of its fleet?
 static func waits(v: Dictionary) -> bool:
-	return v.has("loading") or (v.has("fleet") and list.any(func(o): return int(o.get("fleet", 0)) == int(v.fleet) and o.has("loading")))
+	return v.has("loading") or v.has("rough") or (v.has("fleet") and list.any(func(o): return int(o.get("fleet", 0)) == int(v.fleet) and (o.has("loading") or o.has("rough"))))
 
 
 ## UI6: the boats of one founding, any mix. boats = {kind: n}. The kinds in a row, the biggest first: they are loaded in this order.
@@ -235,10 +236,20 @@ static func unload(v: Dictionary, site: Dictionary, wants: Dictionary, book: Dic
 	return {"stone": s, "wood": t, "coin": k}
 
 
+## SAIL1: how its way begins and ends (SailPace.ends): out of its berth, if it left from one, and in to the landing.
+static func legs(v: Dictionary, course: PackedVector2Array) -> Vector2:
+	return SailPace.ends(course, "lane" if v.has("berth") else 0.0, 0.0)
+
+
 ## Where the boat is, `more` seconds after the rules last looked (it is drawn between their steps, too); it casts off `waits` seconds after it was sent. Returns
 ## {"at": Vector2, "heading": Vector2, "t": 0..1 of the whole way}.
-static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0) -> Dictionary:
-	var t := ComesIn.gone((float(v.gone) + more - waits) / maxf(0.001, float(v.secs) - waits), SeaSpeed.gather(float(v.secs)), float(v.secs) - waits, SeaLanes.length(course) if course.size() >= 2 else (v.a as Vector2).distance_to(v.b), str(v.boat))
+static func at(v: Dictionary, more := 0.0, course := PackedVector2Array(), waits := 0.0, way_in := PackedVector2Array()) -> Dictionary:
+	var off := LieOff.at(v, float(v.gone) + more, way_in)       # LH1: it lies off the harbour until first light, or comes in from there
+	if not off.is_empty():
+		return off
+	var secs := float(v.lies.reach) if v.has("lies") else float(v.secs)
+	var t := SailPace.gone((float(v.gone) + more - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, SeaLanes.length(course) if course.size() >= 2 else (v.a as Vector2).distance_to(v.b), str(v.boat),
+		legs(v, course))
 	var a: Vector2 = v.a
 	var b: Vector2 = v.b
 	if v.has("path"):                                         # K2: along its course round the land

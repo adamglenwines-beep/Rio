@@ -5,6 +5,8 @@ extends RefCounted
 ##   made   = what its makers made and what was brought in that day (not what was still there from the day before);
 ##   wanted = what was taken (used at home, bought, used by workshops, sent away) and what was missed;
 ##   missed = what the families that went without it would have taken.
+## NUM1 (31 Dec 2026): `want` is THE number for "wanted": the list, the graph, the chain and the top bar all read it here, so for the same good in the same week they cannot differ. How many families
+## need it and how many of them got it (asked, without) is another thing and is never called "wanted": other families buy a good they do not need yet as soon as there is some.
 
 
 ## One number of a day's entry: a side ("made"), a reason ("kept_in") or a tally ("wanted"). "food" = every food together.
@@ -24,11 +26,45 @@ static func serves(key: String) -> float:
 
 
 static func made(e: Dictionary, key: String) -> float:
-	return num(e, key, "made") + num(e, key, "in") - num(e, key, "kept_in")
+	return num(e, key, "made") + num(e, key, "in") - num(e, key, "kept_in") - _salted(e, key, "salting_made")
 
 
 static func taken(e: Dictionary, key: String) -> float:
-	return num(e, key, "used") + num(e, key, "out") - num(e, key, "kept_out")
+	return num(e, key, "used") + num(e, key, "out") - num(e, key, "kept_out") - _salted(e, key, "salting")
+
+
+## NUM1: of all food together: fish that becomes salted fish is neither used up nor made anew ("All food: wanted" went 125, 181, 123 from week to week).
+static func _salted(e: Dictionary, key: String, how: String) -> float:
+	return num(e, key, how) if key == "food" else 0.0
+
+
+static func missed(e: Dictionary, key: String) -> float:
+	return ceilf(without(e, key) / serves(key))
+
+
+## NUM1: how much of it was wanted that day: what was taken, and what those who went without would have taken.
+static func want(e: Dictionary, key: String) -> float:
+	return taken(e, key) + missed(e, key)
+
+
+## NUM1: families go without although there was as much of it as was wanted: it did not reach them. Of a food: of any food, as any would do.
+static func barred(e: Dictionary, key: String) -> bool:
+	if without(e, key) <= 0.0:
+		return false
+	var k := "food" if Records.is_food(key) else key
+	return made(e, k) + num(e, k, "kept_in") + num(e, k, "start") >= want(e, k)
+
+
+## NUM1: who wanted it: {"families", "workshops", "away", "missed"}: together that is `want`.
+static func who_wants(ids: Array, key: String) -> Dictionary:
+	var out := {"families": 0.0, "workshops": 0.0, "away": 0.0, "missed": 0.0}
+	for e in last(ids):
+		var fams := num(e, key, "eaten") + num(e, key, "bought")
+		out.families += fams
+		out.workshops += num(e, key, "used") - fams - _salted(e, key, "salting")
+		out.away += num(e, key, "out") - num(e, key, "kept_out")
+		out.missed += missed(e, key)
+	return out
 
 
 ## How many families wanted it. Not for a stored good that has a day good of its own beside it: what families want of wood is firewood, and that is another line.
@@ -87,10 +123,10 @@ static func waiting(ids: Array, key: String) -> int:
 	return n
 
 
-static var held := Callable()                                   # (town, key of a stored good or "coin") -> how much there is at this moment; given by the game
+static var held := Callable()                                   # (town) -> {key: how much of it there is at this moment} (NUM1: also of what does not keep: last night's 0 stood beside full stalls all day); given by the game
 
 
-## The lines of the list: [{"key", "level", "made", "want", "store", "missed", "short" (families), "trouble", "stopped"}].
+## The lines of the list: [{"key", "level", "made", "want", "store", "missed", "short" (families), "barred" (they go without although enough was there), "trouble", "stopped"}].
 static func rows(ids: Array, keys_: Array) -> Array:
 	var now := last(ids)
 	var stopped := {}                                             # P3: a real stoppage (not just a smaller yield) marks the good
@@ -100,22 +136,25 @@ static func rows(ids: Array, keys_: Array) -> Array:
 				stopped[str(w.get("key", w.get("good", "")))] = true
 				if str(w.get("input", "")) != "":
 					stopped[str(w.input)] = true
+	var there := ids.map(func(t): return held.call(int(t))) if held.is_valid() else []
 	var out := []
 	for k in keys_:
 		var key := str(k)
 		var r := {"key": key, "level": level(key, keys_), "made": 0.0, "want": 0.0, "store": 0.0, "missed": 0.0, "short": 0.0, "asked": 0.0}
+		var kept_from := 0.0
 		for e in now:
-			var s := without(e, key)
 			r.made += made(e, key)
-			r.short += s
-			r.missed += ceilf(s / serves(key))
-			r.want += taken(e, key) + ceilf(s / serves(key))
+			r.short += without(e, key)
+			r.missed += missed(e, key)
+			r.want += want(e, key)
 			r.asked += asked(e, key)
+			kept_from += without(e, key) if barred(e, key) else 0.0
 			r.store += num(e, key, "stock") if Records.is_stored(key) else num(e, key, "kept_out")
-		if held.is_valid() and Records.is_stored(key):           # WHY2: what lies there now, as the bar at the top has it: the week's end said 0 beside its 2
+		r["barred"] = kept_from * 2.0 > r.short                    # (of several towns: for most of those who go without)
+		if held.is_valid() and (Records.is_stored(key) or there.all(func(T): return bool(T["*live"]))):   # WHY2: what lies there now, as the bar at the top has it: the week's end said 0 beside its 2
 			r.store = 0.0
-			for t in ids:
-				r.store += float(held.call(int(t), key))
+			for T in there:
+				r.store += float(T.get(key, 0))
 		r["stopped"] = stopped.has(key) or key == "food" and stopped.keys().any(func(g): return Records.is_food(str(g)))
 		r["trouble"] = bool(r.stopped) or r.short > 0.0 or (Records.is_stored(key) and key != "coin" and r.store <= 0.0 and a_day(ids, key, "taken", 7) > 0.0)
 		out.append(r)
@@ -145,7 +184,6 @@ static func over(ids: Array, key: String, days: int) -> Dictionary:
 		(out[w] as Array).resize(n)
 		(out[w] as Array).fill(0.0)
 	var stored := Records.is_stored(key)
-	var sv := serves(key)
 	for t in ids:
 		var l: Array = Records.days.get(int(t), [])
 		for k in range(l.size() - 1, -1, -1):
@@ -155,11 +193,10 @@ static func over(ids: Array, key: String, days: int) -> Dictionary:
 				break
 			if key != "food" and not e.goods.has(key):
 				continue
-			var s := without(e, key)
 			out.made[i] += made(e, key)
-			out.short[i] += s
-			out.missed[i] += ceilf(s / sv)
-			out.want[i] += taken(e, key) + ceilf(s / sv)
+			out.short[i] += without(e, key)
+			out.missed[i] += missed(e, key)
+			out.want[i] += want(e, key)
 			out.asked[i] += asked(e, key)
 			out.got[i] += num(e, key, "got")
 			out.lost[i] += num(e, key, "lost")
@@ -206,7 +243,10 @@ static func job_of(trade: String) -> String:
 ## FOOD1: that is what the day's own reasons say (said); the finder of the first cause (FixFacts) puts it right where it knows better.
 static func mend(ids: Array, R: Dictionary) -> Dictionary:
 	var fix := FixFacts.better(ids, R, said(ids, R))
-	return fix if not fix.is_empty() or int(R.short) <= 0 else FixFacts.reason(ids, R)   # FIX1: nothing to do for the player, but why they went without is said
+	if not fix.is_empty() or int(R.short) <= 0:
+		return fix
+	fix = FixFacts.reason(ids, R)                                # FIX1: nothing to do for the player, but why they went without is said
+	return fix if not fix.is_empty() or not bool(R.get("barred", false)) else {"words": str(CardKit.cfg.production.mend_why.enough), "pic": str(R.key), "sub": "", "at": null, "n": 0, "why": "enough", "tells": true}
 
 
 static func said(ids: Array, R: Dictionary) -> Dictionary:
@@ -258,7 +298,7 @@ static func said(ids: Array, R: Dictionary) -> Dictionary:
 		return {}
 	if plenty:
 		return {"words": str(M.stalls.words), "pic": str(M.stalls.pic), "sub": str(M.stalls.sub) % int(spare), "at": null, "n": 0, "why": "stalls"}
-	return more_of(ids, R)
+	return {} if bool(R.get("barred", false)) else more_of(ids, R)      # (NUM1: enough is made and does not reach them: never "Add 2 potter families")
 
 
 ## FOOD1: "Add a %s family" with the word in it: "a potter", "an olive grower".
@@ -280,17 +320,57 @@ static func more_of(ids: Array, R: Dictionary) -> Dictionary:
 			fams += int(m.n)
 			amount += int(m.amount)
 	var trade := trade_of(key)
+	var B := ProdWork.begun(ids, key)                           # NUM1: who has only just begun does not show in the numbers yet
+	fams -= int(B.get("among", 0))                               # (they stand among last week's makers, but had made nothing)
 	if fams <= 0 or amount <= 0:
+		if not B.is_empty():
+			return _begun(B, key)
+		var S := ProdWork.idle(ids, key)
+		if not S.is_empty():                                     # NUM1: somebody would make it, but stands idle: never "Add a potter family"
+			return {"words": str(M.idle.words), "pic": maker_pic(key), "sub": HouseFacts.cap(str(S.why)), "at": S.at, "n": 0, "why": "idle", "tells": true}
+		var wait := growing(ids, key)                            # GROW1
+		if not wait.is_empty():
+			return wait
 		if float(R.made) > 0.0:                                      # (a works makes it, or it comes by boat: how much more would do is not known)
 			return {}
+		if key == Gardens.good():
+			return {"words": Gardens.words("more"), "pic": key, "sub": "", "at": null, "n": 0, "why": "garden"}
 		if trade == "":
 			return {"words": str(M.bring.words), "pic": "tartana", "sub": "", "at": null, "n": 0, "why": "bring"}
 		return {"words": one_more(str(M.nobody.words), job_of(trade)) if Trades.cfg.trades.has(trade) else one_more(str(M.nobody.works), trade.replace("_", " ")), "pic": maker_pic(key), "sub": "", "at": null, "n": 0, "why": "nobody"}
+	if key == Gardens.good():                                    # VEG1: no trade makes it, but the filled gaps
+		return {"words": Gardens.words("more"), "pic": key, "sub": "", "at": null, "n": 0, "why": "garden"}
 	if trade == "" or not Trades.cfg.trades.has(trade):
 		return {}
 	var per := float(amount) / float(fams) * serves(key)
-	var add := int(ceilf(float(short) / per))
+	var add := int(ceilf(float(short) / per)) - int(B.get("n", 0))
+	if add <= 0:
+		return _begun(B, key)
 	return {"words": str(M.add.words) % [add, job_of(trade), "y" if add == 1 else "ies"], "pic": maker_pic(key), "sub": str(M.add.sub) % roundi(per), "at": null, "n": 0, "why": "add", "add": add}
+
+
+## NUM1: enough of them have begun: when their work shows.
+static func _begun(B: Dictionary, key: String) -> Dictionary:
+	return {"words": str(CardKit.cfg.production.mend.begun.words), "pic": maker_pic(key), "sub": ProdWork.begun_words(B), "at": null, "n": 0, "why": "begun", "tells": true}
+
+
+## GROW1: the good comes from trees that still grow on his terraces: how long it takes, and that it can be bought until then. {} = no, or some bear all already.
+static func growing(ids: Array, key: String) -> Dictionary:
+	if not FixFacts.grows.is_valid():
+		return {}
+	var best := {}
+	var buys := false
+	for tid in ids:
+		var G: Dictionary = FixFacts.grows.call(int(tid), key)
+		if not G.is_empty() and (best.is_empty() or bool(G.more) and not bool(best.more) or bool(G.more) == bool(best.more) and int(G.left) < int(best.left)):
+			best = G
+		var B := Towns.book(int(tid))
+		buys = buys or TradePost.can_import(key) and not (TradePost.of(B).import as Dictionary).has(key)
+	if best.is_empty():
+		return {}
+	var W: Dictionary = CardKit.cfg.production.mend.growing
+	var words := str(W.more) % int(best.left) if bool(best.more) else str(W.one) if int(best.left) == 1 else str(W.words) % int(best.left)
+	return {"words": words, "pic": key, "sub": str(W.buy) if buys and not bool(best.more) else "", "at": best.at, "n": 0, "why": "growing"}
 
 
 ## The picture for who makes it.
@@ -361,6 +441,10 @@ static func people(ids: Array, key: String, way: String) -> Array:
 	var many := ids.size() > 1
 	for g in Records.latest_who(ids, key, "makers" if way == "in" else "users"):
 		out.append({"words": str(g.words).replace(" (placeholder)", "") + ((" (%s)" % str(Towns.book(int(g.town)).name)) if many else ""), "places": g.places})
+	if way == "in" and out.is_empty():                             # NUM1: not "Nobody" while somebody stands idle
+		var S := ProdWork.idle(ids, key)
+		if not S.is_empty():
+			out.append({"words": str(S.words), "places": [S.at] if S.at is Vector2 else []})
 	var n := out.size()
 	var by := Records.latest_by(ids, key)
 	for reason in Records.cfg.reasons:

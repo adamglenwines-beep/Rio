@@ -21,6 +21,7 @@ var _steps := []                          # what is still to do, in order: [what
 var _set_up := false
 var _pace: Pace = Pace.new()              # the plants: too long for one picture
 var _going := false                       # they are being set
+var _day := 0                             # GROW1: Records.today when last looked
 var _seen := 0                            # Terraces.turn when last looked
 var works := {}                           # N17: number of a wall that is being built -> TerraceLaying
 
@@ -92,6 +93,7 @@ func busy() -> bool:
 	return not _job.is_empty() or _going or not _steps.is_empty() or Terraces.turn != _seen
 
 
+var _stairs_for := -1
 func _process(_dt: float) -> void:
 	var _fz := Time.get_ticks_usec()                         # O4: a named part of the freeze log
 	_some_walls(_dt)
@@ -118,9 +120,42 @@ func _some_walls(_dt: float) -> void:
 			if Time.get_ticks_usec() >= until:
 				return
 		return
+	if _day != Records.today:                               # GROW1: what he planted has grown a little
+		_day = Records.today
+		_grown()
+	var stairs_ := Ramps.version * 1000003 + Terraces.version
+	if stairs_ != _stairs_for and not field.old_town():     # TERR1: his stairs were put there, changed or taken away: the wall's top stones make room, or close again
+		_stairs_for = stairs_
+		for i in walls:
+			var W: TerraceWalls = walls[i]
+			for w in Terraces.walls:
+				if w.isle == i and not Terraces.under_way(w) and Terraces.new_of(w).is_empty() and W.cut_moved(w):
+					_steps.append(["stones", func():
+						var keys := {}
+						_lay(W, w, keys)
+						W.own_show(keys)])
 	if Terraces.turn != _seen:                              # (a number: quicker to ask in every picture than a list)
 		_seen = Terraces.turn
 		_begin()
+
+
+## GROW1: once a day, and only where something still grows. A plant is drawn bigger in steps, so on most days nothing changes.
+func _grown() -> void:
+	var young := Terraces.walls.filter(func(w) -> bool: return Terraces.young(w) or int(w.get("drawn", 0)) != 0)
+	young = young.filter(func(w) -> bool: return int(w.get("drawn", -1)) != Terraces.look_of(w))
+	if young.is_empty():
+		return
+	var trees := false
+	for w in young:
+		w["drawn"] = Terraces.look_of(w)
+		trees = trees or Terraces.crop_of(str(w.crop)).has("tree")
+		if str(w.crop) == "vines" and walls.has(w.isle):
+			_steps.append(["vines", func():
+				var keys := {}
+				walls[w.isle].own_vines_grow(w, keys)
+				walls[w.isle].own_show(keys)])
+	if trees and field.trees != null:
+		_steps.append(["trees", func(): field.trees.planted()])
 
 
 ## N17: walls that are being built: their stones, and the ground behind them. A finished one is let go when the wall that takes its place is shown (_made).

@@ -19,7 +19,7 @@ var _today := false
 var _sig := 0                          # what the plans were made from
 var _asked := false                    # and has it been asked who comes?
 var _next := {}                        # town -> the plan being made
-var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights, does it move quickly just now]
+var _folk: Array = []                  # [Walker, group, person, hand (Vector3), is it out, posture from (-1: walks), to, how far, the light they follow: its number in _lights, does it move quickly just now, how much of the small lights falls on them]
 var _boats: Array = []                 # [boat, foot, from which second, chance]
 var _boats_at := -1.0
 var _paper: MultiMeshInstance3D = null
@@ -27,6 +27,7 @@ var _halo: MultiMeshInstance3D = null
 var _shine: MultiMeshInstance3D = null
 var _ropes := {}                       # town -> MeshInstance3D
 var _lamps: Array[OmniLight3D] = []
+var _carry := []                 # those of _folk who carry a lantern
 var _lines: Array = []                 # all lanterns of the harbours
 var _lights: Array = []                # all lights of the water: [the light, his entry in _folk, height of the water, that height as it is drawn, the plan it is of]
 var _on_water: Array = []              # FEAST2: where each of them is in this picture, as Feast.light_at gives it, and out of the way of boats and of each other
@@ -36,6 +37,12 @@ var _hulls_at := -9.0
 var _lit_line := -9.0
 var _turn := 0
 var folk: FeastFolk = null             # FEAST2: they while they stand there
+var past: FeastPass = null             # and how whoever still works goes round them
+var _past_jobs: Array[Callable] = []
+var _legs := {}                        # "town:carrier:when he left" -> [how far to the side, metre by metre]
+var _list: Array = []                  # LiveView's list of who is under way, as last looked at
+var _trips: Array = []
+var past_us := 0                       # (for the report: the longest)
 
 
 func _init(f: PlotField) -> void:
@@ -62,9 +69,19 @@ func _clear() -> void:
 	_halo = null
 	_shine = null
 	folk = null
+	if past != null and field != null and field.movers != null:
+		for w: Walker in field.movers._on_trips:               # (they go the same way again tomorrow)
+			w.round_out = PackedFloat32Array()
+			w.round_back = PackedFloat32Array()
+	past = null
+	_past_jobs.clear()
+	_legs = {}
+	_list = []
+	_trips = []
 	_ropes = {}
 	_lamps.clear()
 	_folk = []
+	_carry = []
 	_boats = []
 	_boats_at = -1.0
 	_lines = []
@@ -216,7 +233,8 @@ func _ready_now() -> void:
 			var G: Dictionary = P.groups[gi]
 			for i in (G.folk as Array).size():
 				of[[gi, i]] = _folk.size()
-				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true])
+				G.folk[i]["no"] = _folk.size()
+				_folk.append([_walker(G, G.folk[i], first + i), G, G.folk[i], Vector3.ZERO, false, -1, 0, 0.0, int(G.folk[i].eyes) + _lights.size() if int(G.folk[i].get("eyes", -1)) >= 0 else -1, true, 0.0])
 		var by := {}                                            # (the real lights go where most people stand)
 		for G in P.groups:
 			by[G.g] = int(by.get(G.g, 0)) + (G.folk as Array).size()
@@ -229,10 +247,15 @@ func _ready_now() -> void:
 		if not (P.ropes as Array).is_empty():
 			_ropes[tid] = _rope(P.ropes)
 	if not _folk.is_empty():
+		_carry = _folk.filter(func(o): return o[2].lamp)
 		folk = FeastFolk.new()
 		folk.name = "FeastFolk"
 		add_child(folk)
 		field.movers.more = _walk
+		past = FeastPass.new(field)
+		for tid in Feast.plans:
+			for G in Feast.plans[tid].groups:
+				_past_jobs.append(past.family.bind(G))
 
 
 func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker:
@@ -240,7 +263,7 @@ func _walker(G: Dictionary, F: Dictionary, no: int) -> Walker:
 	w.no = no
 	w.kind = F.kind
 	w.tall = F.tall
-	w.takes(G.way)
+	w.takes(F.get("way", G.way))
 	w.look = F.look
 	w.step = F.step
 	field.movers.dress(w, true)
@@ -254,6 +277,7 @@ func _walk(M: MoversView, near_sq: float) -> int:
 	var t := Coin.clock
 	if t < Feast.bell():
 		return 0
+	_go_round(M, t)
 	var speed := Movers.speed_of("people")
 	var hang: int = M.hands.hangs()
 	var lives := folk.made(M, _folk.size())
@@ -278,14 +302,8 @@ func _walk(M: MoversView, near_sq: float) -> int:
 			else:
 				e[5] = -1
 				e[9] = true
-				if float(st.k) > 0.0:
-					var o := w.where.origin
-					var y := lerpf(o.y, float(F.y), float(st.k))
-					var p := Vector2(o.x, o.z).lerp(F.at, float(st.k))
-					var a := atan2(w.dir.x, w.dir.y)
-					if float(st.turn) > 0.0:
-						a = lerp_angle(a, atan2(F.face.x, F.face.y), float(st.turn))
-					w.where = Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * w.tall), Vector3(p.x, y, p.y))
+				if float(st.turn) > 0.0:                                 # (there: they turn to the sea; and away from it)
+					w.where.basis = Basis(Vector3.UP, lerp_angle(atan2(w.dir.x, w.dir.y), atan2(F.face.x, F.face.y), float(st.turn))).scaled(Vector3.ONE * w.tall)
 			M.placed(w)
 			if stands and not e[9]:                                # (who only looks about does it slowly: every second picture is enough, and farther off every third)
 				w.every = 2 if w.off2 < near_sq else 3
@@ -300,7 +318,9 @@ func _walk(M: MoversView, near_sq: float) -> int:
 		if w.hidden or Quality.too_far(w.off2):
 			continue
 		if e[5] >= 0:
-			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq)
+			if (w.no + _turn) % 24 == 0:
+				_warm(e, t)
+			folk.put(w.kind, w.where, w.look, e[5], e[6], e[7], w.off2 > near_sq, e[10])
 			continue
 		var look := Color(w.look, w.on_ + (2.0 * hang if F.lamp else 0.0))
 		if w.off2 > near_sq:
@@ -311,6 +331,120 @@ func _walk(M: MoversView, near_sq: float) -> int:
 	if lives:
 		folk.done()
 	return n
+
+
+## Whoever works and has just set out: how does he get past the people here (FeastPass)? One of them in a picture.
+func _go_round(M: MoversView, t: float) -> void:
+	if not _past_jobs.is_empty():
+		var t0 := Time.get_ticks_usec()
+		while not _past_jobs.is_empty() and Time.get_ticks_usec() - t0 < 1000:
+			(_past_jobs.pop_front() as Callable).call()
+		past_us = maxi(past_us, Time.get_ticks_usec() - t0)
+	var L := field.live_view
+	if not is_same(L._out_quick, _list):                       # (made anew when somebody has come or gone)
+		_list = L._out_quick
+		for R in _list:
+			_leg(R, t)
+	for R in L._out:
+		if not R.has("past") or not R.g.g.has("past") and not (R.past as PackedFloat32Array).is_empty():
+			_leg(R, t)
+	if not is_same(_trips, M._trips_of):
+		_trips = M._trips_of
+		for w: Walker in M._on_trips:
+			if w.end > t:
+				_past_jobs.append(_trip.bind(w))
+
+
+func _leg(R: Dictionary, t: float) -> void:
+	if not R.has("W"):
+		return
+	var key := "%s:%s:%.3f" % [R.tid, R.g.carrier, R.left]
+	if _legs.has(key):
+		var by: PackedFloat32Array = _legs[key]
+		R["past"] = by
+		if not by.is_empty():
+			if R.has("quick"):
+				(R.quick as Walker).round_out = by
+			R.g.g["past"] = by
+	elif not R.has("past"):
+		R["past"] = PackedFloat32Array()
+		_past_jobs.append(_look_leg.bind(R, key))
+
+
+func _look_leg(R: Dictionary, key: String) -> void:
+	var v := float(R.W.len) / float(R.takes)
+	var start := float(R.sets_out) - NewTime.real_at(field.live_hour()) + Coin.clock + float(R.behind) / v
+	var g: Dictionary = R.g.g
+	var J := past.way(R.W, start, v, false, float(g.aside), str(g.kind) if str(g.kind) in ["mule", "cart"] else "people", int(g.n), maxf(0.0, (Coin.clock - start) * v + 1.0) if Coin.clock > start else 0.0)
+	_go_on(J, func() -> void:
+		_legs[key] = J.out
+		_leg(R, Coin.clock)
+		_they_too(J, start, v))
+
+
+## Where he could not get past them: whoever of the evening walks there goes aside as well.
+func _they_too(J: Dictionary, start: float, v: float) -> void:
+	if (J.get("left", {}) as Dictionary).is_empty():
+		return
+	var B := past.seen_by_them(J, start, v)
+	var speed := Movers.speed_of("people")
+	for q in (J.left as Dictionary).values():
+		var F: Dictionary = q[0]
+		var e: Array = _folk[F.no]
+		var home: bool = q[1]
+		var from: float = Feast.leaves(e[1], F, speed) if home else float(e[1].t0) + float(F.behind) / speed
+		var w: Walker = e[0]
+		if (w.round_back if home else w.round_out).is_empty():     # (who is on the way round one already goes on so)
+			var K := B.way(F.way, from, speed, home, float(F.by), "people", 0, maxf(0.0, (Coin.clock - from) * speed + 1.0) if Coin.clock > from else 0.0, F)
+			_past_jobs.append(_go_on.bind(K, func() -> void: w.set("round_back" if home else "round_out", K.out), B))
+
+
+## A piece of it in each picture, until it is done.
+func _go_on(J: Dictionary, then: Callable, by: FeastPass = past) -> void:
+	if past == null:
+		return
+	if by.goes_on(J):
+		then.call()
+	else:
+		_past_jobs.push_front(_go_on.bind(J, then, by))
+
+
+func _trip(w: Walker) -> void:
+	var W := {"path": w.path, "cum": w.cum, "len": w.length}
+	if not w.ys.is_empty():
+		W["ys"] = w.ys
+	if not w.room_out.is_empty():
+		W["room"] = [w.room_out, w.room_back]
+	var v := w.length / w.walks
+	for back in [false, true]:
+		var start: float = w.start + (w.walks + w.stay if back else 0.0)
+		if start + w.walks > Coin.clock:
+			var J := past.way(W, start, v, back, w.aside, "people" if w.folk else w.kind, w.n, maxf(0.0, (Coin.clock - start) * v + 1.0) if Coin.clock > start else 0.0)
+			_past_jobs.append(_go_on.bind(J, func() -> void:
+				w.set("round_back" if back else "round_out", J.out)
+				_they_too(J, start, v)))
+
+
+## What the lights near them leave on their face and clothes (a very little): those on the water, and the lantern in the hand of somebody beside them.
+func _warm(e: Array, t: float) -> void:
+	var p := Vector2(e[0].where.origin.x, e[0].where.origin.z)
+	var z: Vector3 = e[0].where.basis.z
+	var face := Vector2(z.x, z.z).normalized()                  # (only what is before them: a lantern behind somebody leaves their face dark)
+	var how := 0.0
+	var far := float(Feast.cfg.look.face_m)
+	if t > Feast.first_light() - 2.0:
+		_float(t)
+		for a in _on_water:
+			var d: float = (a[0] as Vector2).distance_to(p)
+			if d < far and float(a[2]) > 0.0:
+				how += float(a[2]) * pow(1.0 - d / far, 2.0) * clampf(0.4 + face.dot(p.direction_to(a[0])), 0.0, 1.0)
+	for o in _carry:
+		if o[4]:
+			var at := Vector2(o[3].x, o[3].z)
+			var d := at.distance_to(p)
+			if d < far * 0.5:
+				how += 0.8 * pow(1.0 - d / (far * 0.5), 2.0) * clampf(0.4 + face.dot(p.direction_to(at)), 0.0, 1.0)
+	e[10] = lerpf(e[10], (1.0 - exp(-how)) * float(Feast.cfg.look.face), 0.5)
 
 
 const SLOW := {"stand": 1, "left": 1, "right": 1, "clasp": 1, "clasp_left": 1, "clasp_right": 1, "lamp": 1, "lamp_left": 1, "lamp_right": 1, "sit": 1, "sit_left": 1, "sit_right": 1, "sit_low": 1, "rest": 1, "rest_left": 1, "rest_right": 1}

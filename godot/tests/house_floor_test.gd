@@ -37,6 +37,11 @@ func _initialize() -> void:
 	ok(HouseFloor.settle(kept, up, true).gives.floor_y == 1.0, "a plot drawn anew gets a new floor")
 	kept = str_to_var(var_to_str(kept))                           # (as a saved game holds it)
 	ok(HouseFloor.settle(kept, h, true).gives.floor_y == 2.0, "it is the same after saving and loading")
+	# LEVELS: one that sank into a terrace in an older version
+	ok(HouseFloor.sunk(kept, 4.5, 4.5, 0.7), "a kept floor far under the terrace before its door is sunk")
+	ok(not HouseFloor.sunk(kept, 2.5, 2.5, 0.7), "a little lower is not")
+	ok(not HouseFloor.sunk(kept, 4.5, NAN, 0.7), "nor is one with no terrace before its door")
+	ok(not HouseFloor.sunk(kept, 1.0, 1.0, 0.7), "nor one that lies higher")
 	# the player raises or lowers the piazza: the houses at it go along, a family in them or not
 	kept = HouseFloor.settle({}, h)
 	var was := {"floor_y": 2.0, "front_rise": 0.0, "door_at": "", "step": 0.5}

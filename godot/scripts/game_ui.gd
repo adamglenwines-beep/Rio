@@ -7,7 +7,9 @@ extends CanvasLayer
 static var cfg := {}
 const DecorBar := preload("res://scripts/decor_bar.gd")
 var field: PlotField
+var carrier_list: CarrierList           # IDLE1: everybody who carries, while Logistics is open
 var why_sign: WhySign                   # WHY2: over the free plots, while no home can be built
+var light_sign: LightSign               # LH1
 var _shares := {}                       # WHY2: need -> how many percent had it half a second ago
 var version_text := ""
 var clock_text := Callable()            # supplied by main.gd: the hour as words
@@ -38,6 +40,9 @@ var goal_card: PanelContainer
 var goal_head: Label
 var goal_body: Label
 var goal_rows: GoalRows                  # GOAL1: what to do next, what is missing
+var hint: HintView                       # HELP1: where it is done, once, when he has not got on
+var hints_btn: Button                    # HELP1: Menu, hints on/off
+var hints_again: Button
 var menu: PanelContainer
 var saves_box: VBoxContainer
 var marks_btn: Button                        # N6: Menu, the signs over houses that are ready
@@ -53,6 +58,7 @@ var map_tip: Label                 # v1.141: the save and load buttons in the me
 var menu_btn: Button
 var picture_btn: Button              # Menu, Graphics
 var graphics_page: GraphicsPage      # GS1
+var this_game: HBoxContainer              # START1: the Menu's line on how this game was begun
 var speed_btns := {}                     # U1: the speed buttons in the top bar, by their names in data/play.json arrivals.speeds
 var paused_lbl: Label
 var reach_btn: Button
@@ -62,9 +68,14 @@ var fault_btn: Button                    # FR1
 var toast_label: Label
 var _toast_t := 0.0
 var clock_lbl: Label
-var town_btn: Button                    # F1: which town the bar shows; click for the next
+var town_btn: Button                    # F1: which town the bar shows; FIT1: a click opens its panel
+var next_btn: Button                    # FIT1: the next town
 var _tick := 0.0
 var _big := false                       # UI1: a big card (the dock's) is open
+var credits: PanelContainer             # N12: who plays what, beside the Menu
+var fits := {}                          # FIT1: panel -> its FitScroll: it never reaches under the tool bar
+var _popup_was = null                   # FIT1: what the pop-up was about (field.popup_at): another one begins at its top
+var _door := Vector2.INF                # FIT1: where the well stands whose panel was opened by the town's name
 var production: ProductionUI            # P2: the production screen
 var chain: ChainUI                      # v1.170: the resource chain screen
 var book := TownBookView.new()          # BOOK1: the town's book, and its button beside the date
@@ -189,6 +200,7 @@ func _ready() -> void:
 	production.field = field
 	add_child(production)
 	ProdFacts.held = _held_now                             # WHY2
+	FixFacts.grows = _fix_grows                             # GROW1
 	FixFacts.facts = _fix_facts                             # FOOD1: "To fix it" asks the finder of the first cause
 	chain = ChainUI.new()                                  # v1.170: the resource chain screen
 	chain.field = field
@@ -202,6 +214,11 @@ func _ready() -> void:
 		move_child(fv, 0)
 	book.setup(self)                                        # BOOK1
 	add_child(book)
+	hint = HintView.new()                                   # HELP1
+	hint.ui = self
+	add_child(hint)
+	move_child(hint, 0)                                     # (under every card and button)
+	add_child(hint.ring)
 	update()
 
 
@@ -235,7 +252,7 @@ func _top_bar() -> void:
 	map_panel.visible = false
 	add_child(map_panel)
 	var lb := VBoxContainer.new()
-	map_panel.add_child(lb)
+	fits[map_panel] = FitScroll.between(map_panel, lb)       # FIT1
 	var lh := style_label(Label.new(), "heading")
 	lh.text = "Map layers"
 	lb.add_child(lh)
@@ -286,29 +303,20 @@ func _top_bar() -> void:
 	menu.add_theme_stylebox_override("panel", panel_style())
 	menu.visible = false
 	add_child(menu)
+	GameStart.ready()
 	var mb := VBoxContainer.new()
-	menu.add_child(mb)
-	var lands := Lands.all()
-	var nl := style_label(Label.new(), "quiet")              # CT2: a new game: one button for each land, in a row; the frame is on the land the game stands on now
-	nl.text = str(Lands.cfg.words)
-	nl.name = "NewGameWords"
-	mb.add_child(nl)
-	var ng := GridContainer.new()
-	ng.name = "NewGames"
-	ng.columns = 4
-	mb.add_child(ng)
-	for L in lands:
-		var nb := _button(ng, str(L[1]), str(L[2]), func():
-			menu.visible = false
-			if bool(L[3]):
-				ask_new_game()
-			else:                                                # CT1: the same on another land
-				_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): Lands.go(get_tree(), str(L[0]))))
-		nb.name = "NewGame" if bool(L[3]) else "NewGame_" + str(L[0])
-		nb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		style_button(nb, bool(L[3]))
+	fits[menu] = FitScroll.between(menu, mb)                 # FIT1
+	var first := _two(mb)                                    # (two to a row, so that the whole menu, the keys too, fits over the tool bar)
+	_button(first, "New game", "Choose a land and how to begin. Nothing is lost before you press Start.", func():   # START1: which land, and Calm, Normal or Hard, are chosen on a screen of its own
+		menu.visible = false
+		StartScreen.open(self)).name = "NewGame"
+	this_game = HBoxContainer.new()                          # START1: what this game was begun with
+	this_game.name = "ThisGameRow"
+	this_game.add_theme_constant_override("separation", 8)
+	this_game.tooltip_text = str(GameStart.cfg.words.menu_tip)
+	mb.add_child(this_game)
 	# T1: Test tools lives in the Menu
-	test_btn = _button(mb, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
+	test_btn = _button(first, "Test tools", "The switches and ready-made layouts used for testing looks: ground, layouts, palettes, time of day.", func():
 		menu.visible = false
 		set_test(not test_open))
 	test_btn.name = "TestTools"
@@ -316,12 +324,13 @@ func _top_bar() -> void:
 	vl.text = version_text
 	vl.name = "VersionFull"
 	mb.add_child(vl)
-	movers_btn = _button(mb, "", "The people, mules and carts on the lanes: the trips the rules work out, drawn. Off = nobody to be seen; the town runs the same.", func():
+	var looks := _two(mb)
+	movers_btn = _button(looks, "", "The people, mules and carts on the lanes: the trips the rules work out, drawn. Off = nobody to be seen; the town runs the same.", func():
 		MoversView.on = not MoversView.on
 		update())
 	movers_row = HBoxContainer.new()                       # v1.277: shown while the movers are on
 	movers_row.name = "MoversPace"
-	mb.add_child(movers_row)
+	looks.add_child(movers_row)
 	var pace_step := func(by: int) -> void:
 		Movers.step_pace(by)
 		if field.movers:
@@ -333,25 +342,37 @@ func _top_bar() -> void:
 	movers_row.add_child(movers_lbl)
 	_button(movers_row, "Faster", "They walk faster. Only how they look: the town runs the same.", pace_step.bind(1)).name = "MoversFaster"
 	Upgrades.ready_cfg()
-	marks_btn = _button(mb, "", str(Upgrades.cfg.words.menu_tip), func():      # N6
+	marks_btn = _button(looks, "", str(Upgrades.cfg.words.menu_tip), func():      # N6
 		Upgrades.show_marks = not Upgrades.show_marks
 		update())
 	marks_btn.name = "UpgradeMarks"
+	Hints.ready()                                          # HELP1
+	var hint_row := _two(mb)
+	hints_btn = _button(hint_row, "", str(Hints.cfg.menu.tip), func():
+		Hints.switch_to(not Hints.on)
+		update())
+	hints_btn.name = "Hints"
+	hints_again = _button(hint_row, str(Hints.cfg.menu.again), str(Hints.cfg.menu.again_tip), func():
+		Hints.again()
+		hint.forget()
+		update())
+	hints_again.name = "HintsAgain"
 	saves_box = VBoxContainer.new()                        # v1.141: save and load
 	mb.add_child(saves_box)
-	fault_btn = _button(mb, "", str(FaultReport.menu_tip()), func():   # FR1
+	var more := _two(mb)
+	fault_btn = _button(more, "", str(FaultReport.menu_tip()), func():   # FR1
 		menu.visible = false
 		field.get_parent().get_node("FaultReport").pack())
 	fault_btn.name = "FaultReports"
 	fault_btn.icon = load(str(FaultReport.cfg.icon))
 	fault_btn.add_theme_constant_override("icon_max_width", 22)
-	reach_btn = _button(mb, "", "Shows over each house which needs have a supplier in reach of its door.", func():
+	reach_btn = _button(more, "", "Shows over each house which needs have a supplier in reach of its door.", func():
 		field.reach_btn.pressed.emit()
 		update())
 	if Quality.can():                                       # GS1: the graphics settings, on a page of their own
 		Quality.ready()
 		graphics_page = GraphicsPage.new()
-		picture_btn = _button(mb, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
+		picture_btn = _button(more, "", str(Quality.cfg.words.menu_tip), graphics_page.open)
 		picture_btn.name = "GraphicsButton"
 		add_child(graphics_page)
 		graphics_page.setup(self)
@@ -359,6 +380,17 @@ func _top_bar() -> void:
 	var help := style_label(Label.new(), "quiet")
 	help.text = str(cfg.help)
 	mb.add_child(help)
+
+
+## FIT1: a row of the Menu; its buttons share its width.
+func _two(mb: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.child_entered_tree.connect(func(c: Node) -> void:
+		if c is Button:
+			(c as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL)
+	mb.add_child(row)
+	return row
 
 
 ## A row of the Menu for something that is heard: its picture, the volume, on or off. `what` has volume, on, set_volume and set_on. Named MusicRow, MusicVolume, MusicOn (and PlaceRow ...).
@@ -380,6 +412,7 @@ func _sound_row(mb: Control, id: String, words: String, picture: Callable, what:
 	vol.custom_minimum_size.x = 260
 	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	vol.focus_mode = Control.FOCUS_NONE
+	vol.scrollable = false                                   # FIT1: (the wheel moves the menu, not the sound)
 	vol.tooltip_text = words + " volume"
 	vol.value_changed.connect(what.set_volume)
 	row.add_child(vol)
@@ -415,7 +448,8 @@ func _music_row(mb: Control) -> void:
 			for i in 13:
 				pts.append(Vector2(1.0 + i * 1.85, y - sin(i / 12.0 * TAU * 1.5) * 2.6))
 			note.draw_polyline(pts, c, 2.0, true), place_sounds)
-	var panel := _credits_panel()
+	credits = _credits_panel()
+	var panel := credits
 	_button(row, "©", "Credits: whose music, pictures and code.", func():
 		panel.visible = not panel.visible
 		if panel.visible:
@@ -426,7 +460,7 @@ func _music_row(mb: Control) -> void:
 			panel.visible = false)
 
 
-const HEARD := {"game": 4, "built": 3, "music": 2, "sound": 1}      # these first
+const HEARD := {"game": 5, "built": 4, "painting": 3, "music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
@@ -466,6 +500,15 @@ func _credits_panel() -> PanelContainer:
 
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
+func open_menu() -> void:
+	update()                                                # HELP1: ("Show them all again" is there as soon as one has gone, in a pause too)
+	menu.visible = true
+	(fits[menu] as FitScroll).scroll_vertical = 0
+	fault_btn.text = FaultReport.menu_words()
+	StartScreen.summary(this_game)                           # START1
+	_fill_saves()
+
+
 func _fill_saves() -> void:
 	for c in saves_box.get_children():
 		saves_box.remove_child(c)
@@ -515,8 +558,8 @@ func _fill_saves() -> void:
 
 ## N32: New game and loading a save ask first, for the game as it is would be lost: save it first, go on without, or cancel. Not while there is
 ## nothing yet to lose.
-func ask_new_game() -> void:
-	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", func(): field.new_game())
+func leave_for_new(go: Callable) -> void:
+	_ask_leave(str(cfg.ask.new_title), str(cfg.ask.new_then), "", go)
 
 
 func ask_load(slot: String) -> void:
@@ -687,7 +730,7 @@ func _tall_card(k: String, s: Dictionary, action: Callable) -> Button:
 	var C: Dictionary = cfg.bar
 	var short := Coin.cannot_afford(k)
 	var nm := (s.name as String).capitalize()
-	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % str(s.serves)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
+	var b := _button(strip_cards, "", "%s\n%s\n%s%s" % [nm, Coin.price(k), wrap_tip(("Serves %s. Click, then click a house." if PressYard.as_use(k) != "" else "Serves %s. Click, then click the ground.") % Households.serves(k)) + berth_tip(k), ("\n" + wrap_tip(short)) if short != "" else ""], action)
 	b.custom_minimum_size = Vector2(float(C.card_w), float(C.card_h))
 	set_icon(b, str(cfg.icons.cards.get(k, "")), int(C.card_pic), true)
 	field.place_help.on_card(b, k)                              # PL1: right-click: look at the town's
@@ -816,7 +859,7 @@ func _tool_bar() -> void:
 	function_menu = FunctionMenu.new()                         # O17
 	function_menu.setup(self)
 	sv.add_child(function_menu)
-	sv.move_child(strip_hint, 1)                               # B3: cards, the hint, then the row touching the tool bar
+	sv.move_child(strip_hint, 0)                               # FIT1: the help stands over the buttons: a line more of it moves none of them. The row touches the tool bar (B3)
 	# the bar fades in (data: fade_in)
 	for p in [tool_bar, strip]:
 		p.modulate.a = 0.0
@@ -835,7 +878,7 @@ func _hover() -> void:
 	hover_panel.add_theme_stylebox_override("panel", solid)
 	hover_box = VBoxContainer.new()
 	hover_box.add_theme_constant_override("separation", 2)
-	hover_panel.add_child(hover_box)
+	fits[hover_panel] = FitScroll.between(hover_panel, hover_box)   # FIT1: "Cannot go on" can be a long list
 
 
 func _toast() -> void:
@@ -862,14 +905,26 @@ func toast(text: String) -> void:
 		return
 	LastActs.did("the game said: " + text)                          # FR1
 	toast_label.text = text
+	_toast_size()
 	toast_panel.visible = true
-
 	_toast_t = float(cfg.toast_seconds)
+
+
+## FIT1: a long message is broken into lines instead of running off both sides of the screen.
+func _toast_size() -> void:
+	var f := toast_label.get_theme_font("font")
+	var size := toast_label.get_theme_font_size("font_size")
+	var wide := f.get_multiline_string_size(toast_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 2.0
+	var most := float(cfg.toast_width)
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wide > most else TextServer.AUTOWRAP_OFF
+	toast_label.custom_minimum_size.x = most if wide > most else 0.0
+	toast_label.size.x = minf(wide, most)                     # (so that it knows at once how many lines it takes)
 
 
 ## A3 (v1.342): a new game: the windows about the old town close, and its last message goes.
 func new_town() -> void:
 	goal_rows.asked = {}
+	hint.forget()                                              # HELP1
 	production.close()
 	chain.visible = false
 	book.forget()
@@ -961,6 +1016,8 @@ func build_test_window(sources: Array, exclude: Array) -> void:
 			todo.append_array(nd.get_children())
 	for c in found:
 		var tab := _test_tab(c, T)
+		if c is Slider:
+			c.scrollable = false                              # FIT1: (the wheel moves the page)
 		(c as Node).get_parent().remove_child(c)
 		(pages[tab] as Node).add_child(c)
 	test_filter.text_changed.connect(func(t: String):
@@ -1017,7 +1074,7 @@ func detail(id: String) -> String:
 		return "%s%s\n\n%s" % [Approval.lines(field.shown_approval(), Play.families(Towns.active if Towns.books.size() > 1 else -1)).replace("Approval:", "Approval%s:" % _of_town()), "", field.arrivals_line()]
 	var n := _need_count(id)
 	var t2 := "%s\n%d of %d families have it in reach." % [str(cfg.need_names[id]), int(n[0]), int(n[1])]
-	t2 += "\n" + str(cfg.need_help[id])
+	t2 += "\n" + (str(GameStart.cfg.wells_any.hint) if id == "water" and GameStart.anywhere() else str(cfg.need_help[id]))
 	if id == "food":
 		t2 += "\n" + field.fish_lines().strip_edges()
 		if field.other_food_lines() != "":
@@ -1043,6 +1100,9 @@ func _update() -> void:
 	Coin.ready()
 	if marks_btn:
 		marks_btn.text = str(Upgrades.cfg.words.menu) % str(Upgrades.cfg.words.shown if Upgrades.show_marks else Upgrades.cfg.words.hidden)
+	if hints_btn:                                              # HELP1
+		hints_btn.text = str(Hints.cfg.menu.on if Hints.on else Hints.cfg.menu.off)
+		hints_again.visible = Hints.on and not Hints.done.is_empty()
 	if movers_btn:
 		movers_btn.text = "People and carts: %s" % ("on" if MoversView.on else "off")
 		movers_row.visible = MoversView.on
@@ -1087,6 +1147,14 @@ func _words_update() -> void:
 func _words_clock() -> void:
 	if clock_text.is_valid():
 		clock_lbl.text = str(clock_text.call())
+		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
+		if tuna_pic.visible:
+			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
+		var sea_ := RoughSea.seen(field.day_phase()) if field != null and field.land == "island" else ""   # ROUGH1
+		rough_pic.visible = sea_ != ""
+		if sea_ != "":
+			rough_pic.tooltip_text = str(RoughSea.cfg.words[sea_])
+	coming.tell()                                            # COMING1
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
 		production.refresh()
@@ -1119,9 +1187,15 @@ func _tool_style(id: String) -> void:
 func _fill_goal() -> void:
 	var goals: Array = Coin.goals_of()
 	var whose := (str(Towns.book().name) + ": ") if Towns.books.size() > 1 else ""
-	if Coin.goal >= goals.size():
-		goal_head.text = whose + "every goal reached"
-		goal_body.text = "The village is yours to grow."
+	if Coin.goal >= goals.size():                              # GOAL2: the town's next level; at the highest only the town's name
+		GoalBox.ready()
+		var here := str(Towns.book().name)
+		var next := "" if GoalBox.at_top() else Towns.level_name(int(Towns.book().get("level", 1)) + 1)
+		if next != "":
+			goal_head.text = str(GoalBox.cfg.level.next_of) % [here, next] if whose != "" else str(GoalBox.cfg.level.next) % next
+		else:
+			goal_head.text = here if here != "" else Towns.level_name(99)
+		goal_body.text = ""
 	else:
 		var g: Dictionary = goals[Coin.goal]
 		var st := Coin.goal_state(g, field.shown_fams())
@@ -1132,7 +1206,15 @@ func _fill_goal() -> void:
 		if int(g.get("reward", 0)) > 0:
 			t += "\nReward: %d coin" % int(g.reward)
 		goal_body.text = t
+	goal_body.visible = goal_body.text != ""
 	goal_rows.tell()
+
+
+## IDLE1: the list of everybody who carries; it is there while Logistics is open.
+func carriers_here() -> CarrierList:
+	if carrier_list == null:
+		carrier_list = CarrierList.add(self)
+	return carrier_list
 
 
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
@@ -1191,6 +1273,18 @@ func _fill_strip() -> void:
 			ob.add_theme_constant_override("icon_max_width", 26)
 			ob.custom_minimum_size = Vector2(110, 0)
 			style_button(ob, field.stairs().on)
+			CarriersNow.ready()                                   # IDLE1: who carries, and why somebody stands
+			var cw: Dictionary = CarriersNow.cfg.words
+			var cb := _button(strip_box, str(cw.button), wrap_tip(str(cw.tip)), func():
+				carriers_here().wanted = not carriers_here().wanted
+				_strip_for = ""
+				update())
+			cb.name = "Logistics_carriers"
+			cb.icon = icon("mules")
+			cb.expand_icon = true
+			cb.add_theme_constant_override("icon_max_width", 26)
+			cb.custom_minimum_size = Vector2(150, 0)
+			style_button(cb, carriers_here().wanted)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1203,7 +1297,7 @@ func _fill_strip() -> void:
 		elif t == "terrace":                                   # K7: what the wall is planted with, and the keys of drawing it
 			for kind in Terraces.cfg.crops.order:
 				var C := Terraces.crop_of(str(kind))
-				var cb := _button(strip_box, str(C.name), wrap_tip(str(C.tip)), func():
+				var cb := _button(strip_box, str(C.name), wrap_tip(TerraceTool.tip(str(kind))), func():
 					field.terraces().choose(str(kind))
 					update())
 				cb.name = "Terrace_" + str(C.name)
@@ -1255,6 +1349,7 @@ func _fill_strip() -> void:
 					field.set_tool("select")
 					update())
 		elif t == "zone":                                      # plot drawing: undo, redo and snapping (the round buttons are by the shape)
+			field.singles().buttons(strip_box)                    # PLOT1: several houses, or one (in this row: a second one would cover the round buttons by the shape)
 			var zu := _button(strip_box, "Undo (Ctrl+Z)", "Step back one change: a point, a shape, a house approved or deleted.", func():
 				field.zd_undo()
 				update())
@@ -1394,7 +1489,7 @@ func build_groups() -> Array:
 				if not named.has(k):
 					kinds.append(k)
 		if not kinds.is_empty():
-			out.append({"id": str(g.id), "name": str(g.name), "kinds": kinds, "icon": str(g.get("icon", "")), "gaps": g.get("gaps", [])})
+			out.append({"id": str(g.id), "name": str(g.name_heathens if g.has("name_heathens") and GameStart.heathens() else g.name), "kinds": kinds, "icon": str(g.get("icon", "")), "gaps": g.get("gaps", [])})
 	return out
 
 
@@ -1439,15 +1534,89 @@ func _each_picture(delta: float) -> void:
 			toast_panel.offset_bottom = strip.position.y - get_viewport().get_visible_rect().size.y - 10.0
 		if _big:
 			_toast_clear()
+		else:
+			_toast_aside()
+		toast_panel.offset_top = toast_panel.offset_bottom       # (no higher than its words)
 		_toast_t -= delta
 		if _toast_t <= 0.0:
 			toast_panel.visible = false
 	# hover panels appear after a short wait, under the item, kept on screen
 	_bar_hover(delta)
 	_place_popup()
-	var pk: PanelContainer = field.picker                  # G8: the goal card steps aside while a pop-up lies over it
-	if goal_card != null:
-		goal_card.visible = not (pk != null and pk.visible and pk.get_global_rect().intersects(goal_card.get_global_rect()))
+	_fit_panels()
+	if goal_card != null:                                  # G8: the goal card steps aside while a pop-up lies over it
+		goal_card.visible = goal_rows.any() and not covered(goal_card)
+	var map = field.get_parent().get("sea_map_panel")          # O12: so does the small sea map (its buttons under a card took no click)
+	if map is Control:
+		map.visible = not _big and not covered(map)
+
+
+## FIT1: no panel that drops from the top reaches under the tool bar. The row over the tool bar steps aside while the Menu is open, as it lies in its place.
+func _fit_panels() -> void:
+	strip.visible = not _big and not menu.visible and not graphics_page_open()
+	for p: Control in fits:
+		if p.is_visible_in_tree():
+			(fits[p] as FitScroll).fit(foot(p) - p.global_position.y - p.get_theme_stylebox("panel").get_minimum_size().y)
+			if p.anchor_left > 0.5:                              # (it hangs from the right edge, and stays there)
+				p.offset_left = p.offset_right
+				p.offset_bottom = p.offset_top
+			else:
+				p.reset_size()
+
+
+func graphics_page_open() -> bool:
+	return graphics_page != null and graphics_page.visible
+
+
+## FIT1: how far down a panel may reach: to the tool bar or the row over it, if it stands over them; else nearly to the foot of the screen.
+func foot(p: Control) -> float:
+	var r := p.get_global_rect()
+	var y := get_viewport().get_visible_rect().size.y - 8.0
+	for b: Control in [tool_bar, strip]:
+		if b.visible and r.position.x < b.global_position.x + b.size.x and r.end.x > b.global_position.x:
+			y = minf(y, b.global_position.y - 6.0)
+	return y
+
+
+## FIT1: does an open panel lie over this? The things that stand on the screen all the time step aside for it.
+func covered(c: Control) -> bool:
+	var r := c.get_global_rect()
+	for p in _panels() + [strip]:
+		if p != null and (p as Control).is_visible_in_tree() and (p as Control).get_global_rect().intersects(r):
+			return true
+	return false
+
+
+func _panels() -> Array:
+	return [field.picker, menu, credits, graphics_page, map_panel, production, chain, test_window, book.page(), carrier_list]
+
+
+## FIT1: the wheel (or a pinch) over a panel is the panel's and never the camera's (orbit_camera.gd asks). What a list has no use for ends here, too: over the panel's head or its edge
+## it moves the panel's list, if there is only one.
+func takes_wheel(e: InputEvent) -> bool:
+	var vp := get_viewport()
+	var over := vp.gui_get_hovered_control()
+	if over == null and e is InputEventMouse:                  # (a card opened, or was made anew, under a mouse that lies still)
+		for p in _panels() + [hover_panel, goal_card, tool_bar, strip]:
+			if p != null and (p as Control).is_visible_in_tree() and (p as Control).get_global_rect().has_point((e as InputEventMouse).position):
+				over = p
+	var panel: Control = null
+	var in_list := false
+	var c: Node = over
+	while c is Control:
+		in_list = in_list or c is ScrollContainer and (c as ScrollContainer).get_v_scroll_bar().visible
+		if c is PanelContainer or c is Panel or c is ScrollContainer or (c.mouse_filter == Control.MOUSE_FILTER_STOP and c.get_global_rect().encloses(vp.get_visible_rect())):
+			panel = c
+		c = c.get_parent()
+	if panel == null:
+		return false
+	var b := e as InputEventMouseButton
+	if b != null and not in_list:
+		var lists := panel.find_children("*", "ScrollContainer", true, false).filter(func(s): return s.is_visible_in_tree() and s.get_v_scroll_bar().visible)
+		if lists.size() == 1:
+			var bar: VScrollBar = lists[0].get_v_scroll_bar()
+			bar.value += bar.page / 8.0 * maxf(b.factor, 1.0) * (1.0 if b.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1.0)
+	return true
 
 
 ## UI1: a big card covers the foot of the screen: the tools, their line of words and the small sea map step aside while it is open.
@@ -1457,9 +1626,6 @@ func _big_card(open_: bool) -> void:
 	_big = open_
 	tool_bar.visible = not open_
 	strip.visible = not open_
-	var map = field.get_parent().get("sea_map_panel")
-	if map is Control:
-		map.visible = not open_
 	if open_:                                                  # a message stands between the top bar and the card meanwhile (FIX1: it stood in the card's blue head, over its title and its pages' names)
 		toast_panel.offset_bottom = float(cfg.big_card.toast) - get_viewport().get_visible_rect().size.y
 	else:
@@ -1475,6 +1641,23 @@ func _toast_clear() -> void:
 	_toast_beside(-maxf(over, 0.0))
 
 
+## FIT1: a message stands beside an open card and not on it, where there is room.
+func _toast_aside() -> void:
+	var p: Control = field.picker
+	if p == null or not p.visible:
+		_toast_beside(0.0)
+		return
+	var card := p.get_global_rect().grow(8.0)
+	var wide := get_viewport().get_visible_rect().size.x
+	var size := toast_panel.get_combined_minimum_size()
+	if not card.intersects(Rect2(Vector2((wide - size.x) * 0.5, toast_panel.global_position.y), size)):
+		_toast_beside(0.0)
+	elif card.end.x + size.x <= wide - 8.0:
+		_toast_beside(card.end.x + (size.x - wide) * 0.5)
+	elif card.position.x - size.x >= 8.0:
+		_toast_beside(card.position.x - (size.x + wide) * 0.5)
+
+
 func _toast_beside(x: float) -> void:
 	toast_panel.offset_left = x
 	toast_panel.offset_right = x
@@ -1488,8 +1671,15 @@ func _place_popup() -> void:
 	if p != null and not p.visible and p.has_meta("slid_for"):
 		p.remove_meta("slid_for")
 	if p == null or not p.visible or field.cam == null or field.popup_at == null:
+		_door = Vector2.INF
 		return
+	var fit := field.picker_fit as FitScroll                 # FIT1: (the cards with a size of their own fit already)
+	if field.popup_at != _popup_was:
+		_popup_was = field.popup_at
+		fit.scroll_vertical = 0
 	var view := get_viewport().get_visible_rect().size
+	if field.picker_box.has_node("DockCard") or field.picker_box.has_node("StoreCard") or field.picker_box.has_node("TradeCard") or field.picker_box.has_node("HomeCard"):
+		fit.fit(INF)
 	if field.picker_box.has_node("DockCard"):                # UI1: a big card stands in the middle, under the top bar
 		p.reset_size()
 		p.position = Vector2((view.x - p.size.x) * 0.5, minf(float(cfg.big_card.top), view.y - p.size.y - 4.0)).round()
@@ -1524,6 +1714,15 @@ func _place_popup() -> void:
 				field.cam.target -= Vector3(right.x, 0.0, right.z).normalized() * over * float(field.popup_half) / wide
 				_slid = [stood, field.cam.target]
 		return
+	var pad: float = p.get_theme_stylebox("panel").get_minimum_size().y
+	if _door.is_equal_approx(Vector2(at.x, at.z)):           # FIT1: opened from the top bar: at the left, wherever the well stands
+		var SD: Dictionary = SideCard.S()
+		p.position = Vector2(float(SD.left), float(SD.top))
+		p.reset_size()
+		fit.fit(foot(p) - float(SD.top) - pad)
+		p.reset_size()
+		return
+	_door = Vector2.INF
 	var half := 60.0                                       # how wide the thing is on screen, roughly
 	var edge: Vector2 = field.cam.unproject_position(at + field.cam.global_transform.basis.x * float(field.popup_half))
 	half = maxf(absf(edge.x - mid.x), 24.0)
@@ -1536,6 +1735,8 @@ func _place_popup() -> void:
 	x = clampf(x, 8.0, view.x - p.size.x - 8.0)
 	if clock_plate and x + p.size.x > clock_plate.position.x - 4.0:   # U1: never over the clock and the speed buttons
 		top = under_clock() + 6.0
+	fit.fit(maxf(bottom, strip.global_position.y - 6.0 if strip.visible else 0.0) - top - pad)      # FIT1: what is longer than the room over the tools' row scrolls
+	p.reset_size()
 	var y := clampf(mid.y - p.size.y * 0.5, top, maxf(top, bottom - p.size.y))
 	p.position = Vector2(x, y)
 
@@ -1836,8 +2037,7 @@ func _bar_row(row: HBoxContainer) -> void:
 	for id in TownBar.cfg.left:
 		for one in (TownBar.cfg.boats if id == "boats" else [id]):
 			_bar_item(left, str(one))
-	town_btn = _button(row, "", "", func():
-		field.show_town(Towns.next_active(), true))
+	town_btn = _button(row, "", "", town_door)              # FIT1: the name opens the town's own panel; the arrow beside it goes to the next town
 	town_btn.name = "Bar_town"
 	town_btn.custom_minimum_size = Vector2(float(TownBar.cfg.plate_width), 0)
 	town_btn.clip_text = true
@@ -1854,6 +2054,17 @@ func _bar_row(row: HBoxContainer) -> void:
 		if _hover_id != "town":
 			_hover_id = "town"
 			_hover_t = 0.0)
+	next_btn = _button(row, "›", str(TownBar.cfg.words.next_town), func():
+		var with_panel := field.picker.visible and _door != Vector2.INF
+		if with_panel:
+			field.close_picker()
+		field.show_town(Towns.next_active(), true)
+		if with_panel:                                       # (the town's own panel stays open and shows the next one)
+			town_door())
+	next_btn.name = "Bar_next_town"
+	next_btn.visible = false
+	_bar_style(next_btn)
+	next_btn.add_theme_color_override("font_color", col("heading"))
 	var right := HBoxContainer.new()
 	right.name = "Right"
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1862,10 +2073,10 @@ func _bar_row(row: HBoxContainer) -> void:
 	for id in TownBar.cfg.right:
 		_bar_item(right, str(id))
 	menu_btn = _button(row, "Menu", "New game, saving, Test tools, the reach view, the keys.", func():
-		menu.visible = not menu.visible
 		if menu.visible:
-			fault_btn.text = FaultReport.menu_words()
-			_fill_saves())
+			menu.visible = false
+		else:
+			open_menu())
 	_bar_style(menu_btn)
 	map_btn = _button(row, "Map", "Map layers: tick what the map shows (resource spots, springs, reach rings, boat courses), or pick a good to show on the map. Zoomed out, a round icon shows at every resource spot; hover one for its name.", func():
 		map_panel.visible = not map_panel.visible
@@ -1878,6 +2089,9 @@ func _bar_row(row: HBoxContainer) -> void:
 ## U1: the clock and the speed of the game, on a small plate of their own that hangs from the bar's right end: in a big town the bar itself is
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
+var tuna_pic: TextureRect
+var rough_pic: TextureRect               # ROUGH1: a small red flag beside the season when a rough sea is coming, or here
+var coming: ComingRow
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
 	clock_plate.name = "ClockPlate"
@@ -1902,7 +2116,22 @@ func _clock_plate() -> void:
 	clock_lbl = style_label(Label.new(), "quiet")
 	clock_lbl.name = "Clock"
 	row.add_child(clock_lbl)
+	tuna_pic = TextureRect.new()                             # TUNA1: a small tuna beside the season while they run
+	tuna_pic.name = "TunaRun"
+	tuna_pic.texture = icon("tuna")
+	tuna_pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tuna_pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tuna_pic.custom_minimum_size = Vector2.ONE * float(cfg.speed.tuna)
+	tuna_pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
+	tuna_pic.visible = false
+	row.add_child(tuna_pic)
+	rough_pic = tuna_pic.duplicate()
+	rough_pic.name = "RoughSea"
+	rough_pic.texture = CardKit.mark("flag", "bad", int(cfg.speed.tuna))
+	row.add_child(rough_pic)
 	_speed_row(row)
+	coming = ComingRow.add(row, self)                        # COMING1: what is coming, left of the clock
 
 
 ## How far down the clock's plate reaches: what drops from the top right opens under it.
@@ -1975,7 +2204,7 @@ func speed_show(afresh := false) -> void:
 			for k in ["font_color", "font_hover_color", "font_pressed_color"]:
 				b.add_theme_color_override(k, col("panel"))
 		b.queue_redraw()
-	paused_lbl.visible = GameClock.paused()
+	paused_lbl.visible = GameClock.paused() and not has_node("StartScreen")   # (START1: under that screen the clock stands still by itself)
 	if paused_lbl.visible:
 		paused_lbl.reset_size()
 		paused_lbl.position = Vector2((get_viewport().get_visible_rect().size.x - paused_lbl.size.x) * 0.5, _under_track())
@@ -2018,10 +2247,10 @@ func _bar_people() -> void:
 	var tb := Towns.book()
 	var many := Towns.ids().size() > 1
 	town_btn.visible = bool(tb.placed)
-	town_btn.text = "%s  ·  %d%s" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level), "  ›" if many else ""]
+	town_btn.text = "%s  ·  %d" % [str(tb.name) if str(tb.name) != "" else "The town", int(F.level.level)]
 	if int(F.level.points) > 0:
 		town_btn.text += "  +%d" % int(F.level.points)
-	town_btn.disabled = not many
+	next_btn.visible = many and town_btn.visible
 	var f: Dictionary = F.families
 	_bar_set("families", str(int(f.total)), str(int(f.free)), "text", "good" if int(f.free) > 0 else "quiet")
 	var room := int(F.room.room)
@@ -2049,6 +2278,9 @@ func _bar_needs() -> void:
 	var ap := int(field.shown_approval().score)
 	_bar_set("approval", "%d%%" % ap, "", "short" if ap < int(Approval.cfg.low) else "text")
 	for need in cfg.needs:
+		if Households.drops(str(need)):                            # HEATHEN1
+			_bar_set(str(need), "", "", "text", "quiet", false)
+			continue
 		var share := _need_share(need)
 		var soon := false
 		var sure := share                                          # (what the note about a fall goes by: a promise that ends is no fall)
@@ -2089,9 +2321,17 @@ func _bar_goods() -> void:
 		add_child(why_sign)
 		move_child(why_sign, 0)
 	why_sign.tell(F.get("homes", {}))
+	if light_sign == null:                                    # LH1: the sign over a lighthouse nobody keeps
+		light_sign = LightSign.new()
+		light_sign.ui = self
+		add_child(light_sign)
+		move_child(light_sign, 0)
+	light_sign.look()
 	var ns: int = (F.stuck as Array).size()
 	_bar_set("stuck", str(ns), "", "short", "quiet", ns > 0)
-	var as_ := [town_btn.text, town_btn.visible, get_viewport().get_visible_rect().size]
+	if not is_inside_tree():                                   # (a load is putting this screen away)
+		return
+	var as_ := [town_btn.text, town_btn.visible, next_btn.visible, get_viewport().get_visible_rect().size]
 	if _bar_new or as_ != _bar_for:
 		_bar_for = as_
 		_bar_new = false
@@ -2104,14 +2344,16 @@ func _bar_fit() -> void:
 	var row := town_btn.get_parent() as HBoxContainer
 	var sb := (row.get_parent() as Control).get_theme_stylebox("panel")
 	var room: float = get_viewport().get_visible_rect().size.x - sb.get_margin(SIDE_LEFT) - sb.get_margin(SIDE_RIGHT)
-	town_btn.custom_minimum_size.x = float(TownBar.cfg.plate_width)
+	var wide := maxf(float(TownBar.cfg.plate_width), ceilf(town_btn.get_theme_font("font").get_string_size(town_btn.text, HORIZONTAL_ALIGNMENT_LEFT, -1, town_btn.get_theme_font_size("font_size")).x
+		+ town_btn.get_theme_stylebox("normal").get_minimum_size().x) + 4.0)      # FIT1: "+2" at its end, the points still to give away, was cut off
+	town_btn.custom_minimum_size.x = wide
 	for gap in range(int(TownBar.cfg.gap), -1, -1):
 		for box in [row, row.get_node("Left"), row.get_node("Right")]:
 			if (box as Control).get_theme_constant("separation") != gap:
 				(box as Control).add_theme_constant_override("separation", gap)
 		if row.get_combined_minimum_size().x <= room:
 			return
-	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), float(TownBar.cfg.plate_width) - (row.get_combined_minimum_size().x - room))
+	town_btn.custom_minimum_size.x = maxf(float(TownBar.cfg.plate_least), wide - (row.get_combined_minimum_size().x - room))
 
 
 ## A click on a number: the camera goes to the cause, or the production screen opens.
@@ -2124,6 +2366,8 @@ func _bar_click(id: String) -> void:
 	if id == "families" and not (F.families.free_at as Array).is_empty():
 		places = F.families.free_at
 		words = "A family with no trade lives here."
+	elif id in TownBar.cfg.boats and dock_door():               # FIT1
+		return
 	elif id in TownBar.cfg.boats:
 		places = [F.boats.at]
 		words = "The town's boats."
@@ -2154,6 +2398,52 @@ func _bar_click(id: String) -> void:
 	var i: int = int(_bar_cycle.get(id, 0)) % places.size()
 	_bar_cycle[id] = i + 1
 	_bar_go(places[i], words)
+
+
+## FIT1: the town's name opens the town's own panel, at the left, where the house cards stand; once more puts it away. The view stays where it is.
+func town_door() -> void:
+	_hover_off()
+	if field.picker.visible and _door != Vector2.INF and field.picker_box.find_child("WellCard", true, false) != null:
+		field.close_picker()
+		return
+	for s in field.services:
+		if Towns.is_well(str(s.kind)) and int(s.get("town", 0)) == Towns.active:
+			_door_open(s)
+			_door = s.at
+			return
+
+
+## FIT1: the boats' numbers open the dock window, on its page Boats: the dock nearest to what one looks at. False = the town has no dock.
+func dock_door() -> bool:
+	var best = field._dock_of(Towns.active)
+	if best == null or not field.is_dock_card(best):
+		return false
+	_hover_off()
+	if field.picker.visible and field.picker_box.has_node("DockCard"):
+		field.close_picker()
+		return true
+	var here := Vector2(field.cam.target.x, field.cam.target.z)
+	for s in field.services:
+		if field.is_dock_card(s) and int(s.get("town", 0)) == Towns.active and here.distance_to(s.at) < here.distance_to(best.at):
+			best = s
+	field.dock_tab = "boats"
+	_door_open(best)
+	return true
+
+
+func _door_open(s: Dictionary) -> void:
+	if field.tool != "select":
+		field.set_tool("select")
+	field.picked = null
+	field.well_tab = 0
+	field.note = ""
+	field._fill_service_popup(s)
+
+
+func _hover_off() -> void:
+	hover_panel.visible = false
+	_hover_id = ""
+	_hover_shown = ""
 
 
 ## WHY2: a click on a line that says why: the camera goes to what can mend it, or the right tool is in hand.
@@ -2389,6 +2679,8 @@ func _bar_hover(delta: float) -> void:
 	var view := get_viewport().get_visible_rect().size
 	var x := clampf(b.global_position.x + b.size.x * 0.5 - hover_panel.size.x * 0.5, 8.0, view.x - hover_panel.size.x - 8.0)
 	hover_panel.position = Vector2(x, float(cfg.sizes.bar_height) + 6.0)
+	(fits[hover_panel] as FitScroll).scroll_vertical = 0
+	_fit_panels()
 
 
 # ---------------------------------------------------------------- plot drawing: the round buttons by a zone
@@ -2520,7 +2812,8 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		field.zd_approve_all()
 		update())
 	_zone_group["Zone_hammer_all"] = [ham, Vector2(-30, 0)]
-	for g in [["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
+	for g in [] if field.singles().one(PlotDraw.picked) else [      # (PLOT1: one plot, one house)
+			["Zone_plus", "plus", 1, Vector2(38, -25), "more_n"], ["Zone_minus", "minus", -1, Vector2(38, 25), "fewer_n"]]:
 		var step := int(g[2])
 		var tip := PlotDraw.say(str(g[4]))
 		var b := _round(str(g[0]), str(g[1]), 44, dark, tip, func():
@@ -2544,10 +2837,29 @@ func _zone_build_zone(clay: Color, dark: Color) -> void:
 		_zone_each.append({"pid": pid, "hammer": hb, "bin": bb})
 
 
-## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
-func _held_now(tid: int, key: String) -> int:
+## WHY2: what a town has at this moment, by the names of the Production screen: the stock, the purse, and (NUM1) the foods and the firewood that lie in its stores and on its stalls; "*live" = those are known.
+func _held_now(tid: int) -> Dictionary:
 	var b: Dictionary = Towns.book(tid) if Towns.on else {"stock": Trades.stock, "purse": Coin.purse}
-	return int(b.purse) if key == "coin" else int(b.stock.get(key, 0))
+	var out: Dictionary = (b.stock as Dictionary).duplicate()
+	out["coin"] = int(b.purse)
+	out["*live"] = LiveFish.on() and LiveFish.towns.has(tid)
+	if out["*live"]:
+		var there := LiveFish.there(LiveFish.towns[tid])
+		for g in there:
+			if not Records.is_stored(str(g)):
+				out[g] = int(there[g])
+	var all := 0
+	for g in out:
+		all += int(out[g]) if Records.is_food(str(g)) else 0
+	out["food"] = all
+	return out
+
+
+## FOOD1: what the finder of the first cause looks at in this town, for "To fix it" of the production screen.
+
+
+func _fix_grows(tid: int, g: String) -> Dictionary:             # GROW1
+	return WhyGo.grows(field, tid, g) if is_instance_valid(field) else {}
 
 
 func _fix_facts(tid: int) -> Dictionary:

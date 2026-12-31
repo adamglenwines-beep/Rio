@@ -60,12 +60,25 @@ static func numbers() -> Dictionary:
 		var all: Dictionary = JSON.parse_string(FileAccess.open("res://data/water.json", FileAccess.READ).get_as_text())
 		cfg = all.get("rolling", {})
 		cfg["calmer"] = all.get("lace", {})
+		cfg["rough"] = all.get("rough", {})
+		cfg["caps"] = all.get("open", {}).get("caps", [])
 	return cfg
 
 
 ## V13: how much lower and rounder the waves are than the numbers in rolling.presets (data/water.json -> lace: height, sharp).
 static func calmer() -> Dictionary:
 	return numbers().get("calmer", {})
+
+
+## ROUGH1: 0 = the sea of every day, 1 = that of a rough one (RoughSea.storm; main.gd tells it), and what each sea's waves are made for.
+static var storm := 0.0
+static var wave_no := 0                       # goes up whenever a sea's waves are made anew
+var _storm := 0.0
+
+
+## How many times as high as every day the waves of the open sea are now. (What gets in behind a wall is that much less a share of it: ShoreWaves.)
+static func lift() -> float:
+	return lerpf(1.0, float(numbers().get("rough", {}).get("height", 1.0)), storm)
 
 
 ## Sea round one (22 Dec 2026): where the waves think a spot is. Moving it a few metres to and fro along slow curves
@@ -163,6 +176,15 @@ func set_waves() -> void:
 	if SeaMend.lace():                                       # V13: lower and rounder; everything that asks for the water's height gets the same
 		strength *= float(calmer().get("height", 1.0))
 		steep *= float(calmer().get("sharp", 1.0))
+	_storm = storm                                           # ROUGH1
+	wave_no += 1
+	var R: Dictionary = numbers().get("rough", {})
+	var caps: Array = numbers().get("caps", [])
+	if not R.is_empty():
+		strength *= lift()
+		steep = minf(steep * lerpf(1.0, float(R.sharp), storm), maxf(steep, 0.95))   # (at 1 they would fold over)
+		if caps.size() == 2:
+			mat.set_shader_parameter("open_caps", Vector2(caps[0], caps[1]).lerp(Vector2(R.caps[0], R.caps[1]), storm))
 	var speed := float(c.get("speed", 1.0))
 	waves.clear()
 	_waves_told = true
@@ -575,6 +597,8 @@ func _all_afloat(_delta: float) -> void:
 		_cam_seen = true
 	beat(_delta)                                         # once a frame, however many seas there are
 	mat.set_shader_parameter("roll_time", now())
+	if storm != _storm and (absf(storm - _storm) > 0.02 or storm == 0.0 or storm == 1.0):   # ROUGH1: it gets up and goes down slowly
+		set_waves()
 	_follow_camera()
 	if floats.is_empty():
 		_feed_hulls()

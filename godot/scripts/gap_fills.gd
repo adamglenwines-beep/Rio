@@ -100,7 +100,7 @@ static func _poly(a: Array) -> PackedVector2Array:
 
 static func to_save() -> Array:
 	return made.map(func(m):
-		return ({} if not m.has("of") else {"of": [m.of.x, m.of.y], "wall": _flat(PackedVector2Array(m.wall)), "high": m.high, "thick": m.thick}).merged({
+		return ({} if not m.has("of") else {"of": [m.of.x, m.of.y], "wall": _flat(PackedVector2Array(m.wall)), "high": m.high, "thick": m.thick}).merged({} if not m.has("ring") else {"ring": _flat(m.ring)}).merged({"shore": true} if m.get("shore", false) else {}).merged({
 			"fill": m.fill, "at": [m.at.x, m.at.y], "area": m.area, "coin": m.coin, "stone": m.stone, "parts": m.parts, "town": m.town, "seed": m.seed,
 			"floors": m.floors.map(func(F): return [F.y, _flat(F.poly)] + ([F.mat] if F.has("mat") else [])),
 			"steps": m.steps.map(func(s): return [s[0].x, s[0].y, s[1].x, s[1].y, s[2], s[3], s[4]]),
@@ -115,7 +115,7 @@ static func from_save(list) -> void:
 	for e in (list if list is Array else []):
 		if not (cfg.fills as Dictionary).has(str(e.fill)) and not (e.has("of") and looks.has(str(e.fill))):
 			continue
-		add(({} if not e.has("of") else {"of": Vector2(float(e.of[0]), float(e.of[1])), "wall": Array(_poly(e.wall)), "high": float(e.high), "thick": float(e.thick)}).merged({"fill": str(e.fill), "at": Vector2(float(e.at[0]), float(e.at[1])), "area": float(e.area), "coin": int(e.coin), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town), "seed": int(e.seed),
+		add(({} if not e.has("of") else {"of": Vector2(float(e.of[0]), float(e.of[1])), "wall": Array(_poly(e.wall)), "high": float(e.high), "thick": float(e.thick)}).merged({} if not e.has("ring") else {"ring": _poly(e.ring)}).merged({"shore": true} if e.get("shore", false) else {}).merged({"fill": str(e.fill), "at": Vector2(float(e.at[0]), float(e.at[1])), "area": float(e.area), "coin": int(e.coin), "stone": int(e.stone), "parts": e.get("parts", {}), "town": int(e.town), "seed": int(e.seed),
 			"floors": (e.floors as Array).map(func(F): return {"y": float(F[0]), "poly": _poly(F[1])} if F.size() < 3 else {"y": float(F[0]), "poly": _poly(F[1]), "mat": str(F[2])}),
 			"steps": (e.steps as Array).map(func(s): return [Vector2(s[0], s[1]), Vector2(s[2], s[3]), int(s[4]), float(s[5]), float(s[6])]),
 			"open": (e.open as Array).map(func(o): return [bool(o[0]), Vector2(o[1], o[2]), Vector2(o[3], o[4]), int(o[5])]),

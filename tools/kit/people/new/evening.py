@@ -50,9 +50,19 @@ KEYS = {
 HERS = {                                                   # (a long skirt: she keeps her feet together, and on the beach her knees low)
     "sit_left": {"feet": SIT["feet"], "toes": SIT["toes"]}, "sit_right": {"feet": SIT["feet"], "toes": SIT["toes"]},
     **{n: {"feet": ((-.10, .075, .74), (.10, .075, .78)), "right": (-.10, .30, .42), "left": (.06, .30, .44), "knees": (.05, .05), "toes": (-10, -10)} for n in ("rest", "rest_left", "rest_right")},
+    "sit_3": {"feet": ((-.10, -.09, .56), (.10, -.12, .60)), "toes": (6, 8), "knees": (.05, .05)}, "rest_3": {"feet": ((-.10, .078, .46), (.10, .078, .50)), "knees": (.05, .05)},
 }
 WAYS = {"stoop": 2, "sit": 3, "rest": 3}                   # so many keys on the way from standing to there
-SQUAT = P(pelvis=(0, -.44, -.10), tip=14, pitch=40, nod=-18, right=(-.24, .34, .30), left=(.24, .34, .30), knees=(.14, .14), gather=.5)   # by way of this one sits down
+# Sitting down, softly: the back stays up, one hand goes back to the ground and takes the weight, then he is down; on a quay one leg goes over the edge before the other.
+LOW = dict(right=(-.30, .56, .02), left=(.24, .56, .20), knees=(.10, .10))
+DOWN = {
+    "sit": [P(pelvis=(0, -.21, -.11), tip=9, pitch=15, nod=-4, gather=.35, **LOW),
+            P(pelvis=(0, -.50, -.10), tip=2, pitch=22, nod=-6, right=(-.34, .24, -.10), left=(.21, .47, .32), knees=(.13, .13), gather=.7),
+            P(pelvis=(0, -.765, .10), tip=-10, pitch=20, nod=-4, right=(-.34, .04, -.04), left=(.21, .30, .40), feet=((-.13, .078, .47), (.13, -.13, .62)), toes=(0, 8), knees=(.12, .1), edge=.44, gather=1)],
+    "rest": [P(pelvis=(0, -.21, -.11), tip=9, pitch=15, nod=-4, gather=.35, **LOW),
+             P(pelvis=(0, -.52, -.13), tip=2, pitch=24, nod=-6, right=(-.34, .22, -.14), left=(.21, .44, .30), knees=(.13, .13), gather=.7),
+             P(pelvis=(0, -.80, -.09), tip=-14, pitch=26, nod=-6, right=(-.34, .04, -.20), left=(.12, .42, .36), feet=((-.12, .078, .34), (.11, .078, .42)), knees=(.12, .12), gather=1)],
+}
 
 
 def turn(x=0., y=0., z=0.):
@@ -248,9 +258,8 @@ def keys(f):
             u = (i + 1) / (n + 1)
             if n == 2:
                 out[f"{name}_{i + 1}"] = mixed(st, p, u)
-            else:                                                     # by way of the squat
-                sq = full(SQUAT)
-                out[f"{name}_{i + 1}"] = [mixed(st, sq, .5), sq, mixed(sq, p, .55)][i]
+            else:
+                out[f"{name}_{i + 1}"] = full({**DOWN[name][i], **(HERS.get(f"{name}_{i + 1}", {}) if f.kind == "woman" else {})})
         out[name] = p
     return out
 

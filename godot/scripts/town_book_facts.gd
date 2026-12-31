@@ -62,7 +62,7 @@ static func evening(tid: int, T: Dictionary) -> void:
 		return                                                 # (nothing more to know)
 	var E := {}
 	for L in T.get("plan", {}).get("landings", []):
-		if str(L.get("good", "fish")) != "fish" or not bool(L.get("landed", false)) or int(L.n) + (L.get("own", []) as Array).size() <= 0:
+		if str(L.get("good", "fish")) != "fish" or not bool(L.get("landed", false)) or L.has("rough") or int(L.n) + (L.get("own", []) as Array).size() <= 0:
 			continue
 		var park := str(L.get("park", ""))
 		if park in ["anchor", "buoy", "beach", "ramp", "berth"]:   # (house, shore: caught with a rod)
@@ -149,6 +149,8 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 	for g in G:
 		if g != "coin" and int(G[g].made) > 0:
 			F.made[g] = int(G[g].made)
+	if TunaRun.each(Records.today - 1) > 0:                     # TUNA1: what the tartanas brought home in the week that is over
+		F["tuna_run"] = int(F.made.get(str(TunaRun.C().good), 0))
 	if TownBook.late.has(tid):
 		for e in list:
 			for g in e.goods:

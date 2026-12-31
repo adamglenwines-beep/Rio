@@ -77,6 +77,8 @@ func _ready() -> void:
 	add_child(one_day)
 	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
 	add_child(feast)
+	add_child(RedFlags.new(self))                             # ROUGH1
+	add_child(LighthouseView.new(self))                       # LH1: the lighthouses' light, and the lamps of the boats that wait outside
 	Play.ready()
 	for s in saved_services:
 		if s.land == land and PressYard.as_use(str(s.kind)) == "":   # (O2: an olive press of before is no building any more)
@@ -172,7 +174,13 @@ func _town_ahead() -> void:
 		if await breathe.call():
 			return
 	await feet().lanes_ahead(_hh_lanes(false), breathe)
-	for c: Callable in [walk_facts, walk_map, meets]:
+	if await breathe.call():
+		return
+	var W := walk_facts()
+	if await breathe.call():
+		return
+	await Households.lanes_ahead(W.lanes, W.piazzas, int(W.walk_key), breathe)     # SMOOTH1
+	for c: Callable in [walk_map, meets]:
 		if await breathe.call():
 			return
 		c.call()
@@ -401,6 +409,7 @@ func _rest_ground() -> void:
 	if _replanned:
 		_shore = {}
 	SaltPans.know(services)                                    # O14
+	Goats.know(services)                                       # GOAT1
 	_fn = FreezeLog.fine("floors", _fn)
 	terraces().measure()                                       # K7: what the town has built on his planted terraces, before the growers ask for them
 	_fn = FreezeLog.fine("terraces measured", _fn)
@@ -714,6 +723,27 @@ func crowded(waited := 0) -> bool:
 	return spread and _frames_up > 5 and not Pace.old and waited < int(S.get("crowded_most", 20)) and Time.get_ticks_usec() - _picture_from > int(float(S.get("crowded_ms", 25.0)) * 1000.0)
 
 
+## SMOOTH1 (30 Dec 2026): after a load, and after a change to the lanes, three look for ways at once: the day's plan, the carriers, and the people of the streets. Each kept to its own 20 to 24 ms a picture,
+## and together they held up picture after picture for ten seconds (0.14 to 0.2 s each on Adam's PC in a town of 271 families). Now they share one purse (play.json spread.purse_ms):
+## who has ways to look for says so, and gets an even part of it, or all he asks for when he is alone. The same ways are found, a little later.
+var _hungry := {}                          # who -> the last picture in which he had ways to look for
+
+
+func hungry(who: String) -> void:
+	_hungry[who] = Engine.get_process_frames()
+
+
+## How many ms of this picture one of them may take, who would take `want`.
+func purse(want: float) -> float:
+	if not spread or Pace.old:
+		return want
+	var n := 0
+	for who in _hungry:
+		if Engine.get_process_frames() - int(_hungry[who]) <= 2:
+			n += 1
+	return minf(want, float(Play.cfg.get("spread", {}).get("purse_ms", 26.0)) / maxi(1, n))
+
+
 ## A family arrives every so often while growth is on (growth.gd keeps the count).
 func _process(delta: float) -> void:
 	_picture_from = Time.get_ticks_usec()
@@ -727,6 +757,9 @@ func _process(delta: float) -> void:
 	_some_steps()
 	if tool == "zone":                                        # plot drawing: widths and buttons follow the camera
 		_zd_watch_camera()
+		singles().tick()                                         # PLOT1
+	elif _singles != null:
+		_singles.away()
 	marks_held = Input.is_key_pressed(KEY_SHIFT) and not FaultReport.asking   # N6 (FR1: not while he types a capital)
 	if _ready_marks != null and _ready_marks.visible != marks_wanted():
 		_ready_marks.visible = marks_wanted()
@@ -763,6 +796,7 @@ func _process(delta: float) -> void:
 	_draw_moored(delta)                                    # overnight 3
 	_fz = FreezeLog.part("boats at their moorings", _fz)
 	MapLayers.set_quiet(tool == "select")                  # v1.282: the clean view
+	MapLayers.in_hand(tool, place_kind, brush_use)         # RINGS1: and what this tool needs to be seen
 	_apply_layers()                                        # overnight 5
 	track_view.sync(delta)                                 # plan T3
 	FreezeLog.part("marks on the map", _fz)
@@ -809,6 +843,7 @@ func load_game(slot: String) -> void:
 			game_ui.update()
 		return
 	if reload.is_valid():
+		LoadingScreen.due = true                               # LOAD1
 		reload.call_deferred()
 
 
@@ -975,7 +1010,7 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if own_plots().on() and not (e.ctrl_pressed or e.meta_pressed):      # YARD1: another side in front
 					own_plots().turn_by(1 if e.keycode == KEY_R else 3)
-				elif tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+				elif _placing_turns() and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
 					if _hover_ok:
@@ -1169,6 +1204,15 @@ func _click_use() -> void:
 	var h = house_under(_click_pos)
 	if h == null:
 		var near = service_under(_click_pos)                  # a click anywhere on a drawn building opens it (13 Dec 2026)
+		if near == null and _hover_ok:                         # GOAT1: anywhere in a goat pen
+			near = Goats.at(_hover)
+		var gd := Gardens.at(_hover) if near == null and _hover_ok else {}      # VEG1: a vegetable garden, his own filled gap or a cottage's
+		if not gd.is_empty():
+			picked = null
+			note = ""
+			open_garden(gd)
+			_status()
+			return
 		if near == null and _hover_ok:
 			for s in services:
 				if (s.at as Vector2).distance_to(_hover) < 3.5 and (near == null or (s.at as Vector2).distance_to(_hover) < (near.at as Vector2).distance_to(_hover)):
@@ -1371,7 +1415,20 @@ var _route_shapes := []
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(_route_round(pts, closed), closed), closed), closed), closed), closed)
+	var L: Dictionary = stairs().joins.led(pts) if not closed and not cart_mode else {"pts": pts, "first": [], "last": []}      # TERR1: an end near the foot or head of stairs goes to their first step
+	var r := _route_round(L.pts, closed)
+	if not (L.first as Array).is_empty() or not (L.last as Array).is_empty():
+		var to: Array = r.pts
+		if to.size() < 2 or (not (L.first as Array).is_empty() and (to[0] as Vector2).distance_to(L.pts[0]) > 0.6) or (not (L.last as Array).is_empty() and (to[-1] as Vector2).distance_to(L.pts[-1]) > 0.6):
+			r = _route_round(pts, closed)                          # (something stands straight before them, as beside stairs that come back along themselves: from where the road can end, the last bit across)
+			var over: Array = stairs().joins.across(r.pts, L)
+			if not over.is_empty():
+				r.pts = over
+				r["led"] = true
+		else:
+			r.pts = (L.first as Array) + to + (L.last as Array)
+			r["led"] = true
+	var out := _cart_rule(_no_wall(_no_cliff(_no_ramp(_no_paving(_no_sea(r, closed), closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
 
@@ -1485,6 +1542,8 @@ func set_cart_mode(v: bool) -> void:
 func _route_why(r: Dictionary) -> String:
 	if r.has("cart"):                                         # carts plan D1
 		return str(r.cart)
+	if bool(r.get("wall", false)):                             # LEVELS
+		return str(Terraces.cfg.levels.words)
 	if bool(r.get("cliff", false)):                            # N2
 		return str(plots.cfg.lane.get("cliff", {}).get("words", "A lane cannot climb a cliff (the red stretch)."))
 	if bool(r.get("ramp", false)):                             # R2
@@ -1502,7 +1561,8 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 	var R: Dictionary = plots.cfg.lane.get("round", {})
 	if pts.size() < 2:
 		return {"pts": pts.duplicate(), "bad": [], "round": 0}
-	if _route_obs == null:
+	if _route_obs == null or _route_walls_for != Terraces.version:
+		_route_walls_for = Terraces.version
 		var shapes := []
 		for id in Play.fixed:
 			shapes.append(Play.fixed[id].poly)
@@ -1549,8 +1609,26 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 			var gap := plots.half_w + float(R.get("gap", 0.6)) + 0.1
 			var at := Ramps._line(r, float(r.s2) + gap - float(Ramps.cfg.open.lane_in) - 0.1) - mid        # (a round spot of open ground that just takes in its foot, and out from there to the side that is open)
 			free.append(PackedVector2Array([at + (r.e as Vector2) * 0.5, at, at + mid + (r.f as Vector2) * (gap + 0.5)]))
-		_route_obs = LaneRoute.obstacles(shapes, plots.half_w + float(R.get("gap", 0.6)), free, plots.half_w + float(R.get("gap", 0.6)) + 0.1)
+		_route_walls = Terraces.standing_lines() if land == "island" else []
+		var keep := plots.half_w + float(R.get("gap", 0.6))
+		if _route_walls.is_empty():
+			_route_obs = LaneRoute.obstacles(shapes, keep, free, keep + 0.1)
+		else:                                                      # LEVELS: nor through a terrace's wall; along it, on the flat or at its foot, it may run closer than along a house
+			var grown := []
+			for q in shapes:
+				var one := PackedVector2Array(q)
+				if one.size() > 2:
+					if Geometry2D.is_polygon_clockwise(one):
+						one.reverse()
+					grown.append_array(Geometry2D.offset_polygon(one, keep, Geometry2D.JOIN_MITER).filter(func(o): return not Geometry2D.is_polygon_clockwise(o)))
+			var cores := []
+			for L: PackedVector2Array in _route_walls:
+				grown.append_array(_round_wall(L, plots.half_w + float(Terraces.cfg.levels.road)))
+				cores.append_array(_round_wall(L, 0.5))
+			_route_obs = LaneRoute.obstacles(grown, 0.0, free, keep + 0.1) + cores      # (the walls themselves once more: a road that runs along one opens no way through it)
 		_route_lanes = lanes
+	if not _route_walls.is_empty() and not closed:
+		pts = _off_walls(pts)
 	var ok_at := Callable()
 	if hill:
 		var low := float(R.get("min_height", 0.0))
@@ -1566,6 +1644,54 @@ func _route_round(pts: Array, closed := false) -> Dictionary:
 		r.pts = LaneRoute.relax(r.pts, _route_shapes, _route_lanes, plots.half_w, plots.half_w + float(R.get("gap", 0.6)))
 	if closed and (r.pts as Array).size() > 2:
 		(r.pts as Array).pop_back()
+	return r
+
+
+var _route_walls := []                     # LEVELS: the terraces' walls that no road goes through (Terraces.standing_lines)
+var _route_walls_for := -1
+
+
+static func _round_wall(L: PackedVector2Array, by: float) -> Array:
+	var thin := PackedVector2Array([L[0]])                     # (its line has a point every half a metre or less)
+	for i in range(1, L.size()):
+		if L[i].distance_to(thin[-1]) > 1.5 or i == L.size() - 1:
+			thin.append(L[i])
+	return Geometry2D.offset_polyline(thin, by, Geometry2D.JOIN_MITER, Geometry2D.END_BUTT).filter(func(o): return not Geometry2D.is_polygon_clockwise(o))
+
+
+## LEVELS: a road that begins or ends right at a terrace's wall begins on the flat or at the foot, whichever side it goes on to.
+func _off_walls(pts: Array) -> Array:
+	var out := pts.duplicate()
+	var by := plots.half_w + float(Terraces.cfg.levels.road) + 0.05
+	for e in [[0, 1], [pts.size() - 1, pts.size() - 2]]:
+		var p: Vector2 = pts[e[0]]
+		var to: Vector2 = pts[e[1]]
+		for L: PackedVector2Array in _route_walls:
+			var bd := by
+			var at := -1
+			for i in L.size() - 1:
+				var d := Geometry2D.get_closest_point_to_segment(p, L[i], L[i + 1]).distance_to(p)
+				if d < bd:
+					bd = d
+					at = i
+			if at < 0:
+				continue
+			var c := Geometry2D.get_closest_point_to_segment(p, L[at], L[at + 1])
+			var n := (L[at + 1] - L[at]).normalized().orthogonal()
+			out[e[0]] = c + n * by * (1.0 if (to - c).dot(n) >= 0.0 else -1.0)
+			break
+	return out
+
+
+## LEVELS: where a road would still go through a terrace's wall, that stretch is bad.
+func _no_wall(r: Dictionary, closed: bool) -> Dictionary:
+	if not hill or not Terraces.some or land != "island" or (r.pts as Array).size() < 2:
+		return r
+	var line := Plots.smooth(r.pts, closed, 0.5)
+	for i in line.size() - 1:
+		if Terraces.wall_between(line[i], line[i + 1]):
+			(r.bad as Array).append([line[maxi(0, i - 3)], line[mini(line.size() - 1, i + 4)]])
+			r["wall"] = true
 	return r
 
 
@@ -1613,6 +1739,16 @@ func drop_half_done() -> void:
 	_ghost = {}
 	_take_warn = {}
 	_close_second()                                           # B4
+
+
+## Is there something in hand that R turns: a building, a house or a plot being drawn, a decoration? The camera leaves R alone then (orbit_camera.gd).
+func hand_turns() -> bool:
+	return decor().turns() or own_plots().on() or singles().turns() or _placing_turns()
+
+
+func _placing_turns() -> bool:
+	return tool == "place" and (can_turn(place_kind) or _ghost.has("face"))
+
 
 
 func set_tool(t: String) -> void:

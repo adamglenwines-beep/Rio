@@ -25,6 +25,8 @@
   "no_worker": {"who": "town", "end": "maker", "about": "Its maker's house stands empty."},
   "no_press": {"who": "town", "end": "town", "about": "The town has no olive press, or too few for its growers."},
   "no_terrace": {"who": "town", "end": "maker", "about": "The maker has no planted terrace near that is big enough."},
+  "growing": {"who": "time", "end": "maker", "about": "GROW1: the trees or vines are planted, but have not grown enough yet."},
+  "no_pen": {"who": "town", "end": "maker", "about": "GOAT1: there is no goat pen near the cheesemaker, or another family works it."},
   "no_pans": {"who": "town", "end": "maker", "about": "There are no salt pans near the salt worker, or too few."},
   "no_boat": {"who": "town", "end": "maker", "about": "Its makers have no boat."},
   "maker_no_way": {"who": "town", "end": "way", "about": "No lane leads from where it is made to a stall or store house."},
@@ -51,12 +53,12 @@
  },
  "reasons": {
   "about": "The words the day's sum gives for a maker, stall or store that stands idle (trades.gd out.why), and which cause each is. A word not named here is no first cause (enough = they rest because there is enough; nothing_to_sell = that is what is being asked; no_boat = a boat on the beach, which costs no catch any more since fish is carried live).",
-  "no_workers": "no_worker", "no_pans": "no_pans", "winter": "winter", "store_full": "stop_at", "no_terrace": "no_terrace", "no_hull": "no_boat", "no_press": "no_press",
+  "no_workers": "no_worker", "no_pans": "no_pans", "no_pen": "no_pen", "winter": "winter", "store_full": "stop_at", "no_terrace": "no_terrace", "growing": "growing", "no_hull": "no_boat", "no_press": "no_press",
   "poor_ground": "poor_place", "capped": "market_cap", "no_coin": "no_coin"
  },
  "waits": {
   "about": "Why crates lie and nobody takes them (carry_now.gd waiting), and which cause each is. Not named: load, own, night, fill = that is how it always goes, no fault.",
-  "none": "no_carrier", "busy": "few_carriers", "no_way": "maker_no_way", "barred": "barred", "full": "store_full", "rest": "store_range"
+  "none": "no_carrier", "busy": "few_carriers", "kept": "few_carriers", "theirs": "few_carriers", "steps": "few_carriers", "beasts": "few_carriers", "no_way": "maker_no_way", "barred": "barred", "full": "store_full", "rest": "store_range"
  },
  "numbers": {
   "about": "plenty = with so much of a material in the store houses, a maker who has none does not lack it for want of it. busy_h = hours a heap must have lain before too few carriers are the cause (a heap that goes with the next carrier is no fault; the same as the red mark on the map). sure_part = a cause that explains less than this part of what is missing is named, but marked as not sure. climb_ratio = a way more than so many times the straight one is put down to climbing. deepest = so many goods back it follows a chain (focaccia, flour, grain).",

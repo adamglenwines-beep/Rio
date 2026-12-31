@@ -31,7 +31,7 @@ static func routes(f, tid: int) -> Array:
 		var k := Routes.key_of(r)
 		if not by.has(k):
 			by[k] = {"key": k, "routes": [], "to": int(r.to), "good": str(r.good), "boat": str(r.boat), "land": Routes.is_land(r), "every": Routes.every(r), "paused": Routes.paused(r), "stuck": "", "load": 0, "hold": 0, "name": str(names.get(int(r.to), "?")),
-				"last": 0, "aboard": 0, "waiting": 0, "short": 0, "costs": 0, "there": "", "from_store": str(r.get("from_store", "")), "to_store": str(r.get("to_store", ""))}
+				"last": 0, "aboard": 0, "waiting": 0, "short": 0, "costs": 0, "there": "", "trips": 0, "brought": 0, "from_store": str(r.get("from_store", "")), "to_store": str(r.get("to_store", ""))}
 			out.append(by[k])
 		var g: Dictionary = by[k]
 		g.routes.append(r)
@@ -39,6 +39,9 @@ static func routes(f, tid: int) -> Array:
 		g.waiting += int(r.get("waiting", 0))
 		g.short += int(r.get("short", 0))
 		g.costs += Routes.route_upkeep(r)
+		var L := Routes.lately(r)                                # IDLE1
+		g.trips += int(L[0])
+		g.brought += int(L[1])
 		if g.land:
 			g.hold = -1
 			g.load += int(r.get("last", 0))
@@ -72,6 +75,8 @@ static func stuck(r: Dictionary, docks: Dictionary, names: Dictionary) -> String
 		return _say("why.depth") % str(names.get(int(r.get("berth_town", r.from)), "?"))
 	if bool(r.get("no_berth", false)):
 		return _say("why.berth") % str(names.get(int(r.get("berth_town", r.from)), "?"))
+	if bool(r.get("rough", false)):                            # ROUGH1
+		return _say("boat.rough")
 	return ""
 
 
@@ -115,6 +120,27 @@ static func here_now(f, tid: int, g: String) -> int:
 	return n if n < 1 << 29 else -1
 
 
+## IDLE1: what this town went short of on its last day, of the goods a route can bring, the worst first: [[good, families without it, makers idle for want of it]]; [0, 0] = no new home can be built for want of it.
+static func lacks(f, tid: int) -> Array:
+	var days: Array = Records.days.get(tid, [])
+	var idle := {}
+	for w in Records.latest_idle([tid]):
+		if str(w.get("input", "")) != "" and not bool(w.get("soft", false)):
+			idle[str(w.input)] = int(idle.get(str(w.input), 0)) + maxi(1, int(w.get("n", 1)))
+	var homes: Array = f.home_lack(tid).get("goods", [])
+	var out := []
+	for g in Routes.cfg.goods:
+		if Routes.is_coin(str(g)):
+			continue
+		var key := Records.day_key(str(g)) if ProdFacts.other(str(g)) and str(g) != "wood" else str(g)   # (wood here is timber: what families want of it is firewood)
+		var n := ceili(ProdFacts.without(days[-1], key)) if not days.is_empty() else 0
+		var i := int(idle.get(str(g), 0))
+		if n > 0 or i > 0 or homes.has(g):
+			out.append([str(g), n, i])
+	out.sort_custom(func(a, b): return [-a[1] - a[2], a[0]] < [-b[1] - b[2], b[0]])
+	return out
+
+
 ## What the box for a new route offers, and what stands in the way. P = field.route_pick, put right here where it no longer fits.
 ## {"others", "names", "building", "goods": [[good, why]], "boats": [[kind, why]], "land": {"can", "effort", "why"}, "from": [[key, name]], "into": [[key, name]],
 ##  "days": the fewest between two sailings, "opts": for Routes.add, "why": why not as it stands (short), "whole": the same in the rules' own words, "wants": {good: n} of a town being built}
@@ -132,6 +158,7 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 	var site: bool = f.town_sites().has(to)
 	O["building"] = site
 	O["wants"] = f.site_wants_left(to) if site else {}
+	O["lacks"] = lacks(f, to) if not site else []
 	if site and day_good(str(P.good)):
 		P.good = "stone"                                       # N37: what it wants first; nobody lives there yet to eat fish
 	# the way by land
@@ -343,12 +370,17 @@ static func _on_routes(f, tid: int) -> Array:
 				if st == "fishing":
 					e.where = "away"
 					e.town = int(r.to)
+			"lies":                                             # LH1: off the harbour until first light
+				sub = off_words()
+				e.text = clock(N.home)
 			_:
 				e.where = "home"
 				sub = why if why != "" else _say("paused") if Routes.paused(r) else about("boat.sails", leaves) if bool(r.get("sails", false)) and leaves > 0.0 else _say("boat.home")
 		var key := "%s|%s" % [Routes.key_of(r), st]
+		var wait := st == "lies"
 		var g: Dictionary = by.get_or_add(key, _row(key, "route", str(r.boat), str(names.get(int(r.to), "?")), {"good": str(r.good), "routes": [], "load": 0}))
 		g.sub = sub
+		g["mark"] = "moon" if wait else ""
 		g.load += int(r.get("aboard", 0))
 		if st == "moored" and (why != "" or Routes.paused(r)):
 			g.ink = "bad" if why != "" else "off"
@@ -410,6 +442,9 @@ static func _trips(f, tid: int) -> Array:
 		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
+		_lies_off(r, t, gone)
+		if t.has("rough"):                                     # ROUGH1: it has not left yet
+			r.sub = _say("boat.rough_off")
 		r.boats.append({"id": r.key, "at": _at_sea(f, r.key, t, true), "where": "sea", "town": tid, "text": clock(secs)})
 		out.append(r)
 	return out
@@ -441,10 +476,24 @@ static func _founding(f, tid: int) -> Array:
 		_aboard(r, v.cargo)
 		var lies := Voyages.waits(v)
 		var secs: float = float(v.secs) - float(v.gone) - f._since_step()
-		r.sub = _say("boat.loading") if lies else about("boat.there", secs)
+		r.sub = _say("boat.rough_off") if v.has("rough") else _say("boat.loading") if lies else about("boat.there", secs)
+		_lies_off(r, v, float(v.gone) + f._since_step())
 		r.boats.append({"id": r.key, "at": _at_sea(f, str(int(v.id)), v, false), "where": "load" if lies else "sea", "town": tid, "text": _say("boat.loading") if lies else clock(secs)})
 		out.append(r)
 	return out
+
+
+## What a boat that lies off its harbour waits for (ROUGH1: a calm sea, or daylight).
+static func off_words() -> String:
+	return _say("boat.rough_off" if RoughSea.rough(RoughSea.day()) else "boat.lies_off")
+
+
+## LH1: does this boat lie off a harbour until first light? Then its row says so, with a moon at its picture.
+static func _lies_off(r: Dictionary, v: Dictionary, gone: float) -> void:
+	var L: Dictionary = v.get("lies", {})
+	if not L.is_empty() and gone >= float(L.reach) and gone < float(L.go):
+		r.sub = off_words()
+		r["mark"] = "moon"
 
 
 ## The biggest part of a load, for the row; the rest is in its box.

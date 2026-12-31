@@ -15,6 +15,47 @@ static func _plant(kind: String, seed_: int) -> Mesh:
 	return plants[kind + str(seed_)]
 
 
+## GOAT1 (Adam's sheet of 31 Dec 2026): one simple heap of the same size, no loose stalks: close rings, its colour in short streaks.
+static var _hay_plain: Mesh
+static func hay_plain() -> Mesh:
+	if _hay_plain != null:
+		return _hay_plain
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 1.0
+	var rings := 14
+	var n := 44
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for r in rings + 1:
+		var t := float(r) / rings
+		for k in n:
+			var a := TAU * k / n
+			var w := pow(cos(t * PI * 0.5) * 0.985 + 0.015, 0.66)
+			var d := Vector3(cos(a), t * 1.6, sin(a))
+			var bump := 1.0 + 0.11 * noise.get_noise_3dv(d * 1.4) + 0.05 * noise.get_noise_3dv(d * 6.0)
+			var p := Vector3(cos(a) * 0.76 * w * bump, 0.90 * t * (1.0 + 0.06 * noise.get_noise_3dv(d * 2.0)), sin(a) * 0.64 * w * bump)
+			var c := Color(0.60, 0.49, 0.27).lerp(Color(0.80, 0.69, 0.42), clampf(0.5 + 0.9 * noise.get_noise_3d(cos(a) * 9.0, t * 26.0, sin(a) * 9.0), 0.0, 1.0))
+			st.set_color(c.darkened(0.38 * (1.0 - t) * (1.0 - t)))
+			st.set_uv(Vector2(a, t))
+			st.add_vertex(p)
+	for r in rings:
+		for k in n:
+			var q := [r * n + k, r * n + (k + 1) % n, (r + 1) * n + (k + 1) % n, (r + 1) * n + k]
+			for i in [0, 2, 1, 0, 3, 2] if (r + k) % 2 == 0 else [0, 3, 1, 1, 3, 2]:
+				st.add_index(q[i])
+	st.generate_normals()
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.vertex_color_is_srgb = true
+	mat.roughness = 1.0
+	mat.metallic_specular = 0.1
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(mat)
+	_hay_plain = st.commit()
+	return _hay_plain
+
+
 ## FS1: a heap of hay, about 1.6 x 1.35 m and 1 m high: a rounded heap, and loose stalks that stick out of it.
 static var _hay: Mesh
 static func hay() -> Mesh:

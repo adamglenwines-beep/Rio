@@ -95,7 +95,7 @@ func _initialize() -> void:
 	# nothing recorded, and switched off
 	Records.reset()
 	ui.open()
-	ok(ui.chart.count() == 0 and ui.chart.empty.contains("Nothing recorded yet"), "with no records it says so")
+	ok(ui.chart.count() == 0 and ui.chart.empty.contains("is not over yet"), "with no records it says so (NUM1: a day that is not over is not 'nothing')")
 	Records.on = false
 	ui.refresh()
 	ok(ui.chart.empty.contains("switched off"), "with the records off it says so")

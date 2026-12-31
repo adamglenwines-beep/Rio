@@ -1,9 +1,15 @@
 {
- "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same. music = a recording the game plays (godot/music/). sound = a recording of the place (godot/sounds/), under a licence that asks for no credit (CC0); listed all the same. letter = a typeface.",
+ "_about": "What the game's own credits must show (CREDITS.md at the top of the repo explains each). kind: code = adapted code whose licence requires this notice; thanks = a method learned from, nothing copied. in_game: false until the code is actually in the game. picture = a photo-scanned surface under a licence that asks for no credit (CC0); listed all the same. music = a recording the game plays (godot/music/). sound = a recording of the place (godot/sounds/), under a licence that asks for no credit (CC0); listed all the same. letter = a typeface. painting = an old painting on the loading screen (godot/pictures/loading/).",
  "entries": [
   {"kind": "game", "in_game": true, "what": "Borgo, a game by Adam"},
   {"kind": "built", "in_game": true, "what": "Built with Claude", "who": "an AI made by Anthropic, which wrote the code to Adam's design and direction, and the words of the town's book"},
   {"kind": "built", "in_game": true, "what": "The town's book, the printed book, the town's window, one person's day, the sound of the place and the evening of lights on the water", "who": "Claude's own ideas"},
+  {"kind": "painting", "in_game": true, "what": "Pictures and thanks: the old paintings on the loading screen", "who": "Thanks to Reddit user Time_Cat_5212, who shared them, and to Wikimedia Commons, where the pictures are kept"},
+  {"kind": "painting", "in_game": true, "what": "A painting on the loading screen", "who": "Hermann Corrodi (1844 to 1905)", "work": "Villaggio di montagna sulla costa ligure", "note": "Wikimedia Commons; the painting is in the public domain"},
+  {"kind": "painting", "in_game": true, "what": "A painting on the loading screen", "who": "Paul Fischer (1860 to 1934)", "work": "Gadeparti i Rapallo, 1912", "note": "Wikimedia Commons; the painting is in the public domain"},
+  {"kind": "painting", "in_game": true, "what": "A painting on the loading screen", "who": "Claude Monet (1840 to 1926)", "work": "Bordighera, 1884", "note": "Wikimedia Commons; the painting is in the public domain"},
+  {"kind": "painting", "in_game": true, "what": "A painting on the loading screen", "who": "Paul Signac (1863 to 1935)", "work": "Capo di Noli, 1898", "note": "Wikimedia Commons; the painting is in the public domain"},
+  {"kind": "painting", "in_game": true, "what": "A painting on the loading screen", "who": "Telemaco Signorini (1835 to 1901)", "work": "View of the village of Riomaggiore, 1892 to 1894", "note": "Wikimedia Commons; the painting is in the public domain"},
   {
    "kind": "code",
    "in_game": false,

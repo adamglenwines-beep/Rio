@@ -36,7 +36,7 @@ func fill() -> void:
 func _state() -> String:
 	var bits := []
 	for g in rows:
-		bits.append([g.key, g.routes.size(), g.every, g.paused, g.stuck, g.load, g.hold, g.waiting, g.short, g.there, g.name])
+		bits.append([g.key, g.routes.size(), g.every, g.paused, g.stuck, g.load, g.hold, g.waiting, g.short, g.there, g.name, g.trips, g.brought])
 	return str([bits, DockFacts.no_new(f, card.tid), Chart.version, f.town_sites().keys(), DockFacts.no_boat(f, card.tid, str(picked().get("boat", "gozzo")))])
 
 
@@ -87,6 +87,12 @@ func _list() -> void:
 		t.clip_text = true
 		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		CardKit.label(v, when(g), 18, "500", ink)
+		var did := CardKit.row(v, 5)                               # IDLE1: its trips and what they brought, over the last four weeks
+		did.name = "Did"
+		CardKit.picture(did, CardKit.mark("trips", "quiet", 17), 17)
+		CardKit.label(did, "%d    " % int(g.trips), 17, "700", "quiet")
+		CardKit.picture(did, CardKit.mark("crate", "quiet", 17), 17)
+		CardKit.label(did, str(int(g.brought)), 17, "700", "quiet")
 		if g.stuck != "":
 			CardKit.picture(h, "stuck", 34)
 		var p := CardKit.picture(h, "carriers" if g.land else g.boat, 58, 0.5 if g.paused else 1.0)
@@ -132,6 +138,7 @@ func details(g: Dictionary, box: VBoxContainer) -> void:
 		CardKit.fact(box, g.good, CardKit.say(W + "last"), str(int(g.last)))
 	if int(g.hold) >= 0:
 		CardKit.fact(box, g.boat, CardKit.say(W + "hold"), str(int(g.hold)))
+	CardKit.fact(box, "", CardKit.say(W + "weeks") % int(Routes.cfg.log_days), CardKit.say(W + "did") % [int(g.trips), int(g.brought)])   # IDLE1
 	if int(g.waiting) > 0:
 		CardKit.fact(box, "berths", CardKit.say(W + "waiting"), str(int(g.waiting)))
 	if int(g.short) > 0:                                      # C3
@@ -347,6 +354,21 @@ func _box() -> void:
 		for g in O.wants:
 			CardKit.picture(w, str(g), 32)
 			CardKit.label(w, str(int(O.wants[g])), 20, "800")
+	if not (O.lacks as Array).is_empty():                      # IDLE1: what the other town is short of: a click takes it
+		var w := CardKit.row(left, 6)
+		w.name = "RouteLacks"
+		CardKit.label(w, CardKit.say(M + "lacks"), 18, "500", "quiet")
+		for e in (O.lacks as Array).slice(0, 6):
+			var can: bool = O.goods.any(func(x): return x[0] == e[0] and str(x[1]) == "")
+			var b := CardKit.round_pic(w, "Lack_" + str(e[0]), str(e[0]), "met" if str(e[0]) == str(P.good) else "low", (_take.bind({"good": str(e[0])}) if can else Callable()))
+			CardKit.hover(b, func(box: VBoxContainer):
+				CardKit.label(box, str(Routes.cfg.goods[e[0]].name).trim_suffix(" (placeholder)").capitalize(), 20, "800")
+				if int(e[1]) > 0:
+					CardKit.fact(box, "home", CardKit.say(M + "without"), str(int(e[1])))
+				if int(e[2]) > 0:
+					CardKit.fact(box, "porter", CardKit.say(M + "idle"), str(int(e[2])))
+				if int(e[1]) + int(e[2]) == 0:
+					CardKit.label(box, CardKit.say(M + "homes"), 18, "500", "quiet"))
 	# what
 	CardKit.heading(left, CardKit.say(M + "what"))
 	var gg := GridContainer.new()
@@ -357,6 +379,14 @@ func _box() -> void:
 	for e in O.goods:
 		var g := str(e[0])
 		var b := CardKit.choice(gg, "RouteGood_" + g, g, "", g == str(P.good), _take.bind({"good": g}), str(e[1]) == "", Vector2(55, 50), 44)
+		var here := DockFacts.here_now(f, card.tid, g)            # IDLE1: how much of it lies here
+		if here >= 0:
+			var l := CardKit.label(b, TownBar.short(here), 15, "800", "ink" if here > 0 else "off")
+			l.name = "Here"
+			l.add_theme_color_override("font_outline_color", CardKit.col("glass"))
+			l.add_theme_constant_override("outline_size", 6)
+			l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 2)
+			l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		if str(e[1]) != "":
 			CardKit.why(b, str(e[1]))
 		else:

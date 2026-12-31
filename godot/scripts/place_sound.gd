@@ -149,7 +149,7 @@ func _look_air() -> void:
 	var t := Time.get_ticks_msec() / 1000.0 / float(C.drift_s) * TAU
 	level["wind"] = w * _night(C) * lerpf(float(C.drift), 1.0, 0.5 + 0.3 * sin(t) + 0.2 * sin(t * 2.7 + 1.0))
 	var s := season()
-	var h: float = field.day_hour()
+	var h := fposmod(DayLength.light(field.day_hour()), 24.0)     # (the insects go by the sun: WINTER1)
 	var over := maxf(0.0, ear.y - ground)
 	var K: Dictionary = cfg.crickets
 	level["crickets"] = float(K.seasons.get(s, 0.0)) * hours(K, h) * (1.0 - smoothstep(float(K.high[0]), float(K.high[1]), over)) * smoothstep(-15.0, 10.0, Island.coast(at.x, at.z))

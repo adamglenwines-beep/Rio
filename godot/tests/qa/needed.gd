@@ -46,5 +46,5 @@ func run(main) -> void:
 
 
 func _same(tid: int, key: String, n: int, text: String, kind: String, have) -> void:
-	var told := int(f.game_ui.production._one([tid], key, "wanted"))
+	var told := roundi(float(ProdFacts.rows([tid], [key])[0].want))
 	ok(n == told or told == 0, "%s: %s (%s); the production screen: %s; there: %s" % [key, text, "red" if kind == "short" else "plain", str(told) if told > 0 else "no record yet", str(have).left(160)])

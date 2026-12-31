@@ -114,10 +114,11 @@ func _bad_ground(P: PackedVector2Array, K: Dictionary) -> String:
 	var quay := ground._quay_here()
 	var S: Dictionary = Fills.cfg.sea.duplicate()
 	S["off"] = float(K.sea_off)
-	S["high"] = float(cfg.shape.above_sea)
+	var low := float(K.get("above_sea", cfg.shape.above_sea))
+	S["high"] = low
 	for e in Ground._edge_points(P, 2.5):
 		var p: Vector2 = e[0]
-		if PlotField.height(p.x, p.y) < float(cfg.shape.above_sea) or Ground.by_the_sea(p, S, quay):
+		if PlotField.height(p.x, p.y) < low or Ground.by_the_sea(p, S, quay):
 			return "sea"
 		if Terraces.some and Terraces.planted_at(p):
 			return "crop"
@@ -186,6 +187,8 @@ func plan_ahead(kind: String, corners: Array, turn: int, level: int, breathe: Ca
 			front = i
 			at_lane = true
 	var up := _fall(P, land)                                        # [the way uphill, how steep, ...]
+	if bool(K.get("slope", false)):                                 # GOAT1: a pen: the hill stays as it is
+		return await _pen(out, K, P, drawn, front, turn, up, land, breathe)
 	# which way its door looks: at the gate; or sideways, where the hill is kinder to it (a long building along the slope needs half the digging) or only so is there room for it. R and T: as he likes
 	var ways := []
 	for k: int in ([0, 1, 3] if turn == 0 else [turn]):
@@ -203,6 +206,191 @@ func plan_ahead(kind: String, corners: Array, turn: int, level: int, breathe: Ca
 			first = got.why
 			out = got
 	return out
+
+
+# ------------------------------------------------------------------ a goat pen (GOAT1)
+
+## Its ground is not levelled: goats like it steep. Only the shed gets a small level floor; the wall follows the hill, and what stands there stands on the hill.
+func _pen(out: Dictionary, K: Dictionary, P: PackedVector2Array, drawn: PackedVector2Array, front: int, turn: int, up: Array, land: Callable, breathe: Callable):
+	var C: Dictionary = K.pen
+	if float(out.area) < float(C.area_least):
+		out.why = "small"
+		return out
+	if float(up[1]) > float(C.steep_most) or _broken(P, land, float(C.step_most)) > float(C.broken_most):
+		out.why = "steep_pen"
+		return out
+	var bare := _broken(P, land, -1.0)                              # (how much of it is a cliff's rock: no goat lives of that)
+	if bare > float(C.rock_most):
+		out.why = "rock_pen"
+		return out
+	if breathe.is_valid() and await breathe.call():
+		return null
+	var c := (drawn[0] + drawn[1] + drawn[2] + drawn[3]) * 0.25
+	var ga := drawn[front]
+	var gb := drawn[(front + 1) % 4]
+	var gt := (gb - ga).normalized()
+	var gn := gt.orthogonal()
+	if gn.dot(c - ga) < 0.0:
+		gn = -gn
+	# which way the shed's door looks: over the pen, its back to a wall; long along the hill, so that it needs little digging
+	var ways := []
+	for k: int in ([0, 1, 2, 3] if turn == 0 else [turn]):
+		var side := (front + k) % 4
+		var t := (drawn[(side + 1) % 4] - drawn[side]).normalized()
+		var n := t.orthogonal()
+		if n.dot(c - drawn[side]) < 0.0:
+			n = -n
+		ways.append([_digging(K, str(out.kind), drawn, side, up) + maxf(0.0, -(up[0] as Vector2).dot(n)) * float(up[1]) * 1.5 + (0.4 if k == 2 else 0.0), side, t, n])
+	ways.sort_custom(func(x, y): return float(x[0]) < float(y[0]))
+	out.why = "small"
+	for w in ways:
+		var t: Vector2 = w[2]
+		var n: Vector2 = w[3]
+		var side: int = w[1]
+		var aside := (1.0 if (up[0] as Vector2).dot(t) >= 0.0 else -1.0) * float(K.aside)
+		var S := _stand(K, str(out.kind), P, drawn[side], drawn[(side + 1) % 4], t, n, up, aside)
+		if S.is_empty():
+			continue
+		var h := PlotField.svc_half(str(out.kind))
+		var F := _rect((S.at as Vector2) - n * (float(C.apron) - float(C.behind)) * 0.5, t, n, float(h[0]) + float(C.beside), float(h[1]) + (float(C.apron) + float(C.behind)) * 0.5)
+		if not Suits._within(F, P):
+			continue
+		var lo := INF
+		var hi := -INF
+		for e in Ground._edge_points(F, 0.8):
+			var y: float = land.call(e[0])
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+		var low := hi - float(C.cut_most)                               # as high as the ground before the door, if the hill allows it
+		var high := lo + float(C.fill_most)
+		if low > high:
+			out.why = "steep_pen"
+			continue
+		var before: Vector2 = (S.at as Vector2) - n * (float(h[1]) + float(C.apron) * 0.5)
+		var y := snappedf(clampf(((land.call(before - t * float(h[0])) as float) + (land.call(before + t * float(h[0])) as float)) * 0.5, low, high), 0.01)
+		if y < float(Households.cfg.services[str(out.kind)].get("min_y", Households.cfg.services.building_min_y)):
+			out.why = "sea"
+			continue
+		# the goats must be able to get in before the door: a free spot in front of the floor's middle, no more than a hop away
+		var ways_in := 0
+		for u: float in [-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5]:
+			var q := before - n * (float(C.apron) * 0.5 + 0.75) + t * u
+			ways_in += int(Geometry2D.is_point_in_polygon(q, P) and PiazzaShape.edge_dist(P, q) < -0.6 and absf((land.call(q) as float) - y) < float(C.hop_most)
+				and not Terraces.on_rock(q) and not range(4).any(func(k): return Terraces.on_rock(q + Vector2.from_angle(k * PI * 0.5) * 1.0)))
+		Goats.ready()
+		var door: Vector2 = (S.at as Vector2) - n * (float(h[1]) + float(Goats.cfg.beds.front))
+		if ways_in < 3 or range(8).any(func(k): return Terraces.on_rock(door + Vector2.from_angle(k * PI * 0.25) * 0.75)):      # (no cliff's rock before the door)
+			continue
+		# the gate: in the side at the lane, where the way in is free
+		var G := {}
+		for u: float in [0.5, 0.42, 0.58, 0.35, 0.65, 0.27, 0.73, 0.2, 0.8, 0.12, 0.88]:
+			var q := ga.lerp(gb, u) + gn * 0.6
+			if not Geometry2D.is_point_in_polygon(q, P) or Terraces.on_rock(q) or Terraces.on_rock(q + gn * 1.5) or _edge_in(q - gn * 1.5, q + gn * 1.5, land):
+				continue
+			var g := _gate(P, q, -gn, float(K.gate))
+			if g.is_empty() or (g.out as Vector2).dot(-gn) < 0.8 or float(g.half) < float(K.gate) * 0.5 - 0.05:      # (a short jog of the plot's edge is no place for a gate)
+				continue
+			var inn: Vector2 = (g.at as Vector2) - (g.out as Vector2) * 1.2
+			if not Geometry2D.is_point_in_polygon(inn, P) or PiazzaShape.edge_dist(P, inn) > -0.6 or range(4).any(func(k): return Terraces.on_rock(inn + Vector2.from_angle(k * PI * 0.5 + 0.4) * 0.8)):
+				continue
+			if Suits.meet(Ground._strip(g.at, -(g.out as Vector2), float(C.gate_free), float(g.half) + 0.3), F):
+				continue
+			G = g
+			break
+		if G.is_empty():
+			out.why = "gate_pen"
+			continue
+		out.merge(S, true)
+		out.why = ""
+		out.poly = G.poly
+		out["gate"] = G
+		out["y"] = y
+		out["floors"] = [{"poly": F, "y": y, "mat": "earth"}]
+		out["steps"] = []
+		out["rows"] = []
+		out["ring"] = G.poly
+		out["goats"] = Goats.count(float(out.area) * (1.0 - bare))
+		out["free"] = float(out.area) - Suits.size_of(S.box)
+		out["wall"] = _low_wall([{"poly": G.poly}], G.poly, G)
+		var around := 0.0
+		for i in P.size():
+			around += P[i].distance_to(P[(i + 1) % P.size()])
+		out["coin"] = roundi(float(out.free) * float(K.coin_m2))
+		out["stone"] = maxi(1, roundi(around * float(C.stone_m)))
+		_pen_things(out, K, S, F, G, y, t, n, land)
+		return out
+	return out
+
+
+## Does the ground break off on the straight way from a to b (a wall of a terrace, a cliff's edge), so that nobody could walk it?
+static func _edge_in(a: Vector2, b: Vector2, land: Callable) -> bool:
+	var n := maxi(1, ceili(a.distance_to(b) / 0.15))
+	var was: float = land.call(a)
+	for i in range(1, n + 1):
+		var y: float = land.call(a.lerp(b, float(i) / n))
+		if absf(y - was) > 0.3:
+			return true
+		was = y
+	return false
+
+
+## The share of a plot's ground where it breaks off too steeply (a cliff, a terrace's wall): more than `most` metres up for one along. most < 0: the share under a cliff's rock.
+static func _broken(P: PackedVector2Array, land: Callable, most: float) -> float:
+	var B := Quay.box_of(P)
+	var n := 0
+	var bad := 0
+	var z := B.position.y + 0.5
+	while z < B.end.y:
+		var x := B.position.x + 0.5
+		while x < B.end.x:
+			var p := Vector2(x, z)
+			if Geometry2D.is_point_in_polygon(p, P):
+				n += 1
+				if most < 0.0:
+					bad += int(Terraces.on_rock(p))
+					x += 1.0
+					continue
+				var y: float = land.call(p)
+				if maxf(absf((land.call(p + Vector2(0.5, 0)) as float) - y), absf((land.call(p + Vector2(0, 0.5)) as float) - y)) > most * 0.5:
+					bad += 1
+			x += 1.0
+		z += 1.0
+	return float(bad) / maxf(1.0, n)
+
+
+## The trough and the hay before the shed, on its floor; rocks to climb on the hill, deep enough in it to stand on a slope.
+func _pen_things(out: Dictionary, K: Dictionary, S: Dictionary, F: PackedVector2Array, G: Dictionary, y: float, t: Vector2, n: Vector2, land: Callable) -> void:
+	var C: Dictionary = K.pen
+	var h := PlotField.svc_half(str(out.kind))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([snappedf(S.at.x, 0.5), snappedf(S.at.y, 0.5), out.kind])
+	out["seed"] = absi(int(rng.seed)) % 1000000
+	var things := []
+	var out_ := -n                                                  # (out of its door)
+	var sd := 1.0 if rng.randf() < 0.5 else -1.0
+	for e in C.before:
+		var s := PropKit.size(str(e.p), "") if str(e.p) != "hay" else Vector3(1.6, 1.2, 1.35)
+		var at: Vector2 = (S.at as Vector2) + t * sd * float(e.side) * (float(h[0]) + float(C.beside) - s.x * 0.5 * float(e.s) - 0.1) + out_ * (float(h[1]) + float(C.apron) - s.z * 0.5 * float(e.s) - 0.12)
+		things.append({"p": str(e.p), "v": str(e.get("v", "")), "at": at, "y": y, "yaw": rad_to_deg(atan2(out_.x, out_.y)), "s": float(e.s)})
+	var R: Dictionary = C.rocks
+	var taken := [F, Ground._strip(G.at, -(G.out as Vector2), float(C.gate_free), float(G.half) + 0.8)]
+	var B := Quay.box_of(out.poly)
+	var want := clampi(roundi(float(out.area) / float(R.m2)), int(R.n[0]), int(R.n[1]))
+	for k in 60:
+		if want <= 0:
+			break
+		var p := B.position + Vector2(rng.randf(), rng.randf()) * B.size
+		if not Geometry2D.is_point_in_polygon(p, out.poly) or PiazzaShape.edge_dist(out.poly, p) > -float(R.wall) or Terraces.on_rock(p) or taken.any(func(q): return PiazzaShape.edge_dist(PackedVector2Array(q), p) < float(R.off)):
+			continue
+		want -= 1
+		var s := rng.randf_range(float(R.s[0]), float(R.s[1]))
+		var low := INF
+		for a in 6:
+			low = minf(low, land.call(p + Vector2.from_angle(a * TAU / 6.0) * 0.7 * s))
+		var mid: float = land.call(p)
+		things.append({"p": "goat_rock", "v": ["A", "B", "C"][rng.randi() % 3], "at": p, "y": snappedf(lerpf(mid, low, 0.35) - 0.05, 0.001), "yaw": rng.randf_range(0.0, 360.0), "s": s})
+		taken.append(_rect(p, Vector2.RIGHT, Vector2.DOWN, 1.4, 1.4))
+	out["things"] = things
 
 
 ## How much higher the ground is at one end of the building than at the other, if its door looks at this side.

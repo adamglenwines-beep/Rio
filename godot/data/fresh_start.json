@@ -80,8 +80,11 @@
  },
  "coin": {
   "pile_about": "FOOD1 (29 Dec 2026): since families that make food eat other foods too, the town pays more tax: Adam accepted that (choice A: no higher upkeep, tax as it was). The limits below stayed as they were and the game still keeps them, but with little to spare: over pile_above on 10 days (before: 1), most coin 462 (339), gain at the end 26.6 a day (4.8), so the dearest building is saved for in 14 days (76; dear_days_least 8). A plan that takes some three days longer can say 'coin piles up' for this cause alone: look at the lines 'purse peaked' and 'late in the game' and at the end day before changing a limit.",
+  "about_trees": "GROW1 (30 Dec 2026): a step with trees = true only waits for what he planted to bear (his olives: two years, and nothing else is left to do). The days over pile_above are counted until days_after days into that wait, as they were when the plan ended there.",
   "pile_above": 300,
   "pile_days_most": 12,
+  "pile_cards_about": "START1 (Adam, 30 Dec 2026): the rule about coin lying about too long counts only for a game begun with these cards of data/game_start.json. The limit was made for Normal; with the others the days are still counted and said.",
+  "pile_cards": ["normal"],
   "days_after": 8,
   "days_more": 10,
   "ship_less": ["stone", "tiles", "pottery"],
@@ -694,10 +697,9 @@
     "fish",
     "shellfish",
     "tiles",
-    "pottery",
-    "stone"
+    "pottery"
    ],
-   "say": "M3: the trading ship also buys roof tiles and spare pots (S3: and the stone the town has to spare, to pay for boats)"
+   "say": "M3: the trading ship also buys roof tiles and spare pots (GROW1: stone only once the second town is founded: the founding boat waited five days for stone while the ship took all but 6)"
   },
   {
    "do": "place",
@@ -733,6 +735,13 @@
    "say": "a house at level 3"
   },
   {
+   "do": "import",
+   "goods": {
+    "wine": 1
+   },
+   "say": "GROW1: homes of level 3 want wine now, and his vines bear all only after three years: 5 a call from the trading ship until then"
+  },
+  {
    "do": "function",
    "trade": "furniture_maker",
    "near": [
@@ -741,6 +750,13 @@
    ],
    "keep_plain": 4,
    "say": "O16: a furniture maker, now that there are houses at level 3: without furniture none of them moves up to level 4"
+  },
+  {
+   "do": "limit",
+   "town": 0,
+   "good": "wood",
+   "reserve": 10,
+   "say": "GROW1: the workshops leave 10 wood: in one game the furniture makers took every piece for fifty days and no boat could be built"
   },
   {
    "do": "lane",
@@ -874,6 +890,22 @@
    "do": "settled",
    "town": 1,
    "at_least": 2
+  },
+  {
+   "do": "terrace",
+   "town": 1,
+   "island": "giannutri",
+   "at": [
+    -27,
+    -10
+   ],
+   "to": [
+    -27,
+    -28
+   ],
+   "long": 12,
+   "crop": "olives",
+   "say": "K7, O13: a terrace on Giannutri planted with olive trees. GROW1: on the day the town is founded, since they bear only after two years (32 sunrises); it stood after the press before, on day 79"
   },
   {
    "do": "place",
@@ -1151,7 +1183,7 @@
    ],
    "step": 2.0,
    "rings": 16,
-   "say": "X4: a store house out over the water by the cove"
+   "say": "X4: a store house out over the water by the cove (for this game only: a player builds it on dry ground)"
   },
   {
    "do": "brush",
@@ -1172,22 +1204,6 @@
    "island": "giannutri",
    "keep_plain": 1,
    "say": "S2, O13: an olive press; olives do not grow on the first island, so oil is made on Giannutri (O2: a plain home becomes one)"
-  },
-  {
-   "do": "terrace",
-   "town": 1,
-   "island": "giannutri",
-   "at": [
-    -27,
-    -10
-   ],
-   "to": [
-    -27,
-    -28
-   ],
-   "long": 12,
-   "crop": "olives",
-   "say": "K7, O13: a terrace on Giannutri planted with olive trees"
   },
   {
    "do": "function",
@@ -1223,6 +1239,7 @@
   },
   {
    "do": "route_runs",
+   "trees": true,
    "town": 1,
    "to": 0,
    "good": "oil"

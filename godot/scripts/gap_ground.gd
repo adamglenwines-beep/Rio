@@ -9,7 +9,8 @@ extends RefCounted
 ## the height at the head], ...], "walls": what things may stand against, "keep": what stays free, "open": [[a, b, which floor]] where one comes in level.
 
 const STAGES := 21
-const SEA := 4                               # (on the map: too close to the sea)
+const SEA := 4                               # (on the map: the water itself, or its very edge)
+const SHORE := 5                             # (on the map: free ground by the sea; a gap of its own, for what suits a shore. Adam, 30 Dec 2026)
 
 var f: PlotField
 var cfg := {}
@@ -130,13 +131,14 @@ static func by_the_sea(p: Vector2, F: Dictionary, quay := Callable(), more := 0.
 	return false
 
 
-## The squares too close to the sea, row by row until the picture's time is up. The land never moves: a square asked before is remembered (until a quay comes or goes). True = all of them.
+## The squares in the water, and those by the sea, row by row until the picture's time is up. The land never moves: a square asked before is remembered (until a quay comes or goes). True = all of them.
 var _wet := {}
 var _wet_for := 0
 func _sea(until: int) -> bool:
 	var n: int = _w.n
 	var c := float(cfg.find.cell)
 	var S: Dictionary = cfg.sea
+	var E: Dictionary = cfg.water
 	var mid: Vector2 = _w.mid
 	if PlotField.land != "island" or Island.coast(mid.x, mid.y) > n * c * 0.71 + float(S.shore):
 		return true
@@ -154,10 +156,9 @@ func _sea(until: int) -> bool:
 				var p := from + Vector2(ix + 0.5, iz + 0.5) * c
 				var is_wet = _wet.get(p)
 				if is_wet == null:
-					is_wet = by_the_sea(p, S, quay, float(S.wall))
+					is_wet = 0 if not by_the_sea(p, S, quay, float(S.wall)) else SEA if by_the_sea(p, E, quay, float(E.wall)) else SHORE
 					_wet[p] = is_wet
-				if is_wet:
-					map[iz * n + ix] = SEA
+				map[iz * n + ix] = is_wet
 		iz += 1
 		if Time.get_ticks_usec() > until:
 			break
@@ -357,13 +358,22 @@ func _shut_in(part: int) -> void:
 					continue
 			var i := z * n + x
 			var ago := 999
+			var ago_shore := 999                                  # (on the shore the water's edge shuts in too)
 			while x >= 0 and x < n and z >= 0 and z < n:
 				if map[i] == SEA:                                    # (what stands across the water shuts nothing in)
 					ago = 999
+					ago_shore = 0
+				elif map[i] == SHORE:
+					ago = 999
+					ago_shore += 1
+					if ago_shore <= most:
+						hits[i] += 1
 				elif map[i] != 0:
 					ago = 0
+					ago_shore = 0
 				else:
 					ago += 1
+					ago_shore += 1
 					if ago <= most:
 						hits[i] += 1
 				i -= step
@@ -388,10 +398,13 @@ func _find(p: Vector2) -> Dictionary:
 	var start := i0.y * n + i0.x
 	if map[start] == SEA:
 		return {"sea": true}
-	if map[start] != 0 or hits[start] < sides:                   # (right at an edge: a neighbour will do)
+	var here := SHORE if map[start] == SHORE else 0
+	if here == SHORE:
+		sides = int(cfg.water.sides)
+	if map[start] != here or hits[start] < sides:                # (right at an edge: a neighbour will do)
 		start = -1
 		for o in [1, -1, n, -n]:
-			if map[i0.y * n + i0.x + o] == 0 and hits[i0.y * n + i0.x + o] >= sides:
+			if map[i0.y * n + i0.x + o] == here and hits[i0.y * n + i0.x + o] >= sides:
 				start = i0.y * n + i0.x + o
 				break
 		if start < 0:
@@ -411,7 +424,7 @@ func _find(p: Vector2) -> Dictionary:
 		for o: int in [1, n, -1, -n]:
 			var j := i + o
 			var x := j % n
-			if x == 0 or x == n - 1 or j < n or j >= n * (n - 1) or inside.has(j) or map[j] != 0 or hits[j] < sides:
+			if x == 0 or x == n - 1 or j < n or j >= n * (n - 1) or inside.has(j) or map[j] != here or hits[j] < sides:
 				continue
 			var q := from + Vector2(x + 0.5, j / n + 0.5) * c
 			if PlotField.height(q.x, q.y) < float(F.above_sea) or Terraces.some and Terraces.planted_at(q):     # (his planted terraces are fields, not gaps)
@@ -429,8 +442,37 @@ func _find(p: Vector2) -> Dictionary:
 		return {}
 	var round_it := Quay.box_of(loop).grow(1.5)
 	_w["close"] = _w.solid.filter(func(s): return round_it.intersects(s[0]))
-	_w["half"] = [p, loop, part]
+	if here == SHORE:
+		_pools(loop)
+	_w["half"] = [p, loop, part, here == SHORE]
 	return {"wait": true}
+
+
+## Water that lies inside the outline of a gap on the shore (a cove's end, a pool between rocks): it is cut out like a thing that stands there.
+func _pools(loop: PackedVector2Array) -> void:
+	var c := float(cfg.find.cell)
+	var n: int = _w.n
+	var from: Vector2 = _w.from
+	var map: PackedByteArray = _w.map
+	var B := Quay.box_of(loop)
+	var wet := {}
+	for iz in range(maxi(1, int((B.position.y - from.y) / c)), mini(n - 1, int((B.end.y - from.y) / c) + 1)):
+		for ix in range(maxi(1, int((B.position.x - from.x) / c)), mini(n - 1, int((B.end.x - from.x) / c) + 1)):
+			if map[iz * n + ix] == SEA and Geometry2D.is_point_in_polygon(from + Vector2(ix + 0.5, iz + 0.5) * c, loop):
+				wet[iz * n + ix] = true
+	while not wet.is_empty():
+		var one := {}
+		var queue := [wet.keys()[0]]
+		while not queue.is_empty():
+			var i: int = queue.pop_back()
+			if not wet.has(i):
+				continue
+			wet.erase(i)
+			one[i] = true
+			queue.append_array([i + 1, i - 1, i + n, i - n])
+		var q := _outline(one, n, c, from)
+		if q.size() > 3:
+			_w.close.append([Quay.box_of(q), q, 3, null])
 
 
 ## The second half of it: cut exactly.
@@ -439,6 +481,7 @@ func _find_rest() -> Dictionary:
 	var p: Vector2 = _w.half[0]
 	var loop: PackedVector2Array = _w.half[1]
 	var part: bool = _w.half[2]
+	var shore: bool = _w.half[3]
 	_w.erase("half")
 	var poly := _exact(loop, p)
 	if poly.is_empty():
@@ -446,6 +489,11 @@ func _find_rest() -> Dictionary:
 	var area := Suits.size_of(poly)
 	if area < float(F.least):
 		return {}
+	if shore:                                                    # (whatever the cutting did: no edge of it in the water)
+		var quay := _quay_here()
+		for e in _edge_points(poly, 0.5):
+			if PlotField.height_raw(e[0].x, e[0].y) <= 0.0 and not (quay.is_valid() and quay.call(e[0])):
+				return {"sea": true}
 	var held := 0.0                                              # how much of its edge is a wall
 	var round_ := 0.0
 	var rim := _edge_points(poly, 1.2)
@@ -453,11 +501,13 @@ func _find_rest() -> Dictionary:
 		round_ += 1.0
 		if _touches(q[0], 2, 0.45):
 			held += 1.0
-	if held / maxf(1.0, round_) < float(F.walls):
+	if not shore and held / maxf(1.0, round_) < float(F.walls):
 		return {}
 	var out := {"at": p, "poly": poly, "area": area, "why": "", "todo": 4}
 	if part:
 		out["part"] = true
+	if shore:
+		out["shore"] = true
 	return out
 
 
@@ -649,6 +699,10 @@ func _cut(g: Dictionary) -> void:
 	for p in poly:
 		pts.append(p)
 		hs.append(land.call(p))
+	var flat := _on_flat(pts, hs)
+	if not flat.is_empty():                                       # LEVELS 3
+		pts = flat.pts
+		hs = flat.hs
 	# the way the ground falls (a plane laid through it)
 	var m := Vector2.ZERO
 	var mh := 0.0
@@ -707,11 +761,42 @@ func _cut(g: Dictionary) -> void:
 					sum += hs[i]
 					c += 1
 			floors.append({"poly": q, "y": snappedf(sum / c if c > 0 else mh, 0.01), "band": k})
+	if not flat.is_empty() and floors.size() == 1 and absf(float(floors[0].y) - float(flat.get("top", INF))) < float(Terraces.cfg.levels.flat) * 2.0:           # (as high as the terrace, to the centimetre, and no door or lane pulls it up or down)
+		floors[0]["y"] = flat.top
+		g["flat"] = true
 	g["floors"] = floors
 	g["steps"] = []
 	g["keep"] = []
 	g["open"] = []
 	g["way"] = way
+
+
+## LEVELS 3 (31 Dec 2026): on a terrace's flat a court took the mean of the flat and of the ground that sinks at the terrace's edge and ends, and lay sunk in it. Where most of the ground is
+## one terrace's flat: the heights without that lower strip, "top" = how high the flat is. {} = not on a terrace.
+func _on_flat(pts: PackedVector2Array, hs: PackedFloat32Array) -> Dictionary:
+	if not Terraces.some or pts.is_empty():
+		return {}
+	var near := float(Terraces.cfg.levels.flat)
+	var best := {}
+	for w in Terraces.walls:
+		if not Terraces._box_of(w).grow(float(Terraces.cfg.limits.most_deep) + 2.0).has_point(pts[0]):
+			continue
+		var top := Terraces.top_of(w)
+		var on := 0
+		for i in pts.size():
+			on += 1 if absf(hs[i] - top) < near and not is_nan(Terraces.ground(pts[i].x, pts[i].y)) else 0
+		if on > int(best.get("on", 0)):
+			best = {"on": on, "top": top}
+	if int(best.get("on", 0)) * 2 < pts.size():
+		return {}
+	var p2 := PackedVector2Array()
+	var h2 := PackedFloat32Array()
+	for i in pts.size():
+		if hs[i] < best.top - near and not is_nan(Terraces.ground(pts[i].x, pts[i].y)):
+			continue
+		p2.append(pts[i])
+		h2.append(hs[i])
+	return {"pts": p2, "hs": h2, "top": snappedf(best.top, 0.01)}
 
 
 ## The ground just outside an edge: a lane's paving, another floor of the gap, or the land.
@@ -727,6 +812,8 @@ func outside(p: Vector2, out: Vector2, floors: Array) -> float:
 
 ## A floor that lies beside a lane (or open ground) comes a little up or down where that lets one walk in level.
 func _level_in(g: Dictionary) -> void:
+	if g.get("flat", false):
+		return
 	var G: Dictionary = cfg.ground
 	var level := float(G.level)
 	var best := INF

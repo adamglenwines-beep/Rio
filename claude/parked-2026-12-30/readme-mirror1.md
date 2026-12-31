@@ -1,0 +1,12 @@
+- Calm water near land mirrors houses, boats, piers and the hill behind them when the camera looks low over it. After dark lit windows, lamps and the feast's lights lie on the water as long broken streaks.
+- It mirrors as much as calm water really does: about 4% from 38 degrees above, 14% from 20, 40% from 8. The blue of the sky gives way there, so the water shows its own colour more.
+- From the usual height nothing of it is worked out: it fades out between 25 and 36 degrees of tilt and is then left out of the whole picture.
+- How: the sea itself is as it was, but for one line that marks where water is seen (a stencil mark). A thin second sheet in squares of 64 metres lies over the water near land. For each spot it follows the look on after the water, 14 steps through the picture that is already painted, and lays what it finds over the sea. Nothing is painted twice.
+- What is outside the picture or hidden cannot be mirrored: the mirror fades towards the picture's border and at the end of a row of houses. Behind a boat it takes what lies just beside it.
+- What stands under the cover over the unknown sea is not mirrored.
+- Only within about 110 metres of land and 380 metres of the eye; on open, rough water a little more than half of it.
+- New row "Mirror on the water" in Menu, Graphics: on in Medium, High and As now, off in Low. For comparing from the start: `--graphics=mirror:off`.
+- Numbers: `data/sea_mirror.json`. Files: `scripts/sea_mirror.gd`, `shaders/sea_mirror.gdshader`; called from `main_land.gd` (`_mirror_begin`).
+- Not in it: the soft glow round lamps, smoke and other see-through things, the big swell. The town's window and the pictures in the book are painted without it.
+- Checks: rule test `tests/sea_mirror_test.gd`; pictures `tests/qa/mirror.gd` (with `tests/qa/sea_bench.tscn --views=` in small, without the game).
+- Time on Adam's PC (GTX 1050 Ti, High, town `late`), first measuring, with 20 steps: nothing from the usual height, 2.4 to 2.8 ms from half high and low down (about 1.0 of it is Godot copying the picture). The aim was 2. After that two savings: 14 steps, and no work where under 1.2% would be mirrored; not timed yet.

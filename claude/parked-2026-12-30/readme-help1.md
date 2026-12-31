@@ -1,0 +1,8 @@
+When you do not get on in a new game, a small note with an arrow now shows where the next thing is: at a button, at a house or on the ground. The goal box says what comes next, the note says where.
+
+- **Only when needed.** A note comes when nothing has got on for 4 to 12 seconds, depending on the note; a click that does nothing counts for 3. Do it quickly by yourself and you never see it. One at a time, each only once. It goes when you do the thing, or when you click it.
+- **Twelve notes:** the well, the road, the plots, tick and red hammer, a family's work, the stall (step by step through the drawer), where there is room for more homes, a family that could bring what the town lacks, something too far to walk, steps that stop a cart, a house that may grow, and "Rest the mouse on things".
+- **They never stop the game or move the camera,** and they keep clear of buttons and other text.
+- **On in a new game, off in every town saved before.** **Menu**, **Hints** switches them; **Show them all again** starts them anew. Off stays off in later new games too.
+- **What they bring:** a little for an impatient player (half a minute to a minute in the first four minutes), nothing for the one who rarely plays: the goal box already leads that player well. Four short plays, all by the Claude that built the hints, so this proves little: `docs/reports/newcomer.md`.
+- Words, order and times: `data/hints.json`. Rules: `scripts/hints.gd`. Drawing: `scripts/cards/hint_view.gd`. New checks: `tests/hints_test.gd` and `tests/qa/hints.gd` (plays a new game and does only what the notes show; `--qasave=<slot>`: a town saved before has none).

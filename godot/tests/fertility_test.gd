@@ -41,6 +41,9 @@ func _init() -> void:
 	var t0 := Time.get_ticks_usec()
 	var P := F.make_picture()
 	print("the picture: %d x %d spots, %.0f ms" % [P.w, P.h, (Time.get_ticks_usec() - t0) / 1000.0])
+	# (v1.602: measured on flats of up to 14 m, as before TERR1. Flats of up to 21 m only add gentler ground: at Giannutri's third spring 37 m where there was none, good for olives and not for vines)
+	var most_deep: float = Terraces.cfg.limits.most_deep
+	Terraces.cfg.limits.most_deep = 14.0
 	for i in Island.isles.size():
 		var s: Dictionary = Island.isles[i]
 		var springs: Array = Island.springs(i) if i > 0 else (Households.cfg.springs.island as Array).map(func(q) -> Vector2: return Vector2(q[0], q[1]))
@@ -81,6 +84,7 @@ func _init() -> void:
 								any[a] += 0.5
 								walls[a] += 0.5 if F.level(k, piece[0][q]) == F.FULL else 0.0
 			ok("%s: room for %s near each spring" % [s.name, k], range(springs.size()).all(func(a) -> bool: return walls[a] >= minf(24.0, any[a] * 0.8)), "metres of wall on green: %s, of any: %s" % [walls, any])
+	Terraces.cfg.limits.most_deep = most_deep
 	# planting
 	var green := plan_at(Vector2(72, 14), 24.0)
 	var w := Terraces.add(green, {"crop": "lemons"})

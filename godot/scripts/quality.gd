@@ -32,6 +32,8 @@ static func ready() -> void:
 			var l := a.trim_prefix("--quality=")
 			if cfg.levels.has(l) or cfg.old.has(l):
 				chosen = sound(cfg.levels[l].set if cfg.levels.has(l) else cfg.old[l])
+		elif a == "--nobrush":                                 # BRUSH1
+			_note("brush", "off")
 		elif a.begins_with("--graphics="):
 			for one in a.trim_prefix("--graphics=").split(",", false):
 				_note(one.get_slice(":", 0), one.get_slice(":", 1))
@@ -158,6 +160,8 @@ static func _all(to: Dictionary, keep: bool) -> void:
 
 static func _changed(what: Array, keep: bool) -> void:
 	_sums()
+	if "brush" in what:                                       # BRUSH1
+		Brush.turn(choice("brush") == "now")
 	if keep:
 		var f := FileAccess.open(FILE, FileAccess.WRITE)
 		if f:

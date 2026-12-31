@@ -20,6 +20,7 @@ const Shape := preload("res://scripts/stair_shape.gd")
 const ShapedStone := preload("res://scripts/shaped_stone.gd")
 const Plan := preload("res://scripts/stair_plan.gd")
 const Extras := preload("res://scripts/stair_extras.gd")
+const Joins := preload("res://scripts/stair_joins.gd")
 
 var f: PlotField
 var on := false                             # the tool is picked (in the Logistics row)
@@ -31,6 +32,7 @@ var _ground_for := 0
 var _shown := ""
 var works: WorksView                       # ST1: those that are being built
 var plan: Plan                             # ST2: the shape he picks, and the stairs he is choosing it for
+var joins: Joins                           # TERR1: roads that end at stairs
 var _root: Node3D = null
 
 
@@ -39,6 +41,7 @@ func _init(field: PlotField) -> void:
 	Own.ready()
 	works = WorksView.new(field)
 	plan = Plan.new(self)
+	joins = Joins.new(self)
 	preload("res://scripts/stair_extras_view.gd").mats = field.mats
 	patience_ms = float(Own.cfg.patience)
 
@@ -119,10 +122,10 @@ func _land_from(E: Dictionary, m: Dictionary) -> Dictionary:
 		return {}
 	if m.has("now"):
 		var out: Vector2 = m.get("out", m["in"])
-		return _shape_at(E, out, m.now) if not plain(E.on, m.now) else _turned(E.top, out, out.orthogonal() * Shape.hand(str(m.now.go)), E.y, f.quays().land_y)
+		return _shape_at(E, out, m.now) if not plain(E.on, m.now) else _turned(E.top, out, out.orthogonal() * Shape.hand(str(m.now.go)), E.y, f.quays().land_y, E.on)
 	if shaped(m):
 		return _shape_at(E, m.out, m.shape)
-	return _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y)
+	return _down(E.top, m["in"], E.y, f.quays().land_y) if not m.has("out") else _turned(E.top, m.out, m["in"], E.y, f.quays().land_y, E.on)
 
 
 # ------------------------------------------------------------------ the terrace they lean on is made higher or lower (TH1)
@@ -365,10 +368,11 @@ func sizes(on_: String, sh: Dictionary) -> Dictionary:
 	var C: Dictionary = Levelling.cfg
 	var by := float(Shape.cfg().wide[str(sh.get("wide", "normal"))])
 	var st: Array = Shape.cfg().steep[str(sh.get("steep", "usual"))]      # ST3
-	var most := ceili(int(Own.cfg.most) / float(st[0]) - 0.01)            # (as high as the usual ones, in more or fewer steps)
+	var wall: bool = on_ == "terrace" and str(sh.get("go", "straight")) != "straight" and not str(sh.go).begins_with("l_")      # TERR1: these stay beside the terrace's wall
+	var most := ceili(int(Own.cfg.along_wall.most if wall else Own.cfg.most) / float(st[0]) - 0.01)            # (as high as the usual ones, in more or fewer steps)
 	if on_ == "pad":
 		return {"rise": float(C.step_rise) * float(st[0]), "tread": float(C.step_tread) * float(st[1]), "half": float(C.step_width) * 0.5 * by, "by": by, "wide": str(sh.get("wide", "normal")), "most": most}
-	return {"rise": float(Own.cfg.rise) * float(st[0]), "tread": float(Own.cfg.tread) * float(st[1]), "half": float(Own.cfg.half) * by, "by": by, "wide": str(sh.get("wide", "normal")), "most": most}
+	return {"rise": float(Own.cfg.rise) * float(st[0]), "tread": float(Own.cfg.tread) * float(st[1]), "half": float(Own.cfg.half) * by, "by": by, "wide": str(sh.get("wide", "normal")), "most": most, "over": float(Own.cfg.along_wall.over) if wall else 0.0}
 
 
 ## Is this shape at this kind of edge one the game had before ST2? Then it stays what it was.
@@ -670,10 +674,11 @@ func _down(top: Vector2, way: Vector2, y: float, land: Callable, rise := 0.0, tr
 
 ## ... with a level landing at its head, from which the steps go down along the wall (`way` = along it, `out` = away from it): where the hill falls away more steeply
 ## than steps can, as below most terraces; the foot of the wall lies just as deep there as at its head. "land" = {"at": where it begins on the edge, "out"}.
-func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable) -> Dictionary:
+func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable, on_ := "") -> Dictionary:
 	var half := float(Own.cfg.half)
+	var A: Dictionary = Own.cfg.along_wall if on_ == "terrace" else {"most": Own.cfg.most, "over": Own.cfg.over}      # TERR1
 	var head := top + out * half + way * half
-	var F := _down(head, way, y, land)
+	var F := _down(head, way, y, land, 0.0, 0.0, 0.0, int(A.most))
 	if F.has("why"):
 		return F
 	for k in range(1, int(F.n) + 1, 2):                             # (where the wall bends towards them they would go into it, where it bends away the ground may be a pit)
@@ -681,8 +686,8 @@ func _turned(top: Vector2, out: Vector2, way: Vector2, y: float, land: Callable)
 			var p := head + way * (k - 0.5) * float(F.long) / int(F.n) + out * half * sd
 			var g: float = land.call(p)
 			var h := y - k * (y - float(F.low)) / int(F.n)
-			if g > h + float(Own.cfg.into) or g < h - float(Own.cfg.over):
-				return {"why": "deep"}
+			if g > h + float(Own.cfg.into) or g < h - float(A.over):
+				return {"why": "deep" if on_ != "terrace" or g < h else "bend" if g > y - 0.3 or Terraces.walls.any(func(w): return p.distance_to(Terraces.near_on_wall(w, p)) < 0.8) else "hill"}      # (TERR1: at a wall the true reason, for it is said)
 	F["land"] = {"at": top, "out": out}
 	F.pts = [top - out * 0.9, top, top + out * half] + (F.pts as Array).slice(1)
 	F.ys = [y, y, y] + (F.ys as Array).slice(1)
@@ -732,6 +737,16 @@ func gaps() -> Array:
 func _off_edge(top: Vector2, way: Vector2, long: float, half: float, out: Vector2) -> PackedVector2Array:
 	var by := float(Shape.cfg().off_edge) * 0.5 if absf(way.dot(out)) < 0.5 else 0.0
 	return Own.strip(top + out * by, way, long, half - by)
+
+
+## TERR1: where his flights begin on a terrace's edge, for the wall there: [[the head, the way out, half how wide], ...].
+func heads() -> Array:
+	var out := []
+	for F in on_ground():
+		if F.own.on == "terrace":
+			var p: Dictionary = Shape.parts(F)[0]
+			out.append([p.top, F.land.out if F.has("land") else F.way, float(p.half)])
+	return out
 
 
 ## ... and as short lanes for the walking map: come on to at both ends, from no side; no mule and no cart.
@@ -1048,7 +1063,7 @@ func _flight(E: Dictionary, by: float, turn := 0, sh := {}) -> Dictionary:
 	elif turn == 0:
 		F = _down(e.top, e.way, e.y, f.quays().land_y)
 	else:
-		F = _turned(e.top, e.way, (e.way as Vector2).orthogonal() * turn, e.y, f.quays().land_y)
+		F = _turned(e.top, e.way, (e.way as Vector2).orthogonal() * turn, e.y, f.quays().land_y, E.on)
 	F["on"] = E.on
 	F["of"] = E.of
 	F["edge"] = e                                                   # (ST2: where it is; and in which shape)
@@ -1336,7 +1351,7 @@ func build(F: Dictionary) -> void:
 		_say(Works.words("begun") % int(F.stone))
 		return
 	Own.add(m)
-	_changed(Own.words("built") % int(F.stone), F)
+	_changed(Own.words("built") % int(F.stone), F, joins.join_all(m))
 
 
 ## What is kept of a flight.
@@ -1468,11 +1483,11 @@ func _give_back(m: Dictionary, share: float) -> int:
 	return n
 
 
-func _changed(t: String, new := {}) -> void:
+func _changed(t: String, new := {}, roads := false) -> void:
 	_ghost_for = 0
 	FreezeLog.cause("steps and ramps")
 	draw_now(new)
-	f.refresh_soon()
+	f.refresh_soon(roads)                                          # (TERR1: a road was led to them)
 	_say(t)
 
 
@@ -1490,6 +1505,8 @@ func preview(mb: MeshBuilder) -> void:
 		return
 	var F := look() if not plan.open() else plan.shown()
 	var t := say(F) if not plan.open() else str(Shape.cfg().words.plan)
+	if not plan.open() and plan.still(F) != "":
+		t = plan.still(F)
 	if plan.open():                                                # ST2
 		if F.has("n"):
 			ghost(mb, F, plan.colour())

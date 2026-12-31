@@ -1,0 +1,48 @@
+{
+ "about": "START1 (Adam, 30 Dec 2026): what is chosen when a new game begins (scripts/game_start.gd; the screen is scripts/start_screen.gd). cards = the three big pictures: what each choice of `rows` is there. usual = the card a game begins with when nobody chooses. own = what it is called when a choice was changed. rows = the rows of small pictures under Change, in this order: a row stands here only when what it changes is in the game (FAIR1 adds its own). In a row: tip = what the pointer over its picture says; choices = key, name, tip, and what it does.",
+ "words": {"title": "New game", "change": "Change", "change_tip": "Choose for yourself", "start": "Start", "saved": "Saved games", "saved_tip": "Go on with a town you saved", "menu_tip": "This game: its land, and what was chosen when it began"},
+ "sizes": {"about": "The screen is 1600 by 900. land, card = the pictures, wide and high; row = a choice under Change (its height counts); dim = how dark a picture is that is not the one.", "land": [262, 118], "card": [354, 262], "row": [0, 64], "dim": 0.72},
+ "usual": "normal",
+ "own": {"name": "My own"},
+ "cards": [
+  {"key": "calm", "name": "Calm", "picture": "calm", "set": {"supplies": "double", "wells": "springs", "faith": "yes", "sea": "none"}},
+  {"key": "normal", "name": "Normal", "picture": "normal", "set": {"supplies": "normal", "wells": "springs", "faith": "yes", "sea": "wait"}},
+  {"key": "hard", "name": "Hard", "picture": "hard", "set": {"supplies": "little", "wells": "springs", "faith": "yes", "sea": "wait"}}
+ ],
+ "rows": [
+  {"key": "supplies", "tip": "Stone and wood in the first town's store",
+   "about": "times = so many times the store of data/towns.json founding.store. Only the first town: a later one is sent its store by the old town, always the same.",
+   "choices": [
+    {"key": "little", "name": "Little", "times": 0.5},
+    {"key": "normal", "name": "Normal", "times": 1.0},
+    {"key": "double", "name": "Double", "times": 2.0}
+   ]},
+  {"key": "wells", "tip": "Where a town's well can stand",
+   "about": "springs = only on the blue rings. anywhere = on any dry, fairly level ground too (`anywhere` below).",
+   "choices": [
+    {"key": "springs", "name": "On springs", "tip": "A well stands on a spring: a blue ring"},
+    {"key": "any", "name": "Anywhere", "tip": "A well also stands on other dry, fairly level ground"}
+   ]},
+  {"key": "faith", "tip": "Do families ask for a shrine, a chapel and a church?",
+   "about": "HEATHEN1 (Adam, 30 Dec 2026: 'Add option to game HEATHENS! It removes the need for Faith'). none = no family asks for one, no town level does, and neither having nor lacking one changes approval. They can still be built, for looks. What falls away: households.json heathens; the town levels' landmarks marked faith in towns.json.",
+   "choices": [
+    {"key": "yes", "name": "Faith", "tip": "Families ask for a shrine, later a chapel and a church"},
+    {"key": "none", "name": "HEATHENS!", "tip": "Nobody asks for a shrine, chapel or church"}
+   ]},
+  {"key": "sea", "tip": "Are there days with a rough sea?",
+   "about": "ROUGH1 (31 Dec 2026). none = the sea is never rough. wait = a few days a year, seen coming by red flags: boats wait where the water is not calm, and nobody fishes (rough_sea.json). HARD1 adds a third.",
+   "choices": [
+    {"key": "none", "name": "Never rough", "tip": "Boats sail every day"},
+    {"key": "wait", "name": "Ships wait", "tip": "A few days a year boats wait where no breakwall or cove keeps the water calm"}
+   ]}
+ ],
+ "wells_any": {
+  "about": "The ground for a well that stands on no spring. grid = its place goes to the nearest step of so many metres (the piazza's outline is worked out for each place once). above_sea = the lowest ground under its piazza, metres over the sea. drop = the most the ground may fall across the piazza, metres (the springs' own sites fall 1 to 5). apart = metres it keeps from another well.",
+  "grid": 1.0, "above_sea": 1.0, "drop": 6.0, "apart": 30.0,
+  "wet": "Too close to the water for a well.",
+  "steep": "Too steep for a piazza round the well.",
+  "near": "Too close to another well.",
+  "full": "Too close to what is built there.",
+  "hint": "Water comes from a well within reach of the door along the lanes."
+ }
+}

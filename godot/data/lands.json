@@ -1,8 +1,7 @@
 {
- "_about": "CT1, CT2 (30 Dec 2026): other lands a game can be begun on, beside Capraia with its three islands, which stays what a new game starts with (scripts/lands.gd). One land = the home ground at the middle of the sea in Capraia's place, with the other islands of data/sea.json round it where they always lie. name = what the menu calls it; tip = what the pointer over its button says. words = the line over the four buttons; here_tip = for the land the game stands on now. The ground itself is data/islands/<key>.json and .bin like any island's.",
+ "_about": "CT1, CT2 (30 Dec 2026): other lands a game can be begun on, beside Capraia with its three islands, which stays what a new game starts with (scripts/lands.gd). One land = the home ground at the middle of the sea in Capraia's place, with the other islands of data/sea.json round it where they always lie. name = what the menu calls it; tip = what the pointer over its button says. The ground itself is data/islands/<key>.json and .bin like any island's.",
  "usual": "capraia",
  "usual_name": "Capraia",
- "words": "New game on",
  "here_tip": "Start again here on %s: removes every lane and placed thing, and every family.",
  "usual_tip": "Start again on Capraia, with every lane, house and family gone. The game closes and opens again.",
  "other": {

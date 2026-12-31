@@ -1,0 +1,35 @@
+{
+ "about": "BRUSH1 (30 Dec 2026): brush marks on the painted walls. Drawing only: no rule reads this. The aim is a finding of Rademacher, 2002 (docs/research/README.md, part 2): people took a brushed surface for real 77% of the time, a smooth one 27%. Every number here is a pick. scripts/brush.gd, shaders/brush.gdshaderinc; Menu, Graphics, Brush marks. The colours of the walls are not here (trades.json).",
+ "strength": 1.0,
+ "strength_about": "all brush marks together: 1 = as made, 0 = none, 2 = twice as deep",
+ "lighter": 0.32,
+ "lighter_about": "where the lime lies thick the wall is a little lighter, where it is thin a little darker: the thickest and the thinnest dot of the picture are this far apart",
+ "give_back": 0.0,
+ "give_back_about": "a rough wall catches a little less light than a smooth one. This much is given back, so that a wall stays as light on the whole as it was (measured in pictures)",
+ "picture": {
+  "about": "textures/brush_marks.png, baked by tools/textures/brush_marks.py: the metres it covers along and across the strokes and the steepest slope it can hold. The same numbers stand in that tool: change both.",
+  "file": "brush_marks.png",
+  "long": 6.0,
+  "wide": 2.4,
+  "steep": 0.25
+ },
+ "fade": {
+  "about": "far off the marks are finer than a dot of the screen. When a dot covers 'from' metres of the wall they begin to fade, from 'to' on they are gone and are not worked out any more. At the usual height (60 m) a dot covers about 0.045 m.",
+  "from": 0.03,
+  "to": 0.06
+ },
+ "house": {
+  "about": "every house its own hand, always the same one, from its seed. way: how far the strokes slant from level, in degrees, to the left or to the right by chance. cross: how many degrees further the second way of brushing lies. size: how broad the brush was. shared: how the wall is shared out between the two ways (0.47 = half and half, 0.2 = nearly all the one, 0.75 = nearly all the other). fresh, worn: how deep the marks are on a wall without wear and on a quite worn one (a rich family's wall has a wear of about 0.1, a poor one's 0.75). vary: and by chance this much more or less.",
+  "way": [22, 66],
+  "cross": [65, 110],
+  "size": [0.8, 1.25],
+  "shared": [0.3, 0.64],
+  "fresh": 0.9,
+  "worn": 1.45,
+  "vary": 0.2
+ },
+ "placed": {
+  "about": "chapel, churches, small stable, lighthouses, boatyard, dockhouse: how worn they count as, when one asks how deep the marks are. Which buildings: hill_look.json, plaster, buildings.",
+  "wear": 0.5
+ }
+}

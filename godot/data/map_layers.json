@@ -7,11 +7,17 @@
   "courses": false
  },
  "clean": {
-  "about": "v1.282, the clean view: while no building tool is chosen (the tool bar's plain 'look' state) the rings, tints and signs of the layers listed here are not drawn, so the town is seen without them over it. Choose any tool and they are back. The round icons far off do not go by it (v1.404). on: false = always drawn, as before. The Map layers menu has a tick for it, and the game remembers it (v1.404: user://map_layers.json). Flag --nocleanview.",
+  "about": "v1.282, the clean view: while no building tool is chosen (the tool bar's plain 'look' state) the rings, tints and signs of the layers listed here are not drawn, so the town is seen without them over it. With a tool in hand only what it needs is drawn (RINGS1: marked, below). The round icons far off do not go by it (v1.404). on: false = always drawn, as before. The Map layers menu has a tick for it, and the game remembers it (v1.404: user://map_layers.json). Flag --nocleanview.",
   "on": true,
   "layers": ["resources", "springs"],
-  "name": "Rings and signs only while a tool is chosen",
-  "tip": "Close up, the rings and signs at resource spots and springs are only drawn while a building tool is chosen. The round icons far off come by themselves."
+  "name": "Rings and signs only when a tool needs them",
+  "tip": "Close up, Functions shows the resource spots, a tool that needs one of them (a well, a camp, a quarry family) shows that one, and every other tool shows none. The round icons far off come by themselves. Fish is never marked: it can be caught anywhere."
+ },
+ "marked": {
+  "about": "RINGS1 (Adam, 30 Dec 2026: 'remove fish and anchovy rings. Fish never needs to display [...] Maybe anchovies and shellfish etc only display when zoomed out to icon level, OR clicking on function icon button'): what is marked close by with which tool in hand, while the clean view above is on. never = kinds of spot that are never marked, near or far, with any tool, whatever is ticked: the spots themselves stay in the rules. tools = a tool -> the layers (resources, springs) or kinds of spot (stone, anchovies ...) it shows; a tool that is not listed shows none. Not listed because they are asked of the rules (MapLayers.needed_by): Build shows the springs for a building that stands on one, and what a camp can work at (outposts.json kinds) for the camp; the brush of a function shows what that work must live near (trades.json near). goals = a line of the goal box (goal_box.json steps) -> what it speaks of, shown as well with these tools.",
+  "never": ["fishing"],
+  "tools": {"use": ["resources"], "spring": ["springs"]},
+  "goals": {"woods": {"show": ["woods"], "tools": ["draw", "zone"]}}
  },
  "names": {
   "resources": "Resource spots",
@@ -31,6 +37,7 @@
   "stone": "res://ui/icons/stone.png",
   "shellfish": "res://ui/icons/shellfish.png",
   "woods": "res://ui/icons/fuel.png",
+  "goats": "res://ui/icons/cheese.png",
   "lemons": "res://ui/icons/lemon_grower.png",
   "fishing": "res://ui/icons/fish.png",
   "spring": "res://ui/icons/water.png",

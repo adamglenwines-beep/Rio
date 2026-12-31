@@ -4,6 +4,7 @@ extends RefCounted
 ## be built. So: the steps of a new town, one at a time, each let go of as soon as it is done; then what the town lacks now, first what can be mended at once; the hill only when nothing basic is missing.
 ## Nothing is worked out here: what is missing and why comes from the finder of the first cause (WhyGo.need) and from PlotField.bar_facts "homes" (WHY2). It changes nothing. Words and sizes: data/goal_box.json.
 ##   GoalBox.rows(field, homes)  -> [{"id", "words", "pic", "go" (WhyGo.go; {} = nothing to click), "need": {good: [there are, it takes]}, "hand": its tool is in hand, "tip"}], the first one first
+##   GoalBox.level(facts)        -> GOAL2: when every goal is reached: the town's next level and what it still wants, from the numbers of the town's own panel (bar_facts "level"); {} = there is nothing to say
 ##   GoalBox.price(field)        -> what the homes drawn, or approved and waiting, will take: {"homes", "free", "wait", "need": {good: [there are, they take]}, "left": free homes still to come after these}
 
 static var cfg := {}
@@ -15,16 +16,48 @@ static func ready() -> void:
 
 
 ## asked: what the finder said of each need, and when (GoalRows keeps it; without it everything is asked anew). In a town of hundreds one such question takes some milliseconds: so one at a time, and not again at once.
-static func rows(f, homes := {}, asked := {}) -> Array:
+## level: bar_facts "level" of this town (GOAL2).
+static func rows(f, homes := {}, asked := {}, level := {}) -> Array:
 	ready()
 	WhyGo.ready()
 	var first := steps(f)
 	if not first.is_empty() and bool(first[0].get("alone", false)):
 		return first.slice(0, int(cfg.rows))
-	var out := first + lacks(f, homes, asked)
-	if out.is_empty():
+	var out := first + lacks(f, homes, asked, level)
+	if out.is_empty() and not at_top():                        # (GOAL2: a town at its highest level hears only of what holds its families up)
 		out.append(_after(f))
 	return out.slice(0, int(cfg.rows))
+
+
+# ---------------------------------------------------------------- after the last goal: the town's next level (GOAL2)
+
+static func goals_done() -> bool:
+	return Coin.goal >= Coin.goals_of().size()
+
+
+static func at_top() -> bool:
+	return goals_done() and int(Towns.book().get("level", 1)) >= (Towns.cfg.town_levels.levels as Array).size()
+
+
+## {"level", "of", "name": of the next one ("" = this is the highest), "items": [{"id", "pic", "have", "want", "unit", "sign": in the corner of the picture, "corner": a small picture there}], "tip"}.
+static func level(facts: Dictionary) -> Dictionary:
+	ready()
+	if not goals_done() or facts.is_empty():
+		return {}
+	var W: Dictionary = cfg.level
+	var out := {"level": int(facts.level), "of": int(facts.of), "name": str(facts.next), "items": [], "tip": "\n".join(PackedStringArray(facts.missing))}
+	if out.name == "":
+		return out if int(Towns.book().get("top_day", Records.today)) == Records.today else {}
+	for w in facts.wants:
+		var id := str(w.id)
+		var P: Dictionary = W.pics.get(id, {})
+		var one := {"id": id, "pic": str(w.get("kind", P.get("pic", ""))), "have": int(w.have), "want": int(w.want), "unit": str(P.get("unit", "")), "sign": str(P.get("sign", "")), "corner": "", "tint": str(P.get("tint", ""))}
+		if id != "piazza" or one.have < one.want:
+			out.items.append(one)
+		if w.has("front"):                                       # (how much of its edge has houses: a small house in the corner)
+			var F: Dictionary = W.pics.front
+			out.items.append({"id": "front", "pic": str(F.pic), "have": int(w.front[0]), "want": int(w.front[1]), "unit": str(F.unit), "sign": "", "corner": str(F.corner), "tint": ""})
+	return out
 
 
 # ---------------------------------------------------------------- the steps of a new town
@@ -42,14 +75,14 @@ static func steps(f) -> Array:
 		return [_step("brush", {"do": "tool", "tool": "approve"}, f.tool == "approve")] if has + room == 0 else []
 	var planned := _planned(-1)
 	if f.tool == "zone" and has + room > 0 and PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):   # (a later shape is under the hand: the tick comes next there too)
-		out.append(_step("tick", {}, true))
+		out.append(_step("corner" if PlotDraw.one else "tick", {}, true))
 	elif planned > 0 and int(_reached(f).all) > 0:
 		out.append(_step("hammer", {"do": "plots", "zone": _zone(f)}, false))
 	elif planned > 0:
 		out.append(_step("off", {"do": "lane", "at": _reached(f).off}, f.tool == "draw"))
 	elif has + room == 0:
 		if PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
-			out.append(_step("tick", {}, f.tool == "zone"))
+			out.append(_step("corner" if PlotDraw.one else "tick", {}, f.tool == "zone"))
 		else:
 			out.append(_step("plots", {"do": "plots"}, f.tool == "zone"))
 	if not out.is_empty() and has + room == 0:
@@ -58,7 +91,7 @@ static func steps(f) -> Array:
 	if not w.is_empty():
 		out.append(w)
 	var goals: Array = Coin.goals_of()                         # the first goal is about homes: is there room for all of them?
-	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0 and not out.any(func(r): return r.id == "tick"):
+	if has > 0 and Coin.goal < goals.size() and planned == 0 and room > 0 and not out.any(func(r): return r.id in ["tick", "corner"]):
 		var g: Dictionary = goals[Coin.goal]
 		if int(g.get("families", 0)) > has + room and not g.has("needs") and not g.has("prosperous_share"):
 			var s := _step("more", {"do": "plots"}, f.tool == "zone")
@@ -132,7 +165,7 @@ static func _zone(f) -> int:
 static func _woods(f, tid: int, has: int, room: int) -> Dictionary:
 	var free := int(Play.cfg.home_cost.free_families)
 	var more := without_wood(tid, has)
-	if f.land != "island" or has >= free + Founding.store_homes() or more <= 0 or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
+	if f.land != "island" or has >= free + Founding.store_homes(tid) or more <= 0 or has + room + _planned(-1) == 0 or Island.resources("woods").is_empty():
 		return {}
 	for h in f._usable:
 		if str(h.get("kind", "")) != "annex" and (Play.is_approved(h) or h.has("zone")) and _cuts(h.m):
@@ -180,7 +213,7 @@ static func _to_woods(f, tid: int) -> Dictionary:
 
 # ---------------------------------------------------------------- what the town lacks now
 
-static func lacks(f, homes: Dictionary, asked := {}) -> Array:
+static func lacks(f, homes: Dictionary, asked := {}, level := {}) -> Array:
 	var tid: int = Towns.active
 	if Play.families(tid) <= 0:
 		return []
@@ -192,7 +225,7 @@ static func lacks(f, homes: Dictionary, asked := {}) -> Array:
 			"homes":
 				r = _homes(f, tid, homes)
 			"plots":
-				r = _plots(tid)
+				r = _plots(tid, level)
 			_:
 				r = _need(f, tid, str(id), asked)
 		if r.is_empty():
@@ -227,14 +260,14 @@ static func _homes(f, tid: int, homes: Dictionary) -> Dictionary:
 	return out
 
 
-static func _plots(tid: int) -> Dictionary:
+static func _plots(tid: int, level := {}) -> Dictionary:
 	if int(Play.room_by.get(tid, 0)) > 0 or not PlotDraw.on() or _planned(-1) > 0:
 		return {}
 	var n := int(Play.waiting_by.get(tid, 0))
 	var s := _step("waiting" if n > 0 else "full", {"do": "plots"}, false)
 	if n > 0:
 		s.words = str(s.words) % n
-	elif Coin.goal >= Coin.goals_of().size():                 # (every goal reached: how big the town gets is his own affair)
+	elif goals_done() and not (level.get("wants", []) as Array).any(func(w): return str(w.id) == "families"):   # (every goal reached: how big the town gets is his own affair, unless its next level asks for more families)
 		return {}
 	return s
 
@@ -294,6 +327,13 @@ static func _why(f, tid: int, need: String, n: Array, asked: Dictionary) -> Dict
 
 ## Nothing is missing: the hill, with the words the terraces have for it.
 static func _after(f) -> Dictionary:
+	var G: Dictionary = f.terraces_growing()                   # GROW1: all that is planted has yet to bear: the next step is only time
+	if not G.is_empty():
+		var g := _step("growing", {"do": "at", "at": G.at}, false)
+		g.words = str(g.words).format({"what": HouseFacts.cap(str(G.what)), "n": G.n})
+		g.pic = str(G.icon)
+		g.tip = str(Terraces.cfg.say.next_growing).format(G)
+		return g
 	var t: String = f.terraces_next()
 	if t == "":
 		var w := _step("well_off", {}, false)

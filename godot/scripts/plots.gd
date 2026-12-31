@@ -367,6 +367,12 @@ func _raster() -> void:
 	_nz = 0
 	_buckets = {}
 	_near_kept = {}
+	var laid_now := hash([lines, half_w, Terraces.version])                     # PLOT1: how far the paving before a wall reaches, and which kept strips lie free of the lanes, and which lane a stored plot has, hold until the lanes change
+	if laid_now != _reach_of:
+		_reach_of = laid_now
+		_reach_kept = {}
+		_free_kept = {}
+		_lane_kept = {}
 	_lane_polys = []
 	if lines.is_empty():
 		return
@@ -549,8 +555,11 @@ func _put_fixed() -> void:
 		put_strips(h.get("paving", []))
 		h.erase("paving")
 		if not bool(h.get("front", false)) and str(h.get("kind", "")) != "wedge" and int(h.get("path", -1)) >= 0:
-			var n := nearest(h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5)
-			h["path"] = int(n.path) if float(n.dist) < half_w + 2.5 else -1
+			var at_m: Vector2 = h.m if h.has("m") else ((h.a as Vector2) + h.b) * 0.5
+			if not _lane_kept.has(at_m):
+				var n := nearest(at_m)
+				_lane_kept[at_m] = int(n.path) if float(n.dist) < half_w + 2.5 else -1
+			h["path"] = _lane_kept[at_m]
 		h["fixed_plot"] = true                                # P1: a stored plot, kept whatever was asked
 		houses.append(h)
 		var at := houses.size() - 1
@@ -571,11 +580,16 @@ func put_strips(list: Array) -> void:
 			continue
 		_strips_seen[key] = true
 		var c: Vector2 = ((w[0] as Vector2) + w[1] + w[2] + w[3]) * 0.25
-		var free := lane_dist(c) >= half_w - 0.1
-		if not free:                                              # B4 (v1.351): near the middle line, but past the flat end of a lane: no lane lies there
-			free = true
-			for q in _lane_polys:
-				free = free and not ((q[0] as Rect2).has_point(c) and _inside(q[1], c))
+		var free: bool = _free_kept.get(c, true)
+		if not _free_kept.has(c):
+			free = lane_dist(c) >= half_w - 0.1
+			if not free:                                          # B4 (v1.351): near the middle line, but past the flat end of a lane: no lane lies there
+				free = true
+				for q in _lane_polys:
+					free = free and not ((q[0] as Rect2).has_point(c) and _inside(q[1], c))
+			if _free_kept.size() > 40000:
+				_free_kept.clear()
+			_free_kept[c] = free
 		for ko in keep_out:
 			free = free and not _inside(ko, c)
 		if free:
@@ -1660,6 +1674,10 @@ func lane_bits(c: Vector2, r: float) -> Array:
 
 
 ## The lane sample nearest a spot: [line, index, distance] ([-1, 0, 99] if none within about 6 m).
+var _reach_of := 0               # PLOT1: the lanes that the three below hold for
+var _reach_kept := {}            # [a wall's two ends, the way out] -> how far its paving reaches (_apron); empty = the plain strip
+var _lane_kept := {}             # the middle of a stored plot's front -> its lane (_put_fixed)
+var _free_kept := {}             # the middle of a kept strip of paving -> no lane lies there (put_strips)
 var _near_kept := {}             # v1.274: what it found, until the lanes are laid again (the same paving corners ask at every redraw)
 func nearest_sample(p: Vector2) -> Array:
 	if _near_kept.has(p):
@@ -1907,6 +1925,14 @@ func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 	var depth: float = cfg.fill.apron
 	var reach: float = float(cfg.fill.get("apron_max", 4.0))
 	if reach > depth:
+		var wall := [p, q, out]
+		if _reach_kept.has(wall):                             # PLOT1: this wall was asked for since the lanes were laid
+			var was: PackedVector2Array = _reach_kept[wall]
+			if was.is_empty():
+				_apron_piece(PackedVector2Array([p, q, q + out * depth, p + out * depth]), -2)
+			for k in was.size() - 1:
+				_apron_piece(PackedVector2Array([p.lerp(q, float(k) / (was.size() - 1)), p.lerp(q, float(k + 1) / (was.size() - 1)), was[k + 1], was[k]]), own)
+			return
 		# R7: out from the wall until the lane is met, so a front the lane bends away from has no bare ground
 		# before it; a spot with no lane within `apron_max` keeps the plain apron
 		var n := maxi(2, int(ceil(p.distance_to(q) / 0.5)))
@@ -1915,14 +1941,20 @@ func _apron(p: Vector2, q: Vector2, out: Vector2, own := -1) -> void:
 		for k in n + 1:
 			var at := p.lerp(q, float(k) / n)
 			var d := depth
+			var wall_at := Terraces.wall_from(at, out, reach + 0.6)      # LEVELS: it stops before a terrace's wall, and no road beyond that is reached
 			var t := 0.2
-			while t <= reach:
+			while t <= minf(reach, wall_at):
 				if lane_dist(at + out * t) <= half_w:
 					d = maxf(depth, t + 0.5)                     # a little into the lane; the lane's own outline trims it below
 					break
 				t += 0.2
-			far_out = far_out or d > depth + 0.01
+			if Terraces.some:
+				d = minf(d, maxf(0.05, wall_at - float(Terraces.cfg.levels.apron)))
+			far_out = far_out or absf(d - depth) > 0.01
 			far.append(at + out * d)
+		if _reach_kept.size() > 20000:
+			_reach_kept.clear()
+		_reach_kept[wall] = far if far_out else PackedVector2Array()
 		if far_out:                                            # in short pieces, each a plain four-sided shape
 			for k in n:
 				_apron_piece(PackedVector2Array([p.lerp(q, float(k) / n), p.lerp(q, float(k + 1) / n), far[k + 1], far[k]]), own)

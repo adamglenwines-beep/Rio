@@ -49,7 +49,8 @@ func _draw(o: Dictionary, n: Dictionary, C: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	add_child(root)
 	var stacks := []                                          # one for each `each` crates of a good, the first of every good before the second of any
-	for row in int(C.most):
+	var yard: Array = o.get("yard", [])                         # HARB1: a roped yard has room for more
+	for row in (int(C.most) if yard.is_empty() else 8):
 		for g in C.kinds:
 			if int(n.get(g, 0)) > row * int(C.each):
 				stacks.append(g)
@@ -63,6 +64,8 @@ func _draw(o: Dictionary, n: Dictionary, C: Dictionary) -> Node3D:
 ## Where the stacks go: [spot, turned by], the best first.
 func _spots(o: Dictionary, C: Dictionary) -> Array:
 	var out := []
+	if not (o.get("yard", []) as Array).is_empty():
+		return WorksYard.stacks(o.yard)
 	for h in field.plots.houses:                              # a house: left and right of its door, against the front wall
 		if str(o.id) == "" or str(h.get("kind", "")) == "annex" or field.house_id(h) != str(o.id):
 			continue

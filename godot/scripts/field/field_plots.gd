@@ -975,7 +975,8 @@ func _zd_in_lane(p: Vector2):
 
 func _zd_snapped() -> Dictionary:
 	var ppm := _zd_ppm(_hover)
-	return PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(ppm), Callable(self, "_zd_in_lane"), PlotDraw.reach(ppm, true))
+	var s := PlotDraw.snap(_hover, zd_rings(), PlotDraw.reach(ppm), Callable(self, "_zd_in_lane"), PlotDraw.reach(ppm, true))
+	return singles().corner(s) if singles().on() else s        # PLOT1
 
 
 ## The dots that can be pulled now: the shape being drawn, else the picked zone's.
@@ -1039,6 +1040,8 @@ func zone_input(e: InputEvent) -> bool:
 			return true
 		if e.button_mask == 0:
 			zd_hover = _zd_snapped() if _hover_ok else {}
+			if singles().on():                                       # PLOT1: which house fits now
+				singles().look()
 			_zd_cursor(not zd_hit(e.position).is_empty())
 			_zd_draw_lines()
 		return false
@@ -1056,7 +1059,7 @@ func zone_input(e: InputEvent) -> bool:
 			return true                                          # a drag: the camera's
 		_ground_under(e.position)
 		if e.button_index == MOUSE_BUTTON_LEFT:
-			zd_click(e.position)
+			zd_click(e.position, e.shift_pressed)
 		else:
 			zd_right()
 		return true
@@ -1071,6 +1074,9 @@ func zone_input(e: InputEvent) -> bool:
 				zd_escape()
 			KEY_X:
 				zd_snap_toggle()
+			KEY_R, KEY_T:                                           # PLOT1: another front
+				if ctrl or not singles().turn_by(1 if e.keycode == KEY_R else -1):
+					return false
 			KEY_Z:
 				if not ctrl:
 					return false
@@ -1098,14 +1104,18 @@ func _zd_changed() -> void:
 
 
 ## A left click (not on a dot): the first point again finishes the shape; on a zone picks it up again;
-## anywhere else adds a point.
-func zd_click(sp: Vector2) -> void:
+## anywhere else adds a point. The fourth corner finishes the shape too; with `go_on` (Shift held) it goes on, for bends and L shapes.
+func zd_click(sp: Vector2, go_on := false) -> void:
 	PlotDraw.ready()
 	var d := PlotDraw.drawing
 	if d.size() >= int(PlotDraw.cfg.min_points) and _zd_screen(d[0].p).distance_to(sp) <= float(PlotDraw.cfg.close_px):
 		zd_finish()
 		return
 	if not _hover_ok:
+		return
+	if singles().on() and d.size() >= 3:                       # PLOT1: the fourth corner plans the house
+		zd_hover = _zd_snapped()
+		singles().finish(zd_hover)
 		return
 	if d.is_empty():
 		var zid := zd_zone_under(_hover)
@@ -1123,6 +1133,10 @@ func zd_click(sp: Vector2) -> void:
 	PlotDraw.drawing.append(sp2)
 	note = ""
 	_zd_changed()
+	if PlotDraw.drawing.size() >= 4 and not go_on:
+		zd_finish()                                               # (a shape that cannot be used keeps its corners)
+		if PlotDraw.drawing.is_empty() and not PlotDraw.undo.is_empty():
+			(PlotDraw.undo[-1].drawing as Array).pop_back()          # Undo takes this one click back: the corners before it are in the hand again
 
 
 ## The zone under a spot: in its ground or on one of its houses (-1 = none).
@@ -1291,6 +1305,10 @@ func _zd_move_dot(sp: Dictionary) -> void:
 	dots[zd_drag] = sp
 	zd_drag_moved = true
 	zd_hover = sp
+	if singles().on() or singles().pulling():                   # PLOT1
+		if zd_drag_zone >= 0:
+			_zd_fill_ver = -1                                      # (the house as it was planned is not drawn meanwhile)
+		singles().look()
 	_zd_draw_lines()
 
 
@@ -1298,6 +1316,9 @@ func _zd_drop() -> void:
 	var zid := zd_drag_zone
 	var moved := zd_drag_moved
 	var which := zd_drag
+	if moved and singles().pulling():                          # PLOT1: the house that is shown is the one that is planned
+		singles().reshape(zid)
+		return
 	zd_drag = -1
 	zd_drag_zone = -1
 	if not moved:
@@ -1368,6 +1389,9 @@ func zd_reshape(zid: int) -> void:
 ## The tick: the shape is cut to the free ground for good; each piece left is a zone.
 func zd_finish() -> void:
 	PlotDraw.ready()
+	if singles().on():                                         # PLOT1
+		singles().finish()
+		return
 	var d := PlotDraw.drawing
 	if d.size() < int(PlotDraw.cfg.min_points):
 		_zd_say(PlotDraw.say("need"))
@@ -1377,6 +1401,9 @@ func zd_finish() -> void:
 	var rings := zd_rings()
 	zd_ms["t_rings"] = Time.get_ticks_msec() - t0
 	var shape := PlotDraw.outline(d, rings)
+	if singles().rules._crossed(PackedVector2Array(d.map(func(c): return c.p))) and singles().rules._crossed(shape):
+		_zd_say(PlotDraw.say("cross"))                            # its corners stay, to be taken back or pulled
+		return
 	zd_ms["t_outline"] = Time.get_ticks_msec() - t0
 	var obst := zd_obstacles()
 	zd_ms["t_obst"] = Time.get_ticks_msec() - t0
@@ -1508,6 +1535,9 @@ func zd_faces(z: Dictionary) -> Array:
 ## is planned afresh round them. Returns {"n": houses planned, "why": why none fits ("" = some do)}.
 func _zd_plan_zone(zid: int, keep: Dictionary) -> Dictionary:
 	var z: Dictionary = PlotDraw.zones[zid]
+	if bool(z.get("one", false)):                              # PLOT1
+		var no := singles().fill(zid)
+		return {"n": int(no == ""), "why": singles().Rules.words(no)}
 	z.houses = keep
 	z["planning"] = true
 	var town_houses: Array = plots.houses                     # v1.310: the town's own houses, put back at the end
@@ -1603,12 +1633,12 @@ func _zd_watch_camera() -> void:
 
 ## Where the tool's round buttons go, on the screen: beside the shape, never on it. {} = no buttons.
 func zd_button_spot() -> Dictionary:
-	if tool != "zone" or not zd_on():
+	if tool != "zone" or not zd_on() or singles().pulling():   # (PLOT1: nothing in the way while a corner is pulled)
 		return {}
 	var pts := PackedVector2Array()
 	var what := ""
 	if not PlotDraw.drawing.is_empty():
-		if PlotDraw.drawing.size() < int(PlotDraw.cfg.min_points):   # A9: nothing to tick yet (a right-click takes a point back, Esc drops the shape)
+		if singles().on() or PlotDraw.drawing.size() < int(PlotDraw.cfg.min_points):   # (PLOT1: four clicks, no tick) A9: nothing to tick yet (a right-click takes a point back, Esc drops the shape)
 			_zd_spot_shown = Vector2(-1e5, -1e5)
 			return {}
 		for q in PlotDraw.drawing:
@@ -1681,11 +1711,13 @@ func zd_switch(want_on: bool) -> void:
 func zd_ui_key() -> String:
 	if tool != "zone":
 		return ""
-	return "%d|%d|%d|%s|%d|%d" % [PlotDraw.version, PlotDraw.picked, PlotDraw.drawing.size(), str(PlotDraw.snap_on), PlotDraw.undo.size(), PlotDraw.redo.size()]
+	return "%d|%d|%d|%s|%d|%d|%s" % [PlotDraw.version, PlotDraw.picked, PlotDraw.drawing.size(), str(PlotDraw.snap_on), PlotDraw.undo.size(), PlotDraw.redo.size(), singles().ui_key()]
 
 
 ## Where a planned house's small buttons go on the screen ({} = hidden: not shown, or too small on the screen).
 func zd_house_spot(pid: String) -> Dictionary:
+	if singles().one(PlotDraw.zone_of(pid)) and (singles().pulling() or PlotDraw.all_houses().size() < 2):   # PLOT1: the only house planned: the plot's own hammer and bin do, and the house is not covered
+		return {}
 	if tool != "zone" or not zd_on() or not PlotDraw.drawing.is_empty():
 		return {}
 	var zid := PlotDraw.zone_of(pid)
@@ -1724,7 +1756,11 @@ func zd_reached(h: Dictionary, back := false) -> bool:
 	for t in [0.15, 0.32, 0.5, 0.68, 0.85]:
 		var m: Vector2 = a.lerp(b, t)
 		if plots.lane_dist(m) <= plots.half_w + reach:
-			return true
+			if not Terraces.some:
+				return true
+			var ns := plots.nearest_sample(m)                    # LEVELS: (not one on the other side of a terrace's wall)
+			if ns[0] < 0 or not Terraces.wall_between(m, plots.lines[ns[0]].pts[ns[1]]):
+				return true
 		for fr in plots.fronts:
 			var poly: Array = fr.poly
 			for k in poly.size():
@@ -1852,6 +1888,8 @@ func _zd_recut(zid: int, step: int) -> Dictionary:
 		return {"why": PlotDraw.say("no_room")}
 	if bool(PlotDraw.zones[zid].get("locked", false)):
 		return {"why": PlotDraw.say("locked")}
+	if singles().one(zid):                                     # PLOT1
+		return {"why": singles().Rules.words("only_one")}
 	var why := ""
 	for run in _zd_runs(zid):
 		if run.size() + step < 1:
@@ -1954,6 +1992,9 @@ func _zd_pieces(zid: int) -> void:
 ## D3: the picked zone's houses face the next side (every road, then each lane side or piazza edge in turn).
 func zd_rotate() -> void:
 	var zid := PlotDraw.picked
+	if singles().one(zid):                                     # PLOT1
+		singles().turn_by(1)
+		return
 	if zid < 0 or not PlotDraw.zones.has(zid) or bool(PlotDraw.zones[zid].get("locked", false)):
 		return
 	var z: Dictionary = PlotDraw.zones[zid]
@@ -1975,6 +2016,9 @@ func _zd_roads_arrive() -> bool:
 	var changed := false
 	for zid in PlotDraw.zones:
 		var z: Dictionary = PlotDraw.zones[zid]
+		if bool(z.get("one", false)):                             # PLOT1: its house stays as it was shown, or turns to a lane that came along another side
+			changed = singles().road_came(zid) or changed
+			continue
 		for pid in z.houses:
 			var h: Dictionary = z.houses[pid]
 			if bool(h.get("road", true)):
@@ -1982,7 +2026,7 @@ func _zd_roads_arrive() -> bool:
 			if zd_reached(h):
 				h["road"] = true
 				changed = true
-			elif zd_reached(h, true) and (h.poly as Array).size() == 4:
+			elif (h.poly as Array).size() == 4 and zd_reached(h, true):
 				var q: Array = h.poly
 				var turned := PlotEdit.shape(h, [q[2], q[3], q[0], q[1]])
 				turned["road"] = true
@@ -1999,6 +2043,8 @@ func zd_can_rotate() -> bool:
 	var zid := PlotDraw.picked
 	if zid < 0 or not PlotDraw.zones.has(zid) or bool(PlotDraw.zones[zid].get("locked", false)):
 		return false
+	if singles().one(zid):                                     # PLOT1
+		return int(PlotDraw.zones[zid].get("fronts", 1)) > 1
 	return zd_faces(PlotDraw.zones[zid]).size() > 1
 
 

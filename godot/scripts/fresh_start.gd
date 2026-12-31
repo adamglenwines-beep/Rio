@@ -54,6 +54,7 @@ var main: Node = null             # C1: main.gd, for the real mouse and keys (hi
 var drawn := false                # C1: his way: plots are drawn with the Plots tool
 var hand = null                   # C1: what draws them (fresh_plots.gd)
 var _more_day := {}               # C1: town id -> the day he last drew more shapes because that town had no room
+var _trees_from := 0             # GROW1: the day from which only his young trees were waited for; 0 = never
 var _no_ground := ""              # C1: why the last shapes did not give the free places he wanted
 var day := 0
 var step_i := 0
@@ -351,6 +352,9 @@ func _do(s: Dictionary) -> String:
 		return "waiting for %d coin to spare in %s (purse %d)" % [int(s.purse_spare), str(b.name), int(b.purse)]
 	match str(s.do):
 		"place":
+			if Households.for_looks(str(s.kind)):                    # HEATHEN1: begun with --begin=faith:none it builds no shrine and no church
+				_say("%s builds no %s: nobody asks for one" % [str(b.name), str(Households.cfg.services[s.kind].name)])
+				return ""
 			var why := _place(str(s.kind), _v(s.at, str(s.get("island", ""))), tid, float(s.get("step", 3.0)), int(s.get("rings", 14)))
 			if why == "":
 				_say("%s builds a %s (%s) at %s; purse now %d" % [str(b.name), str(Households.cfg.services[s.kind].name), Coin.price(str(s.kind)), field.services[-1].at, int(b.purse)])
@@ -429,6 +433,9 @@ func _do(s: Dictionary) -> String:
 			var poor_w := Coin.cannot_afford(str(s.kind), tid)
 			if poor_w != "":
 				return poor_w
+			WaterBuild.ready()                                 # (a player's store house stands on dry ground since v1.591; here it still tries out the building over the water)
+			var kinds: Array = WaterBuild.cfg.kinds
+			WaterBuild.cfg.kinds = kinds + [str(s.kind)]
 			var why_w := "no spot by the water was found"
 			var at0 := _v(s.at, str(s.get("island", "")))
 			for ring in range(0, int(s.get("rings", 14)) + 1):
@@ -440,10 +447,12 @@ func _do(s: Dictionary) -> String:
 						if sv.has("over_water") and int(sv.get("town", tid)) == tid:
 							_say("%s builds a %s out over %.1f m of water at %s (footing %d stone); purse now %d" % [str(b.name), str(s.kind), float(sv.over_water.depth), sv.at, int(sv.over_water.stone), int(b.purse)])
 							_mark("over_water")
+							WaterBuild.cfg.kinds = kinds
 							return ""
 						field.remove_service(sv.at)
 					elif w.contains("stone more"):
 						why_w = w
+			WaterBuild.cfg.kinds = kinds
 			return "waiting: %s" % why_w
 		"dockhouse_level":                                  # X1: raise the town's dockhouse to this level
 			field.show_town(tid)
@@ -769,6 +778,8 @@ func _reflex() -> void:
 					continue
 				plain.reverse()                                     # the houses furthest out first (the middle keeps its sellers)
 				for h in plain:
+					if not Trades.growing(str(tr), h.get("near", {})).is_empty():
+						continue                                     # GROW1: his trees bear nothing yet: that helps nobody today
 					field.picked = h.m
 					if field.choose_function(str(tr)) == "":
 						_say("%d families in %s are short of %s: the house at %s becomes a %s" % [int(needs[need][1]) - int(needs[need][0]), str(Towns.book(tid).name), need, h.m, str(Trades.cfg.trades[tr].name)])
@@ -1162,6 +1173,9 @@ func run(f: PlotField, days_most := -1) -> bool:
 		_record()
 		if day % 26 == 0:                                        # (half a year: a day of the game is a week)
 			_food_day()
+		if _trees_from == 0 and step_i < plan.size() and bool(plan[step_i].get("trees", false)):      # GROW1: from here on he only waits for his trees
+			_trees_from = day
+			_say("everything is done but what his young trees must bear first")
 		if step_i >= plan.size():
 			after += 1
 			if after > int(cfg.coin.days_after) + play_on:
@@ -1214,12 +1228,16 @@ func _report(ms: int, plan_done: bool) -> bool:
 	var line := PackedStringArray()
 	var top := 0
 	var over := 0
+	var waited := 0                                          # GROW1: and on so many days more while he only waited for his trees
 	for row in curve:
 		if row.towns.has(home):
 			var p := int(row.towns[home].purse)
 			top = maxi(top, p)
 			if p > int(C.pile_above):
-				over += 1
+				if _trees_from == 0 or int(row.day) <= _trees_from + int(C.days_after):
+					over += 1
+				else:
+					waited += 1
 			if int(row.day) % int(C.print_every) == 0 or int(row.day) == 1:
 				line.append("d%d %d" % [int(row.day), p])
 	print("Fresh start: coin curve of %s (purse at the end of the day): %s" % [str(Towns.book(home).name), ", ".join(line)])
@@ -1253,9 +1271,12 @@ func _report(ms: int, plan_done: bool) -> bool:
 	var trade_day := 0.0
 	if plan_done and curve.size() > int(C.days_after) + 1:
 		trade_day = (float(curve[-1].towns[home].purse) - float(curve[-1 - int(C.days_after)].towns[home].purse)) / float(C.days_after)
-	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)" % [top, int(C.pile_above), over, int(C.pile_days_most)])
+	print("Fresh start: the purse peaked at %d coin; it was over %d coin on %d days (at most %d allowed)%s" % [top, int(C.pile_above), over, int(C.pile_days_most), "" if waited == 0 else ", and on %d more while he only waited for his trees to bear" % waited])
 	print("Fresh start: late in the game %s gains %.1f coin a day all told (rent less upkeep %.1f); the dearest building (%d coin) takes %.0f days to save for (at least %d wanted)" % [str(Towns.book(home).name), trade_day, late_day, dear, dear / maxf(0.01, trade_day), int(C.dear_days_least)])
-	var coin_ok := over <= int(C.pile_days_most) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
+	var piles: bool = GameStart.card_of(GameStart.now) in C.pile_cards      # START1: on Calm and Hard the days are said, but the rule is for Normal
+	if not piles and over > int(C.pile_days_most):
+		print("Fresh start: begun as %s: over %d coin on more days than allowed; that rule counts for Normal only" % [GameStart.name_of(GameStart.now), int(C.pile_above)])
+	var coin_ok := (over <= int(C.pile_days_most) or not piles) and (trade_day <= 0.0 or dear / trade_day >= float(C.dear_days_least))
 	# K2: every boat course of the game keeps to the water
 	for tid in towns:                                          # C1
 		var st_n := 0

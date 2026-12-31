@@ -11,7 +11,8 @@ const LAND_RULES := ["res://scripts/foot_ways.gd", "res://scripts/movers.gd", "r
 	"res://scripts/levelling.gd", "res://scripts/terraces.gd", "res://scripts/own_stairs.gd", "res://scripts/ramps.gd", "res://scripts/ramp_tool.gd", "res://scripts/salt_pans.gd", "res://scripts/kept_ways.gd",
 	"res://data/foot_ways.json", "res://data/movers.json", "res://data/households.json", "res://data/carrying.json", "res://data/levelling.json"]
 const BOAT_RULES := ["res://scripts/sea_traffic.gd", "res://scripts/boat_ways.gd", "res://scripts/comes_in.gd", "res://scripts/fish_trips.gd", "res://scripts/sea_lanes.gd", "res://scripts/kept_ways.gd",
-	"res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json"]
+	"res://scripts/lie_off.gd", "res://data/lie_off.json", "res://data/sea_traffic.json", "res://data/comes_in.json", "res://data/sea_lanes.json",
+	"res://scripts/sail_pace.gd", "res://data/sea_speeds.json", "res://data/big_boats.json"]
 
 static var land := {}                     # from the save, until the first walking map that fits: {"key", "ways", "near" (the ground looked at), "ends", "effort"}
 static var boats := {}                    # the same for the boats: {"days": BoatWays._had, "alone"}
@@ -96,7 +97,7 @@ static func land_key(f: PlotField, walk_key: int) -> int:
 static func land_parts(f: PlotField, walk_key: int) -> Dictionary:
 	return {"the rules' files": rules(LAND_RULES), "the island": hash([PlotField.land, PlotField.hill]), "the walking map": walk_key, "what stands": hash(f.feet().blocks_key()), "the ground walked on": hash(f.feet()._seen),
 		"the levelled ground": hash([Levelling.pads, Levelling.stands]), "the terraces": hash(Terraces.mark()), "how wide a lane is": hash(f.plots.half_w), "the stairs": hash(f.stairs().gaps() if Terraces.some else []),
-		"the salt pans": hash(SaltPans.list.map(func(s): return s.at))}
+		"the salt pans": hash(SaltPans.list.map(func(s): return s.at)), "the goat pens": hash(Goats.list.map(func(s): return s.at))}
 
 
 ## Which parts are not what they were when it was saved? (An older save says only that something is.)

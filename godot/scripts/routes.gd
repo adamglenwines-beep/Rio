@@ -255,6 +255,7 @@ static func land(r: Dictionary, books: Dictionary, site := {}) -> int:
 	if not site.is_empty() and books.has(int(r.to)):
 		var n := int(r.get("aboard", 0))
 		r.erase("aboard")
+		brought(r, n)
 		if n > 0:
 			Voyages.unload({"cargo": {("coin" if is_coin(str(r.good)) else str(r.good)): n}, "settlers": 0, "stone_from": r.get("stone_from", {}) if str(r.good) == "stone" else {}}, site, Founding.wants(site), books[int(r.to)])
 		return n
@@ -264,6 +265,8 @@ static func land(r: Dictionary, books: Dictionary, site := {}) -> int:
 static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int:
 	var n := int(r.get("aboard", 0))
 	r.erase("aboard")
+	if word == "route_in":
+		brought(r, n)
 	if n <= 0:
 		return 0
 	var g := str(r.good)
@@ -276,6 +279,28 @@ static func _ashore(r: Dictionary, tid: int, b: Dictionary, word: String) -> int
 		Stock.put(b, g, n, "route_in", r.get("stone_from", {}))   # M1: the stone keeps its origin across the sea
 	Records.note(tid, g if not is_coin(g) else "coin", word, n)
 	return n
+
+
+## IDLE1: a load (or an empty boat: n = 0) has come to the other town: what the dock card tells of the last weeks. r.log = [[day, trips, crates], ...]; only the days it tells of are kept.
+static func brought(r: Dictionary, n: int) -> void:
+	var L: Array = r.get_or_add("log", [])
+	var day := int(Records.today)
+	if L.is_empty() or int(L[-1][0]) != day:
+		L.append([day, 0, 0])
+	L[-1][1] = int(L[-1][1]) + 1
+	L[-1][2] = int(L[-1][2]) + n
+	while int(L[0][0]) <= day - int(cfg.log_days):
+		L.pop_front()
+
+
+## [trips, crates] of the last weeks (routes.json log_days).
+static func lately(r: Dictionary) -> Array:
+	var out := [0, 0]
+	for e in r.get("log", []):
+		if int(e[0]) > int(Records.today) - int(cfg.log_days):
+			out[0] += int(e[1])
+			out[1] += int(e[2])
+	return out
 
 
 ## Routes whose town has gone are dropped.
@@ -327,6 +352,7 @@ static func upkeep(tid: int) -> int:
 ## that names a receiving store lands its goods in that store (book.brought_store), which
 ## passes them to the stalls it supplies.
 ## C3: `opts` = {"docks": {town id: true, or (X1) the level of its dockhouse, 0 for a bare dock}}. opts.live = {town id: true}: its goods are carried crate by crate (BoatsLive); this only sends the boats.
+## ROUGH1: opts.rough = {route id: true}: these stay in today (RoughSea.routes).
 ## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
@@ -356,6 +382,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var B: Dictionary = cfg.boats[r.boat]
 		var g := str(r.good)
 		r["no_dock"] = false
+		r["rough"] = false
 		r["sails"] = false                                     # N34: does its boat sail today
 		if paused(r):                                          # UI1: it stays at home, and what lies on the quay for it stays there
 			r["short"] = 0
@@ -391,6 +418,13 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		r["no_depth"] = false
 		r["no_berth"] = false
 		if int(r.days) < every(r):
+			continue
+		if (opts.get("rough", {}) as Dictionary).has(int(r.id)):   # ROUGH1: the sea is rough and one of its berths is not calm: it goes tomorrow, its load waits on the quay
+			r["rough"] = true
+			r.days = every(r) - 1
+			r["short"] = 0
+			r.last = 0
+			r["empty"] = false
 			continue
 		if not is_land(r) and berth_rule() and opts.has("docks"):   # H2: a berth at each end that has a dock or pier
 			var need := depth_need(str(r.boat))
@@ -483,6 +517,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 				b.brought[g] = int(b.brought.get(g, 0)) + n
 		if not at_sea:
 			_ashore(r, int(r.to), b, "route_in")
+			if not stored(g) and not is_coin(g):                   # (a day's good is on the other town's stalls already)
+				r.log[-1][2] += n
 		r.last = n
 		r["empty"] = n == 0                                    # P1: it sailed with nothing aboard
 		if n > 0:

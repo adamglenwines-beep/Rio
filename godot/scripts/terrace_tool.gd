@@ -444,7 +444,7 @@ func words(P: Dictionary) -> String:
 		t += " " + say("longest") % int(Terraces.cfg.limits.most_long)
 	if grows != "":
 		if grows == crop:
-			t += say("planted") % Terraces.crop_of(grows).what
+			t += say("planted") % [Terraces.crop_of(grows).what, int(Terraces.growth(grows, Records.today).left)]
 		if with.is_empty() and _flat.has("area") and float(_flat.area) < float(Terraces.cfg.crops.least_area):      # (O13: of ground on which it grows)
 			t += say("small") % [Trades.cfg.trades[Terraces.crop_of(grows).trade].name.trim_suffix(" family"), roundi(_flat.area), int(Terraces.cfg.crops.least_area)]
 		elif int((P.get("soil", {}) as Dictionary).get("level", Fertility.FULL)) == Fertility.HALF:      # O13
@@ -647,7 +647,8 @@ func plant(w: Dictionary, kind: String) -> void:
 	if w.is_empty() or str(w.crop) == kind:
 		return
 	Terraces.set_crop(w.id, kind)
-	_changed(say("set") % Terraces.crop_of(kind).what if kind != "" else say("cleared"))
+	var grows := grow_words(kind, Terraces.growing(w)) if kind != "" else ""      # GROW1
+	_changed((say("set") % Terraces.crop_of(kind).what + (" " + grows if grows != "" else "")) if kind != "" else say("cleared"))
 
 
 ## A wall came, went or was planted. (The ground, its stones and its plants follow by themselves: TerraceView.) How far every house is from the nearest vines, lemons
@@ -763,6 +764,43 @@ func workers(w: Dictionary) -> int:
 	return n
 
 
+## GROW1: the families who wait for this terrace to bear.
+func waiting(w: Dictionary) -> int:
+	var n := 0
+	var use := str(Terraces.crop_of(str(w.crop)).get("trade", ""))
+	if use == "":
+		return 0
+	for h in f.plots.houses:
+		if h.kind == "annex" or str(h.get("use", "home")) != use or Trades.growing(use, h.get("near", {})).is_empty():
+			continue
+		var best := {}
+		var bd := INF
+		for r in Terraces.growing_all():
+			var d := (r.at as Vector2).distance_to(h.m)
+			if str(r.kind) == str(w.crop) and d < bd:
+				bd = d
+				best = r
+		if int(best.get("wall", 0)) == int(w.id):
+			n += int(h.get("families", 1))
+	return n
+
+
+## GROW1: how long what is planted still takes, in words ("" = full grown). g = Terraces.growing or growth.
+static func grow_words(_crop: String, g: Dictionary) -> String:
+	if int(g.get("left", 0)) <= 0:
+		return ""
+	var W: Dictionary = Terraces.cfg.say.grow
+	var t := str(W.more if float(g.bears) > 0.0 else W.piece if bool(g.get("part", false)) else W.first)
+	return t.format({"n": str(W.one) if int(g.left) == 1 else str(W.many) % int(g.left), "part": roundi(float(g.bears) * 100.0)})
+
+
+## GROW1: a crop's tip with its years in it.
+static func tip(kind: String) -> String:
+	var K := Terraces.crop_of(kind)
+	var B := Terraces.bears_of(kind)
+	return str(K.tip).format({"first": Terraces.growth(kind, Records.today).left, "years": B.size() - 1, "all": Terraces.grows_for(kind)})
+
+
 ## What the card says about what grows there.
 func crop_words(w: Dictionary) -> String:
 	if str(w.crop) == "":
@@ -775,12 +813,19 @@ func crop_words(w: Dictionary) -> String:
 	var S := Fertility.of_wall(w, str(w.crop))                  # O13
 	if int(S.level) == Fertility.HALF:
 		t += str(Fertility.cfg.say.half_wall)
-	if float(S.sown) < Terraces.area(w) - 0.5:
+	if float(S.sown) < Terraces.area(w) - 0.5 and float(S.sown) >= 1.0:
 		t += str(Fertility.cfg.say.part_wall) % roundi(S.sown)
 	t += " "
 	var lack := Terraces.lack(w)
+	var g := Terraces.growing(w)                                 # GROW1
+	if lack == "" and not g.is_empty():
+		t += grow_words(str(w.crop), g) + " "
+		if Terraces.fields(w).is_empty():
+			return t + say("grow_wait") % [who, int(T_.near_within), waiting(w)]
 	if lack == "":
 		return t + say("serves") % [HouseFacts.cap(who), int(T_.near_within), workers(w)]
+	if lack == "soil":                                            # NUM1
+		return t + say("card_soil") % C.what + " " + Terraces.best_words(w)
 	return t + (say("card_no_tree") % who if lack == "no_tree" else say("card_" + lack) % [who, least])
 
 
@@ -793,7 +838,7 @@ func card(w: Dictionary) -> Array:
 	var t := say("card") % [long, metres(Terraces.high_of(w)), Terraces.area(w), _span(D), good_for((D[0] + D[1]) * 0.5)]
 	var on_it := over_words(w)
 	if on_it != "":
-		var free := Terraces.free_area(w)
+		var free := Terraces.area(w) - (w.get("gone", {}) as Dictionary).size()      # (NUM1: of all its flat: ground on which this crop does not grow was counted as taken, and one lane "stood on most of it")
 		t += " " + say("card_over") % [HouseFacts.cap(on_it), "s" if (w.over as Dictionary).size() == 1 and on_it != say("houses") else "", say("most_of") if free < Terraces.area(w) * 0.5 else say("part_of"), free]
 	return [say("title"), "%s\n%s\n%s" % [t, crop_words(w), say("paid") % [int(w.paid), back(w)]], back(w), holds(w)]
 

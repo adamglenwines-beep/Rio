@@ -26,10 +26,15 @@ static func num(k: String) -> float:
 static func ahead(f, P: Dictionary, F: Dictionary) -> float:
 	var most := minf(float(F.gap) - num("keep_m"), num("ahead_m"))
 	var s := 0.0
+	var y := float(F.y)
 	while s + 0.1 <= most:
 		var p: Vector2 = F.at + (F.out as Vector2) * (s + 0.1)
 		if not F.quay and float(f.height(p.x, p.y)) < 0.05:
 			break
+		var on: float = f.walk_y(p)
+		if absf(on - y) > 0.2:                                  # (nor down a wall: many a harbour's paved ground ends in one, and no quay is drawn there)
+			break
+		y = on
 		var free := true
 		for q in P.taken:
 			if q != F.at and q.distance_squared_to(p) < 0.25:
@@ -71,7 +76,7 @@ static func plan(f, P: Dictionary) -> void:
 				busy.append([float(F.sets.t) - before(F.sets.ahead) - 1.0, done_at(F.sets) + 0.2])
 			F["acts"] = []
 			F["eyes"] = -1
-			all.append([F, float(G.t0) + (float(G.way.len) + float(F.behind)) / speed + 1.5, float(G.t1) - 0.8, busy, gi])
+			all.append([F, Feast.there(G, F, speed) + 1.5, float(G.t1) - 0.8, busy, gi])
 	_sitters(f, P, all)
 	_points(P, all)
 	for who in all:                                            # nobody stands or sits like the next one
@@ -135,6 +140,8 @@ static func _sitters(f, P: Dictionary, all: Array) -> void:
 			q.what = "sit"
 			q.ahead = step
 			q.y = f.walk_y(p)
+			if absf(float(q.y) - float(F.y)) > 0.3:
+				continue
 		F["sits"] = q
 		all[i][3].append([a - before(q.ahead) - 1.0, a + num("sit_s") + 1.0])
 		all[i][3].append([b - num("sit_s") - 1.0, b + before(q.ahead) + 1.0])
@@ -267,7 +274,10 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	var v := 0.0
 	var face: Vector2 = F.face if r.out <= 0.0 else (F.face as Vector2).slerp(F.out, r.out)
 	if eyes != Vector2.INF:
-		v = clampf(rad_to_deg(_turn(face, eyes - (F.at as Vector2))) / HEAD, -0.9, 0.9)
+		v = _head(face, eyes - (F.at as Vector2))
+	for q in F.get("passes", []):                              # (somebody at work goes by, close to them)
+		if t > float(q[0]) - 1.8 and t < float(q[0]) + 1.6:
+			v = lerpf(v, _head(face, (q[1] as Vector2) - (F.at as Vector2)), _soft(float(q[0]) - 1.8, float(q[0]) - 0.7, t) * (1.0 - _soft(float(q[0]) + 0.4, float(q[0]) + 1.6, t)) * 0.8)
 	for q in F.acts:
 		if t < float(q.a):
 			break
@@ -286,6 +296,12 @@ static func how(F: Dictionary, t: float, eyes: Vector2) -> Dictionary:
 	r.to = base + ("_left" if v > 0.0 else "_right") if base != "stand" else "left" if v > 0.0 else "right"
 	r.on = absf(v)
 	return r
+
+
+## How far the head turns to something in that direction, -0.9 to 0.9; nobody looks at what is behind them.
+static func _head(face: Vector2, to: Vector2) -> float:
+	var a := rad_to_deg(_turn(face, to))
+	return clampf(a / HEAD, -0.9, 0.9) * (1.0 - smoothstep(105.0, 160.0, absf(a)))
 
 
 ## Steps to the water and back again.
