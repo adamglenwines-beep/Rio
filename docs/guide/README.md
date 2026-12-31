@@ -112,6 +112,7 @@ Tried on v1.558 with the test game, in which a script plays a whole town by itse
 | **How loud sea, wind and people are** | `place_sound.json` | `"db": -9.0,` (the first one) | Closer to 0: louder. 6 more is about double the strength | -15 to -3 |
 | **How strongly calm water mirrors the town** when you look low over it | `sea_mirror.json` | `"strength": 1.0,` | Up: more like a mirror. 1 is what real water does | 0.7 to 1.6 |
 | **How far the camera stays when it follows somebody,** in metres | `one_day.json` | `"dist": 11.0,` | Up: further away. The wheel still works | 6 to 25 |
+| **How deep the brush marks on painted walls are** | `brush.json` | `"strength": 1.0,` | Up: rougher walls, the sun catches them more. 0 = smooth, as before. To compare in the game: Menu, Test tools, **Brush marks** | 0.5 to 1.6 |
 
 **The light needs no file.** In the game: **Menu**, **Test tools**, the tab **Look**, **Light sliders**. Ten sliders for morning, noon and late afternoon. They are kept by themselves, and **F2** switches between your light and the game's own. Two older lights are one click away in the same tab: **Light: before 30 December** and **Light: v1.559**. The button **Dusk** there shows any day as in winter, as in summer or as before, without waiting for the season. The loudness of music and sounds is in the **Menu** too.
 
