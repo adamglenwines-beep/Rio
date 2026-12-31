@@ -1,8 +1,8 @@
 # STAIRSHOW1: Stairs that fit are shown while pointing
 
-Adam's wish, 31 Dec 2026. Being built the same evening on branch `claude/stairs-that-fit`. Needs first: nothing.
+Adam's wish, 31 Dec 2026. **Done, v1.608.**
 
-- [ ] **Today** straight stairs that do not fit at a terrace wall show red, and only a click on the red looks for stairs along the wall.
+- [x] **Today** straight stairs that do not fit at a terrace wall show red, and only a click on the red looks for stairs along the wall.
   1. While he only points: if straight stairs do not fit but stairs along the wall do (left or right), those show at once in green with their price, and one click builds them.
   2. Red only when no way fits, with the reason, as now.
   3. If both sides fit, the choice is steady: no jumping to and fro when the mouse moves a little. The keys that turn stairs still work.

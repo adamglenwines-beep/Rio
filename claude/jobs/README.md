@@ -25,6 +25,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 |---|---|---|
 | Rain (RAIN1) | v1.606, off at first: Menu, Graphics, Rain. Wet roofs, paving and walls that go darker and dry slowly (its second part): v1.607 | a sound, the cover over the unknown sea turning grey with it, his word on the look, its speed on his PC |
 | Loading screen (LOAD1, [its file](LOAD1.md)) | v1.607: an old painting while the game opens and while a town is loaded | a menu screen of its own with a painting, the thanks page with Time_Cat_5212 and a place for the developer of Alpenwelt (look what the credits have already), his word on the look, how it runs on his PC |
+| Flat cobbles in Fill a gap ([FLAT1](FLAT1.md)) | v1.608 | his own stairs cannot start from the edge of the cobbles, so not right through them yet |
 | The R key and the gulls | v1.607: R turns what is in hand and leaves the camera alone; gulls whose boat has gone fly away | not tried by hand on his PC |
 | Rough seas (ROUGH1; its words are in the archive) | v1.606 | spray and sounds, a look at long piers in open water. Ships that sink are a job of their own: [HARD1](HARD1.md) |
 | Hints in a new game (HELP1; its words are in the archive) | v1.606 | four hints never came up in a test game: a family that could bring what is missing, too far to walk, steps that stop a cart, a house that may grow |
@@ -36,7 +37,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 **Faults still open:**
 
 - The game closed after Roads were chosen: never seen again here, so v1.603 is not proved to have mended it.
-- The scripted game without a window (`fresh_start.sh --old`) goes over the first town's stone limit on 3 days (81 to 83 stone), with rough days and without: `claude/rough1-joining.md`. Not looked into.
+- Looked into, no fault ([STONELIM1](STONELIM1.md), v1.608): stone cut before the limit still comes in from the quay. What was seen: the scripted game without a window (`fresh_start.sh --old`) goes over the first town's stone limit on 3 days (81 to 83 stone), with rough days and without: `claude/rough1-joining.md`.
 
 ## Ready: a go, and nothing has to come first
 
@@ -84,6 +85,10 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 | Job | What | Needs first, and notes |
 |---|---|---|
+| [BUOY1](BUOY1.md) | Boats in ordered rows at the buoys, like in Vernazza: important to Adam | begun, unfinished, on branch `claude/buoy-rows`; not in the game |
+| [BREAKDEPTH1](BREAKDEPTH1.md) | The water shaded by depth while a breakwall is in hand | nothing |
+| [LOWFOG1](LOWFOG1.md) | No grey band when the camera looks low; undiscovered islands stay hidden | nothing |
+| [BEACHED1](BEACHED1.md) | Boats pulled up with their sails over them | the old photos have to be found again; for weeks or months from now |
 | [LOAD1](LOAD1.md) | The menu screen with an old painting (the loading screen is out, v1.607) | nothing |
 | [OPEN1](OPEN1.md) | With F5 the game waits for the player to choose | nothing |
 
@@ -91,15 +96,16 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 | Kind | What |
 |---|---|
-| Important to Adam | Boats moored in ordered rows on buoys in the harbour, like in Vernazza. Boats at single buoys are there already (`data/mooring.json`, "buoy"); the rows are not |
+| Important to Adam | Boats moored in ordered rows on buoys in the harbour, like in Vernazza. Boats at single buoys are there already (`data/mooring.json`, "buoy"); the rows are not: [BUOY1](BUOY1.md) |
 | Idea | Workers with nothing to do help as porters |
 | Idea | A Sali e Tabacchi shop |
 | Idea | More Ligurian foods, such as capers and chestnuts |
-| Idea | Young goats beside the grown ones (GOAT1 is out) |
 | Idea | A look through the Game UI Database for ideas for the menus |
 | Idea | A Discord or Reddit page for followers |
 | Fault, fine for now | Boats sometimes sail with nobody aboard at 10x |
-| Fault, fine for now | A camp's stone can go over its limit of 60 |
+| No fault ([STONELIM1](STONELIM1.md)) | A camp's stone can go over its limit of 60: it was cut before the limit and still comes in |
 | Fault, fine for now | One test plot for a chapel had a half-metre step at its gate |
+
+**Done in v1.608:** [STAIRSHOW1](STAIRSHOW1.md), stairs along a wall seen while pointing; [GOATS1](GOATS1.md), young goats, only for the look.
 
 Finished jobs: `claude/archive/README.md`. A finished job leaves this page; its words go to the archive with a line there. Then look whether a job that waited for it is ready now.

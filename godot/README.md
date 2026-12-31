@@ -692,3 +692,18 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 **To read:** the manual, `docs/manual/README.md`, and `docs/COME-BACK.md` for coming back after a break.
 
 **Not timed on Adam's PC,** and not tried on Windows.
+
+## v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar
+(FLAT1, STAIRSHOW1, GOATS1, STONELIM1)
+
+**Flat cobbles,** the last picture in Fill a gap: one level floor with nothing on it, for his own decorations. It takes ground that falls up to 4.5 m. His own stairs may come down onto it; they cannot start from its edge yet. Numbers: `data/gaps.json`. Checks: `tests/gaps_test.gd`, `tests/qa/flat_cobbles.gd`.
+
+**Stairs along a terrace's wall** show in green while he only points, where straight ones have no room; one click builds them. R and T turn them. Numbers: `data/stairs.json`, `along_wall`. Check: `tests/qa/terraces1.gd`.
+
+**Young goats:** one or two in a pen, beside a grown one, only for the look. Numbers: `data/goats.json`, `young`.
+
+**Approve plots is out of the tool bar** while Draw plots is on: the red hammer in the plots' card does it. The key O still takes the brush, for old plots without a drawn shape. Check: `tests/qa/approve_icon.gd`.
+
+**The stone limit is no fault:** stone cut before the limit still comes in from the quay. Only a test was added.
+
+**Not timed on Adam's PC,** and not tried on Windows.
