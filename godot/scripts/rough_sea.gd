@@ -84,6 +84,16 @@ static func seen(phase: float) -> String:
 	return "tomorrow" if rough(day() + 1) and (phase > float(Coin.cfg.day.night_from) or Coin.hour(phase) >= float(cfg.seen_from)) else ""
 
 
+## How rough the sea looks now, 0 to 1: it gets up in the night before, and goes down in the first hours after (sea.gd draws it).
+static func storm(phase: float) -> float:
+	var d := day()
+	if rough(d):
+		return 1.0
+	var night := float(Coin.cfg.day.night_from)
+	var up := smoothstep(night, 1.0, phase) if phase > night and rough(d + 1) else 0.0
+	return maxf(up, 1.0 - smoothstep(0.0, 0.12, phase) if phase < 0.12 and rough(d - 1) else 0.0)
+
+
 ## The button in Test tools.
 static func tomorrow() -> void:
 	asked[day() + 1] = true

@@ -89,6 +89,18 @@ func _days() -> void:
 	Records.today = 4
 	ok(RoughSea.seen(0.0) == "today" and RoughSea.seen(0.9) == "today", "and all of that day")
 	Records.today = 3
+	var looks := []
+	for i in 300:                                              # three days in a hundred steps each
+		Records.today = 3 + i / 100
+		looks.append(RoughSea.storm((i % 100) / 100.0))
+	ok(looks[50] == 0.0 and looks[100] == 1.0 and looks[199] == 1.0 and looks[250] == 0.0 and range(1, 300).all(func(i): return absf(looks[i] - looks[i - 1]) < 0.2), "the sea gets up in the night before and goes down after, without a jump")
+	Sea.storm = 0.0
+	var usual := float(Calm.cfg.look.swell) if not Calm.cfg.is_empty() else 0.15
+	var low := Sea.lift()
+	Sea.storm = 1.0
+	ok(low == 1.0 and Sea.lift() > 1.5 and is_equal_approx(Sea.lift() * usual / Sea.lift(), usual), "higher waves outside, the same water where nothing gets in")
+	Sea.storm = 0.0
+	Records.today = 3
 	RoughSea.turning = 1
 	ok(RoughSea.day() == 4 and RoughSea.rough(RoughSea.day()), "while a day ends the new one counts")
 	RoughSea.turning = 0

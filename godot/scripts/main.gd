@@ -1056,6 +1056,7 @@ func _process(delta: float) -> void:
 	_far_islands()
 	_floor_light()
 	if valley_sea:
+		Sea.storm = RoughSea.storm(field.day_phase()) if field != null and field.land == "island" else 0.0   # ROUGH1
 		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
