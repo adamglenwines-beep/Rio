@@ -9,6 +9,7 @@ static var cfg := {}
 var main: Node
 var mat: ShaderMaterial
 var wet := 0.0                         # how hard it rains, 0 to 1
+static var ground := 0.0               # RAIN2: how wet roofs, paving and stone are, 0 to 1: the shaders' rain_wet
 var _told := 0.0                       # what the sky was last painted for
 
 
@@ -52,6 +53,25 @@ static func at(game: int, day: int, hour: float, of_season: String, dawn := 6.0)
 	return smoothstep(0.0, slow, h - s.x) * smoothstep(0.0, slow, s.y - h) if s.y > 0.0 else 0.0
 
 
+## RAIN2: how wet the ground is at an hour of the clock, 0 to 1: soon wet in the rain, slowly dry after it. Yesterday's rain may still be drying.
+static func soaked(game: int, day: int, hour: float, dawn := 6.0) -> float:
+	var h := fposmod(hour - dawn, 24.0)
+	var most := 0.0
+	for back in (2 if day > 1 else 1):
+		var s := spell(game, day - back, season(day - back))
+		var t := h + 24.0 * back
+		if s.y > 0.0:
+			most = maxf(most, smoothstep(0.0, float(cfg.wet.soak), t - s.x) * (1.0 - smoothstep(0.0, float(cfg.wet.dry), t - s.y)))
+	return most
+
+
+static func _wet_ground(k: float) -> void:
+	if k == ground or (absf(k - ground) < 0.004 and k > 0.0 and k < 1.0):
+		return
+	ground = k
+	RenderingServer.global_shader_parameter_set(&"rain_wet", k)
+
+
 # ---------------------------------------------------------------- the picture
 
 ## The switch was turned, or the game begins. tell: paint the light anew.
@@ -61,6 +81,7 @@ static func see(m: Node, tell := true) -> void:
 	if m.rain != null:
 		m.rain.queue_free()
 		m.rain = null
+		_wet_ground(0.0)
 	else:
 		m.rain = Rain.new()
 		m.rain.main = m
@@ -73,6 +94,7 @@ static func see(m: Node, tell := true) -> void:
 func _init() -> void:
 	ready()
 	name = "Rain"
+	RenderingServer.global_shader_parameter_set(&"rain_wet_look", Vector2(float(cfg.wet.darker), float(cfg.wet.richer)))
 	var D: Dictionary = cfg.drops
 	var q := QuadMesh.new()
 	q.size = Vector2.ONE
@@ -101,6 +123,10 @@ static func _v(a: Array) -> Vector3:
 	return Vector3(float(a[0]), float(a[1]), float(a[2]))
 
 
+func _exit_tree() -> void:
+	_wet_ground(0.0)
+
+
 func _now() -> float:
 	if StoneRun.on("rain_now"):
 		return 1.0
@@ -115,6 +141,10 @@ func _now() -> float:
 
 func _process(_delta: float) -> void:
 	wet = _now()
+	if StoneRun.on("rain_now"):
+		_wet_ground(1.0)
+	else:
+		_wet_ground(soaked(Chart.beasts, Records.today, main.time_h, Coin.hour(0.0)) if Quality.on("rain") and main.field != null else 0.0)
 	if absf(wet - _told) > 0.08 or (wet != _told and (wet == 0.0 or wet == 1.0)):       # the sky in small steps: each makes its light on the town anew
 		_told = wet
 		main._sky_at = -100.0

@@ -48,6 +48,14 @@ textures/default_filters/anisotropic_filtering_level=3
 
 [shader_globals]
 
+rain_wet={
+"type": "float",
+"value": 0.0
+}
+rain_wet_look={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
 first_pass_dot={
 "type": "sampler2D",
 "value": ""

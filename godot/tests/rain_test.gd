@@ -66,5 +66,32 @@ func _initialize() -> void:
 		most = maxf(most, now)
 		was = now
 	ok(jump < 0.03 and most == 1.0, "it comes and goes slowly: %.3f a minute at most" % jump)
+	# RAIN2: the ground: wet in the rain, slowly dry after it
+	Rain._wet_ground(1.0)
+	m = Stand.new()
+	m.rain = Rain.new()
+	Rain.see(m, false)
+	ok(m.rain == null and Rain.ground == 0.0, "switched off: dry")
+	m.free()
+	var tried := 0
+	for d in range(2, 400):
+		var p := Rain.spell(5, d, Rain.season(d))
+		if p.y == 0.0 or p.y > 18.0 or Rain.spell(5, d - 1, Rain.season(d - 1)).y > 0.0:
+			continue
+		tried += 1
+		var w := []
+		for h in [p.x - 0.01, p.x + 0.3, p.x + 1.0, p.y, p.y + 2.5, p.y + 5.1]:
+			w.append(Rain.soaked(5, d, fposmod(6.0 + h, 24.0)) if h >= 0.0 else 0.0)
+		ok(w[0] == 0.0 and w[1] > 0.0 and w[1] < 1.0 and w[2] == 1.0 and w[3] > 0.99 and w[4] > 0.2 and w[4] < 0.8 and w[5] == 0.0, "dry, wet, drying, dry: day %d %s" % [d, w])
+		Rain.cfg = {}
+		ok(Rain.soaked(5, d, fposmod(6.0 + p.y + 2.5, 24.0)) == w[4], "the same after loading")
+	ok(tried > 5, "enough wet days tried: %d" % tried)
+	jump = 0.0
+	was = Rain.soaked(5, 1, 6.0)
+	for i in 24 * 60 * 40:                                     # over dawn too: the last day's rain dries on
+		var now := Rain.soaked(5, 1 + i / 1440, fposmod(6.0 + i / 60.0, 24.0))
+		jump = maxf(jump, absf(now - was))
+		was = now
+	ok(jump < 0.06, "no jumps of the wet: %.3f a minute at most" % jump)
 	print("Rain: %d checks, %d failed" % [n, bad])
 	quit(0 if bad == 0 else 1)

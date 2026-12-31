@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/rain_wet.gdshaderinc"
 // Stylised terracotta barrel tiles drawn from UVs (u along the eave, v up the slope, metres).
 
 uniform vec3 tile_a : source_color = vec3(0.80, 0.40, 0.25);
@@ -26,7 +27,7 @@ void fragment() {
 	// each row overlaps the one below: thin shadow line at the lower edge
 	col *= mix(0.62, 1.0, smoothstep(0.0, 0.14, f.y));
 	col *= mix(1.0, 1.06, smoothstep(0.75, 1.0, f.y));
-	ALBEDO = col;
+	ALBEDO = rained_on(col, (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y);
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.2;
 }
