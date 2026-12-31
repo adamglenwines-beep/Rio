@@ -204,6 +204,9 @@ func _tries() -> Array:
 	var put := func(go: String, wide: String, by: float) -> void:
 		out.append([Shape.full(pick.merged({"go": go, "wide": wide}, true)), by])
 	var hands: Array = [["left"], ["right"]] if _hand[0] == "left" else [["right"], ["left"]] if _hand[0] == "right" else [["left", "right"]]
+	if pick.go != "":                                              # (his own choice first, as far along the edge as those the game offers)
+		for by: float in A.slide:
+			put.call(str(pick.go), str(pick.wide), by)
 	for wide: String in ([str(pick.wide), "normal"] if pick.wide != "normal" else ["normal"]):
 		for by: float in Own.cfg.slide_turned:
 			put.call("straight", wide, by)
@@ -232,6 +235,8 @@ func _told(F: Dictionary, e: Dictionary) -> Dictionary:
 	G.erase("why")                                                 # (the stone in store may be another by now)
 	if int(Towns.book(int(G.town)).stock.get("stone", 0)) < int(G.stone):
 		G["why"] = "stone"
+	if pick.go != "" and str(shape_at(G).go) == str(pick.go):
+		return G
 	if pick.go != "":
 		return F.merged({"no": str(A.would) % [Own.words(str(F.why)), str(Shape.cfg().words[shape_at(G).go]).trim_suffix(".")], "would": G}, true)
 	G["offered"] = true

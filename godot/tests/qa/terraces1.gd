@@ -392,44 +392,45 @@ func _do_show() -> void:
 		await P._in_key(w[0])
 		F = await _point(0.0, false)
 		check(S().plan.pick.go == w[1] and (w[1] == "" or F.has("no") or S().plan.shape_at(F).go == w[1]), "key %s: '%s': %s" % [OS.get_keycode_string(w[0]), S().plan.pick.go, S().say(F)])
-	# to and fro along the wall, a hand at a time
-	var tops := []
-	var hands := []
-	var most := 0.0
-	var all := []
-	var red := 0
-	var none := 0
-	var q0 := _on(K_, 0.0)
-	await P._in_look(q0, 34.0)
-	for k in 160:
-		var s := 4.0 * sin(k * 0.08) + (0.12 if k % 2 == 0 else -0.12)
-		var q := _on(K_, s)
-		q += Terraces.grad(0, q).normalized() * 0.3
-		f._hover = q
-		f._hover_ok = true
-		f._ray = [Vector3(q.x, 200.0, q.y), Vector3.DOWN]
-		var t0 := Time.get_ticks_usec()
-		var G: Dictionary = S().seen()
-		var ms := (Time.get_ticks_usec() - t0) / 1000.0
-		all.append(ms)
-		if G.has("looking"):
-			none += 1
-			t0 = Time.get_ticks_usec()
-			S().plan.seek()
-			all.append((Time.get_ticks_usec() - t0) / 1000.0)
-			continue
-		if G.has("why"):
-			red += 1
-		if G.has("n"):
-			var go := str(S().plan.shape_at(G).go)
-			if hands.is_empty() or hands[-1] != go:
-				hands.append(go)
-			if tops.is_empty() or (tops[-1] as Vector2).distance_to(G.top) > 0.01:
-				tops.append(G.top)
-	all.sort()
-	print("Tool: 160 moves of the pointer: half of them under %.1f ms, 95 of 100 under %.1f, the longest %.1f; nothing shown yet at %d; the stairs moved %d times" % [all[all.size() / 2], all[int(all.size() * 0.95)], all[-1], none, tops.size()])
-	check(red == 0, "red at %d of them" % red)
-	check(hands.size() == 1, "one side all the while: %s" % [hands])
+	# to and fro along the wall, a hand at a time: in the middle, and where both sides have room
+	for mid: float in [0.0, -16.0]:
+		var tops := []
+		var hands := []
+		var most := 0.0
+		var all := []
+		var red := 0
+		var none := 0
+		var q0 := _on(K_, mid)
+		await P._in_look(q0, 34.0)
+		for k in 160:
+			var s := mid + 4.0 * sin(k * 0.08) + (0.12 if k % 2 == 0 else -0.12)
+			var q := _on(K_, s)
+			q += Terraces.grad(0, q).normalized() * 0.3
+			f._hover = q
+			f._hover_ok = true
+			f._ray = [Vector3(q.x, 200.0, q.y), Vector3.DOWN]
+			var t0 := Time.get_ticks_usec()
+			var G: Dictionary = S().seen()
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0
+			all.append(ms)
+			if G.has("looking"):
+				none += 1
+				t0 = Time.get_ticks_usec()
+				S().plan.seek()
+				all.append((Time.get_ticks_usec() - t0) / 1000.0)
+				continue
+			if G.has("why"):
+				red += 1
+			if G.has("n"):
+				var go := str(S().plan.shape_at(G).go)
+				if hands.is_empty() or hands[-1] != go:
+					hands.append(go)
+				if tops.is_empty() or (tops[-1] as Vector2).distance_to(G.top) > 0.01:
+					tops.append(G.top)
+		all.sort()
+		print("Tool: round %s: 160 moves of the pointer: half of them under %.1f ms, 95 of 100 under %.1f, the longest %.1f; nothing shown yet at %d; the stairs moved %d times" % [mid, all[all.size() / 2], all[int(all.size() * 0.95)], all[-1], none, tops.size()])
+		check(red == 0, "red at %d of them" % red)
+		check(hands.size() <= 2, "no jumping to and fro (one change at the most, where a side ends): %s" % [hands])
 
 
 # ---- STAIRSHOW1: a low terrace, where straight stairs fit: those are seen, and a click opens their shapes as ever
