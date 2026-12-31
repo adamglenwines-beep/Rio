@@ -501,6 +501,7 @@ func _credits_panel() -> PanelContainer:
 
 ## v1.141: the save and load buttons in the menu, worked out afresh each time it opens. N28: the autosave and ten slots, each with what is in it.
 func open_menu() -> void:
+	update()                                                # HELP1: ("Show them all again" is there as soon as one has gone, in a pause too)
 	menu.visible = true
 	(fits[menu] as FitScroll).scroll_vertical = 0
 	fault_btn.text = FaultReport.menu_words()
