@@ -182,7 +182,7 @@ static func lines(id: String, F: Dictionary, of: String, town_name := "") -> Arr
 		if int(f.crews) > 0:
 			add.call(str(W.crews) % int(f.crews), "quiet")
 		var r: Dictionary = F.room
-		add.call(str(W.room) % int(r.room) if int(r.room) > 0 else str(W.room_none), "text" if int(r.room) > 0 else "short")
+		add.call(str(W.room) % int(r.room) if int(r.room) > 0 else str(W.room_none).replace("{how}", PlotDraw.how()), "text" if int(r.room) > 0 else "short")
 		if int(r.waiting) > 0:
 			add.call(str(W.waiting) % int(r.waiting), "short")
 		var no: Dictionary = F.get("homes", {})                    # WHY2: plots are free, but nothing to build a home of

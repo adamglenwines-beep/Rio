@@ -42,6 +42,7 @@ func _put_at(s: float, sh: Array, stand: bool) -> Dictionary:
 	var foot := _on(K_, s)
 	var q := foot + Terraces.grad(0, foot).normalized() * 0.3
 	await P._in_look(q, 30.0)
+	S().plan.pick["go"] = sh[0]                                    # (STAIRSHOW1: his own choice: the click opens the shapes)
 	await P._in_click(P._in_at(q))
 	await _frames(3)
 	if not S().plan.open():

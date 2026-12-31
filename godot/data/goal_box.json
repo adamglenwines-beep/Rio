@@ -14,6 +14,7 @@
   "hammer": {"words": "Approve the homes: the red hammer", "pic": "res://ui/plot_draw/hammer.svg"},
   "off": {"words": "No road reaches these plots: draw one", "hand": "Click from the road to the plots, then Enter", "pic": "res://ui/tools/roads.svg"},
   "brush": {"words": "Approve plots: drag over them", "pic": "res://ui/tools/approve.svg"},
+  "old": {"words": "Old plots: press O, drag over them", "pic": "res://ui/tools/approve.svg"},
   "more": {"words": "Homes still to draw: %d", "pic": "res://ui/tools/plots.svg"},
   "come": {"words": "The first family is on its way", "pic": "families"},
   "woods": {"words": "No home near the woods: nobody can cut wood", "pic": "wood"},

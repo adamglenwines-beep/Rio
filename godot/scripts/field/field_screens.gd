@@ -924,7 +924,7 @@ func arrivals_line() -> String:
 	var t := ""
 	WhyGo.ready()
 	if shown_waiting() > 0:
-		t = "%d famil%s waiting for a plot: approve more." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are"]
+		t = "%d famil%s waiting for a home: %s." % [shown_waiting(), "y is" if shown_waiting() == 1 else "ies are", PlotDraw.how()]
 	elif plots.paths.is_empty():
 		t = "Nobody comes yet: draw a lane first."
 	elif shown_room() <= 0:

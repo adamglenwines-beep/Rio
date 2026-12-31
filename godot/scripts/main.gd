@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.607 · An old painting while it opens, wet roofs, R turns what is in hand, quieter gulls"
+const VERSION := "v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1163,7 +1163,7 @@ func _ui() -> void:
 	add_child(layer)
 	var label := Label.new()
 	var keys := "WASD: move · Q/E: turn · Middle-drag: turn and tilt · Right-drag: move · Wheel: zoom to the pointer"
-	label.text = VERSION + "\n" + "Build a village: draw a lane, approve plots, place a fountain. The panel on the right says what to do next. · " + keys + " · Buttons: views"
+	label.text = VERSION + "\n" + "Build a village: draw a lane, " + PlotDraw.how() + ", place a fountain. The panel on the right says what to do next. · " + keys + " · Buttons: views"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

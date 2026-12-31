@@ -985,12 +985,23 @@ func _look() -> Dictionary:
 	return first
 
 
+## What is seen at the pointer: as look(), but where the usual stairs have no room at a terrace's wall, what fits there instead (STAIRSHOW1). all = as long as it takes.
+func seen(all := false) -> Dictionary:
+	return plan.offer(look(), all)
+
+
+## In every picture: goes on looking for stairs along the wall, a few thousandths of a second at a time.
+func seek() -> void:
+	if plan.looking() and on and not plan.open() and plan.seek():
+		f._draw_preview()
+
+
 ## The flight at an edge, or a little further along it where there is no room at that very spot. ST2: in the shape he picked last; where that has no room, and before he
 ## picked any, as the game would (sh = one shape, and no other).
 func _best(E: Dictionary, sh := {}) -> Dictionary:
 	if not sh.is_empty() or not plan.auto():
 		var first := {}
-		for want: Dictionary in ([sh] if not sh.is_empty() else plan.wants()):
+		for want: Dictionary in ([sh] if not sh.is_empty() else plan.wants(str(E.on))):
 			_about = E.top
 			for by: float in (Own.cfg.slide if E.on in ["pad", "quay"] else Own.cfg.slide_turned):
 				if not first.is_empty() and Time.get_ticks_usec() - _began > int(patience_ms * 1000.0):
@@ -1010,7 +1021,7 @@ func _best(E: Dictionary, sh := {}) -> Dictionary:
 	var first := {}
 	var turns: bool = E.on in ["lane", "terrace"]
 	_about = E.top
-	for turn: int in ([0, 1, -1] if turns else [0]):
+	for turn: int in ([0, 1, -1] if E.on == "lane" else [0]):         # (STAIRSHOW1: at a terrace those along the wall are found by plan.offer)
 		for by: float in (Own.cfg.slide_turned if turns else Own.cfg.slide):
 			if not first.is_empty() and Time.get_ticks_usec() - _began > int(patience_ms * 1000.0):
 				return first                                       # (a slow computer or a full town: the pointer must not stick; the next move of it looks again)
@@ -1311,6 +1322,12 @@ func delete_click() -> bool:
 func say(F: Dictionary) -> String:
 	if F.is_empty():
 		return ""
+	if F.has("looking"):                                           # STAIRSHOW1
+		return str(Own.cfg.along_wall.looking)
+	if F.has("no"):
+		return str(F.no)
+	if F.has("offered") and not F.has("why"):
+		return str(Own.cfg.along_wall.can) % [str(Shape.cfg().words[plan.shape_at(F).go]), int(F.n), int(F.stone)]
 	if F.has("works"):                                             # ST1
 		return Works.words("own") % [roundi(Works.share(F.works) * 100.0), _back_of(F.own)]
 	if F.has("own"):
@@ -1323,7 +1340,7 @@ func say(F: Dictionary) -> String:
 func click() -> void:
 	var was := patience_ms                                       # N5c: what he sees under the pointer is what he gets; but where it was not looked at yet (a click right after another) the look has more
 	patience_ms = maxf(was, float(Own.cfg.patience_click))       # time than while the pointer moves: it said "a building is in the way" beside a spot where a flight has room
-	var F := look()
+	var F := seen(true) if not plan.open() else look()
 	patience_ms = was
 	plan.click(F)                                                  # ST2: the green stairs stay where he clicked, with the shapes beside them; a second click on them builds them
 	_shown = "?"
@@ -1503,7 +1520,7 @@ func _say(t: String) -> void:
 func preview(mb: MeshBuilder) -> void:
 	if not on or f.old_town():                                    # (N5c: nothing under the pointer until the town knows what was built just now)
 		return
-	var F := look() if not plan.open() else plan.shown()
+	var F := seen() if not plan.open() else plan.shown()
 	var t := say(F) if not plan.open() else str(Shape.cfg().words.plan)
 	if not plan.open() and plan.still(F) != "":
 		t = plan.still(F)

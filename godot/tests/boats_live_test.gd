@@ -189,6 +189,7 @@ func _init() -> void:
 	_twice()
 	_share()
 	_would_rot()
+	_over_the_limit()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -531,3 +532,25 @@ func _would_rot() -> void:
 		print("a boat every %d days, the sum says %d are left over %s: loads %s, spoiled %d, short %d" % [c[1], c[0], c[2], loads, rot, short])
 		ok(not loads.is_empty() and loads.min() >= 20, "it never sails empty while fish rot: %s" % str(loads))
 		ok(short == 0, "and the families find theirs (%d short)" % short)
+
+
+## Stone that a camp cut before the town set its limit lies on the quay and still comes in: the stock then goes over the limit, and the records name it on the day it comes in. The camp itself cuts none.
+func _over_the_limit() -> void:
+	setup()
+	give(0, "stone", 36)
+	dawn(1)
+	BoatsLive.land(f, 0, "stone", 46, "outpost", {"grey": 46})
+	var A: Dictionary = LiveFish.towns[0]
+	var b := Towns.book(0)
+	b["limits"] = {"stone": 60}
+	Outposts.ready()
+	var o := Outposts.blank(0, "stone")
+	var cut := func() -> int: return int(Outposts.day(o, b, 100.0, 5, func(g, n, parts): BoatsLive.land(f, 0, g, n, "outpost", parts), int(StockLive.outside(A).get("stone", 0))).made)
+	ok(cut.call() == 0, "36 in the stock and 46 on the quay, limit 60: the camp's boat stays in")
+	for d in 4:
+		day_on()
+		dawn(2 + d)
+		ok(cut.call() == 0, "nor does it go while they are carried in")
+	ok(int(b.stock.stone) == 82 and int(StockLive.outside(A).get("stone", 0)) == 0, "all 82 are in the stock, over the limit, none lost: %d" % int(b.stock.stone))
+	Stock.take(b, "stone", 23, "test")
+	ok(int(b.stock.stone) == 59 and cut.call() == 1, "with room for one again it cuts one, not more")

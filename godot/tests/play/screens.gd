@@ -609,7 +609,7 @@ func _buildbar_test() -> void:
 	for t in GameUI.cfg.tools:
 		var code := OS.find_keycode_from_string(str(t.get("key", "")))
 		var id := str(t.id)
-		if code == KEY_NONE or not (gu.tool_buttons[id] as Control).visible:
+		if code == KEY_NONE or not ((gu.tool_buttons[id] as Control).visible or id == "approve"):
 			print("Build bar step: %s: %s" % [id, "no key" if code == KEY_NONE else "not shown now"])
 			continue
 		game.field.set_tool("select")

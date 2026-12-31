@@ -271,7 +271,7 @@ func at_the_shore() -> void:
 			var panel: Node = f.game_ui.get_node_or_null("GapPanel")
 			var pics: Array = panel.find_children("Fill_*", "Button", true, false).map(func(b): return str(b.name).trim_prefix("Fill_")) if panel != null else []
 			G.close()
-			if pics.size() == 2 and pics.all(func(k2): return str(G.Fills.cfg.fills[k2].get("where", "inland")) in ["shore", "both"]) or str(G.ground.look(p, 1.0e6).get("why", "")) == "steep":
+			if pics.size() == 3 and pics[-1] == "flat" and pics.all(func(k2): return str(G.Fills.cfg.fills[k2].get("where", "inland")) in ["shore", "both"]) or str(G.ground.look(p, 1.0e6).get("why", "")) == "steep":
 				right_ += 1
 			else:
 				print("Gaps: at the shore: '%s', then '%s'" % [said, f.note])

@@ -648,12 +648,12 @@ func tool_press(id: String) -> void:
 	update()
 
 
-## B1: the tool whose letter this is, if its button is showing. True when a tool took the key.
+## B1: the tool whose letter this is, if its button is showing (the approve brush also without one: with Draw plots on it has only its key). True when a tool took the key.
 func tool_key(code: int) -> bool:
 	if not visible:
 		return false
 	for t in cfg.tools:
-		if tool_buttons.has(t.id) and (tool_buttons[t.id] as Control).visible and OS.find_keycode_from_string(str(t.key)) == code:
+		if tool_buttons.has(t.id) and ((tool_buttons[t.id] as Control).visible or str(t.id) == "approve") and OS.find_keycode_from_string(str(t.key)) == code:
 			tool_press(str(t.id))
 			return true
 	return false
@@ -824,6 +824,8 @@ func _tool_bar() -> void:
 		b.name = "Tool_" + str(t.id)
 		if draws:
 			b.visible = PlotDraw.on()
+		elif str(t.id) == "approve":                           # the red hammer on the plot does this with Draw plots on
+			b.visible = not PlotDraw.on()
 		tool_buttons[t.id] = b
 	strip = PanelContainer.new()
 	strip.name = "ToolStrip"
@@ -1169,6 +1171,8 @@ func _words_tools() -> void:
 		_tool_style(id)
 	if tool_buttons.has("zone"):                              # plot drawing: the plot button with the switch on
 		(tool_buttons.zone as Control).visible = PlotDraw.on()
+	if tool_buttons.has("approve"):
+		(tool_buttons.approve as Control).visible = not PlotDraw.on()
 	_fill_strip()
 
 
