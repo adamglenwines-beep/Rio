@@ -374,6 +374,14 @@
   "ripple_shift": 0.05,
   "shadow_amount": 0.75,
   "shadow_soft": 0.06,
+  "_boat_one": "SHADOW1 (31 Dec 2026): one shadow for a boat (scripts/boat_shade.gd). boat_one: 1 = on, 0 = two shadows as before (flag --twoshadows). boat_face: how much of the shadow on the face of the water is left. boat_cloud: in deep water a soft dark cloud beside the hull: how dark, and the metres of depth between which it takes over from the shadow on the floor. From Adam's pictures of boats in clear water: one shadow, on the floor; in deep water a soft blue one, never a mast's lines.",
+  "boat_one": 1.0,
+  "boat_face": 0.08,
+  "boat_cloud": [
+   0.85,
+   5.0,
+   11.0
+  ],
   "floor_contrast": 1.5,
   "caustic_tile": 4.5,
   "caustic_speed": 0.02,

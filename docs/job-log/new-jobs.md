@@ -152,6 +152,7 @@ Newest at the bottom. Write "not recorded" for anything that was not measured. N
 | [picture](../../docs/progress/terr1-2026-12-31/high-wall-and-stairs-along-it.jpg) | **v1.602** Terraces and stairs that fit together (TERR1) | 31 Dec | 31 Dec | not recorded | 1 | not recorded | no | not recorded | not recorded |
 | none | **v1.603** A new town no longer closes the game (two faults) | 31 Dec | 31 Dec | not recorded | 1 | not recorded | no | not recorded | What is made when first asked for must be made before several processors ask. |
 | [picture](../../docs/progress/brush1-2026-12-31/wall-with-marks.jpg) | **v1.604** Brush marks on painted walls (BRUSH1) | 30 Dec | 31 Dec | not recorded | 2 | not recorded | no | not recorded | A new test needs a name nobody has: this one had written over an older test, and no check could notice. |
+| [picture](../../docs/progress/deco1-round2-2026-12-31/washing.jpg) | **v1.605** Ten new decorations, and one shadow for a boat (DECO1 round 2, SHADOW1) | 30 Dec | 31 Dec | not recorded | 2 | not recorded | no | not recorded | |
 
 **Beside the first audit (25 Dec 2026).** v1.459 to v1.464 took 45.7 units together, 23.2 of them for v1.464. Reading a long conversation again at full price after a wait was 3.4 of its 23.2 units (15%); in the first audit it was about 40% (V3). So the rule "never wait longer than 4½ minutes" works. What is left to win: v1.464's helpers grew to about 365,000 tokens, over the 250,000 of the rule.
 

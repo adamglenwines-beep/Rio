@@ -628,3 +628,23 @@ Painted walls are no longer flat: you see the strokes of the lime brush, laid cr
 - **Mended in the join:** the branch's rule test had the name of an older one and had written over it (`tests/brush_test.gd`, the function brush, A4). Both are there now.
 
 Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this version `docs/progress/brush1-2026-12-31/`.
+
+## v1.605 · Ten new decorations, and one shadow for a boat
+(DECO1's second round, and SHADOW1)
+
+**Ten new things under Build, Decorations.** They are free, and no rule of the game reads them. The menu has two rows now, because one row had grown too long.
+
+- **A line of washing** is put up as bunting is: click one end, then the other. Sheets, shirts and towels hang on it, in whites, creams and faded blues, and move a little in the wind. Over a way it hangs half a metre higher than bunting.
+- **Two benches,** one of wood and one of stone. Near a wall they turn their backs to it.
+- **Oars that lean against a wall.** They only go where there is a wall, clear of doors and windows.
+- **Harbour things:** a lobster pot, a coil of rope, a heap of nets, a barrel and an empty crate.
+- **Geraniums in a pot.**
+- The list and all numbers: `data/decorations.json`.
+
+**A boat has one shadow, not two.** In clear shallow water it lies on the sea floor, where the sun's bent rays put it. In deep water it is a soft dark cloud beside the hull. A boat in the shade of a hill has none.
+
+- Numbers: `data/water.json`, `floor`: `boat_one` (0 = as before), `boat_face`, `boat_cloud`. The start word `--twoshadows` shows it as before.
+- Only hills are asked, not houses: a boat in a house's shade keeps its shadow on the floor.
+- Tests: `decor_test`, `boat_shade_test`. Pictures: `tests/qa/boat_shadow.gd`; before and after: `docs/progress/shadow1/before-after.jpg`. More: `claude/shadow1-joining.md`.
+
+**Not timed on Adam's PC,** neither the shadows nor the decorations, and not tried on Windows.
