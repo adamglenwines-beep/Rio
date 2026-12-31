@@ -86,5 +86,28 @@ static func start_words(land: String, slot := "", begin := {}) -> PackedStringAr
 
 ## Close the game and open it again on another land.
 static func go(tree: SceneTree, land: String, slot := "", begin := {}) -> void:
-	OS.set_restart_on_exit(true, start_words(land, slot, begin))
+	SaveGame.settle()                                          # (a save still being written is finished first: the new game may read it)
+	var words := start_words(land, slot, begin)
+	if by_editor():
+		_again = words
+	else:
+		OS.set_restart_on_exit(true, words)
 	tree.quit()
+
+
+## v1.603: started with F5, from Godot's own window? Then Godot does not open the game again by itself (its documentation, OS.set_restart_on_exit). The reason: its window stops a game
+## the moment that game no longer talks to it, and Godot would open the new one only after that. So the game does it, as its last act before.
+static func by_editor() -> bool:
+	return EngineDebugger.is_active()
+
+
+static var _again := PackedStringArray()      # what the game is to be opened again with, once this one has put everything away
+
+## The last thing the game does (main.gd, _exit_tree).
+static func gone() -> void:
+	if _again.is_empty():
+		return
+	var words := _again
+	_again = PackedStringArray()
+	if OS.create_process(OS.get_executable_path(), words) <= 0:
+		push_warning("The game could not be opened again on the other land")

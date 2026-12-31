@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.602 · Terraces and stairs that fit together"
+const VERSION := "v1.603 · A new town no longer closes the game"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1523,6 +1523,7 @@ func _exit_tree() -> void:
 	# The line is first come, first served: once this last, empty job has had its turn, all the others have had theirs, files read ahead included.
 	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass, false, "the last in the line"))
 	RoofTiles.queue = []                                      # A4: roofs still waiting were for houses of this scene. (They are nameless functions, which must not be kept until the game closes: claude/engine-facts.md)
+	Lands.gone()                                              # (v1.603: another land was chosen: open it, when nothing of this game is at work any more)
 
 
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.

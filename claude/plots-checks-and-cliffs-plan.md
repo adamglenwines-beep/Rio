@@ -526,6 +526,7 @@ To "Shall I put all eight ideas on the running Code list now?" he answered on a 
   - **Claude's two picks:** loading: Hermann Corrodi, a village on the Ligurian coast (3500 pixels wide on Wikimedia Commons, open sky for a title). Menu: Paul Fischer, Rapallo, 1912.
   - **Waits for:** his go, and the full-size files, which he downloads himself because Wikimedia refused them to Claude. Check each picture's licence on its own page before it goes into this public repo.
   - **With it:** the credits and thanks page he wants, with Reddit user Time_Cat_5212, who shared the paintings, and a place kept for the developer of Alpenwelt.
+- [-] **OPEN1 · remembered, low priority, later: NOT a go yet · With F5 the game waits for the player to choose.** Adam, 31 Dec, 3:44 pm: "Seems game chooses what to open (when opening with F5). Should instead wait for me to choose what I want".
 
 ## From the six players (Adam, 30 Dec 2026, 3:17 pm): all a go, for the NEW chat, not for the one that is finishing up
 On 30 December six agents played, each sure that Borgo is one kind of game: a city builder, logistics, supply chains, trading, only there to look pretty, only there for the sea. Claude told him what it would do about each complaint. He: "Agree with everything else you've said", "Add approved items to list".

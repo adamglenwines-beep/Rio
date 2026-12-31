@@ -5011,7 +5011,7 @@ godot/scripts/house_plants.gd:169 static func no_doorstep(wall: Node3D, bay: Dic
 ```
 
 ## godot/scripts/households.gd
-72.7 KB, 1700 lines. Household rules, first slice (G1, v1.52). Rules only: this file draws nothing and knows
+72.9 KB, 1700 lines. Household rules, first slice (G1, v1.52). Rules only: this file draws nothing and knows
 ```
 godot/scripts/households.gd:31 static func rung(house_level: int, floor: int) -> int
 godot/scripts/households.gd:38 func house_level_peek(id: String) -> int
@@ -5058,7 +5058,7 @@ godot/scripts/households.gd:919 func _open_hooks(at: Vector2, y: float, k: int, 
 godot/scripts/households.gd:947 func own_hooks(hks: Array, at: Vector2) -> Array
 godot/scripts/households.gd:955 func _make_grid(cell: float) -> void
 godot/scripts/households.gd:972 func _ask_ahead(was: Dictionary, breathe := Callable()) -> bool
-godot/scripts/households.gd:1000 func _side_by_side(jobs: Array, work: Callable, breathe := Callable()) -> bool
+godot/scripts/households.gd:997 func _side_by_side(jobs: Array, work: Callable, breathe := Callable()) -> bool
 godot/scripts/households.gd:1025 func _points_near(at: Vector2, most: float) -> PackedInt32Array
 godot/scripts/households.gd:1042 static func over(dist: PackedFloat64Array, hks: Array, max_grade := -1.0) -> float
 godot/scripts/households.gd:1054 func effort_map(kinds: Array, services: Array, max_grade := -1.0) -> PackedFloat64Array
@@ -5258,7 +5258,7 @@ godot/scripts/land_ahoy.gd:48 static func name_of(isle: String) -> String
 ```
 
 ## godot/scripts/lands.gd
-3.6 KB, 90 lines. CT1 (30 Dec 2026, Adam: "Copy cinque terre town topography"): which ground the game stands on. Usually Capraia; data/lands.json lists the others,
+4.6 KB, 113 lines. CT1 (30 Dec 2026, Adam: "Copy cinque terre town topography"): which ground the game stands on. Usually Capraia; data/lands.json lists the others,
 ```
 godot/scripts/lands.gd:12 static func ready() -> void
 godot/scripts/lands.gd:25 static func other() -> bool
@@ -5269,6 +5269,8 @@ godot/scripts/lands.gd:53 static func mine(arg: String) -> bool
 godot/scripts/lands.gd:57 static func _flag(name: String) -> String
 godot/scripts/lands.gd:65 static func start_words(land: String, slot := "", begin := {}) -> PackedStringArray
 godot/scripts/lands.gd:88 static func go(tree: SceneTree, land: String, slot := "", begin := {}) -> void
+godot/scripts/lands.gd:100 static func by_editor() -> bool
+godot/scripts/lands.gd:107 static func gone() -> void
 ```
 
 ## godot/scripts/lane_heights.gd
@@ -5763,7 +5765,7 @@ godot/scripts/look.gd:234 static func level1_base(km: Dictionary, origin: String
 ```
 
 ## godot/scripts/main.gd
-75.3 KB, 1516 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
+75.4 KB, 1517 lines. The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ```
 godot/scripts/main.gd:82 func _ready() -> void
 godot/scripts/main.gd:245 func play(file: String) -> Object
