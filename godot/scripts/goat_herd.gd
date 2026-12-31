@@ -66,6 +66,31 @@ func _init(pen: Dictionary, n: int, of_seed: int, height: Callable) -> void:
 		var S: Array = cfg().look.size
 		goats.append({"at": _box.get_center(), "y": 0.0, "yaw": 0.0, "slope": Vector2.ZERO, "does": "stand", "left": 0.0, "way": [], "w": 0.0, "phase": _rng.randf(), "walk": 0.0, "head": 0.0, "lie": 0.0,
 			"coat": coat, "size": _rng.randf_range(float(S[0]), float(S[1])), "cell": i, "early": _rng.randf(), "speed": _rng.randf_range(0.85, 1.15)})
+	_add_young(n)
+
+
+## One or two young goats after the grown ones, each with a grown one it stays near ("mother": its number) and in her coat. Only for the look: Goats.goats_of, the milk and the cards know nothing of them.
+func _add_young(n: int) -> void:
+	var Y: Dictionary = cfg().young
+	var many := 0 if n < 2 or not bool(Y.on) else (1 if n < int(Y.two_from) else 2)
+	beds = beds.slice(0, n) if many > 0 else beds                  # (their places in the shed: one row before the grown ones)
+	for k in many:
+		var m := k * (n / 2)
+		var M: Dictionary = goats[m]
+		goats.append({"at": _box.get_center(), "y": 0.0, "yaw": 0.0, "slope": Vector2.ZERO, "does": "stand", "left": 0.0, "way": [], "w": 0.0, "phase": _rng.randf(), "walk": 0.0, "head": 0.0, "lie": 0.0,
+			"coat": M.coat, "size": float(Y.size) * _rng.randf_range(0.94, 1.06), "cell": n + k, "early": M.early, "speed": float(M.speed) * float(Y.quick), "mother": m})
+		var B: Dictionary = cfg().beds
+		beds.append((shed[0] + shed[2]) * 0.5 + _t * (k * 2 - 1) * float(B.long) - _o * (float(B.back) - (ceilf(n / float(B.across)) + 0.5) * float(B.deep)))
+
+
+## Where the grown goat of a young one is, or is going to.
+func _by_her(g: Dictionary) -> Vector2:
+	var M: Dictionary = goats[int(g.mother)]
+	return M.get("to", M.at)
+
+
+func _strayed(g: Dictionary) -> bool:
+	return g.has("mother") and (g.at as Vector2).distance_to(_by_her(g)) > float(cfg().young.far)
 
 
 # ------------------------------------------------------------------ the ground
@@ -343,9 +368,11 @@ func _spot(g: Dictionary, near: bool):
 		var p := _box.position + Vector2(_rng.randf(), _rng.randf()) * _box.size
 		if near and k < 12:
 			p = (g.at as Vector2) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.8, 3.0)
+		if g.has("mother"):                                        # (a young one: beside its grown one)
+			p = _by_her(g) + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(float(cfg().young.near[0]), float(cfg().young.near[1]))
 		if on_floor(p) and _rng.randf() < 0.8 or not open_at(p):
 			continue
-		if goats.any(func(o): return not is_same(o, g) and (o.get("to", o.at) as Vector2).distance_to(p) < float(cfg().go.apart)):
+		if goats.any(func(o): return not is_same(o, g) and (o.get("to", o.at) as Vector2).distance_to(p) < float(cfg().young.apart if g.has("mother") else cfg().go.apart)):
 			continue
 		return p
 	return null
@@ -566,6 +593,8 @@ func step(dt: float, hour: float, fast := 1.0) -> void:
 		if g.has("on") and (g.on as Dictionary).has("lean"):
 			g.slope = (g.slope as Vector2).lerp(g.on.lean, minf(1.0, dt * quick * 3.0))
 		g.left = float(g.left) - dt * quick
+		if now != "night" and float(g.left) > 1.0 and g.does != "night" and _strayed(g):   # (she has gone off: after her)
+			g.left = _rng.randf_range(0.2, 1.0)
 		if g.does == "night":
 			if now != "night":                                       # up, and out
 				var F := _front(i)
@@ -591,6 +620,13 @@ func _choose(g: Dictionary, i: int, now: String) -> void:
 			if q != null and _go(g, q, "lie"):
 				g.erase("_no")
 		return
+	if _strayed(g):
+		var by = _spot(g, true)
+		if by != null and _go(g, by, "graze" if _rng.randf() < 0.5 else "stand"):
+			return
+		g.does = "stand"
+		g.left = _rng.randf_range(1.5, 3.0)
+		return
 	var u := _rng.randf()
 	if now == "noon" and g.does != "lie" and not g.has("on") and u < float(D.lying) and not on_floor(g.at):
 		g.does = "lie"
@@ -603,7 +639,7 @@ func _choose(g: Dictionary, i: int, now: String) -> void:
 		g.does = "graze"
 		g.left = _rng.randf_range(4.0, 14.0)
 		return
-	if not g.has("on") and u > 1.0 - float(D.climb) and _climb(g):
+	if not g.has("on") and not g.has("mother") and u > 1.0 - float(D.climb) and _climb(g):
 		return
 	var p = _spot(g, u < 0.7)
 	if p != null and _go(g, p, "graze" if _rng.randf() < 0.75 else "stand"):
