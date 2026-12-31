@@ -40,3 +40,29 @@ The windows at night, the sea, houses going up, drawing plots ("as easy as in Ma
 
 ## What happens now
 Numbers 2, 3 and 4 are about the game not saying why: they are part of WHY2, which you approved. **Number 1, the stuck goal box and the smaller things wait for your word.** Claude's advice: number 1 first (the box names the Plots tool, and lets go of it once a plot is drawn), then a goal box that speaks of what the town lacks now.
+
+# With small hints, and without (HELP1, 30 Dec 2026)
+
+**In short: a small gain for the impatient player, none for the one who rarely plays.** By now the goal box (v1.573) already takes a newcomer past the places where three of the four wanted to quit.
+
+| | Impatient, without | Impatient, with | Rarely plays, without | Rarely plays, with |
+|---|---|---|---|---|
+| Game version | v1.573 | v1.573 | v1.583 | v1.583 |
+| Minutes played | 11:53 | 3:49 | 4:57 | 5:46 |
+| First family | 0:33 | 0:33 | about 2:19 | 2:36 |
+| Fourth family | about 2:02 | about 1:36 | 4:25 | about 4:55 |
+| Eighth family | about 4:47 | about 3:45 | not reached | not reached |
+| Families at the end | 14 | 8 | 4, a fifth home approved | 4, a fifth home being built |
+| Stuck for more than a minute | no; longest 46 seconds | no | no | no |
+| Would have given up | no | no | no | no |
+
+- **Where a hint helped.** The impatient player drew three shapes where no house fits, and lost 46 seconds. With hints, "No room left here: draw another road" stood there after the first ones. That is most of the lead.
+- **Where it did not.** The one who rarely plays found the tools through the goal box, as fast as through the hints. The 17 to 30 seconds between the two plays are chance: other clicks, other plots.
+- **Two faults of the hints came out in these plays and are mended:** the way to the fish stall broke off inside the drawer, and the note about good ground for the stall did not come.
+
+**How far to trust this: not far.**
+- **One and the same Claude played all four, and had built the hints.** No fresh players could be started. It knew the answers and tried to act as if it did not. Whoever knows the game does not get stuck, so the good done by hints is more likely too small here than too large.
+- **None lasted the 15 minutes planned.** Two were cut off when the machine ran out of memory, two were ended by hand after about 5 minutes. For the end of 15 minutes there is no number.
+- Each pair is one play against one play. Differences under half a minute mean nothing.
+- **Hints for later on (another trade, too far to walk, steps, a house may grow) did not come up in these plays.**
+- Again: one real person who has never seen Borgo, and you watching, tells more than all of this.

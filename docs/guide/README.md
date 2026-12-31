@@ -27,6 +27,8 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **What does a route bring?** In the dock window, under each route: its trips and its crates of the last four weeks. **New route** shows how much of each good lies here, and what the other town is short of; click one of those to choose it.
 
+**Hints.** A new game shows small notes with an arrow when you do not get on. A click takes one away for good. **Menu**, **Hints** switches them on or off, **Show them all again** starts them anew. A town saved before has none. Their words and times are in `godot/data/hints.json`.
+
 ### Without Godot: the program
 
 Borgo is also a Windows program that starts with a double click. It uses the same towns as Godot does.
