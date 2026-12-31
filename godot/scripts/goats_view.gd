@@ -152,7 +152,7 @@ func _make(s: Dictionary, mark: int) -> Dictionary:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = load("res://kit/people/goat.res")
-	mm.instance_count = n
+	mm.instance_count = H.goats.size()                       # (the young ones too)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.material_override = material()

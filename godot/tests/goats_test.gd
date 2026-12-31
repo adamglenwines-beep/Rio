@@ -86,6 +86,10 @@ func herd(steep: float) -> void:
 	var lain := 0
 	var rock := 0
 	var hour := 8.0
+	var young: Array = H1.goats.slice(12)
+	ok(young.size() == 2 and young.all(func(g): return float(g.size) < 0.65 and g.coat == H1.goats[int(g.mother)].coat), "slope %.2f: two young ones, smaller, in the coats of their grown ones" % steep)
+	var close := 0
+	var seen := 0
 	var still := H1.goats.duplicate(true)
 	H1.step(0.0, 9.0)
 	ok(str(still) == str(H1.goats), "in a pause nobody moves")
@@ -103,6 +107,12 @@ func herd(steep: float) -> void:
 			rock += int(g.has("on"))
 			lain += int(g.does == "lie" and hour > 12.5 and hour < 14.0)
 			shed_n += int(g.does == "night" and hour > 21.0)
+		for g in young:
+			var was_at: Vector3 = was[12 + young.find(g)]
+			jump = maxf(jump, was_at.distance_to(Vector3(g.at.x, g.y, g.at.y)))
+			if hour > 7.5 and hour < 17.0:
+				seen += 1
+				close += int((g.at as Vector2).distance_to(H1.goats[int(g.mother)].at) < 5.0)
 		if i % 5 == 0:
 			var F := H1.faults()
 			wrong += F.size()
@@ -114,4 +124,8 @@ func herd(steep: float) -> void:
 	ok(jump < 0.45, "slope %.2f: nobody jumps from place to place (%.2f m in a tenth of a second)" % [steep, jump])
 	ok(shed_n > 12 * 2900, "slope %.2f: in the shed at night (%d%%)" % [steep, shed_n * 100 / (12 * 3000)])
 	ok(lain > 12 * 1500 * 0.4, "slope %.2f: many lie down at noon (%d%%)" % [steep, lain * 100 / (12 * 1500)])
+	ok(close > seen * 0.8, "slope %.2f: a young one is near its grown one (%d%% of the day)" % [steep, close * 100 / maxi(1, seen)])
+	if steep == 0.0:
+		var pen := {"poly": poly, "floor": {"poly": fl, "y": y}, "shed": shed, "gate": [Vector2(10, 0.5), Vector2(0, -1)]}
+		ok([1, 3, 6].map(func(k): return GoatHerd.new(pen, k, 5, land).goats.size() - k) == [0, 1, 2], "none beside a single goat, one in a small pen, two from six on")
 	ok(rock > 200, "slope %.2f: they climb on the rocks" % steep)
