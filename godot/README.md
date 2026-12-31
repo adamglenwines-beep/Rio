@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.609 · Bigger ships for bigger towns
+
+SHIP1. The town's size decides which trading ship calls, and so what it can buy: a gozzo at every town (grain, flour, salt, stone, wood);
+from 12 families a tartana (also clay, lime, fibre, wine, oil, lemons, pottery); from 40 families a leudo (also furniture, clothing, luxuries).
+The bigger two also need a berth deep enough (`routes.json` depth). The bigger ship stays until the town has fewer than three quarters
+of the families. On the trading post's card, what no ship brings yet is grey, with the ship that would and the families it wants.
+Selling is as before, and every ship holds 40. Which ship is looked at once a day. Numbers: `data/trade_post.json` `ships`; rules: `trade_post.gd`
+(`ship_for`, `brings`), `field_routes.gd` `size_ship`. Picks: 12 and 40 families, flour with the gozzo, the same hold for all.
+
 ## v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar
 (FLAT1, STAIRSHOW1, GOATS1, STONELIM1)
 

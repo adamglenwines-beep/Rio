@@ -965,6 +965,7 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
   `trade_post.json`.
+- **Bigger ships for bigger towns (SHIP1, v1.609).** A gozzo calls at any town, a tartana from 12 families, a leudo from 40, each where a berth is deep enough. Each brings more kinds of goods than the last; all buy whatever the town sells. Numbers: `ships` in `godot/data/trade_post.json`.
 - **What a town cannot make yet, it can buy (TRADE1, 29 Dec 2026).** The trading ship also sells lemons, wine, oil, pottery, clothing and
   furniture, at about three times what it pays for them, in whole coin: it helps a town through, and making it yourself pays. Nothing is bought
   by itself. A good is sold or asked for, never both. The ship brings what was asked for less what still lies unsold in the town; once

@@ -300,3 +300,8 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 - At a terrace's wall `stair_plan.gd` `offer()` looks for stairs along the wall while he points, 3 ms in a picture (`data/stairs.json` `along_wall.slice`), and keeps the answer for 0.6 m of wall (`same`). One click builds what is green. The side offered last is kept as long as it has room.
 - There were no keys that turn stairs: R and T do now (as the game finds them, left, right). His own choice stays; without room it is red and the words name the way that fits; a click there opens that one as a plan and builds nothing.
 - Checks: `tests/qa/terraces1.gd --do=show,straight,along,count` and `stairs_terrace.gd --do=plans` right. `stairs_terrace.gd --do=shapes` (2 not right) and `quays.gd` (22, run with extra flags) fail the same with the old code. `terraces1.gd --do=paths` ran out of its 4 minutes, all right until then; old code is as slow. Not run: `ramp`, `works`, `save`. No more than two game windows at once on Adam's PC: with four, the memory ran out.
+
+## SHIP1: bigger ships for bigger towns (31 Dec 2026, v1.609, unattended)
+
+Which ship calls goes by families and berth depth (`TradePost.ship_for`), looked at once a day. Decided without Adam: flour comes with the gozzo; all ships hold 40;
+an order for a good the ship does not bring stays written down and is filled once the right ship calls. Not seen on his PC yet.
