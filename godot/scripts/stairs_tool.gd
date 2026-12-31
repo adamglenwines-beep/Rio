@@ -20,6 +20,7 @@ const Shape := preload("res://scripts/stair_shape.gd")
 const ShapedStone := preload("res://scripts/shaped_stone.gd")
 const Plan := preload("res://scripts/stair_plan.gd")
 const Extras := preload("res://scripts/stair_extras.gd")
+const Joins := preload("res://scripts/stair_joins.gd")
 
 var f: PlotField
 var on := false                             # the tool is picked (in the Logistics row)
@@ -31,6 +32,7 @@ var _ground_for := 0
 var _shown := ""
 var works: WorksView                       # ST1: those that are being built
 var plan: Plan                             # ST2: the shape he picks, and the stairs he is choosing it for
+var joins: Joins                           # TERR1: roads that end at stairs
 var _root: Node3D = null
 
 
@@ -39,6 +41,7 @@ func _init(field: PlotField) -> void:
 	Own.ready()
 	works = WorksView.new(field)
 	plan = Plan.new(self)
+	joins = Joins.new(self)
 	preload("res://scripts/stair_extras_view.gd").mats = field.mats
 	patience_ms = float(Own.cfg.patience)
 
@@ -734,6 +737,16 @@ func _off_edge(top: Vector2, way: Vector2, long: float, half: float, out: Vector
 	return Own.strip(top + out * by, way, long, half - by)
 
 
+## TERR1: where his flights begin on a terrace's edge, for the wall there: [[the head, the way out, half how wide], ...].
+func heads() -> Array:
+	var out := []
+	for F in on_ground():
+		if F.own.on == "terrace":
+			var p: Dictionary = Shape.parts(F)[0]
+			out.append([p.top, F.land.out if F.has("land") else F.way, float(p.half)])
+	return out
+
+
 ## ... and as short lanes for the walking map: come on to at both ends, from no side; no mule and no cart.
 func lanes() -> Array:
 	Shape.Round.standing = rounds().map(func(R): return [R[1].c, float(R[1].r1)])      # (ST3)
@@ -1336,7 +1349,7 @@ func build(F: Dictionary) -> void:
 		_say(Works.words("begun") % int(F.stone))
 		return
 	Own.add(m)
-	_changed(Own.words("built") % int(F.stone), F)
+	_changed(Own.words("built") % int(F.stone), F, joins.join_all(m))
 
 
 ## What is kept of a flight.
@@ -1468,11 +1481,11 @@ func _give_back(m: Dictionary, share: float) -> int:
 	return n
 
 
-func _changed(t: String, new := {}) -> void:
+func _changed(t: String, new := {}, roads := false) -> void:
 	_ghost_for = 0
 	FreezeLog.cause("steps and ramps")
 	draw_now(new)
-	f.refresh_soon()
+	f.refresh_soon(roads)                                          # (TERR1: a road was led to them)
 	_say(t)
 
 

@@ -1413,7 +1413,16 @@ var _route_shapes := []
 
 func route_round(pts: Array, closed := false) -> Dictionary:
 	var _fr := Time.get_ticks_usec()
-	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(_route_round(pts, closed), closed), closed), closed), closed), closed)
+	var L: Dictionary = stairs().joins.led(pts) if not closed and not cart_mode else {"pts": pts, "first": [], "last": []}      # TERR1: an end near the foot or head of stairs goes to their first step
+	var r := _route_round(L.pts, closed)
+	if not (L.first as Array).is_empty() or not (L.last as Array).is_empty():
+		var to: Array = r.pts
+		if to.size() < 2 or (not (L.first as Array).is_empty() and (to[0] as Vector2).distance_to(L.pts[0]) > 0.6) or (not (L.last as Array).is_empty() and (to[-1] as Vector2).distance_to(L.pts[-1]) > 0.6):
+			r = _route_round(pts, closed)                          # (something stands before them: as it would be without)
+		else:
+			r.pts = (L.first as Array) + to + (L.last as Array)
+			r["led"] = true
+	var out := _cart_rule(_no_cliff(_no_ramp(_no_paving(_no_sea(r, closed), closed), closed), closed), closed)
 	FreezeLog.part("lane route", _fr)
 	return out
 

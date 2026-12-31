@@ -31,6 +31,7 @@ var _hidden_for := 0                   # D2: the town as it was at the last rehi
 var _built := 0
 var own := {}                         # K7: the player's walls: number of the wall -> {"many", "vines": as `many` in build(), "rocks": its boulders, "mark"}
 var _wall := {}                       # K7: the one that is being laid now (empty: the island's own terraces)
+var _heads := []                      # TERR1: his stairs at the wall that is being laid now (heads_of)
 var _own_nodes := {}                  # K7: piece and square of ground -> [node, batch]
 var _batches := []                    # {mm: MultiMesh, xf: Array of Transform3D, at: PackedVector2Array}
 
@@ -190,6 +191,8 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 	_vmany = {}
 	var many := {}
 	own[w.id] = {"many": many, "vines": _vmany, "rocks": PackedVector3Array(), "mark": own_mark(w)}
+	_heads = heads_of(w)
+	own[w.id]["cut"] = hash(_heads)
 	var line: PackedVector2Array = w.line
 	var top := PackedVector2Array()                            # the wall's top edge: where the hill is LEAN higher than at its foot
 	var E: float = w.K * Terraces.H + Terraces.LEAN
@@ -209,10 +212,58 @@ func own_lay(w: Dictionary, keys: Dictionary) -> void:
 		var high := Terraces.high_of(w)                         # TH1
 		_lay(top, float(cfg.piece_len), high, 1.0 - Terraces.LEAN / high, float(cfg.chunk_m), RandomNumberGenerator.new(), many, [], [], 0.0)
 	vcfg = was
+	_heads = []
 	_flights = []                                              # (stairs between the player's terraces come later)
 	_wall = {}
 	_vmany = {}
 	_keys_of(int(w.id), keys)
+
+
+## TERR1 (31 Dec 2026): where stairs of his begin on this wall: [[their head, the way out, half how wide], ...]. The wall's top stones are left out there (_lay, _wall_row).
+func heads_of(w: Dictionary) -> Array:
+	if cover == null or cover.field == null:
+		return []
+	var box := Rect2(w.line[0], Vector2.ZERO)
+	for p in w.line:
+		box = box.expand(p)
+	box = box.grow(3.0)
+	return cover.field.stairs().heads().filter(func(h): return box.has_point(h[0]))
+
+
+## ... has that changed since the wall was laid?
+func cut_moved(w: Dictionary) -> bool:
+	return own.has(w.id) and own[w.id].has("cut") and int(own[w.id].cut) != hash(heads_of(w))
+
+
+## Where along `line` (its length so far at each point: acc) his stairs begin: [[from, to], ...] in metres.
+func _cuts(line: PackedVector2Array, acc: PackedFloat32Array) -> Array:
+	var out := []
+	for h: Array in _heads:
+		var best := -1.0
+		var bd := 2.0
+		for i in line.size() - 1:
+			var x = Geometry2D.segment_intersects_segment((h[0] as Vector2) - (h[1] as Vector2) * 2.0, (h[0] as Vector2) + (h[1] as Vector2) * 2.0, line[i], line[i + 1])
+			if x != null and (x as Vector2).distance_to(h[0]) < bd:
+				bd = (x as Vector2).distance_to(h[0])
+				best = acc[i] + (x as Vector2).distance_to(line[i])
+		if best >= 0.0:
+			out.append([maxf(0.0, best - float(h[2])), minf(acc[acc.size() - 1], best + float(h[2]))])
+	return out
+
+
+## The ends of the pieces along a line: every `seg` metres, and at both sides of each flight; no piece shorter than 0.4 m beside one.
+static func _ends_of(np: int, seg: float, cuts: Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for i in np + 1:
+		var d := i * seg
+		if i == 0 or i == np or not cuts.any(func(c): return d > float(c[0]) - 0.4 and d < float(c[1]) + 0.4):
+			out.append(d)
+	for c in cuts:
+		for d: float in c:
+			if not cuts.any(func(o): return not is_same(o, c) and d > float(o[0]) and d < float(o[1])) and not Array(out).any(func(e): return absf(e - d) < 0.05):
+				out.append(d)
+	out.sort()
+	return out
 
 
 ## N17: the stones of a wall that is being built, for scripts/terrace_laying.gd: {what and where -> its lists}. They are not among the walls' own batches.
@@ -483,9 +534,14 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 	var j := 0
 	var prev := line[0]
 	var laid := []                                           # C1: the pieces of this line, one entry each, empty where there is none
+	var cuts := _cuts(line, acc) if _new and not _heads.is_empty() else []
+	var at_ := _ends_of(np, seg, cuts)
+	if not cuts.is_empty():                                  # TERR1: what grows there stays where it is, wherever his stairs are
+		_plants_along(line, acc, np, seg, tst, wf, cell)
+		np = at_.size() - 1
 	for i in np:
 		laid.append({})
-		var d1 := (i + 1) * seg
+		var d1 := at_[i + 1]
 		while j < line.size() - 2 and acc[j + 1] < d1:
 			j += 1
 		var b := line[j].lerp(line[j + 1], clampf((d1 - acc[j]) / maxf(acc[j + 1] - acc[j], 1e-6), 0.0, 1.0))
@@ -502,7 +558,8 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			continue
 		if _plan == null and not vcfg.is_empty() and bool(vcfg.on) and Kit.has("vine_row"):
 			if _new:
-				_plants(a, b, tm, dn, slope, tst, wf, cell)
+				if cuts.is_empty():
+					_plants(a, b, tm, dn, slope, tst, wf, cell)
 			else:
 				_vines(a, b, tm, dn, slope, tst, wf, cell, rng)
 		var w := (1.0 - wf) * tst / slope                      # how far the wall face runs out, on plan
@@ -518,11 +575,13 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 		var sx := along.length() / plen * float(cfg.overlap)
 		var lean := Vector3(-dn.x * w, hgt, -dn.y * w) / tst      # the piece's up: from foot to top edge
 		if _new:
-			var half := (i + 0.5) * seg                          # D2: where the terrace line itself is half way along: the piece bows out to it
+			var half := (at_[i] + d1) * 0.5                       # D2: where the terrace line itself is half way along: the piece bows out to it
 			var h := j
 			while h > 0 and acc[h] > half:
 				h -= 1
 			laid[i] = {"at": tm, "a": a, "b": b, "way": dn, "mid": line[h].lerp(line[h + 1], clampf((half - acc[h]) / maxf(acc[h + 1] - acc[h], 1e-6), 0.0, 1.0))}
+			if cuts.any(func(c): return half > float(c[0]) and half < float(c[1])):
+				laid[i]["stairs"] = true
 			next_steps -= seg
 			if next_steps <= 0.0 and i > 1 and i < np - 2 and parts.y > float(Island.NT.steps_tw) and w < 1.6 and hgt > 0.9 \
 					and not laid[i - 2].is_empty() and absf(dn.angle_to(laid[i - 2].way)) < 0.16:      # (D2: only where the wall runs straight)
@@ -544,6 +603,26 @@ func _lay(line: PackedVector2Array, plen: float, tst: float, wf: float, cell: fl
 			count.steps += 1
 	if _new:
 		_wall_row(laid, tst, wf, cell, many)
+
+
+## The plants along a line whose stones are cut at his stairs: piece by piece as _lay puts them where there are none.
+func _plants_along(line: PackedVector2Array, acc: PackedFloat32Array, np: int, seg: float, tst: float, wf: float, cell: float) -> void:
+	if _plan != null or vcfg.is_empty() or not bool(vcfg.on) or not Kit.has("vine_row"):
+		return
+	var j := 0
+	var prev := line[0]
+	for i in np:
+		var d1 := (i + 1) * seg
+		while j < line.size() - 2 and acc[j + 1] < d1:
+			j += 1
+		var b := line[j].lerp(line[j + 1], clampf((d1 - acc[j]) / maxf(acc[j + 1] - acc[j], 1e-6), 0.0, 1.0))
+		var a := prev
+		prev = b
+		var tm := (a + b) * 0.5
+		var g := _grad(tm)
+		var parts := _parts(tm)
+		if g.length() >= 0.02 and parts.y >= float(cfg.min_tw) and parts.z >= 0.999:
+			_plants(a, b, tm, -g.normalized(), g.length(), tst, wf, cell)
 
 
 ## D2: the wall where two pieces meet (or at a free end), `p` on the terrace line, `way` straight out from the wall there:
@@ -614,11 +693,25 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 			_curl(js[i], -1, own, cell, many, tm)
 		var o: Vector2 = (js[i].way + js[i + 1].way).normalized()
 		var bow := clampf(((laid[i].mid as Vector2) - (laid[i].a + laid[i].b) * 0.5).dot(o), -0.4, 0.4)
-		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if tst > float(W.deepest) else 0)), js[i], js[i + 1], bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
+		var j0: Dictionary = js[i]
+		var j1: Dictionary = js[i + 1]
+		if laid[i].has("stairs"):                             # TERR1: only as high as lies under the first step
+			j0 = _lower(j0)
+			j1 = _lower(j1)
+		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if tst > float(W.deepest) else 0)), j0, j1, bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
 		count.runs += 1
 		count.caps += 1
 		if i == laid.size() - 1 or laid[i + 1].is_empty():
 			_curl(js[i + 1], 1, own, cell, many, tm)
+
+
+## TERR1: a joint under the head of his stairs: without the top stones.
+func _lower(j: Dictionary) -> Dictionary:
+	var by := minf(float(TerraceLook.cfg.wall.get("under_stairs", 0.5)), float(j.high) - 0.05)
+	var out := j.duplicate()
+	out.top = (j.top as Vector3) + Vector3(j.way.x * j.lean * by, -by, j.way.y * j.lean * by)
+	out.high = float(j.high) - by
+	return out
 
 
 ## D2: one stretch of wall between two joints, with the shade at its foot. `free`: 1 = it stops at its left end, 2 = at its right end.
