@@ -250,7 +250,10 @@ func step(dt: float, at_once := false) -> void:
 			b.wait -= dt * hurry
 			if b.mode != "gone" and b.fade == 0.0:
 				if b.wait <= 0.0 and not b.sits:
-					_place(b, flocks[b.home], false)
+					if flocks.has(b.home):
+						_place(b, flocks[b.home], false)
+					else:                                       # (its boat went while it was on its way)
+						_away(b, 0)
 				continue
 		_fly(b, dt)
 		if b.mode == "gone" and b.fade <= 0.0 and b.wait <= 0.0:

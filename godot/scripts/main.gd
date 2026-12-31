@@ -155,6 +155,7 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
+		cam.hand_turns = field.hand_turns                       # R turns what is in hand, or else tilts the camera
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests

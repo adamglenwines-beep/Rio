@@ -228,6 +228,16 @@ func _answer(C: Array) -> Dictionary:
 
 # ------------------------------------------------------------------ the plan it makes
 
+## Is a house in hand that R and T turn: one being drawn, or a chosen one with more than one front?
+func turns() -> bool:
+	if f.tool != "zone" or not f.zd_on():
+		return false
+	if not PlotDraw.drawing.is_empty():
+		return on()
+	return one(PlotDraw.picked) and int(PlotDraw.zones[PlotDraw.picked].get("fronts", 1)) > 1
+
+
+
 ## Another front, for the plot being drawn or the one that is picked.
 func turn_by(n: int) -> bool:
 	if on() and not PlotDraw.drawing.is_empty():

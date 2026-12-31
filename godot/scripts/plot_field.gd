@@ -1010,7 +1010,7 @@ func _unhandled_input(e: InputEvent) -> void:
 					return
 				if own_plots().on() and not (e.ctrl_pressed or e.meta_pressed):      # YARD1: another side in front
 					own_plots().turn_by(1 if e.keycode == KEY_R else 3)
-				elif tool == "place" and (can_turn(place_kind) or _ghost.has("face")) and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
+				elif _placing_turns() and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
 					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
 					_ghost = {}
 					if _hover_ok:
@@ -1739,6 +1739,16 @@ func drop_half_done() -> void:
 	_ghost = {}
 	_take_warn = {}
 	_close_second()                                           # B4
+
+
+## Is there something in hand that R turns: a building, a house or a plot being drawn, a decoration? The camera leaves R alone then (orbit_camera.gd).
+func hand_turns() -> bool:
+	return decor().turns() or own_plots().on() or singles().turns() or _placing_turns()
+
+
+func _placing_turns() -> bool:
+	return tool == "place" and (can_turn(place_kind) or _ghost.has("face"))
+
 
 
 func set_tool(t: String) -> void:
