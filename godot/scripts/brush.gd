@@ -11,7 +11,7 @@ static func ready() -> void:
 	if not cfg.is_empty():
 		return
 	cfg = JSON.parse_string(FileAccess.get_file_as_string("res://data/brush.json"))
-	on = bool(cfg.on) and not OS.get_cmdline_user_args().has("--nobrush")
+	on = Quality.choice("brush") == "now"                     # Menu, Graphics; Quality calls turn() after another choice
 	RenderingServer.global_shader_parameter_set(&"brush_tex", load("res://textures/" + str(cfg.picture.file)))
 	apply()
 

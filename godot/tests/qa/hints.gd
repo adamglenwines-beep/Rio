@@ -344,6 +344,8 @@ func by_menu() -> void:
 
 ## The tick beside the shape: right after a click it lets clicks through for a moment (so that the next point can be put there), then it can be pressed.
 func tick() -> void:
+	if PlotDraw.drawing.is_empty():                             # (the fourth click finished it by itself)
+		return
 	for i in 240:
 		var b := ui.find_child("Zone_tick", true, false) as Button
 		if b != null and b.is_visible_in_tree() and b.mouse_filter == Control.MOUSE_FILTER_STOP and not b.disabled:

@@ -8,7 +8,7 @@
  "hints": [
   {"id": "well", "still": 12, "then": 6, "pic": "well", "words": {"tool": "Wells are built with this", "spot": "Fresh water here: click it"}},
   {"id": "road", "still": 12, "then": 6, "pic": "res://ui/tools/roads.svg", "words": {"tool": "Roads are drawn with this", "spot": "Start here, at the piazza"}},
-  {"id": "plots", "still": 12, "then": 6, "pic": "res://ui/tools/plots.svg", "words": {"tool": "Plots are drawn with this", "spot": "Good ground: click round it", "tick": "Here is the tick"}},
+  {"id": "plots", "still": 12, "then": 6, "pic": "res://ui/tools/plots.svg", "words": {"tool": "Plots are drawn with this", "spot": "Good ground: click round it", "tick": "Next corner, or this tick"}},
   {"id": "approve", "still": 8, "then": 5, "pic": "res://ui/plot_draw/hammer.svg", "words": {"tool": "Your planned homes wait in here", "spot": "Only planned. Click them", "button": "Here is the red hammer", "off": "They must touch the road, here"}},
   {"id": "work", "still": 7, "then": 4, "pic": "families", "words": {"tool": "Here families get their work", "spot": "No work yet: click their house", "card": "Choose their work here", "square": "The {what} square: click it"}},
   {"id": "stall", "still": 8, "then": 6, "pic": "fish_stall", "words": {"house": "The catch lies here: nobody sells it", "tool": "Stalls are in here", "tab": "The stalls are behind this one", "take": "This is the one: click it", "spot": "Good ground for the stall"}},

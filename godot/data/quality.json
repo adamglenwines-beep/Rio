@@ -2,9 +2,9 @@
  "about": "GS1 (28 Dec 2026): Menu, Graphics: how finely the PC version draws the picture. scripts/quality.gd sets everything, scripts/graphics_page.gd is the page in the Menu. The player's choice is kept in user://graphics.json, apart from the saved games; a broken or half file counts as 'now' for whatever is missing. 'now' is the picture as it was before GS1, and what everybody starts with: change it only when the look of the game itself is to change. (Before: three settings, full, smooth and smoothest, v1.273.)",
  "start": "now",
  "order_about": "The rows of the page, from top to bottom.",
- "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "rain", "sea", "mirror", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
+ "order": ["edges", "size", "shadows", "soft", "corners", "glow", "brush", "clouds", "rain", "sea", "mirror", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
- "aside": ["neighbour", "chart", "limit", "wait", "counter"],
+ "aside": ["brush", "rain", "neighbour", "chart", "limit", "wait", "counter"],
  "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
  "levels": {
   "low": {"word": "Low", "tip": "The lightest picture: softer, plain sea floor, no soft dark in corners.", "set": {"size": "half", "shadows": "small", "soft": "hard", "corners": "off", "glow": "off", "clouds": "off", "sea": "plain", "mirror": "off", "plants": "less", "small": "less"}},
@@ -67,6 +67,14 @@
    "choices": {
     "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
     "now": {"word": "On", "cost": "light", "ms": [1.1, 1.1, 1.0], "do": {"on": true}}
+   }
+  },
+  "brush": {
+   "about": "BRUSH1: the brush marks on painted walls (scripts/brush.gd, data/brush.json). The one switch: the button in Test tools and the start word --nobrush set this too. Their cost is not measured on a real card yet.",
+   "word": "Brush marks", "tip": "The strokes of the brush on painted walls, seen from close by. Off: smooth walls.",
+   "choices": {
+    "off": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "now": {"word": "On", "cost": "light", "do": {"on": true}}
    }
   },
   "clouds": {

@@ -990,6 +990,7 @@ func _apply_time() -> void:
 	_sky_paint()
 
 
+var brush_btn: Button                 # BRUSH1: the switch in Test tools
 var rain: Rain                        # RAIN1: there only while it is switched on
 var _sky_new := false                 # there are newer numbers than the sky has
 var _sky_at := -100.0                 # the hour it was last given its numbers at
@@ -1093,6 +1094,8 @@ func graphics_changed(what: Array) -> void:
 	Quality.apply(get_viewport(), env, sun, moon, valley_water, what)
 	if "clouds" in what:
 		_apply_time()
+	if "brush" in what and brush_btn != null:                 # BRUSH1 (the marks themselves: quality.gd)
+		brush_btn.text = " Brush marks: on " if Brush.on else " Brush marks: off "
 	if "rain" in what:                                        # RAIN1
 		Rain.see(self)
 	if "small" in what:
@@ -1378,8 +1381,8 @@ func _ui() -> void:
 	brb.tooltip_text = "BRUSH1: the strokes of the lime brush on painted walls. Off = the smooth walls of before. How deep, how broad, which way: data/brush.json"
 	brb.focus_mode = Control.FOCUS_NONE
 	brb.pressed.connect(func():
-		Brush.turn(not Brush.on)
-		brb.text = " Brush marks: on " if Brush.on else " Brush marks: off ")
+		Quality.set_one("brush", "off" if Brush.on else "now"))      # the same switch as the row in Menu, Graphics
+	brush_btn = brb
 	row.add_child(brb)
 	HousePlants.ready()
 	var plb := Button.new()

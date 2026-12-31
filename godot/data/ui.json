@@ -357,7 +357,7 @@
    "key": "P",
    "icon": "res://ui/tools/plots.svg",
    "name": "Plots",
-   "tip": "Draw plots: click points round a piece of ground, then the tick. The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
+   "tip": "Draw plots: four clicks round a piece of ground finish the shape (hold Shift for more corners). The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
   },
   {
    "id": "terrace",

@@ -9,7 +9,7 @@
   "well": {"words": "Begin with a well by the sea", "hand": "Click the small ring: Spring", "pic": "well"},
   "road": {"words": "Draw a road from the piazza", "hand": "Click along the shore, then Enter", "pic": "res://ui/tools/roads.svg"},
   "plots": {"words": "Draw plots beside the road", "hand": "Click the corners of a plot by the road", "pic": "res://ui/tools/plots.svg"},
-  "tick": {"words": "Plots drawn? Click the tick", "pic": "res://ui/plot_draw/tick.svg"},
+  "tick": {"words": "Next corner, or the tick", "pic": "res://ui/plot_draw/tick.svg"},
   "corner": {"words": "Click the last corner of the plot", "pic": "res://ui/tools/own_plot.svg"},
   "hammer": {"words": "Approve the homes: the red hammer", "pic": "res://ui/plot_draw/hammer.svg"},
   "off": {"words": "No road reaches these plots: draw one", "hand": "Click from the road to the plots, then Enter", "pic": "res://ui/tools/roads.svg"},

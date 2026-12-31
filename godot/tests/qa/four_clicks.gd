@@ -55,6 +55,20 @@ func run(main) -> void:
 	await frames(3)
 	ok((PlotDraw.zones[PlotDraw.picked].pts[2].p as Vector2).distance_to(was) > 0.5, "its corner is still pulled: %s to %s, %d houses" % [was, PlotDraw.zones[PlotDraw.picked].pts[2].p, f._zd_list(PlotDraw.picked).size()])
 
+	C = await ground(box)                                          # Undo straight after the fourth click, and Redo
+	var before := PlotDraw.zones.size()
+	await clicks(C)
+	await frames(3)
+	ok(PlotDraw.zones.size() == before + 1, "a second shape")
+	await P._in_press("Zone_undo")
+	await frames(3)
+	ok(PlotDraw.zones.size() == before and PlotDraw.drawing.is_empty(), "Undo straight after the fourth click: %d shapes, %d corners in the hand, \"%s\"" % [PlotDraw.zones.size(), PlotDraw.drawing.size(), f.note])
+	await P._in_press("Zone_redo")
+	await frames(3)
+	ok(PlotDraw.zones.size() == before + 1, "Redo brings it back, \"%s\"" % f.note)
+	await P._in_press("Zone_undo")
+	await frames(3)
+
 	C = await ground(box)
 	var five := [C[0], C[1], C[2], (C[2] + C[3]) * 0.5 + (C[3] - C[0]) * 0.2, C[3]]
 	await clicks(five.slice(0, 4), [3])
