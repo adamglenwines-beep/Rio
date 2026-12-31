@@ -1,4 +1,5 @@
 extends "res://tests/qa/gaps.gd"
+const Decor := preload("res://scripts/decor.gd")
 ## FLAT1: the flat cobbles in a real town: the fourth picture, one level floor, a decoration on it, Ctrl+Z, another filling and back, his own stairs down onto it.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/flat_cobbles.gd --qasave=late [--gaps=10] [--out=folder: pictures]
 
@@ -16,6 +17,7 @@ func run(m_) -> void:
 	m = m_
 	f = m.field
 	P = m.play("play_test")
+	print("Gaps: started, %d houses" % f.plots.houses.size())
 	await frames(12)
 	if QA.arg("out") == "":
 		m.get_viewport().disable_3d = true

@@ -794,6 +794,8 @@ func _one_level(g: Dictionary, hs: PackedFloat32Array, flat: Dictionary) -> void
 	var mean := 0.0
 	for h in hs:
 		mean += h / hs.size()
+	var low := minf(hi - float(G.one_level_wall), mean)          # (so high at least, or the wall above it is too high; and the same for the wall below)
+	var high := maxf(lo + float(G.one_level_wall), mean)
 	var y := mean
 	if flat.has("top") and absf(mean - float(flat.top)) < float(Terraces.cfg.levels.flat) * 2.0:
 		y = flat.top
@@ -802,7 +804,7 @@ func _one_level(g: Dictionary, hs: PackedFloat32Array, flat: Dictionary) -> void
 		for q in _edge_points(g.poly, 0.5):
 			if _touches(q[0], 1, 0.35) or _touches(q[0], 3, 0.35):
 				var h := outside(q[0], q[1], [])
-				if h > lo - float(G.level) and h < hi + float(G.level):
+				if h > maxf(lo - float(G.level), low) and h < minf(hi + float(G.level), high):
 					sides.append(h)
 		var most := 0
 		for h: float in sides:

@@ -41,7 +41,8 @@
  "small_most": 15.0,
  "about_small_most": "Up to so many m2 it is a small pocket, above that a larger gap.",
  "ground": {
-  "one_level": 2.0,
+  "one_level": 4.5,
+  "one_level_wall": 2.5,
   "one": 0.45,
   "small_one": 1.1,
   "rise": 0.9,
@@ -64,7 +65,7 @@
   "behind": 0.3,
   "worn": 0.95
  },
- "about_ground": "one_level = the filling with one_level lies on a single floor whatever the slope; where the ground falls more than so many metres from its highest to its lowest part it is too steep for that. one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back (deep_least where it is steep); more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
+ "about_ground": "one_level = the filling with one_level lies on a single floor whatever the slope; where the ground falls more than so many metres from its highest to its lowest part it is too steep for that; one_level_wall = neither the wall below it nor the one above is higher than about this. one = ground that falls less than this stays one floor (small_one: a small pocket). Else it is cut into floors about `rise` one above the other, each at least `deep` from front to back (deep_least where it is steep); more than rise_most from one to the next: too steep. least = a smaller corner is left out (m2). level = one walks in where paving and lane differ by no more. shift = a floor comes up or down so far to let one in. steps = the flights between the floors, free = metres kept clear before and behind them. over, under, step = the walls, as in data/stands.json; cut, behind = how the hill is cut away; worn = nothing grows so far round it.",
  "fills": {
   "pots": {
    "name": "Pots and a bench",
@@ -784,7 +785,7 @@
   "hint": "Point at bare ground between houses, then click.",
   "none": "Not shut in here.",
   "steep": "Too steep.",
-  "one_level": "Too steep for one level: the ground falls %.1f m here, and %.1f m is the most that low walls can hold.",
+  "one_level": "Too steep for one level: the ground falls %.1f m here, and %.1f m is the most: the walls round it would be too high.",
   "one_level_card": "Too steep for one level",
   "sea": "In the water.",
   "can": "%d m²",
