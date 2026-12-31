@@ -7,7 +7,7 @@ func run(m) -> void:
 	for i in 3:
 		await m.get_tree().process_frame
 	m.get_viewport().msaa_3d = Viewport.MSAA_4X
-	QA.look(m, Vector3(0, 3, 0), 30.0, 32.0, 45.0)
+	QA.look(m, Vector3(0, maxf(PlotField.height(0, 0), 0.0), 0), 30.0, -32.0, 45.0)
 	for way in [false, true]:
 		StoneRun.set_on("rain_now", way)
 		Rain.see(m)
