@@ -600,3 +600,12 @@ In full, with what was checked and what got a little worse: `claude/api-jobs-not
 - **Level ground.** A filled gap on a terrace lies level with its flat. A house that sank into a terrace in an older version is lifted once.
 - Numbers: `data/stairs.json` ("join", "along_wall"), `data/terraces.json` ("levels", heights, `most_deep`), `data/cliff_look.json` ("under_stairs").
 - **Mended in the join:** a new game forgets the old town's terrace walls (`Terraces.reset`, `NewGame.strip`); the crops test measures the room at each spring on flats of up to 14 m, as before.
+
+## v1.603 · A new town no longer closes the game
+(Two faults Adam met on 30 and 31 December 2026)
+
+- **Plots right after the first piazza closed the game.** The ground that shows how far the wells reach is worked out on all processors at once. In a town where nobody had asked for a walk yet, each of them made the list of the lanes' points for itself, all in the same place, and spoiled the game's memory. That list is made once now, before any of them starts (`Households._side_by_side`), whoever asks. The answers are the same as before.
+- **With F5, choosing Manarola (or Vernazza, Riomaggiore, or a save on another land) closed the game and nothing came back.** Godot's own window stops a game the moment it no longer talks to it, before Godot would open the new one. Started with F5, the game now opens the new one itself, as its last act (`Lands.go`, `Lands.gone`). A save still being written is finished first. Started in any other way, nothing has changed.
+- **After F5, the new land's game runs by itself:** the Stop button in Godot no longer reaches it. Close it by its own window or Menu.
+- Tests: `side_by_side_test` (new), `lands_test` (starts the game as F5 does and lets it go to Manarola); both fail on v1.602. In the game: `tests/qa/first_plots.gd`.
+- **Not settled:** Adam also saw the game close shortly after Roads. The Roads tool alone never did that here, neither in v1.602 nor now.
