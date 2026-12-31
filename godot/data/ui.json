@@ -209,7 +209,7 @@
    "crews": "  outpost crews: %d",
    "plain": "  carrying and building (no trade): %d",
    "room": "Room for %d more in approved plots and houses.",
-   "room_none": "No room for more: approve more plots.",
+   "room_none": "No room for more: {how}.",
    "waiting": "%d families are waiting for a home.",
    "porters": "Porters: %d free of %d now.",
    "mules": "Mules: %d free of %d now.",

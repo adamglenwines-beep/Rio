@@ -316,7 +316,11 @@ func _wl_tool(id: String) -> void:
 			return
 		for fr in 8:
 			await game.get_tree().process_frame
-		await _in_click((game.field.game_ui.tool_buttons[id] as Control).get_global_rect().get_center())
+		var b := game.field.game_ui.tool_buttons[id] as Control
+		if id == "approve" and not b.visible:                  # with Draw plots on the brush has only its key
+			await _in_key(KEY_O)
+		else:
+			await _in_click(b.get_global_rect().get_center())
 		for fr in 6:
 			await game.get_tree().process_frame
 
