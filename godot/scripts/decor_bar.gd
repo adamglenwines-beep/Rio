@@ -31,16 +31,22 @@ static func cards(ui: GameUI) -> void:
 	var f := ui.field
 	var T = f.decor()
 	var side := 62.0
+	var rows := VBoxContainer.new()                              # more pictures than one row holds
+	rows.add_theme_constant_override("separation", 6)
+	ui.strip_cards.add_child(rows)
+	var row := _row(rows)
 	for k: String in Decor.cfg.order:
+		if (Decor.cfg.rows as Array).has(k):
+			row = _row(rows)
 		if (Decor.cfg.gaps as Array).has(k):
-			_space(ui)
-		var b := ui._button(ui.strip_cards, "", str(Decor.kind(k).name), T.pick.bind(k))
+			_space(ui, row)
+		var b := ui._button(row, "", str(Decor.kind(k).name), T.pick.bind(k))
 		b.name = "Decor_" + k
 		b.custom_minimum_size = Vector2(side, side)
 		picture(b, k, int(side) - 8)
 		GameUI.square_style(b, T.kind == k and not T.bin, false)
-	_space(ui)
-	var d := ui._button(ui.strip_cards, "", Decor.words("bin"), T.bin_now)
+	_space(ui, row)
+	var d := ui._button(row, "", Decor.words("bin"), T.bin_now)
 	d.name = "Decor_bin"
 	d.custom_minimum_size = Vector2(side * 0.72, side)
 	d.icon = load("res://ui/tools/bin.svg")
@@ -61,7 +67,15 @@ static func cards(ui: GameUI) -> void:
 		ui.update())
 
 
-static func _space(ui: GameUI) -> void:
+static func _row(rows: VBoxContainer) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rows.add_child(row)
+	return row
+
+
+static func _space(ui: GameUI, row: HBoxContainer) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(float(ui.cfg.bar.set_gap), 0)
-	ui.strip_cards.add_child(gap)
+	row.add_child(gap)
