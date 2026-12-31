@@ -50,20 +50,20 @@ The top bar shows your town. On the left are families, room, porters, mules, boa
 - The speed buttons pause the game or run it at normal speed, five times or ten times as fast.
 
 ### Tool bar
-| Tool | Key |
-|---|---|
-| <img src="icons/roads.svg" width="32" alt=""> Roads | L |
-| <img src="icons/cart.svg" width="32" alt=""> Cart road | K |
-| <img src="icons/plots.svg" width="32" alt=""> Plots | P |
-| <img src="icons/terraces.svg" width="32" alt=""> Terraces | I |
-| <img src="icons/approve.svg" width="32" alt=""> Approve plots | O |
-| <img src="icons/change.svg" width="32" alt=""> Change plots | N |
-| <img src="icons/build.svg" width="32" alt=""> Build | C |
-| <img src="icons/gap.svg" width="32" alt=""> Fill a gap | U |
-| <img src="icons/logistics.svg" width="32" alt=""> Logistics | J |
-| <img src="icons/functions.svg" width="32" alt=""> Functions | H |
-| <img src="icons/boxes.svg" width="32" alt=""> Boxes view | B |
-| <img src="icons/production.svg" width="32" alt=""> Production | G |
+| Tool | Key | What it does |
+|---|---|---|
+| <img src="icons/roads.svg" width="32" alt=""> Roads | L | Draws lanes for people and mules. It can also delete a lane, a building or a wall. |
+| <img src="icons/cart.svg" width="32" alt=""> Cart road | K | Draws a lane with no steps, so carts can use it. |
+| <img src="icons/plots.svg" width="32" alt=""> Plots | P | Marks where houses will stand. |
+| <img src="icons/terraces.svg" width="32" alt=""> Terraces | I | Builds flat ground for vines, lemons, olives and salt pans. |
+| <img src="icons/approve.svg" width="32" alt=""> Approve plots | O | Lets families build on your plots. |
+| <img src="icons/change.svg" width="32" alt=""> Change plots | N | Changes the suggested plots before you approve them. |
+| <img src="icons/build.svg" width="32" alt=""> Build | C | Places a building, such as a well, stall or dock. |
+| <img src="icons/gap.svg" width="32" alt=""> Fill a gap | U | Fills bare ground between houses with pots, gardens and the like. |
+| <img src="icons/logistics.svg" width="32" alt=""> Logistics | J | Shows who carries goods and why somebody stands still. |
+| <img src="icons/functions.svg" width="32" alt=""> Functions | H | Shows who lives in a house and gives the family its work. |
+| <img src="icons/boxes.svg" width="32" alt=""> Boxes view | B | Shows every building as a box in the colour of its work. |
+| <img src="icons/production.svg" width="32" alt=""> Production | G | Shows a graph of what each town makes and uses. |
 
 ### Menu and Map
 **Menu** holds **New game**, saving and loading, **Graphics**, **Volume**, **Hints**, upgrade marks, fault reports and **Test tools**. Test tools are switches used for testing the game; you do not need them.
