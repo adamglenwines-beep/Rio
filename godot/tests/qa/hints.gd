@@ -146,6 +146,11 @@ func run(m_) -> void:
 			await P._in_press("Zone_hammer_all")
 			await P._in_key(KEY_ESCAPE)
 			await P._in_key(KEY_ESCAPE)
+		elif int(Play.room_by.get(0, 0)) == 0 and GoalBox._planned(-1) == 0 and f.tool == "select":     # (the box says "draw more plots": he takes the tool, and the hint shows where)
+			await P._wl_tool("zone")
+			var g = Hints._ground(f)
+			if g != null:                                              # (and he looks along his road)
+				await look(g, 60.0)
 	print("Hints: the end, day %d: %d families, coin %d, stock %s" % [Records.today, Play.families(0), int(Towns.book(0).purse), str(Towns.book(0).stock)])
 	for e in hv.log:
 		print("Hints log: %s" % str(e))
@@ -212,7 +217,7 @@ func one() -> void:
 			await P._in_key(KEY_ESCAPE)
 		"roommore", "roomspot":
 			await round_it(hv.N.at.map)
-			await P._in_press("Zone_tick")
+			await tick()
 			ok(GoalBox._planned(-1) > 0, "homes fit where it showed: %d planned" % GoalBox._planned(-1))
 			await P._in_press("Zone_hammer_all")
 			await P._in_key(KEY_ESCAPE)
@@ -287,7 +292,7 @@ func shape(n: int) -> void:
 	await look(mid, 60.0)
 	for q in part.spots:
 		await P._in_click(P._in_at(q))
-	await P._in_press("Zone_tick")
+	await tick()
 	ui.update()
 	if PlotDraw.zones.values().all(func(z): return (z.houses as Dictionary).is_empty()):
 		hand._tried.append(PackedVector2Array(part.spots))
@@ -331,3 +336,13 @@ func by_menu() -> void:
 	ok(Hints.done.has(id) and not hv.visible, "clicked away")
 	await in_menu("HintsAgain")
 	ok(Hints.done.is_empty() and await wait_for(25.0, "") and hv.now == id, "'Show them all again': '%s' comes back" % hv.now)
+
+
+## The tick beside the shape: right after a click it lets clicks through for a moment (so that the next point can be put there), then it can be pressed.
+func tick() -> void:
+	for i in 240:
+		var b := ui.find_child("Zone_tick", true, false) as Button
+		if b != null and b.is_visible_in_tree() and b.mouse_filter == Control.MOUSE_FILTER_STOP and not b.disabled:
+			break
+		await frames(1)
+	await P._in_press("Zone_tick")

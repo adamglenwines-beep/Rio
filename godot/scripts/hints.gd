@@ -201,7 +201,7 @@ static func _later(f, tid: int, rows: Array, picked: bool, free: bool, out: Dict
 		if picked:
 			out["stall"] = {"step": "busy"}
 		elif f.tool == "place" and str(f.place_kind) == str(st.kind):
-			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 1.0}, "pic": st.kind} if st.ground != null else {"step": "busy"}
+			out["stall"] = {"step": "spot", "at": {"map": st.ground, "up": 0.0}, "pic": st.kind} if st.ground != null else {"step": "busy"}
 		elif f.tool == "place" and f.game_ui != null:              # the drawer is open: which tab, which card
 			for g in f.game_ui.build_groups():
 				if (g.kinds as Array).has(str(st.kind)):
@@ -350,13 +350,19 @@ static func _near_piazza(f, tid: int, kind: String):
 		return _stand.at
 	_stand = {"sig": sig, "at": null}
 	var well: Vector2 = Towns.book(tid).at
+	var tight = null                                           # (a click lands beside the arrow's point: first a spot that also takes one a little off it)
 	for r in cfg.rings:
 		for k in 12:
 			var q: Vector2 = f.place_spot(kind, well + Vector2.from_angle(k * TAU / 12.0 + float(r)) * float(r))
-			if f.place_service(kind, q, false, true) == "":
+			if f.place_service(kind, q, false, true) != "":
+				continue
+			if [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT].all(func(d): return f.place_service(kind, f.place_spot(kind, q + d * float(cfg.beside)), false, true) == ""):
 				_stand.at = q
 				return q
-	return null
+			if tight == null:
+				tight = q
+	_stand.at = tight
+	return tight
 
 
 ## The first family that has a way to what it needs, but too long a one.
