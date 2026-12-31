@@ -564,8 +564,77 @@ func _find_buoys(tid: int, big: bool, breathe: Callable) -> void:
 				var calm := {"calm": 0.0, "half": 1.0, "open": 2.0}.get(f.calm_at((at / 14.0).round() * 14.0), 2.0) as float   # (asked every 14 m: it looks far in every direction)
 				out.append({"at": at, "cost": d + calm * float(Y.calm_worth)})
 		out.sort_custom(func(x, y): return float(x.cost) < float(y.cost))
+		var rowed := []                                       # BUOY1: the rows come first, then one by one
+		var W := world()
+		var known_calm := {}
+		var calm_of := func(p: Vector2) -> String:
+			var q := (p / 14.0).round() * 14.0
+			if not known_calm.has(q):
+				known_calm[q] = str(f.calm_at(q))
+			return known_calm[q]
+		var tried := []
+		for n in Towns.ids():                                 # the rows boats lie in already stay where they are
+			for d in Towns.book(n).get("berths", {}).values():
+				if int(n) == tid and str(d.get("how", "")) == "buoy" and bool(d.get("big", false)) == big and d.get("head", Vector2.ZERO) != Vector2.ZERO and not tried.any(func(x): return x.at == d.row):
+					tried.append({"at": d.row, "head": d.head})
+		var old := tried.size()
+		for e in out:
+			if tried.size() >= old + int(Y.rows.tries):
+				break
+			if not tried.any(func(x): return (x.at as Vector2).distance_to(e.at) < float(Y.rows.apart)):
+				tried.append(e)
+		var blocks := 0
+		var best := []
+		for j in tried.size():
+			if blocks >= maxi(int(Y.rows.blocks), old) and j >= old:
+				break
+			if breathe.is_valid() and await breathe.call():
+				return
+			var o: Vector2 = tried[j].at
+			var off := _off_quay(o)
+			if off == Vector2.ZERO:
+				off = HarbourMaster.off_shore(o, W)
+			if off == Vector2.ZERO:
+				continue
+			var as_calm: String = calm_of.call(o)
+			var free := func(p: Vector2, poly: Array) -> bool:
+				return p.distance_to(c) <= far and calm_of.call(p) == as_calm and not HarbourMaster._hits(poly, keep) and not HarbourMaster._hits(poly, rowed.map(func(x): return x.hull))
+			var heads := [off, -off] if off.dot(h) >= 0.0 else [-off, off]   # as near to the wind as the shore lets them
+			if tried[j].has("head"):
+				heads = [tried[j].head]
+				off = heads[0] if off.dot(heads[0]) >= 0.0 else -(heads[0] as Vector2)
+			for head in heads:
+				var got := HarbourMaster.rows(o, off, head, z.x, z.y, need, big, W, free)
+				if got.size() >= int(Y.rows.good) or (j < old and not got.is_empty()):
+					blocks += 1
+					for x in got:
+						x["hull"] = HarbourMaster.solid(HarbourMaster.hull(x.at, head, z.x, z.y, 1.0, 1.0))
+					rowed.append_array(got)
+					break
+				if got.size() > best.size():
+					best = got
+		if rowed.is_empty() and best.size() >= 2:             # little room anywhere: the longest row there is
+			rowed = best
+		out = rowed + out
 	if g0 == _ground_sig:                                     # (else the ground has changed while it waited)
 		_buoys[key] = out
+
+
+## BUOY1: away from the quay near this place, square to it. ZERO: no quay near.
+func _off_quay(at: Vector2) -> Vector2:
+	var best := Vector2.ZERO
+	var bd := float(HarbourMaster.cfg.buoy.rows.quay_near)
+	for o in hosts():
+		var L: Dictionary = o.line
+		if not L.has("quay"):
+			continue
+		var few: PackedVector2Array = L.get("few", PackedVector2Array([L.at, (L.at as Vector2) + (L.dir as Vector2) * float(L.len)]))
+		for j in few.size() - 1:
+			var d := Geometry2D.get_closest_point_to_segment(at, few[j], few[j + 1]).distance_to(at)
+			if d < bd:
+				bd = d
+				best = few[j].direction_to(few[j + 1]).orthogonal() * -signf(float(L.side))
+	return best
 
 
 ## V3: the days of the boats that are about to be drawn, found out ahead (Field._harbour_ahead): "key pick" -> what day_of says. For one set of places.

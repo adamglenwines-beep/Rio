@@ -28,9 +28,73 @@ func how(spots: Dictionary) -> Dictionary:
 	return n
 
 
+## BUOY1: boats in rows at the buoys, off a straight shore (land at y < 0, 1 m deeper every 8 m).
+func in_rows() -> void:
+	var W := {"hosts": [], "ramps": [], "solids": [], "depth": func(p: Vector2) -> float: return p.y / 8.0, "beach": func(_t): return []}
+	var o := Vector2(5, 30)
+	var off := HarbourMaster.off_shore(o, W)
+	ok(off.dot(Vector2(0, 1)) > 0.999, "away from the shore is straight out: " + str(off))
+	var clear := func(_p, _q): return true
+	var seats := HarbourMaster.rows(o, off, off, 7.1, 2.2, 0.95, false, W, clear)
+	var lone := [{"at": Vector2(200, 60)}, {"at": Vector2(212, 60)}, {"at": Vector2(224, 60)}]
+	W["buoys"] = func(_t, _b): return seats + lone
+	var fleet := []
+	for i in 20:
+		fleet.append(boat("g%d" % i, "gozzo", 7.1, 2.2, 0.35))
+	var one := HarbourMaster.allot(fleet.slice(0, 1), W)
+	ok(one.g0.how == "buoy" and one.g0.at == o, "one boat lies at the first place")
+	var kept := {"g0": one.g0.id}
+	var five := HarbourMaster.allot(fleet.slice(0, 5), W, kept)
+	ok(five.g0.at == one.g0.at and five.g0.yaw == one.g0.yaw, "it does not move when four more come")
+	var xs := []
+	var turned := {}
+	for k in five:
+		ok(absf(five[k].at.y - o.y) < 0.1, "%s lies in the first row" % k)
+		ok(absf(angle_difference(five[k].yaw, atan2(off.x, off.y))) <= deg_to_rad(3.01), "%s points nearly as the others" % k)
+		turned[snappedf(five[k].yaw, 0.0001)] = true
+		xs.append(five[k].at.x)
+	xs.sort()
+	for i in 4:
+		ok(absf(xs[i + 1] - xs[i] - 6.0) < 0.01, "side by side, the same distance apart")
+	ok(turned.size() > 1, "but not all exactly the same way")
+	var many := HarbourMaster.allot(fleet, W)
+	var deep := {}
+	for k in many:
+		deep[roundi((many[k].at.y - o.y) / 12.5)] = int(deep.get(roundi((many[k].at.y - o.y) / 12.5), 0)) + 1
+	ok(deep == {0: 8, 1: 8, 2: 4}, "twenty lie in three rows, each full before the next: " + str(deep))
+	for a in [-15.0, 15.0]:                                    # they swing, each its own way
+		var swung := {}
+		for k in many:
+			swung[k] = (many[k] as Dictionary).duplicate()
+			var turn: float = many[k].yaw + deg_to_rad(a * (1.0 if roundi(many[k].at.x / 6.0) % 2 == 0 else -1.0))
+			swung[k]["poly"] = HarbourMaster.hull(many[k].at, Vector2(sin(turn), cos(turn)), 7.1, 2.2)
+		ok(HarbourMaster.clashes(swung).is_empty(), "no two touch when they swing")
+	# saved and loaded, and a save of before the rows
+	var ids := {}
+	var before := {}
+	for k in many:
+		ids[k] = str_to_var(var_to_str(many[k].id))
+		before[k] = {"how": "buoy", "at": lone[0].at}
+	var loaded := HarbourMaster.allot(fleet, W, ids)
+	ok(fleet.all(func(b): return loaded[b.key].at == many[b.key].at and loaded[b.key].yaw == many[b.key].yaw), "after a load each lies where it lay")
+	var old := HarbourMaster.allot(fleet, W, before)
+	ok(old.size() == 20 and fleet.all(func(b): return old[b.key].at.x < 100.0), "from an old save they find their places in the rows")
+	# no room: a rock where the row would begin, then one beside it
+	W["solids"] = [HarbourMaster.solid(HarbourMaster.hull(o, off, 3.0, 3.0))]
+	ok(HarbourMaster.rows(o, off, off, 7.1, 2.2, 0.95, false, W, clear).is_empty(), "no row on a rock")
+	W["solids"] = [HarbourMaster.solid(HarbourMaster.hull(o + Vector2(12, 0), off, 3.0, 3.0))]
+	var short := HarbourMaster.rows(o, off, off, 7.1, 2.2, 0.95, false, W, clear)
+	ok(short.all(func(x): return x.at.y > o.y + 5.0 or (x.at.x - o.x) * signf(12.0) < 7.0), "a row ends before a rock")
+	W["solids"] = []
+	W["buoys"] = func(_t, _b): return lone
+	var few := HarbourMaster.allot(fleet.slice(0, 3), W)
+	ok(few.size() == 3 and few.values().all(func(x): return absf(angle_difference(x.yaw, atan2(HarbourMaster.swing().x, HarbourMaster.swing().y))) < 0.001), "without room for a row they lie one by one, as before")
+
+
 func _init() -> void:
 	HarbourMaster.ready()
 	Piers.ready()
+	in_rows()
 	# land at y < 0; the sea bed falls 1 m in 8, so 3.5 m of water lies 28 m out
 	var hosts := [pier("near", 0.0, 12.0), pier("far", 60.0, 45.6)]
 	var solids := []

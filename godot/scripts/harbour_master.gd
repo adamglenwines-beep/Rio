@@ -94,7 +94,7 @@ static func _first(b: Dictionary, W: Dictionary, taken: Array, out: Dictionary) 
 		if not best.is_empty():
 			return best
 	for s in W.buoys.call(int(b.town), is_big(b)):
-		var sp := _on_buoy(b, s.at, W, taken)
+		var sp := _on_buoy(b, s, W, taken)
 		if not sp.is_empty():
 			return sp
 	return {}
@@ -127,9 +127,11 @@ static func _again(b: Dictionary, id: Dictionary, W: Dictionary, taken: Array, o
 				if (s.at as Vector2).distance_to(id.at) < 0.3 and not is_big(b):
 					return _on_beach(b, s, W, taken)
 		"buoy":
+			if not id.has("row") and W.buoys.call(int(b.town), is_big(b)).any(func(s): return s.has("row")):
+				return {}                                         # BUOY1: from a save of before the rows: it finds its place in one now
 			for s in W.buoys.call(int(b.town), is_big(b)):
 				if (s.at as Vector2).distance_to(id.at) < 0.3:
-					return _on_buoy(b, s.at, W, taken)
+					return _on_buoy(b, s, W, taken)
 	return {}
 
 
@@ -262,20 +264,60 @@ static func swing() -> Vector2:
 	return Vector2(sin(a), -cos(a))                           # a bearing: 0 = north (up the map), 90 = east
 
 
-static func _on_buoy(b: Dictionary, at: Vector2, W: Dictionary, taken: Array) -> Dictionary:
-	var h := swing()
+static func _on_buoy(b: Dictionary, s: Dictionary, W: Dictionary, taken: Array) -> Dictionary:
+	var at: Vector2 = s.at
+	var h: Vector2 = s.get("h", swing())
 	var poly := hull(at, h, float(b.ln), float(b.bm), 1.0, 1.0)
 	if not _afloat(at, h, float(b.ln), float(b.bm), float(b.need) + float(cfg.buoy.extra_depth), W) or _hits(poly, W.solids) or _on_places(poly, taken, true):
 		return {}
 	var float_at := at + h * (float(b.ln) * 0.5 + 1.6)
 	return {"how": "buoy", "at": at, "yaw": atan2(h.x, h.y), "poly": hull(at, h, float(b.ln), float(b.bm)), "lane": [], "way": [at - h * float(cfg.buoy.along[1 if is_big(b) else 0]) * 0.5], "land": at,
-		"along": 0.0, "float": float_at, "id": {"how": "buoy", "at": at}}
+		"along": 0.0, "float": float_at, "head": s.get("head", h), "id": {"how": "buoy", "at": at, "row": s.get("row", at), "head": s.get("head", Vector2.ZERO), "big": is_big(b)}}
+
+
+## BUOY1 (31 Dec 2026): boats in rows at the buoys, like in Vernazza. The places of one block of rows: `o` = the first place, `off` = away from the shore or quay,
+## `head` = the way the boats point (off or against it). The first row fills from `o` to both sides as far as there is room, the next lie behind it, further out.
+## `free`: does this outline keep clear of the ways, in calm water? Each place: {"at", "h": its own heading, a few degrees off, "head", "row": o}.
+static func rows(o: Vector2, off: Vector2, head: Vector2, ln: float, bm: float, need: float, big: bool, W: Dictionary, free: Callable) -> Array:
+	ready()
+	var R: Dictionary = cfg.buoy.rows
+	var i := 1 if big else 0
+	var s := Vector2(-off.y, off.x)
+	var l := float(cfg.buoy.along[i])
+	var out := []
+	for r in int(R.deep):
+		var shut := {}
+		for k in range(1, int(R.wide) * 2 + 1):                  # 0, 1, -1, 2, -2 ...
+			var side := 1 if k % 2 == 0 else -1
+			if shut.has(side) or out.size() >= (r + 1) * int(R.wide):
+				continue
+			var at := o + off * l * r + s * side * (k / 2) * float(cfg.buoy.across[i])
+			var h := head.rotated(deg_to_rad(float(R.askew)) * (posmod(hash(Vector2i((at * 10.0).round())), 1001) / 500.0 - 1.0))
+			var back := at - head * l * 0.5                       # (it backs off its buoy that far, and leaves between the rows)
+			var poly := hull(at, head, ln, bm, 1.0, 1.0)
+			if _afloat(at, h, ln, bm, need, W) and _wet(at, back, 0.4, W) and not _hits(poly, W.solids) and not _hits(strip(at, back, bm + 0.4, 0.0), W.solids) and free.call(at, poly):
+				out.append({"at": at, "h": h, "head": head, "row": o})
+			else:
+				shut[side] = true
+				if k == 1:
+					return out
+	return out
+
+
+## BUOY1: which way is away from the shore here? ZERO: no land near.
+static func off_shore(at: Vector2, W: Dictionary) -> Vector2:
+	var sum := Vector2.ZERO
+	for k in 24:
+		var d := Vector2.from_angle(k * TAU / 24.0)
+		for r in range(8, 65, 8):
+			if float(W.depth.call(at + d * r)) < 0.0:
+				sum -= d / float(r)
+				break
+	return sum.normalized() if sum.length() > 0.02 else Vector2.ZERO
 
 
 ## Boats on buoys leave by the lane between two rows, past the last boat of the row, on the side that is clear and nearer.
 static func _ways_out(out: Dictionary, W: Dictionary) -> void:
-	var h := swing()
-	var s := Vector2(-h.y, h.x)
 	for k in out:
 		var sp: Dictionary = out[k]
 		if sp.how == "deck":                                  # along the outside of the row, past the end of the deck
@@ -299,6 +341,8 @@ static func _ways_out(out: Dictionary, W: Dictionary) -> void:
 			continue
 		if sp.how != "buoy":
 			continue
+		var h: Vector2 = sp.head
+		var s := Vector2(-h.y, h.x)
 		var q: Vector2 = sp.way[0]
 		var lo := q.dot(s)
 		var hi := lo

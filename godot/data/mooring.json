@@ -5,7 +5,7 @@
  "clear": 0.35,
  "reach": 120.0,
  "beach": {"height": 0.95, "slope": [0.05, 0.24], "every": 3.2, "side_keep": 0.35, "front": 11.0, "way_out": 22.0, "search": 75.0, "keep_off": 0.8, "keel": 0.42},
- "buoy": {"swing": 215.0, "across": [6.0, 10.0], "along": [12.5, 25.0], "search": 105.0, "extra_depth": 0.6, "calm_worth": 28.0, "clear_head": 34.0, "head_half": 8.0, "lane_keep": 7.0, "rides": 260.0},
+ "buoy": {"swing": 215.0, "across": [6.0, 10.0], "along": [12.5, 25.0], "search": 105.0, "extra_depth": 0.6, "calm_worth": 28.0, "clear_head": 34.0, "head_half": 8.0, "lane_keep": 7.0, "rides": 260.0, "rows": {"wide": 8, "deep": 3, "blocks": 3, "good": 5, "tries": 40, "apart": 12.0, "askew": 3.0, "quay_near": 45.0}},
  "line": {"fades": [100.0, 138.0], "thick": 0.035, "sag": 0.16, "colour": [0.50, 0.42, 0.28], "float_colour": [0.78, 0.30, 0.16], "float_size": 0.55},
  "sailing": {"about": "Boats out at sea. grounds_apart = metres between two gozzi's fishing spots, if there is water for it; late = how much later each cargo boat sails than the one before, as a part of a day (so they do not sail on top of each other in one lane), for up to late_boats boats; gozzo_late, gozzo_turns = the same between gozzi: they leave that much later and are home that much sooner, never later than the rules count on.", "grounds_apart": 16.0, "late": 0.018, "late_boats": 5, "gozzo_late": 0.012, "gozzo_turns": 4},
  "words": {"room": "Room for about %d gozzi, or %d tartane.", "room_one": "Room for about %d gozzi, or %d tartana.", "room_small": "Room for about %d gozzi; too short, shallow or bent for a tartana.", "room_none": "The water is too shallow here for boats to tie up.", "room_dry": "No boats can tie up here: this edge stands on the land."}
