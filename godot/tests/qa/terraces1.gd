@@ -272,3 +272,147 @@ func _do_levels() -> void:
 			pts.append(q + Terraces.grad(0, q).normalized() * float(e[1]))
 		var r: Dictionary = f.route_round(pts)
 		check((r.bad as Array).is_empty() and r.pts.size() == 3, "%s: %d points, %s" % [e[0], r.pts.size(), f._route_why(r) if not (r.bad as Array).is_empty() else "allowed"])
+
+
+# ---- PART 4: where the stairs straight out are red a click offers some along the wall, the next click builds them (--high=0..3: which height)
+func _do_along() -> void:
+	await _terrace_new(int(QA.arg("high", "3")))
+	Works.cfg()["secs"] = 0.0
+	var sides := {}
+	var red := 0
+	for s: float in [-22.0, -16.0, -9.0, 0.0, 9.0, 16.0, 22.0]:
+		var F := await _click_twice(s, true)
+		if F.is_empty():
+			red += 1
+			continue
+		sides[str(S().shape_of(F.own).go)] = true
+		await _gone(F)
+	check(red == 0, "red at %d of 7 spots along the wall" % red)
+	print("Tool: the shapes offered: %s" % [sides.keys()])
+	# each hand, from the middle
+	var hands := 0
+	for go: String in ["left", "right", "u_left", "u_right"]:
+		var F := await _built(0.0, go)
+		if not F.is_empty():
+			hands += 1
+			_stand(F, go)
+			await _shot("along_" + go)
+			await _gone(F)
+	check(hands > 0, "%d of the four along the wall have room in the middle" % hands)
+	if QA.arg("high", "3") != "3":
+		return
+	# both sides taken: it stays red and says why
+	for side: float in [-1.0, 1.0]:
+		var F := {}
+		for k in 5:
+			for go: String in ["left", "right", "u_left", "u_right", "spiral_left", "spiral_right"]:
+				if F.is_empty():
+					F = await _built(side * (2.5 + k * 0.4), go)
+					if not F.is_empty() and Shape.parts(F).any(func(p): return (Shape.strip(p) as Array).any(func(q): return absf((q - (_edge(0.0).top as Vector2)).dot((_edge(0.0).way as Vector2).orthogonal())) < 0.8)):
+						await _gone(F)                          # (it runs across the middle)
+						F = {}
+	check(S().Own.made.size() == 2, "stairs stand at both sides")
+	var n: int = S().Own.made.size()
+	var F := await _click_twice(0.0, false)
+	check(F.is_empty() and S().Own.made.size() == n and str(f.note).begins_with("No room along"), "both sides taken: %s" % f.note)
+	await _shot("along_taken")
+
+
+func _stand(F: Dictionary, name_: String) -> void:
+	var e := Shape.foot(F)
+	var q: Vector2 = (e[0] as Vector2) + (e[1] as Vector2) * 0.3
+	var g: float = f.quays().land_y(q)
+	var way: Array = f.feet().route(F.top - (F.land.out if F.has("land") else F.way) * 2.0, q) if f.feet().has_method("route") else []
+	check(absf(g - float(F.low)) < 0.4, "%s: %d steps, %.2f m down, %.2f from the ground at their foot %s" % [name_, F.n, float(F.y) - float(F.low), float(F.low) - g, "" if way.is_empty() else str(way.size())])
+
+
+## The pointer on the edge there, a click, and a click on the green stairs.
+func _click_twice(s: float, wanted: bool) -> Dictionary:
+	await _stairs_tool()
+	S().plan.close()
+	var q := _on(K_, s)
+	q += Terraces.grad(0, q).normalized() * 0.3
+	await P._in_look(q, 34.0)
+	await P._in_move(P._in_at(q))
+	var L: Dictionary = S().look()
+	var hover := str(L.get("why", "green")) if not L.is_empty() else "none"
+	var t0 := Time.get_ticks_usec()
+	await P._in_click(P._in_at(q))
+	await _frames(3)
+	if not S().plan.open():
+		if wanted:
+			print("Tool: at %s: %s under the pointer, no plan: %s" % [s, hover, f.note])
+		return {}
+	var G: Dictionary = S().plan.now.F
+	var price: int = S().plan.price()
+	var n: int = S().Own.made.size()
+	var p: Dictionary = Shape.parts(G)[-1]
+	var on_: Vector2 = (p.top as Vector2) + (p.way as Vector2) * float(p.long) * 0.4
+	var at3 := Vector3(on_.x, lerpf(p.y, p.low, 0.4), on_.y)
+	await P._in_click(m.get_viewport().get_camera_3d().unproject_position(at3))
+	await _frames(8)
+	f.finish_steps()
+	await _frames(3)
+	var is_: bool = S().Own.made.size() == n + 1
+	check(is_ and price > 0, "at %s: %s under the pointer; the click offers %s for %d stone, the next one builds them (%s)" % [s, hover, S().plan.shape_at(G).go, price, f.note])
+	if not is_:
+		return {}
+	var mine: Array = S().on_ground().filter(func(H): return is_same(H.own, S().Own.made[-1]))
+	if mine.is_empty():
+		return {}
+	_stand(mine[0], "... they")
+	return mine[0]
+
+
+## What fits to the left and to the right all along a wall (--high=, --most= another longest flight), and how long a click on red looks.
+func _do_count() -> void:
+	await _terrace_new(int(QA.arg("high", "3")))
+	S().Own.cfg.along_wall["most"] = int(QA.arg("most", str(S().Own.cfg.along_wall.most)))
+	var none := 0
+	var ms := 0.0
+	for k in 17:
+		var s := -24.0 + k * 3.0
+		var E := _edge(s)
+		if E.is_empty():
+			print("Tool: %s: no edge" % s)
+			continue
+		var row := []
+		S().plan._look()
+		S()._about = E.top
+		for go: String in ["straight", "left", "right"]:
+			var F: Dictionary = S()._flight(E, 0.0, 0, Shape.full({"go": go}))
+			row.append("%s %s" % [go, F.get("n", "") if not F.has("why") else F.why])
+		S().plan._done()
+		var red: Dictionary = {"edge": E, "why": "deep", "on": "terrace"}
+		var t0 := Time.get_ticks_usec()
+		var G: Dictionary = S().plan._other(red)
+		ms = maxf(ms, (Time.get_ticks_usec() - t0) / 1000.0)
+		none += 1 if G.is_empty() else 0
+		print("Tool: %s: %s; a click: %s" % [s, row, G.shape.go if G.has("shape") else G.look.go if G.has("look") else S().plan._no_way()])
+	check(none == 0, "a click finds nothing at %d spots; it looks %.0f ms at the most" % [none, ms])
+
+
+# ---- pictures of a wall of 4.8 m: bare, the green stairs along it, and built
+func _do_high() -> void:
+	await _terrace_new(3)
+	f.set_tool("select")
+	_bare(true)
+	await _cam(_edge(4.0).top, 60.0, -24.0, 34.0)
+	await _shot("high_wall")
+	_bare(false)
+	await _stairs_tool()
+	var q := _on(K_, 3.0)
+	await P._in_look(q + Terraces.grad(0, q).normalized() * 0.3, 34.0)
+	await P._in_click(P._in_at(q + Terraces.grad(0, q).normalized() * 0.3))
+	await _frames(4)
+	await _cam(_edge(4.0).top, 60.0, -24.0, 34.0)
+	await _shot("high_plan")
+	S().plan.close()
+	var F := await _built(3.0, "right")
+	f.set_tool("select")
+	_bare(true)
+	await _cam(_edge(5.0).top, 60.0, -24.0, 30.0)
+	await _shot("high_front")
+	await _cam(_edge(5.0).top, 20.0, -50.0, 34.0)
+	await _shot("high_side")
+	check(not F.is_empty(), "stairs at the wall of the pictures")

@@ -907,7 +907,7 @@ When something is wrong, the game names the real cause where the player looks, a
 - Words and clicks `godot/data/why.json`, rules `godot/scripts/cards/why_go.gd`.
 
 ## Finding a way (Adam, 28 Dec 2026: "This is a rule for all pathfinding")
-- **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape".
+- **The shape of stairs is the player's** (ST2, 28 Dec 2026): straight, left, right, with a landing and a turn, or along the wall and back; narrow, normal, grand; open sides, a low wall, an iron rail. Mostly for looks. A click lays a green plan, the hammer builds it. A shape changes the price only by its steps and its width. `data/stairs.json` "shape". **Along the wall** (TERR1, 31 Dec 2026): at a terrace, where the straight ones have no room, a click offers stairs that run along the wall, to the left or the right, at the nearest spot with room (up to 3.5 m along the edge); they have up to 34 steps and reach the foot of a 4.8 m wall. Where neither side has room it stays red and says why for each side. `data/stairs.json` "along_wall".
 - **Everybody always takes the shortest suitable trip.** Stairs, ramps, roads and lanes get no bonus of their own: people take stairs only if that gives them a shorter trip.
 - "Shortest" is by the effort the game counts: length and climb. "Suitable": carts do not go over steps. Mules climb them, since v1.358 (corrected 28 Dec: this line first said mules do not).
 
