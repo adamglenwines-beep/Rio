@@ -834,6 +834,7 @@ func _environment() -> void:
 	if full_renderer:                                    # V5: the shadows of clouds, one sheet over the picture
 		cloud_shadows = CloudShadows.new()
 		add_child(cloud_shadows)
+		Rain.see(self, false)                                # RAIN1
 		sea_fog = SeaFog.start(self, valley_water)           # FOG1: the cover over the unknown sea, another such sheet
 	Look.ready()                                         # the light by day reads its numbers there (data/look.json a1, s1)
 	_apply_lighting()
@@ -980,10 +981,13 @@ func _apply_time() -> void:
 	if time_slider and not is_equal_approx(time_slider.value, time_h):
 		time_slider.set_value_no_signal(time_h)
 	_palette_sky()
+	if rain != null:
+		rain.dull(day)                                    # RAIN1: greyer while it rains
 	_sky_new = true
 	_sky_paint()
 
 
+var rain: Rain                        # RAIN1: there only while it is switched on
 var _sky_new := false                 # there are newer numbers than the sky has
 var _sky_at := -100.0                 # the hour it was last given its numbers at
 
@@ -1086,6 +1090,8 @@ func graphics_changed(what: Array) -> void:
 	Quality.apply(get_viewport(), env, sun, moon, valley_water, what)
 	if "clouds" in what:
 		_apply_time()
+	if "rain" in what:                                        # RAIN1
+		Rain.see(self)
 	if "small" in what:
 		_reach_told = []                                      # (_shadow_reach: the loose things the camera leaves out)
 	if "neighbour" in what:                                   # NEIGH1: the town across the water comes or goes

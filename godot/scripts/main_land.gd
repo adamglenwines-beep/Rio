@@ -1346,6 +1346,8 @@ func _stone_switched(what: String) -> void:
 		_shore_switch()
 	if what == "fog":                                          # FOG1: the chart, the signs and the cards ask again too
 		Chart.version += 1
+	if what == "rain_now" and cloud_shadows != null:           # RAIN1 (the full renderer only)
+		Rain.see(self as Node)
 	if what == "clouds" and cloud_shadows != null:             # V5
 		_apply_time()
 	if what in ["sea_mend", "sea_beds", "sea_waves", "sea_isles", "sea_depth", "sea_shore", "sea_fronts", "sea_open"]:          # V12, V12b, V13: the other way of reading the sea's shader; its numbers stay

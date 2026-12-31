@@ -2,7 +2,7 @@
  "about": "GS1 (28 Dec 2026): Menu, Graphics: how finely the PC version draws the picture. scripts/quality.gd sets everything, scripts/graphics_page.gd is the page in the Menu. The player's choice is kept in user://graphics.json, apart from the saved games; a broken or half file counts as 'now' for whatever is missing. 'now' is the picture as it was before GS1, and what everybody starts with: change it only when the look of the game itself is to change. (Before: three settings, full, smooth and smoothest, v1.273.)",
  "start": "now",
  "order_about": "The rows of the page, from top to bottom.",
- "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "sea", "mirror", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
+ "order": ["edges", "size", "shadows", "soft", "corners", "glow", "clouds", "rain", "sea", "mirror", "plants", "small", "neighbour", "chart", "limit", "wait", "counter"],
  "aside_about": "These say nothing about the looks: a level leaves them alone (Back to as now does not).",
  "aside": ["neighbour", "chart", "limit", "wait", "counter"],
  "levels_about": "The ready-made levels. Low keeps the edges as now: without samples the gaps between planks and stones turned into black dots. A setting that is not named stands as now. A row of choices that fits none of them is called by words.own.",
@@ -75,6 +75,14 @@
    "choices": {
     "off": {"word": "Off", "cost": "light", "ms": [0.0, 0.0, 0.0], "do": {"on": false}},
     "now": {"word": "On", "cost": "light", "ms": [0.5, 0.5, 0.6], "do": {"on": true}}
+   }
+  },
+  "rain": {
+   "about": "RAIN1: rainy spells, for the looks only (scripts/rain.gd, data/rain.json). Off = nothing of it is drawn or worked out. Its cost is not measured on a real card yet.",
+   "word": "Rain", "tip": "Now and then some hours of rain, mostly in autumn and winter. Only for the looks: nothing in the game changes with it.",
+   "choices": {
+    "now": {"word": "Off", "cost": "light", "do": {"on": false}},
+    "on": {"word": "On", "cost": "light", "do": {"on": true}}
    }
   },
   "sea": {
