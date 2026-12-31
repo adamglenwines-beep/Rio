@@ -81,6 +81,7 @@ const KEPT := {
 		"town_window cfg", "town_window version", "town_window epoch",    # (WINDOW1)
 		"levelling turn", "CartShade: last_ms",
 		"Field: _cut_done",    # (N5c: hangs on walls_near, which counts up; until then Ramps.version was in it too, so it was never the same twice and passed for something that changes by itself)
+		"sea wave_no", "SeaMirror: _wave_no",    # (ROUGH1: counts how often the waves were worked out)
 		"map_layers version", "game: _faded", "Field: _layers_v", "Field: walls_near", "Field: _lane_ys_key", "Field: _f2_sig", "Field: _zd_fill_ver", "Field: _f2_ran",
 		"Field: _f2_skipped", "Field: water_ms", "Field: water_marks_ms", "Field: replan_ms", "freeze_log _worst_ms", "freeze_log _parts", "freeze_log _lately_t", "freeze_log _minute_stops", "freeze_log _minute_t", "freeze_log _loading_ms", "freeze_log _last_full", "stone_wall last_count",
 		"HillGrass: laid_ms", "freeze_log cost_us", "roof_tiles built", "roof_tiles build_ms", "Sea: _n_frame", "Sea: _n_polish",

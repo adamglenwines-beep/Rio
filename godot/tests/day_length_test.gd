@@ -19,6 +19,7 @@ func near(a: float, b: float, by := 0.0001) -> bool:
 
 class Fld:
 	var land := "island"
+	func town_calm(_t: int) -> String: return "calm"          # (ROUGH1: only the dark is looked at here, so no rough day holds a boat)
 
 
 func _init() -> void:
