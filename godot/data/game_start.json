@@ -5,9 +5,9 @@
  "usual": "normal",
  "own": {"name": "My own"},
  "cards": [
-  {"key": "calm", "name": "Calm", "picture": "calm", "set": {"supplies": "double", "wells": "springs", "faith": "yes"}},
-  {"key": "normal", "name": "Normal", "picture": "normal", "set": {"supplies": "normal", "wells": "springs", "faith": "yes"}},
-  {"key": "hard", "name": "Hard", "picture": "hard", "set": {"supplies": "little", "wells": "springs", "faith": "yes"}}
+  {"key": "calm", "name": "Calm", "picture": "calm", "set": {"supplies": "double", "wells": "springs", "faith": "yes", "sea": "none"}},
+  {"key": "normal", "name": "Normal", "picture": "normal", "set": {"supplies": "normal", "wells": "springs", "faith": "yes", "sea": "wait"}},
+  {"key": "hard", "name": "Hard", "picture": "hard", "set": {"supplies": "little", "wells": "springs", "faith": "yes", "sea": "wait"}}
  ],
  "rows": [
   {"key": "supplies", "tip": "Stone and wood in the first town's store",
@@ -28,6 +28,12 @@
    "choices": [
     {"key": "yes", "name": "Faith", "tip": "Families ask for a shrine, later a chapel and a church"},
     {"key": "none", "name": "HEATHENS!", "tip": "Nobody asks for a shrine, chapel or church"}
+   ]},
+  {"key": "sea", "tip": "Are there days with a rough sea?",
+   "about": "ROUGH1 (31 Dec 2026). none = the sea is never rough. wait = a few days a year, seen coming by red flags: boats wait where the water is not calm, and nobody fishes (rough_sea.json). HARD1 adds a third.",
+   "choices": [
+    {"key": "none", "name": "Never rough", "tip": "Boats sail every day"},
+    {"key": "wait", "name": "Ships wait", "tip": "A few days a year boats wait where no breakwall or cove keeps the water calm"}
    ]}
  ],
  "wells_any": {

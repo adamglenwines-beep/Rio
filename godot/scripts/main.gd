@@ -1248,6 +1248,17 @@ func _ui() -> void:
 			field._live_sig = ""
 			field.refresh(false))
 	row.add_child(tun)
+	var rgh := Button.new()                                   # ROUGH1
+	RoughSea.ready()
+	rgh.name = "RoughSeaTomorrow"
+	rgh.text = " Rough sea tomorrow "
+	rgh.tooltip_text = str(RoughSea.cfg.words.button_tip)
+	rgh.focus_mode = Control.FOCUS_NONE
+	rgh.pressed.connect(func():
+		RoughSea.tomorrow()
+		if field != null and field.game_ui:
+			field.game_ui.toast(str(RoughSea.cfg.words.button_done)))
+	row.add_child(rgh)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"

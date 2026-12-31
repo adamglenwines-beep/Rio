@@ -12,6 +12,8 @@
  "words": {
   "today": "Rough sea today: boats wait where the water is not calm, and nobody fishes",
   "tomorrow": "Rough sea tomorrow: boats will wait where the water is not calm, and nobody will fish",
+  "button_tip": "The next day has a rough sea, whatever the season. Red flags go up from noon on. Not in the valley.",
+  "button_done": "Tomorrow the sea will be rough. Red flags go up at noon.",
   "route": "The sea is rough: it sails when the water is calm at both ends",
   "sails_later": "%s will sail from %s when the sea is calm.",
   "outpost": "the sea was rough"

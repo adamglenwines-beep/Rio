@@ -145,7 +145,7 @@ func _after_load() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://start_screen_after.txt"))
 	await _frames(20)
 	check(_scr() == null, "after a load the screen does not come")
-	check(GameStart.now == {"supplies": "double", "wells": "any", "faith": "none"} and Towns.wells(f.services).size() == 1, "loaded: the choice is back (%s)" % str(GameStart.now))
+	check(GameStart.now == {"supplies": "double", "wells": "any", "faith": "none", "sea": "wait"} and Towns.wells(f.services).size() == 1, "loaded: the choice is back (%s)" % str(GameStart.now))
 	f.new_game()
 	check(GameStart.card_of(GameStart.now) == "normal" and _stock() == [8, 12], "a new game carries nothing over")
 	var had := SaveGame.any()
