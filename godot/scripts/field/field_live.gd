@@ -879,6 +879,7 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 		if await breathe.call():
 			return
 	plan.erase("book")
+	RoughSea.calls_off(plan)                                   # ROUGH1: nobody fishes today
 	out["plan"] = plan
 
 
@@ -1532,7 +1533,7 @@ func gatherers(tid: int) -> Array:
 	var res := Terraces.grounds()
 	for m in work.get("makers", []):
 		var g := str(m.get("good", ""))
-		if not Gather.has(g) or not m.has("at"):
+		if not Gather.has(g) or not m.has("at") or RoughSea.home_today() and g in RoughSea.cfg.stay_home:   # (ROUGH1)
 			continue
 		var sp = Gather.spot(m.at, g, res)
 		if sp == null:

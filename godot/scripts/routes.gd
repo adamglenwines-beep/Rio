@@ -352,6 +352,7 @@ static func upkeep(tid: int) -> int:
 ## that names a receiving store lands its goods in that store (book.brought_store), which
 ## passes them to the stalls it supplies.
 ## C3: `opts` = {"docks": {town id: true, or (X1) the level of its dockhouse, 0 for a bare dock}}. opts.live = {town id: true}: its goods are carried crate by crate (BoatsLive); this only sends the boats.
+## ROUGH1: opts.rough = {route id: true}: these stay in today (RoughSea.routes).
 ## N37: opts.sites = the towns still being built: a load for one waits in r.aboard for land(), by land too.
 ## N34: opts.by_sea = true: a boat has just loaded: what a town keeps, and coin, is at sea (r.aboard) until land().
 static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {}) -> Array:
@@ -381,6 +382,7 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		var B: Dictionary = cfg.boats[r.boat]
 		var g := str(r.good)
 		r["no_dock"] = false
+		r["rough"] = false
 		r["sails"] = false                                     # N34: does its boat sail today
 		if paused(r):                                          # UI1: it stays at home, and what lies on the quay for it stays there
 			r["short"] = 0
@@ -416,6 +418,13 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 		r["no_depth"] = false
 		r["no_berth"] = false
 		if int(r.days) < every(r):
+			continue
+		if (opts.get("rough", {}) as Dictionary).has(int(r.id)):   # ROUGH1: the sea is rough and one of its berths is not calm: it goes tomorrow, its load waits on the quay
+			r["rough"] = true
+			r.days = every(r) - 1
+			r["short"] = 0
+			r.last = 0
+			r["empty"] = false
 			continue
 		if not is_land(r) and berth_rule() and opts.has("docks"):   # H2: a berth at each end that has a dock or pier
 			var need := depth_need(str(r.boat))

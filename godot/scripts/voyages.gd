@@ -107,7 +107,7 @@ static func go(seconds: float) -> bool:
 
 ## Does this boat still lie at the quay: its own load is on its way there, or (UI6) that of another boat of its fleet?
 static func waits(v: Dictionary) -> bool:
-	return v.has("loading") or (v.has("fleet") and list.any(func(o): return int(o.get("fleet", 0)) == int(v.fleet) and o.has("loading")))
+	return v.has("loading") or v.has("rough") or (v.has("fleet") and list.any(func(o): return int(o.get("fleet", 0)) == int(v.fleet) and (o.has("loading") or o.has("rough"))))
 
 
 ## UI6: the boats of one founding, any mix. boats = {kind: n}. The kinds in a row, the biggest first: they are loaded in this order.

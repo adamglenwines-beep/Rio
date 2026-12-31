@@ -218,7 +218,7 @@ func _signature() -> String:
 	var hm := f.moorings()
 	var today := []
 	for e in _trips_today():
-		if e[1].has("site") and Voyages.waits(e[1]):            # (UI6: at the quay still: its hour is not known, and the others' day is not worked out anew for each second it waits)
+		if e[1].has("rough") or e[1].has("site") and Voyages.waits(e[1]):            # (UI6: at the quay still: its hour is not known, and the others' day is not worked out anew for each second it waits)
 			today.append([e[0], "waits"])
 			continue
 		if _alone.get(e[0]) != roundi(e[2] * 200.0):             # (one that meets nobody today changes nothing for the others)

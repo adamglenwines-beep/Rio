@@ -376,6 +376,8 @@ static func _ways_to(f, tid: int, T: Dictionary, w: Dictionary, P: Dictionary, s
 		P["ship"] = {"key": key, "day": int(T.get("day", 0)) + (int(TradePost.cfg.ship.every_days) if post.has("called") else maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days))), "hour": Coin.hour(float(TradePost.cfg.ship.sail.in_to)), "goods": []}
 		if not bool(T.get("boats_told", true)):                  # (at sunrise the plan is for the day that begins; "called" is over by then)
 			P.ship.day = int(P.ship.day) + 1
+		while RoughSea.closed(f, RoughSea.day() + int(P.ship.day) - int(T.get("day", 0)) - RoughSea.turning, Vector2.INF, tid):   # ROUGH1
+			P.ship.day = int(P.ship.day) + 1
 		for g in TradePost.cfg.goods:
 			if post.export.has(g):
 				_ways_of(f, T, P, key, q, str(g), from_all, stalls, way, "ship_out", {})

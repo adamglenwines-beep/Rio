@@ -104,6 +104,10 @@ func camps_home() -> void:
 				o["last"] = {"made": 0, "workers": 0, "why": nwhy, "good": str(Outposts.cfg.kinds[o.kind].good)}
 				said.append("nothing from the %s (%s)" % [str(Outposts.cfg.kinds[o.kind].name), nwhy])
 				continue
+		if camp_waits(s):                                      # ROUGH1: its boat did not go: nothing made, nothing paid
+			o["last"] = {"made": 0, "workers": 0, "why": str(RoughSea.cfg.words.outpost), "good": str(Outposts.cfg.kinds[o.kind].good)}
+			said.append("nothing from the %s (%s)" % [str(Outposts.cfg.kinds[o.kind].name), str(RoughSea.cfg.words.outpost)])
+			continue
 		var r := Outposts.day(o, Towns.book(home), outpost_metres(s), free,
 			func(g: String, n: int, parts: Dictionary): BoatsLive.land(self, home, g, n, "outpost", parts), int(StockLive.outside(LiveFish.towns[home]).get(str(Outposts.cfg.kinds[o.kind].good), 0))) if BoatsLive.on(home) else Outposts.day(o, Towns.book(home), outpost_metres(s), free)
 		used[home] = int(used.get(home, 0)) + int(r.workers)
@@ -114,6 +118,14 @@ func camps_home() -> void:
 	_camps_said = said
 
 
+## ROUGH1: does this outpost's boat stay home today, as the sea is rough and one of its two landings is not calm?
+func camp_waits(s: Dictionary) -> bool:
+	if not RoughSea.rough(RoughSea.day()):
+		return false
+	var ab := outpost_ends(s)
+	return not ab.is_empty() and (RoughSea.holds(self, ab[0]) or RoughSea.holds(self, ab[1]))
+
+
 ## Move every outpost's boat to where it is at this time of day (Outposts.at has the rule).
 func _sail_outposts() -> void:
 	var live := {}
@@ -122,7 +134,7 @@ func _sail_outposts() -> void:
 		if not s.has("outpost"):
 			continue
 		var ab := outpost_ends(s)
-		if ab.is_empty() or int(s.outpost.workers) <= 0:
+		if ab.is_empty() or int(s.outpost.workers) <= 0 or camp_waits(s):
 			continue
 		var key := str(s.at)
 		var pa := moorings().spot("outpost:" + str(s.at)) if land == "island" else {}   # M1: its berth at home
@@ -279,6 +291,13 @@ func landing_for(site: Vector2, from: Vector2) -> Vector2:
 func founding_sails(v: Dictionary) -> void:
 	if Voyages.waits(v):
 		return
+	if RoughSea.holds(self, v.a, int(v.from)):                 # ROUGH1: not out of a harbour that is not calm: RoughSea.look sends it off
+		for o in RoughSea.fleet(v):
+			o["rough"] = true
+		note = str(RoughSea.cfg.words.sails_later) % ["%d boats" % RoughSea.fleet(v).size() if RoughSea.fleet(v).size() > 1 else "The %s" % str(v.boat), str(Towns.book(int(v.from)).name)]
+		if game_ui:
+			game_ui.toast(note)
+		return
 	for o in Voyages.list:                                     # LH1: will it be dark when they are there?
 		if is_same(o, v) or v.has("fleet") and int(o.get("fleet", 0)) == int(v.fleet):
 			o["asked"] = true
@@ -430,8 +449,13 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
-	LieOff.plan_trip(self, trip, Coin.clock)                   # LH1: if it is home after dark it waits for first light
-	if UnknownSea.on():
+	if RoughSea.holds(self, trip.a, tid):                      # ROUGH1
+		trip["rough"] = true
+	else:
+		LieOff.plan_trip(self, trip, Coin.clock)                # LH1: if it is home after dark it waits for first light
+	if trip.has("rough"):
+		note = str(RoughSea.cfg.words.sails_later) % ["The %s" % boat, str(bk.name)]
+	elif UnknownSea.on():
 		note = str(UnknownSea.cfg.quarters.sails) % [boat, str(bk.name), UnknownSea.called(isle), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
 	else:
 		note = "A %s sails from %s to chart %s. There %s, home %s." % [boat, str(bk.name), str(S.cfg.get("name", isle)), SeaSpeed.there(Coin.clock, secs), SeaSpeed.there(Coin.clock, Chart.whole(trip))]
@@ -554,7 +578,7 @@ func _sail_voyages() -> void:
 		var id: String = e[0]
 		var v: Dictionary = e[1]
 		var key := "voyage:" + id
-		var more := 0.0 if not e[2] and Voyages.waits(v) else since   # (O11 step 7: it lies there until it is loaded; UI6: and until its fleet is)
+		var more := 0.0 if v.has("rough") or not e[2] and Voyages.waits(v) else since   # (O11 step 7: it lies there until it is loaded; UI6: and until its fleet is)
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
 			var home := bool(e[2]) and float(v.gone) + more >= float(v.secs)
@@ -819,7 +843,7 @@ func routes_day() -> String:
 	for tid in Towns.ids():
 		if BoatsLive.on(int(tid)):
 			live[int(tid)] = true
-	var trips := Routes.day(books, left, store_left, {"docks": docks_by_town(), "ways": ways, "by_sea": true, "live": live, "sites": built.keys()})
+	var trips := Routes.day(books, left, store_left, {"docks": docks_by_town(), "ways": ways, "by_sea": true, "live": live, "sites": built.keys(), "rough": RoughSea.routes(self)})
 	for r in Routes.list:                                      # (what goes by land is there at once)
 		if Routes.is_land(r) and built.has(int(r.to)) and int(r.get("aboard", 0)) > 0:
 			_route_ashore(r)
@@ -919,7 +943,7 @@ func outpost_now(s: Dictionary) -> Dictionary:
 	var key := "outpost:" + str(s.at)
 	var pa := moorings().spot(key) if land == "island" else {}
 	var way := sea_path(ab[0], ab[1]) if pa.is_empty() else moorings().course_to(key, pa, ab[1])
-	if int(s.outpost.workers) <= 0:                            # (nobody to take there: it does not sail)
+	if int(s.outpost.workers) <= 0 or camp_waits(s):           # (nobody to take there: it does not sail)
 		return {"st": "home", "at": pa.get("at", ab[0]), "idle": true, "way": way}
 	var H := Outposts.hours(str(s.outpost.boat), BoatRoutes.length(way))
 	var day_s := float(Coin.cfg.rent.every_seconds)
@@ -955,7 +979,11 @@ func plan_routes(only := {}) -> void:                          # (only: this one
 			continue
 		var late := _route_late(nth)
 		var was: Dictionary = r.get("go", {})
-		r["go"] = SeaSpeed.route_day(str(r.boat), BoatRoutes.length(c), float(Coin.cfg.rent.every_seconds), late, LieOff.ready_from(was))
+		if RoughSea.route_waits(self, r, c):                    # ROUGH1: it stays in today
+			r["sails"] = false
+			r["rough"] = true
+		var from_ := LieOff.ready_from(was)
+		r["go"] = SeaSpeed.route_day(str(r.boat), BoatRoutes.length(c), float(Coin.cfg.rent.every_seconds), late, from_ if from_ < 1.0 else 0.0)
 		r.go["late"] = late
 		if was.has("in"):                                      # LH1: it lay off the harbour tonight and is only coming in now
 			r.go["in"] = was["in"]
@@ -1307,6 +1335,11 @@ func trade_post_day(tid: int) -> String:
 	return ("%s: " % str(b.name) if Towns.ids().size() > 1 and str(b.name) != "" else "") + said
 
 
+## ROUGH1: does the trading ship stay away from this town today, as the sea is rough and its dock does not lie in calm water? It comes on the next calm day: its days are not counted on (trade_post_day).
+func ship_waits(tid: int) -> bool:
+	return RoughSea.holds(self, Vector2.INF, tid)
+
+
 ## FPS2: that ship's way, asked again when something has been built or the harbour has changed, and every thirtieth picture; in between it is the same way.
 func _ship_way(tid: int) -> Dictionary:
 	var now := [services.size(), moorings().version, _boats_sig]
@@ -1333,7 +1366,7 @@ func _sail_trade_ships() -> void:
 		var tid := int(s.get("town", 0))
 		var post := TradePost.of(Towns.book(tid))
 		var w := TradePost.ship_at(phase)
-		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away":
+		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away" or ship_waits(tid):
 			continue
 		var W := _ship_way(tid)
 		if W.is_empty():
