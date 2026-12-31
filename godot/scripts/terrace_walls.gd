@@ -698,7 +698,7 @@ func _wall_row(laid: Array, tst: float, wf: float, cell: float, many: Dictionary
 		if laid[i].has("stairs"):                             # TERR1: only as high as lies under the first step
 			j0 = _lower(j0)
 			j1 = _lower(j1)
-		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if tst > float(W.deepest) else 0)), j0, j1, bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
+		_stretch("Wall%d" % (rng.randi() % TerraceLook.SHAPES + TerraceLook.set_for(tst)), j0, j1, bow, own * (1.0 + rng.randf_range(-1.0, 1.0) * float(W.vary)), tm, 0.0, cell, many)
 		count.runs += 1
 		count.caps += 1
 		if i == laid.size() - 1 or laid[i + 1].is_empty():
@@ -730,7 +730,7 @@ func _stretch(node: String, j0: Dictionary, j1: Dictionary, bow: float, col: Col
 	for j in [j0, j1]:
 		feet.append(Vector2(j.top.x, j.top.z) + j.way * (j.high * j.lean + reach))
 	feet.append(flat + o * (high * lean + reach))
-	var tall := clampf(high / 4.0, 0.01, 0.99) + free
+	var tall := clampf(high / 8.0, 0.005, 0.99) + free
 	_add(many, node, cell, at, xf, Color(col.r, col.g, col.b, tall), cus, feet)
 	_add(many, "Shade", cell, at, xf, Color(0.5 + float(j0.rise), 0.5 + float(j1.rise), 0.0, tall), cus, feet)
 
@@ -763,13 +763,13 @@ func _curl(j: Dictionary, side: int, col: Color, cell: float, many: Dictionary, 
 			last = y
 		else:
 			y = minf(j.top.y - 0.02 * k, maxf(lerpf(j.top.y, minf(last, j.top.y), pow(float(k) / n, 1.5)), out + float(E.over)))
-		js.insert(1, {"top": Vector3(p.x, y, p.y), "way": w, "high": clampf(y - out + 0.1, 0.05, 3.5), "lean": j.lean * (1.0 - float(k) / n) + 0.04, "rise": 0.0})
+		js.insert(1, {"top": Vector3(p.x, y, p.y), "way": w, "high": clampf(y - out + 0.1, 0.05, 5.2), "lean": j.lean * (1.0 - float(k) / n) + 0.04, "rise": 0.0})
 	var bow := r * (1.0 - cos(all / n * 0.5))
 	for k in n:
 		var free := 0.0 if k < n - 1 else (1.0 if side < 0 else 2.0)
 		var a: Dictionary = js[k] if side > 0 else js[k + 1]
 		var b: Dictionary = js[k + 1] if side > 0 else js[k]
-		_stretch("Wall%d" % (TerraceLook.SHAPES + (TerraceLook.SHAPES + 1 if maxf(a.high, b.high) > float(TerraceLook.cfg.wall.deepest) else 0)), a, b, bow, col, Vector2(a.top.x + b.top.x, a.top.z + b.top.z) * 0.5, free, cell, many)
+		_stretch("Wall%d" % (TerraceLook.SHAPES + TerraceLook.set_for(maxf(a.high, b.high))), a, b, bow, col, Vector2(a.top.x + b.top.x, a.top.z + b.top.z) * 0.5, free, cell, many)
 	_rocks(js[n - 1], js[n], cell, many)
 
 
