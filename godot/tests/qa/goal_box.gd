@@ -196,8 +196,8 @@ func shape(n: int, pics: bool, tries := 0) -> void:
 	for q in part.spots:
 		mid += q / float((part.spots as Array).size())
 	await look(mid, 60.0)
-	for q in part.spots:
-		await P._in_click(P._in_at(q))
+	for i in part.spots.size():                                 # (Shift from the fourth on: the shape waits for the tick)
+		await P._in_click(P._in_at(part.spots[i]), MOUSE_BUTTON_LEFT, i >= 3)
 	ui.update()
 	if pics:
 		tell("the corners are set")
@@ -285,8 +285,7 @@ func far_plots() -> void:
 			continue
 		await look(c, 60.0)
 		for q in [Vector2(-7, -5), Vector2(7, -5), Vector2(7, 5), Vector2(-7, 5)]:
-			await P._in_click(P._in_at(c + q))
-		await P._in_press("Zone_tick")
+			await P._in_click(P._in_at(c + q))                      # (the fourth click finishes it)
 		ui.update()
 		if GoalBox._planned(-1) > 0:
 			break

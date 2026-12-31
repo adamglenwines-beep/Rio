@@ -389,7 +389,7 @@ func _click_round(spots: Array, dist: float) -> String:
 	for q in spots:
 		var had := PlotDraw.drawing.size()
 		clicks += 1
-		await m.play("play_test")._in_click(m.play("play_test")._in_at(q))
+		await m.play("play_test")._in_click(m.play("play_test")._in_at(q), MOUSE_BUTTON_LEFT, had >= 3)      # (Shift from the fourth on: without it the fourth click finishes the shape, and here the tick is pressed)
 		if PlotDraw.drawing.size() != had + 1:
 			var over: Control = f.get_viewport().gui_get_hovered_control()
 			return "a click with the Plots tool on the ground at (%.1f, %.1f) put no point there (point %d of %d; under the mouse: %s)" % [q.x, q.y, had + 1, spots.size(), str(over.name) if over != null else "nothing of the game's panels"]
