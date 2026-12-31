@@ -4,6 +4,8 @@ One job from the old list, word for word. State on the day of the split: ready. 
 
 ## The job
 
+**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: read the code. Next: the rule and its data (which ship brings what), then the card, then its test.
+
 <!-- old list 377-383 -->
 - [ ] **SHIP1 · go, after LH1 (the same boats) · Bigger ships for bigger towns.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods".
   - Count **families**, not the town's level (picks: 12 and 40). Every town: a trading gozzo with grain, salt, stone and wood. From 12 families and a berth deep enough for it: a tartana, also clay, lime, fibre, wine, oil, lemons, pottery. From 40 families and a berth for a leudo: also furniture, clothing, and the luxuries.
