@@ -158,3 +158,198 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 - **Word abroad:** families arrive a fifth sooner.
 - **Thrifty council:** the town costs a quarter less to run.
 
+## 4. Every tool
+
+### Roads
+**For:** lanes for people and mules. **Use:** click points on the ground, then press **Enter** or double-click. Backspace takes a point back. **Stops you:** a lane cannot climb a cliff (the red stretch). Go round, or go by boat. The strip also has **Delete a path**: click a lane, a placed thing or a terrace wall to delete it. Half its cost comes back.
+
+### Cart road
+**For:** a lane with no steps, so carts can use it. **Use:** draw it like a road. **Stops you:** ground that is too steep. While the tool is picked, green ground is fine any way, amber only across the slope, and red is too steep.
+
+### Plots
+**For:** marking where houses will stand. **Use:** click four corners; the game fills the shape with houses. Hold **Shift** for more corners. Choose **Several houses** or **One house**. Drag a dot or line to change the shape. **Stops you:** no lane, sides that cross, ground that is too steep, too small, too near the sea, too far from water, or already taken. If the tool is missing, **Draw plots** is switched off in Test tools.
+
+### Terraces
+**For:** flat ground for vines, lemons, olives and salt pans. **Use:** click where the wall begins, move along the hill, click where it ends, then choose its height and press **Enter**. It costs 1 stone for each 4 m of wall. Planting is free. **Fertility** shows where each crop grows: full harvest, half a harvest, or not at all. **Stops you:** not enough stone, or a crop that does not grow there.
+
+### Approve plots
+**For:** letting families build. **Use:** drag over the outlined plots. **Stops you:** a plot is skipped if no lane or piazza reaches its front.
+
+### Change plots
+**For:** changing the plots the game suggests, before you approve them. **Use:** click plots to pick them, then drag a corner, **Merge into 1**, **Delete**, **Suggest plots here again**, **Undo** or **Approve**. **Stops you:** approved plots are fixed for good.
+
+### Build
+**For:** placing a building. **Use:** pick a group (**Town and water**, **Food and market**, **Work and stores**, **Faith**, **Harbour**), pick the building, and click the ground. **R** and **T** turn it. Right-click to visit buildings of that kind you already have. **Stops you:** not enough coin or stone, or bad ground.
+
+### Fill a gap
+**For:** bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people. **Use:** pick a thing and click the gap. **Ctrl+Z** takes the last one back. **Stops you:** not enough room.
+
+### Logistics
+**For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. See [part 8](#8-money-stone-limits-and-logistics).
+
+### Functions
+**For:** seeing who lives in a house and choosing its work. **Use:** click a house, then click the coloured square of a trade. You can drag over several houses. **Stops you:** **No woods near**, **Too far from the sea** and similar words under a square.
+
+### Boxes view
+**For:** seeing every building as a flat box in the colour of its work. **Use:** press **B**; press it again to go back.
+
+### Production
+**For:** what each town makes and uses, as a graph. **Use:** pick a good, a time and a place (this town, this island or all towns). **Why** and **To fix it** tell you what is wrong. **Open chain** shows the whole chain. You can set **Stop at** (makers stop when this much is stored) and **Keep back** (workshops leave this much). **Stops you:** nothing is shown until the first day is over.
+
+## 5. Every building and workplace
+
+Costs are in coin, with stone where needed. Each building also costs some coin every rent day, called upkeep.
+
+### Workplaces in a house
+Choose these with **Functions**. The family living there does the work. "Feeds" is how many families one worker's family supplies.
+
+| Work | Needs | Makes | Where |
+|---|---|---|---|
+| Plain home | Nothing | Carriers, builders, sellers | Any house |
+| Fishing | A boat | Fish for 5 families (4 without a dock) | Within 45 m of the shore |
+| Anchovies | A boat with a lamp; fishes at night | Anchovies for 4 | By an anchovy ground, within 45 m |
+| Shellfish | A shellfish spot | Mussels and scallops for 4 | Within 45 m of the spot and shore |
+| Woodcutter | Woods | Wood to warm up to 10, fewer farther off | Within 80 m of woods |
+| Quarry | A stone spot | 2 stone each rent day | Within 60 m |
+| Lemon grower | Lemon terrace | Lemons for up to 6 | Within 70 m |
+| Winemaker | Vine terrace | Wine for up to 8 | Within 70 m |
+| Olive grower | Olive terrace and an olive press | Olives for up to 6 | Within 70 m |
+| Cheesemaker | A goat pen (one family for each pen) | A crate a day for every 4 goats | Within 70 m |
+| Baker | Flour from a mill | Focaccia for 8 | Any house |
+| Olive press | Olives | Oil; one press serves 3 grower families | Any house |
+| Salt worker | Salt pans; 2 families for each | 10 salt a day in summer, 5 spring and autumn, none in winter | Within 70 m |
+| Clay digger | A clay bank | 3 loads of clay each rent day | Within 60 m |
+| Potter | Clay | Pots for 10 families and a stack of roof tiles | Any house |
+| Furniture maker | 6 wood a day | 3 chairs or tables a day, enough for 12 families | Any house |
+| Osteria | Wine; touches a piazza | Serves wine to level 3 homes | Beside a piazza or piazzetta |
+| Fibre gatherer (unfinished) | The fibre field | Fibre | Within 60 m |
+| Clothing workshop (unfinished) | Fibre | Clothing for 5 | Any house |
+
+A lower level fishing house keeps fewer boats. A top fishing house has two tartanas. These need a boatyard and a deep berth, and each also brings tuna.
+
+### Well
+**Cost:** 30 coin. **Does:** gives water. **Where:** on a spring (a blue ring), or other flat dry ground if you chose **Anywhere**. A well on another spring can found a new town.
+
+### Second well
+**Cost:** 30 coin, plus stone to level the ground. **Does:** more water and a second piazza for the same town.
+
+### Piazzetta
+**Cost:** 20 coin. **Does:** a small square, drawn with three clicks, with room for its own market stalls.
+
+### Cistern
+**Cost:** 25 coin, 4 stone. **Does:** gives rainwater to up to 8 homes that no well reaches. Those homes cannot go past level 2.
+
+### Fish, shellfish, anchovy, lemon, bread, oil and salted fish stalls
+**Cost:** 30 coin each. **Does:** sells that food. **Needs:** a maker in reach, and a plain home within 220 m for the seller. The fish stall also sells tuna, the lemon stall vegetables, and the bread stall cheese.
+
+### Cloth, clothing, pottery and luxury stalls
+**Cost:** cloth 10, clothing 30, pottery 30, luxury 40 coin. **Does:** sells that good. **Needs:** a seller and a supply.
+
+### Market stall
+**Cost:** 30 coin. **Does:** food and a market.
+
+### Osteria
+**Cost:** 90 coin, 4 stone. **Does:** serves wine. **Where:** facing a piazza.
+
+### Wood store
+**Cost:** 30 coin. **Does:** holds firewood for homes within 220 m.
+
+### Store house
+**Cost:** 60 coin. **Does:** holds goods and supplies stalls. Click it to choose what it takes (**Allow all**, **Allow none**, **Fetch below**, **Fill to**), who supplies it and where it delivers. It can be upgraded.
+
+### Mule stable
+**Cost:** 70 coin, or 23 for the small one. **Does:** gives the town mules.
+
+### Cart shed
+**Cost:** 90 coin. **Does:** gives the town carts. Carts need cart roads or ramps.
+
+### Goat pen
+**Cost:** 30 coin. **Does:** keeps goats for one cheesemaker. **Where:** on a slope, within 70 m of the cheesemaker.
+
+### Lime kiln
+**Cost:** 25 coin. **Does:** makes lime, when lime is switched on in the game.
+
+### Mill
+**Cost:** 30 coin. **Does:** grinds grain brought from elsewhere into flour.
+
+### Salting house
+**Cost:** 30 coin. **Does:** makes salted fish.
+
+### Olive press
+**Cost:** 40 coin. **Does:** choose it, then click a house to make it a press.
+
+### Salt pans
+**Cost:** 60 coin, 20 stone. **Where:** by the sea, drawn with **Terraces**, on islands that have salt (Palmaria or Giannutri).
+
+### Shrine
+**Cost:** 35 coin. Faith for level 1. It has three looks: stone and brick, blue tiles, or iron gate.
+
+### Chapel
+**Cost:** 120 coin, 6 stone. Faith for levels 1 and 2.
+
+### Church
+**Cost:** small church 200 coin and 10 stone; large church 360 coin and 18 stone. Faith for all levels.
+
+### Dock
+**Cost:** 60 coin. A landing where fishers unload. **Where:** on the shore. See [part 7](#7-sea-and-trade).
+
+### Pier
+**Cost:** wood and stone by its length. **Use:** two clicks, from the shore, a dock or a pier, out over the water.
+
+### Breakwall
+**Cost:** 6 stone for every 2.4 m. A wall in the sea that shelters boats.
+
+### Quay
+**Cost:** stone and coin by its size. Flat paved ground along the water.
+
+### Boat ramp (slipway)
+**Cost:** 40 coin. Boats are hauled up and unloaded. Build it within about 4 m of a lane or piazza to join it.
+
+### Boatyard
+**Cost:** 20 coin. Builds boats. Needs a family without a trade as boatwright.
+
+### Dockhouse
+**Cost:** 80 coin, 4 stone. Storage on a dock or pier. **Where:** only on a dock or pier.
+
+### Trade post
+**Cost:** 120 coin, 6 stone. Where you trade with the ship.
+
+### Outpost
+**Cost:** 40 coin. A camp on another island, with a crew and a boat.
+
+### Lighthouse
+**Cost:** 60 coin, 8 stone. With its light, boats come in at night. A family without a trade must keep it. It has a low and a tall tower.
+
+## 6. Every good
+
+"Ship" shows the coin price the trading ship pays you (sell) and asks (buy).
+
+| Good | Comes from | Used for | Ship: sell / buy |
+|---|---|---|---|
+| Fish | Fishing families | Food | 0.5 / - |
+| Tuna | Tartanas | Food | 1 / - |
+| Anchovies | Anchovy families | Food; salting | 0.75 / - |
+| Shellfish | Shellfish families | Food; delicacy | 0.75 / - |
+| Lemons | Lemon growers | Food | 0.5 / 2 |
+| Vegetables | Gardens (Fill a gap) | Food | not traded |
+| Focaccia (bread) | Bakers | Food | 0.5 / - |
+| Goat cheese | Cheesemakers | Food; delicacy | 1 / - |
+| Salted fish | Salting house | Food; delicacy | 2 / - |
+| Wine | Winemakers | Osteria | 0.75 / 3 |
+| Olive oil | Olive press | Level 4 homes | 1.5 / 5 |
+| Pottery | Potters | Level 4 homes | 1.25 / 4 |
+| Furniture | Furniture makers | Level 3 homes and up | 3 / 9 |
+| Plain cloth (fibre) | Fibre gatherers | Level 2 homes; clothing | - / 2 |
+| Clothing | Clothing workshop | Level 3 homes | 1.5 / 5 |
+| Luxuries | Trading ship only | Level 5 homes | - / 4 |
+| Wood | Woodcutters, ship | Firewood, building, boats, furniture | 0.5 / 3 |
+| Stone | Quarry families, ship | Building | 0.5 / 4 |
+| Roof tiles | Potters | House upgrades | 1 / - |
+| Lime | Lime kiln, ship | Building | 1 / 3 |
+| Clay | Clay diggers, ship | Potters | - / 2 |
+| Grain | Ship | Mill | - / 1 |
+| Flour | Mill, ship | Bakers | - / 2 |
+| Salt | Salt workers, ship | Salting | 1 / 3 |
+
+Fish, anchovies, tuna and shellfish keep for one day, and vegetables for two. The other foods keep.
+
