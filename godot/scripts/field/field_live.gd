@@ -1456,6 +1456,8 @@ func _live_marks(F: Dictionary, tid: int, key := "fish") -> void:
 
 ## TRADE1: what the trading ship would sell this town if it came now: {good: units} (TradePost.basket).
 func ship_brings(tid: int) -> Dictionary:
+	if not TradePost.of(Towns.book(tid)).has("ship"):          # SHIP1: a post that has just been built
+		size_ship(tid)
 	return TradePost.basket(TradePost.of(Towns.book(tid)), int(Towns.book(tid).purse), BoatsLive.not_needed(tid, trade_by.get(tid, {})))
 
 

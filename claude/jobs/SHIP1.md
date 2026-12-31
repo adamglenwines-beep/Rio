@@ -4,7 +4,7 @@ One job from the old list, word for word. State on the day of the split: ready. 
 
 ## The job
 
-**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: read the code. Next: the rule and its data (which ship brings what), then the card, then its test.
+**Under way (31 Dec 2026), branch `claude/lucid-babbage-c3z6ic`:** done: the rule, its data, the card, the ship that is drawn, test written. Next: run the tests and the fresh start, then v1.609.
 
 <!-- old list 377-383 -->
 - [ ] **SHIP1 · go, after LH1 (the same boats) · Bigger ships for bigger towns.** "Size of town dictates what goods can be imported. Kind of like how manor lords locks goods".

@@ -566,7 +566,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 ## TRADE1: this good, as the town's trade post asks the trading ship for it: {"brings": crates a day, by its last call, "no_coin": crates a day the purse did not reach for}. {} = nothing is asked for.
 static func _ship(C: Dictionary, sum: String) -> Dictionary:
 	var post: Dictionary = C.book.get("post", {})
-	if int((post.get("import", {}) as Dictionary).get(sum, 0)) <= 0 or not C.services.any(func(s): return str(s.kind) == "trade_post" and not bool(s.site)):
+	if int((post.get("import", {}) as Dictionary).get(sum, 0)) <= 0 or not TradePost.brings(post, sum) or not C.services.any(func(s): return str(s.kind) == "trade_post" and not bool(s.site)):
 		return {}
 	TradePost.ready()
 	var every := float(TradePost.cfg.ship.every_days)

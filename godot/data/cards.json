@@ -70,7 +70,7 @@
  },
  "chart": {"rect": [-492, -657, 1415, 963], "found_edge": 90, "sail": 74, "round": 3, "near": 60, "beside": 52, "apart": 44},
  "words": {
-  "trade": {"sell": "Sell", "buy": "Buy", "today": "Today", "day": "In 1 day", "days": "In %d days", "have": "%d here", "selling": "%s: sold to the ship", "sell_it": "Sell %s", "brings": "Next: %d %s"},
+  "trade": {"sell": "Sell", "buy": "Buy", "today": "Today", "day": "In 1 day", "days": "In %d days", "have": "%d here", "selling": "%s: sold to the ship", "sell_it": "Sell %s", "brings": "Next: %d %s", "later": "%s comes by %s: from %d families, and a berth deep enough for it"},
   "store": {"goods": "Goods", "routes": "Routes", "workers": "Workers", "from": "Supplied by", "to": "Deliver to", "level": "LEVEL %d", "upgrade": "Upgrade to Level %d", "no_room": "No room: %s", "land": "land", "all": "Allow all", "none": "Allow none", "delete": "Delete",
    "here": "%d here", "low": "Fetch below", "high": "Fill to", "never": "Never store it here", "again": "Store it here", "warnings": "Warnings", "space": "Space", "full": "Full", "no_supplier": "No supplier",
    "why": {"no_way": "No way there", "idle": "Nobody works there", "far": "Too far"}, "metres": "%d m", "requested": "Requested", "on_way": "On the way", "pick": "Pick in the town", "only": "Only picked ones", "off": "Take off", "stop": "Never from here",
