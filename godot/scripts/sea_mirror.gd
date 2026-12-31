@@ -8,6 +8,7 @@ const FILE := "res://data/sea_mirror.json"
 static var cfg := {}
 
 var mat: ShaderMaterial
+var _wave_no := 0
 var sea_mat: ShaderMaterial              # the sea's own material: ripples, sky and maps are read from it
 var tiles: Array[MeshInstance3D] = []
 var whole := -1.0                       # how much of it is there just now (0 to 1)
@@ -115,6 +116,10 @@ func _process(_delta: float) -> void:
 		mat.set_shader_parameter("mir_whole", whole)
 	if visible:
 		mat.set_shader_parameter("roll_time", Sea.now())
+		if _wave_no != Sea.wave_no:                             # ROUGH1: the waves are higher or lower than they were
+			_wave_no = Sea.wave_no
+			for n in ["roll_a", "roll_b", "roll_total", "open_caps"]:
+				mat.set_shader_parameter(n, sea_mat.get_shader_parameter(n))
 		mat.set_shader_parameter("sky_clear", sea_mat.get_shader_parameter("sky_clear"))
 		for n in ["fog_on", "fog_now", "fog_was", "fog_rect", "fog_open"]:                          # FOG1: the cover opens while one looks
 			mat.set_shader_parameter(n, sea_mat.get_shader_parameter(n))

@@ -77,6 +77,7 @@ func _ready() -> void:
 	add_child(one_day)
 	feast = FeastView.new(self)                                # FEAST1: one evening a year, lights on the water
 	add_child(feast)
+	add_child(RedFlags.new(self))                             # ROUGH1
 	add_child(LighthouseView.new(self))                       # LH1: the lighthouses' light, and the lamps of the boats that wait outside
 	Play.ready()
 	for s in saved_services:

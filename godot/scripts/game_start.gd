@@ -134,6 +134,12 @@ static func anywhere() -> bool:
 	return str(now.wells) == "any"
 
 
+## ROUGH1: are there days with a rough sea, when ships wait?
+static func rough_sea() -> bool:
+	ready()
+	return str(now.get("sea", "")) != "none"
+
+
 ## HEATHEN1: a game without Faith? What falls away then: Households.asks, Towns.level_wants, Approval.
 static func heathens() -> bool:
 	ready()

@@ -231,6 +231,7 @@ func jobless_homes(tid: int) -> Array:
 ## P1: the end of the day: every town writes down what it made, used and holds, and who stood
 ## idle and why (Records has the rule; this gathers what the outposts, routes and building say).
 func records_day() -> void:
+	RoughSea.turning = 0
 	if not Records.on:
 		return
 	Records.today += 1
@@ -242,7 +243,7 @@ func records_day() -> void:
 			if s.has("outpost") and int(s.outpost.home) == tid and str(s.outpost.get("last", {}).get("why", "")) != "":
 				var K: Dictionary = Outposts.cfg.kinds[s.outpost.kind]
 				var why := str(s.outpost.last.why)
-				var reason := "store_full" if why.contains("at its limit") else "no_workers" if why.begins_with("No ") else ("no_coin" if why.contains("cannot pay") else ("no_boat" if why.contains("dock") else "out_of_reach"))
+				var reason := "store_full" if why.contains("at its limit") else "no_workers" if why.begins_with("No ") else ("no_coin" if why.contains("cannot pay") else ("no_boat" if why.contains("dock") else "rough_sea" if why == str(RoughSea.cfg.get("words", {}).get("outpost", "")) else "out_of_reach"))
 				idle.append({"good": str(K.good), "reason": reason, "soft": reason == "store_full", "n": int(s.outpost.workers), "at": s.at, "id": "outpost", "words": "The %s brought nothing home: %s" % [str(K.name), why]})
 		for r in Routes.list:                                  # boats that sailed empty
 			if int(r.from) == tid and int(r.get("short", 0)) > 0:    # C3: the carriers could not load or land it all
@@ -1385,9 +1386,11 @@ func _rules_step(seconds: float, day_ends: bool) -> void:
 	var began := (GameClock.day() if day_ends else Coin.clock) - seconds
 	Lighthouse.look(self, began)                              # LH1: who keeps the light,
 	LieOff.look(self, began)                                  # and which boats wait for daylight
+	RoughSea.look(self)                                       # ROUGH1: boats that waited for a calmer sea set out
 	sea_step(seconds, day_ends)                               # N34: the boats at sea
 	if day_ends:
 		LieOff.dawn(self)
+		RoughSea.turning = 1
 	_fn = FreezeLog.fine("rules: boats at sea", _fn)
 	if not day_ends:
 		live_tick(false)                                      # L2: the live fish's hours move on

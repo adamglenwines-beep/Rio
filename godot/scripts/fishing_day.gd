@@ -28,7 +28,8 @@ func look() -> void:
 		_crews = {}
 		return
 	var n := f.boats_node.get_child_count()                      # only when the boats were drawn again, the day has a new plan, or a boat at sea waits for its new hours
-	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, NetThrow.on(), n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0]
+	var when := [LiveFish.plans, LiveFish.on(), day_s(), f._boats_sig, f.night_boats_on, NewTime.on, NetThrow.on(), n, f.boats_node.get_child(-1).get_instance_id() if n > 0 else 0,
+		RoughSea.boat_home(false, f.day_phase()), RoughSea.boat_home(true, f.day_phase())]
 	if when == _looked:
 		_since += 1
 		if not _waiting or _since % 6 != 0:                      # FPS2: (whether that boat is home by now is asked every third picture, not twice in each)
@@ -85,7 +86,7 @@ func _of(b: Node3D) -> Dictionary:
 		up = BeachHaul.whole_home((b.get_meta("haul") as BeachHaulShow).P)
 	var berth := berth_of(b)                                     # Y2: seconds from its arrival until its fish is ashore
 	var tosses := b.has_meta("toss")
-	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul, up, berth, tosses])
+	var sig := hash([_lands.get(hid, -1.0), day_s(), way, b.has_meta("night"), LiveFish.on(), f.night_boats_on, NetThrow.on(), haul, up, berth, tosses, RoughSea.boat_home(b.has_meta("night"), f.day_phase())])
 	var old: Dictionary = b.get_meta("trip", {})
 	if int(b.get_meta("trip_for", -1)) == sig:
 		return old
@@ -93,7 +94,9 @@ func _of(b: Node3D) -> Dictionary:
 	var metres := BoatRoutes.length(way)
 	var rests := maxf(0.0, berth - (float(FishTrips.cfg().slide) if slides else 0.0)) if up < 0.0 and not tosses else 0.0   # Y2: what is left of that when nothing is drawn for it: it lies at its place
 	var D := {}
-	if b.has_meta("night"):
+	if RoughSea.boat_home(b.has_meta("night"), f.day_phase()):   # ROUGH1: it stays at its place
+		pass
+	elif b.has_meta("night"):
 		var N := _night(b)
 		var lands := float(_lands.get(hid, seconds(LiveFish.ready_hour(hid, "anchovies")) if NewTime.on else INF))
 		D = FishTrips.night(N.x, (day_s() + lands if lands < day_s() * 0.2 else N.y) + berth, metres, slides, haul, up, rests)   # home when its fish lands, a little after dawn

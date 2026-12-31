@@ -1067,6 +1067,7 @@ func _process(delta: float) -> void:
 	_far_islands()
 	_floor_light()
 	if valley_sea:
+		Sea.storm = RoughSea.storm(field.day_phase()) if field != null and field.land == "island" else 0.0   # ROUGH1
 		ShoreWaves.tick(valley_sea, wcfg.get("live", {}))   # V14
 	_map_fade()                                              # v1.404
 	if sea_map_panel != null and field != null and field.old_panel != null:   # X5: never under the Test tools panel
@@ -1263,6 +1264,17 @@ func _ui() -> void:
 			field._live_sig = ""
 			field.refresh(false))
 	row.add_child(tun)
+	var rgh := Button.new()                                   # ROUGH1
+	RoughSea.ready()
+	rgh.name = "RoughSeaTomorrow"
+	rgh.text = " Rough sea tomorrow "
+	rgh.tooltip_text = str(RoughSea.cfg.words.button_tip)
+	rgh.focus_mode = Control.FOCUS_NONE
+	rgh.pressed.connect(func():
+		RoughSea.tomorrow()
+		if field != null and field.game_ui:
+			field.game_ui.toast(str(RoughSea.cfg.words.button_done)))
+	row.add_child(rgh)
 	var nlo := Button.new()                                   # RC1
 	nlo.text = " Night: looks only " if RealCarry.night_looks_only else " Night: real "
 	nlo.tooltip_text = "RC1: looks only = work goes on round the clock and only the light changes. Real = no new trip starts after dusk"

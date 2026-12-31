@@ -116,6 +116,8 @@ static func whole(t: Dictionary) -> float:
 static func go(seconds: float) -> bool:
 	var news := false
 	for t in trips:
+		if t.has("rough"):                                     # ROUGH1: it waits in its harbour for a calmer sea
+			continue
 		t.gone = float(t.gone) + seconds
 		news = news or float(t.gone) >= whole(t) or (float(t.gone) >= float(t.secs) and str(t.isle) != "" and not seen.has(str(t.isle)))
 	return news

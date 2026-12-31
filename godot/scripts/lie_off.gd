@@ -50,8 +50,8 @@ static func dark(when: float, _f, tid: int) -> float:
 	return floorf(when) + 1.0
 
 
-## The first moment from `when` on at which a boat may tie up there.
-static func opens(f, tid: int, when: float) -> float:
+## The first moment from `when` on at which a boat may tie up there. berth: where it would tie up (INF: at the town's first dock).
+static func opens(f, tid: int, when: float, berth := Vector2.INF) -> float:
 	if not on(f):
 		return when
 	var why := []
@@ -59,6 +59,8 @@ static func opens(f, tid: int, when: float) -> float:
 		match str(r):
 			"dark":
 				why.append(dark.bind(f, tid))
+			"rough":                                             # ROUGH1
+				why.append(RoughSea.opens.bind(f, tid, berth))
 	return clear(when, why)
 
 
@@ -216,7 +218,7 @@ static func plan_route(f, r: Dictionary, course: PackedVector2Array) -> void:
 	if not on(f) or not bool(r.get("sails", true)):
 		return
 	var back := float(go.back_to) + float(go.get("late", 0.0))
-	if opens(f, int(r.from), back) <= back:
+	if opens(f, int(r.from), back, course[0]) <= back:
 		return
 	var L := spot(f, course, str(r.boat), ways_of(f, "route:%d" % int(r.id)), taken("route:%d" % int(r.id)))
 	if L.is_empty():
@@ -237,7 +239,7 @@ static func dawn(f) -> void:
 			go.erase("in")
 			var i: Array = L.get("in", [])
 			if i.is_empty():
-				var from := maxf(0.0, opens(f, int(r.from), 1.0) - 1.0)
+				var from := maxf(0.0, opens(f, int(r.from), 1.0, L.way_in[0]) - 1.0)      # (ROUGH1: above 1 when it lies there all day)
 				i = [from, from + float(L.takes) / _day()]
 			else:
 				i = [float(i[0]) - 1.0, float(i[1]) - 1.0]
@@ -245,7 +247,14 @@ static func dawn(f) -> void:
 				L["in"] = i
 				go["in"] = L
 		elif go.has("in"):
-			go.erase("in")
+			var L: Dictionary = go["in"]
+			if float(L["in"][1]) > 1.0:                         # ROUGH1: it has lain there all day, and is still there or only just coming in
+				var from := float(L["in"][0]) - 1.0
+				if from >= 0.0:
+					from = maxf(from, opens(f, int(r.from), 1.0, L.way_in[0]) - 1.0)
+				L["in"] = [from, from + float(L.takes) / _day()]
+			else:
+				go.erase("in")
 
 
 ## The part of the day before which this route's boat cannot sail: it is only just coming in (0 = it lay at its berth).
@@ -303,18 +312,18 @@ static func plan_trip(f, v: Dictionary, now: float) -> void:
 	var tid := int(v.from) if trip else _town_at(f, v.site)
 	var whole := Chart.whole(v) if trip else float(v.secs)
 	var there := (now + whole - float(v.gone)) / _day()
-	if opens(f, tid, there) <= there:
-		return
 	var home: PackedVector2Array = v.path                       # the harbour it comes to first
 	if not trip:
 		home = home.duplicate()
 		home.reverse()
+	if opens(f, tid, there, home[0]) <= there:
+		return
 	var L := spot(f, home, str(v.boat), ways_of(f, own), taken(own))
 	if L.is_empty():
 		return
 	var leg := float(v.secs) * SeaLanes.length(L.way) / maxf(1.0, SeaLanes.length(home))
 	L["reach"] = (whole - float(v.secs) if trip else 0.0) + leg
-	L["go"] = maxf(float(L.reach), float(v.gone) + opens(f, tid, there) * _day() - now)
+	L["go"] = maxf(float(L.reach), float(v.gone) + opens(f, tid, there, home[0]) * _day() - now)
 	if not trip:
 		L["usual"] = float(v.secs)
 		L["path"] = v.path
@@ -383,6 +392,7 @@ static func look(f, now: float) -> void:
 	var lit := {}
 	for tid in Towns.ids():
 		lit[int(tid)] = Lighthouse.lit(int(tid))
+	lit["sea"] = RoughSea.version                              # ROUGH1
 	var other := lit != _was
 	_was = lit
 	for r in Routes.list:
@@ -395,10 +405,12 @@ static func look(f, now: float) -> void:
 				plan_route(f, r, c)
 		elif lies(go, phase):
 			var L: Dictionary = go["in"] if go.has("in") else go.lies
-			if opens(f, int(r.from), phase) <= phase and (not L.has("in") or float(L["in"][0]) > phase + 0.0001):   # the light is lit: in it comes
+			if opens(f, int(r.from), phase, L.way_in[0]) <= phase and (not L.has("in") or float(L["in"][0]) > phase + 0.0001):   # the light is lit: in it comes
 				L["in"] = [phase, phase + float(L.takes) / _day()]
 	for v in Voyages.list + Chart.trips:
 		var trip: bool = v.has("isle")
+		if v.has("rough"):                                     # (ROUGH1: it has not left yet: RoughSea.look)
+			continue
 		if not trip and (Voyages.waits(v) or float(v.gone) > 0.0 and not v.has("lies")):   # (still loading; or on its way straight in)
 			continue
 		var L: Dictionary = v.get("lies", {})
@@ -406,7 +418,7 @@ static func look(f, now: float) -> void:
 			v["asked"] = true
 			plan_trip(f, v, now)
 		elif not L.is_empty() and float(v.gone) >= float(L.reach) and float(v.gone) < float(L.go):
-			if opens(f, int(v.from) if trip else _town_at(f, v.site), phase) <= phase:
+			if opens(f, int(v.from) if trip else _town_at(f, v.site), phase, L.way_in[0]) <= phase:
 				L.go = float(v.gone)
 				if not trip:
 					v.secs = float(L.go) + float(L.takes)
@@ -427,7 +439,7 @@ static func called_home(f, t: Dictionary, go: Dictionary, course: PackedVector2A
 		L["reach"] = gone + left / SeaSpeed.pace(str(t.boat))
 	else:
 		L["reach"] = gone - (0.0 if how == "off" or lies(go, phase) else (phase - float(L["in"][0])) * _day())   # it lies there, or is coming in
-	L["go"] = maxf(float(L.reach), gone + (opens(f, int(t.from), phase) - phase) * _day()) if how == "off" or lies(go, phase) else float(L.reach)
+	L["go"] = maxf(float(L.reach), gone + (opens(f, int(t.from), phase, L.way_in[0]) - phase) * _day()) if how == "off" or lies(go, phase) else float(L.reach)
 	L.erase("in")
 	t["lies"] = L
 

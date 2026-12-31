@@ -62,7 +62,7 @@ static func evening(tid: int, T: Dictionary) -> void:
 		return                                                 # (nothing more to know)
 	var E := {}
 	for L in T.get("plan", {}).get("landings", []):
-		if str(L.get("good", "fish")) != "fish" or not bool(L.get("landed", false)) or int(L.n) + (L.get("own", []) as Array).size() <= 0:
+		if str(L.get("good", "fish")) != "fish" or not bool(L.get("landed", false)) or L.has("rough") or int(L.n) + (L.get("own", []) as Array).size() <= 0:
 			continue
 		var park := str(L.get("park", ""))
 		if park in ["anchor", "buoy", "beach", "ramp", "berth"]:   # (house, shore: caught with a rod)

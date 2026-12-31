@@ -109,6 +109,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"unknown_sea": UnknownSea.to_save(),                    # FOG1: what of the sea has been seen
 		"news": preload("res://scripts/news.gd").to_save(),     # AHOY1: good news nobody has clicked yet
 		"suggest": Suggest.to_save(),
+		"rough_sea": RoughSea.to_save(),                         # ROUGH1
 		"town_book": TownBook.to_save(),                        # BOOK1
 		"town_window": TownWindow.to_save(Towns.books.keys()),  # WINDOW1
 		"hints": Hints.to_save(),                               # HELP1
@@ -420,6 +421,7 @@ static func load_into_statics(slot: String) -> bool:
 	Chart.version += 1
 	LieOff.reset()                                             # LH1: who keeps the light is looked at again at the first step
 	Lighthouse.reset()
+	RoughSea.from_save(d.get("rough_sea"))                     # ROUGH1
 	UnknownSea.from_save(d.get("unknown_sea"))                 # FOG1
 	preload("res://scripts/news.gd").from_save(d.get("news"))  # AHOY1
 	Records.days = d.records.days

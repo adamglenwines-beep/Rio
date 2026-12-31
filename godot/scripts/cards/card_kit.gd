@@ -66,6 +66,7 @@ static func mark(name: String, colour: String, px: int) -> Texture2D:
 			"bin": "<path d='M3 6.5h18M9 6V3h6v3M5.5 7l1 14h11l1-14' stroke-width='2.2'/>",
 			"plus": "<path d='M5 12h14M12 5v14' stroke-width='3.4'/>", "minus": "<path d='M5 12h14' stroke-width='3.4'/>",
 			"down": "<path d='M4 8h16l-8 9z' fill='C' stroke-width='0'/>", "right": "<path d='M9 5l7 7-7 7' stroke-width='3'/>", "left": "<path d='M15 5l-7 7 7 7' stroke-width='3'/>",
+			"flag": "<path d='M5 21.5V3' stroke-width='2.2'/><path d='M6 3.6c4-2 7 2 14 .2v8.6c-7 1.8-10-2.2-14-.2z' fill='C' stroke-width='1'/>",   # ROUGH1
 			"moon": "<path d='M20 14.5A8.6 8.6 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z' fill='C' stroke-width='1.4'/>",
 			"light": "<path d='M9.2 21l1.3-11h3l1.3 11zM8.5 21h7M10.2 9.8h3.6M10.6 9V6.6h2.8V9M12 6.4V4.6M7.6 7.6L3.6 6.4M7.6 9.2l-4 1.6M16.4 7.6l4-1.2M16.4 9.2l4 1.6' stroke-width='1.7'/>",   # LH1: a lit lighthouse
 			"half_load": "<path d='M4 6v14h16V6' stroke-width='2.4'/><path d='M5 14h14v5H5z' fill='C' stroke-width='0'/>",   # IDLE1: a crate half full

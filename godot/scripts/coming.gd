@@ -27,7 +27,10 @@ static func list(f, tid: int) -> Array:
 			e.merge(more)
 			out.append(e)
 	if f.has_trade_post(tid):
-		add.call("ship", ship_in(int((Towns.book(tid).get("post", {}) as Dictionary).get("days", 0)), f.day_phase()))
+		var n := ship_in(int((Towns.book(tid).get("post", {}) as Dictionary).get("days", 0)), f.day_phase())
+		while RoughSea.closed(f, RoughSea.day() + n, Vector2.INF, tid):   # ROUGH1: not on a day with a rough sea, where its dock is not calm
+			n += 1
+		add.call("ship", n)
 	if Feast.may(f, tid):
 		add.call("feast", feast_in(Records.today, Coin.clock))
 	if tartanas(f, tid) > 0:

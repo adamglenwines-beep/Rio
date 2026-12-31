@@ -1150,6 +1150,10 @@ func _words_clock() -> void:
 		tuna_pic.visible = TunaRun.each(Records.today) > 0       # TUNA1
 		if tuna_pic.visible:
 			tuna_pic.tooltip_text = TunaRun.words("tip", Records.today)
+		var sea_ := RoughSea.seen(field.day_phase()) if field != null and field.land == "island" else ""   # ROUGH1
+		rough_pic.visible = sea_ != ""
+		if sea_ != "":
+			rough_pic.tooltip_text = str(RoughSea.cfg.words[sea_])
 	coming.tell()                                            # COMING1
 	NewTime.weekly_tree(self)                                # T4: a sunrise is a week: the words follow
 	if production != null and production.visible:
@@ -2086,6 +2090,7 @@ func _bar_row(row: HBoxContainer) -> void:
 ## full, and four buttons more pushed Menu and Map off the screen.
 var clock_plate: PanelContainer
 var tuna_pic: TextureRect
+var rough_pic: TextureRect               # ROUGH1: a small red flag beside the season when a rough sea is coming, or here
 var coming: ComingRow
 func _clock_plate() -> void:
 	clock_plate = PanelContainer.new()
@@ -2121,6 +2126,10 @@ func _clock_plate() -> void:
 	tuna_pic.mouse_filter = Control.MOUSE_FILTER_STOP
 	tuna_pic.visible = false
 	row.add_child(tuna_pic)
+	rough_pic = tuna_pic.duplicate()
+	rough_pic.name = "RoughSea"
+	rough_pic.texture = CardKit.mark("flag", "bad", int(cfg.speed.tuna))
+	row.add_child(rough_pic)
 	_speed_row(row)
 	coming = ComingRow.add(row, self)                        # COMING1: what is coming, left of the clock
 

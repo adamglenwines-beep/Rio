@@ -1,0 +1,21 @@
+{
+ "about": "ROUGH1 (31 Dec 2026, Adam: 'Breakwall: add in rough seas ... If no breakwall, ship would then need to wait until seas more calm'): the days with a rough sea (scripts/rough_sea.gd). On such a day no boat comes in, goes out or unloads where the water is not calm (calm.json calm_below: behind a breakwall, or deep in a cove); where it is calm at both ends all goes on as usual. Nothing is lost by it.",
+ "first_free": 8,
+ "first_free_about": "none in so many first sunrises of a game",
+ "seasons": {"Spring": 2, "Autumn": 1, "Winter": 1},
+ "seasons_about": "one rough sunrise in every so many of these seasons; a season that is not named has none. Which of its weeks: by the game's own number, never the season's first, so that two rough days never follow each other.",
+ "seen_from": 12.0,
+ "seen_from_about": "the hour of the day before from which it is seen coming: the red flags",
+ "stay_home": ["fish", "tuna", "anchovies", "shellfish"],
+ "stay_home_about": "what nobody catches or gathers on a rough day, wherever he lives: his boat stays home, and so does he",
+ "flag": {"about": "the red flag at docks, pier heads and boat ramps (scripts/red_flags.gd): pole = metres high, thickness; cloth = long, high; edge = metres in from the corner it stands at", "pole": [3.4, 0.045], "cloth": [1.25, 0.8], "edge": 0.3, "colour": [0.72, 0.05, 0.04], "wood": [0.33, 0.25, 0.17]},
+ "words": {
+  "today": "Rough sea today: boats wait where the water is not calm, and nobody fishes",
+  "tomorrow": "Rough sea tomorrow: boats will wait where the water is not calm, and nobody will fish",
+  "button_tip": "The next day has a rough sea, whatever the season. Red flags go up from noon on. Not in the valley.",
+  "button_done": "Tomorrow the sea will be rough. Red flags go up at noon.",
+  "route": "The sea is rough: it sails when the water is calm at both ends",
+  "sails_later": "%s will sail from %s when the sea is calm.",
+  "outpost": "the sea was rough"
+ }
+}

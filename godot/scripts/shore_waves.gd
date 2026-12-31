@@ -92,7 +92,7 @@ static func tick(sea: Sea, live: Dictionary) -> void:
 			_next = []
 			_begin(again[0])
 	var C: Dictionary = Calm.cfg
-	RenderingServer.global_shader_parameter_set("shore_calm", Vector4(float(C.calm_below), float(C.look.foam), float(C.look.swell), 1.0e5 if walled() else float(live.get("from", [0, 0, 58.0])[2])))
+	RenderingServer.global_shader_parameter_set("shore_calm", Vector4(float(C.calm_below), float(C.look.foam), float(C.look.swell) / Sea.lift(), 1.0e5 if walled() else float(live.get("from", [0, 0, 58.0])[2])))
 	RenderingServer.global_shader_parameter_set("shore_beat", Vector4(Sea.now(), TAU / float(sea.waves[0][4]), (2.0 if fronts() else 1.0) if on() else 0.0, float(live.get("uneven", 0.3))))
 
 
@@ -136,7 +136,7 @@ static func left_there(p: Vector2, rect: Vector4) -> float:
 	var y := int((p.y - rect.y) * rect.w * _now.get_height())
 	if x < 0 or y < 0 or x >= _now.get_width() or y >= _now.get_height():
 		return 1.0
-	return lerpf(float(Calm.cfg.look.swell), 1.0, _now.get_pixel(x, y).g)
+	return lerpf(float(Calm.cfg.look.swell) / Sea.lift(), 1.0, _now.get_pixel(x, y).g)
 
 
 ## A copy of the picture with the calm behind those walls in it: exactly what Calm.share() answers (the same spots, two metres apart, mixed in the same way).

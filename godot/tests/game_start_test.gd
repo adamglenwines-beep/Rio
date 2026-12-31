@@ -38,8 +38,14 @@ func _init() -> void:
 		NewGame.forget()
 		eq(GameStart.card_of(GameStart.now), "normal", "after %s the next game is Normal again" % k)
 		eq(Towns.book(0).stock, Founding.store(), "and has its store")
+	ok(GameStart.card("calm").sea == "none" and GameStart.card("normal").sea == "wait" and GameStart.card("hard").sea == "wait", "Calm has no rough seas (ROUGH1)")
+	GameStart.next = GameStart.card("calm")
+	NewGame.forget()
+	ok(not GameStart.rough_sea(), "a Calm game: never rough")
+	NewGame.forget()
+	ok(GameStart.rough_sea(), "a Normal one: ships wait")
 	# his own mix
-	var own := {"supplies": "double", "wells": "any", "faith": "none"}
+	var own := {"supplies": "double", "wells": "any", "faith": "none", "sea": "none"}
 	eq(GameStart.card_of(own), "", "a changed row: no card")
 	eq(GameStart.name_of(own), "My own", "but My own")
 	GameStart.next = own
@@ -52,7 +58,7 @@ func _init() -> void:
 	GameStart.from_save(null)
 	eq(GameStart.card_of(GameStart.now), "normal", "a save that knows nothing of it is Normal")
 	GameStart.from_save({"supplies": "a mountain", "wells": "any"})
-	eq(GameStart.now, {"supplies": "normal", "wells": "any", "faith": "yes"}, "a choice that is not there any more is as on Normal")
+	eq(GameStart.now, {"supplies": "normal", "wells": "any", "faith": "yes", "sea": "wait"}, "a choice that is not there any more is as on Normal")
 	# the program's start
 	for w in [own, GameStart.card("calm"), GameStart.card("normal"), GameStart.card("hard")]:
 		eq(GameStart.read(GameStart.flag_of(w).trim_prefix("--begin=")), w, "said with a flag and read again")
