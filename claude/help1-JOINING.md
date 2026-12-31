@@ -32,3 +32,5 @@ In the Plots tool's one-plot way (PLOT1) the hints about clicking round the grou
 5. When there is a catch and nobody sells it: the way to the stall, step by step.
 6. After about two and a half minutes: "Rest the mouse on things", if he has not done it.
 A click on a hint puts it away for good; Menu, "Show them all again" brings them back. A town saved before has none.
+
+**With the four-click plots (also in the last publish):** the fourth click finishes a shape by itself, so the hint "Here is the tick" may hardly come any more. Look at it once the two are joined: `tests/qa/hints.gd` clicks four corners and then looks for the tick. The Plots words in `godot/data/hints.json` still fit.
