@@ -71,6 +71,8 @@
   "more_n": "One house more",
   "fewer_n": "One house fewer",
   "rotate": "Face the next side",
+  "how_on": "draw plots and click their red hammer",
+  "how_off": "approve plots",
   "hammer_all": "Approve every planned house",
   "bin_all": "Delete every planned house, and shapes with no house in them",
   "hammer_one": "Approve this house",

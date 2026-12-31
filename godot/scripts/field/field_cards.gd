@@ -203,7 +203,7 @@ func town_lines(tid: int) -> String:
 	if int(b.food) > 0:
 		t += "\nFood they brought: enough for %d more family-days." % int(b.food)
 	if int(b.due) > 0:
-		t += "\n%d settler famil%s still to come: approve plots round this well." % [int(b.due), "y" if int(b.due) == 1 else "ies"]
+		t += "\n%d settler famil%s still to come: %s round this well." % [int(b.due), "y" if int(b.due) == 1 else "ies", PlotDraw.how()]
 	return t
 
 

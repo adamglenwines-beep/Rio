@@ -1163,7 +1163,7 @@ func _ui() -> void:
 	add_child(layer)
 	var label := Label.new()
 	var keys := "WASD: move · Q/E: turn · Middle-drag: turn and tilt · Right-drag: move · Wheel: zoom to the pointer"
-	label.text = VERSION + "\n" + "Build a village: draw a lane, approve plots, place a fountain. The panel on the right says what to do next. · " + keys + " · Buttons: views"
+	label.text = VERSION + "\n" + "Build a village: draw a lane, " + PlotDraw.how() + ", place a fountain. The panel on the right says what to do next. · " + keys + " · Buttons: views"
 	label.position = Vector2(14, 10)
 	label.add_theme_color_override("font_color", Color(1, 1, 1))
 	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))

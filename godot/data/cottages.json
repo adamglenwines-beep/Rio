@@ -27,7 +27,7 @@
   "house": "A country cottage.",
   "capped": "a country cottage goes no higher than level {n}",
   "card": "{n} country cottages round it ({free} still waiting for a family).",
-  "how": "Cottages appear by themselves, near a lane on fairly level ground. To remove an empty one: Approve plots, hold Shift and drag over it.",
+  "how": "Cottages appear by themselves, near a lane on fairly level ground. To remove an empty one: press O (Approve plots), hold Shift and drag over it.",
   "none": "No room for a cottage yet: they need fairly level ground within {m} m of a lane, near this cistern."
  }
 }

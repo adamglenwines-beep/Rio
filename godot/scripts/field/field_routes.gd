@@ -553,7 +553,7 @@ func _town_founded(s: Dictionary, from: int, parts := false) -> String:
 	Boatyard.found(boat_book(int(s.town)), "")
 	nb.due = mini(int(nb.get("boat_settlers", 0)), free)
 	nb.food = int(nb.get("boat_food", 0))
-	var said := "%s is founded by boat! %d settler famil%s from %s will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies", str(fb.name)]
+	var said := "%s is founded by boat! %d settler famil%s from %s will move there: %s round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies", str(fb.name), PlotDraw.how()]
 	_save_services()
 	services_changed()
 	refresh(false, parts)

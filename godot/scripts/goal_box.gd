@@ -80,6 +80,8 @@ static func steps(f) -> Array:
 		out.append(_step("hammer", {"do": "plots", "zone": _zone(f)}, false))
 	elif planned > 0:
 		out.append(_step("off", {"do": "lane", "at": _reached(f).off}, f.tool == "draw"))
+	elif has + room == 0 and PlotDraw.drawing.is_empty() and old_plots(f):
+		out.append(_step("old", {"do": "tool", "tool": "approve"}, f.tool == "approve"))
 	elif has + room == 0:
 		if PlotDraw.drawing.size() >= int(PlotDraw.cfg.min_points):
 			out.append(_step("corner" if PlotDraw.one else "tick", {}, f.tool == "zone"))
@@ -105,6 +107,11 @@ static func steps(f) -> Array:
 static func _step(id: String, go: Dictionary, hand: bool) -> Dictionary:
 	var S: Dictionary = cfg.steps[id]
 	return {"id": id, "words": str(S.hand) if hand and S.has("hand") else str(S.words), "pic": str(S.pic), "go": go, "need": {}, "hand": hand, "tip": ""}
+
+
+## With Draw plots on: planned plots that no drawn shape holds (an old save). No hammer stands on them: the key O approves them.
+static func old_plots(f) -> bool:
+	return f != null and PlotDraw.on() and f._usable.any(func(h): return f.edit_can_pick(h) and not h.has("cottage"))
 
 
 ## Homes drawn and not approved yet (of one shape, or all).
@@ -225,7 +232,7 @@ static func lacks(f, homes: Dictionary, asked := {}, level := {}) -> Array:
 			"homes":
 				r = _homes(f, tid, homes)
 			"plots":
-				r = _plots(tid, level)
+				r = _plots(tid, level, f)
 			_:
 				r = _need(f, tid, str(id), asked)
 		if r.is_empty():
@@ -260,7 +267,7 @@ static func _homes(f, tid: int, homes: Dictionary) -> Dictionary:
 	return out
 
 
-static func _plots(tid: int, level := {}) -> Dictionary:
+static func _plots(tid: int, level := {}, f = null) -> Dictionary:
 	if int(Play.room_by.get(tid, 0)) > 0 or not PlotDraw.on() or _planned(-1) > 0:
 		return {}
 	var n := int(Play.waiting_by.get(tid, 0))
@@ -269,6 +276,8 @@ static func _plots(tid: int, level := {}) -> Dictionary:
 		s.words = str(s.words) % n
 	elif goals_done() and not (level.get("wants", []) as Array).any(func(w): return str(w.id) == "families"):   # (every goal reached: how big the town gets is his own affair, unless its next level asks for more families)
 		return {}
+	if old_plots(f):
+		return _step("old", {"do": "tool", "tool": "approve"}, f.tool == "approve")
 	return s
 
 

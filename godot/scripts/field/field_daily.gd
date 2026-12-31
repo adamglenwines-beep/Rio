@@ -355,7 +355,7 @@ func sites_day() -> String:
 			var nb := Towns.book(int(s.town))
 			Founding.found(nb, free, done_site)
 			Boatyard.found(boat_book(int(s.town)), "")
-			said = "%s is founded! %d famil%s with no job will move there: approve plots round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies"]
+			said = "%s is founded! %d famil%s with no job will move there: %s round its well." % [str(nb.name) if str(nb.name) != "" else "A new town", int(nb.due), "y" if int(nb.due) == 1 else "ies", PlotDraw.how()]
 			_save_services()
 			services_changed()
 			refresh(false)

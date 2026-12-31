@@ -53,6 +53,11 @@ static func reset() -> void:
 	version += 1
 
 
+## How plots are approved now, for a sentence: the red hammer with Draw plots on, else the approve brush.
+static func how() -> String:
+	return say("how_on" if on() else "how_off")
+
+
 static func say(what: String) -> String:
 	ready()
 	return str(cfg.words.get(what, what))
