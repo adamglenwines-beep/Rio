@@ -1,6 +1,6 @@
 AT='/home/runner/borgo'
 DATA=''
-LIMIT=1800
+LIMIT=2400
 ROOTS=''
 CMD=('bash' '-c' '
 # what comes back: notes on the run'\''s page (each at most 4096 signs, ten of a kind)
@@ -19,4 +19,4 @@ pack() { sudo apt-get install -y -qq webp >/dev/null 2>&1; n=$#; each=$((14/n));
   for q in 70 60 50 40 30 20 12 5; do cwebp -quiet -q $q -m 6 -resize ${WIDE:-960} 0 "$p" -o $O/x.webp; [ $(stat -c %s $O/x.webp) -le $((each*2950)) ] && break; done
   base64 -w 3950 $O/x.webp | awk -v b=$(basename $p) '\''{printf "::%s title=PIC %s %d::%s\n", "@K@", b, NR, $0} END{}'\'' >> $O/pl.txt; done
  awk '\''NR<=9{sub("@K@","notice")} NR>9{sub("@K@","warning")} {print}'\'' $O/pl.txt > $O/pic_lines.txt; }
-game "$GLR" --qa=res://tests/qa/stairs_terrace.gd --nopics > $O/a.log 2>&1; rc=$?; grep -aE "SCRIPT ERROR|FAIL|WRONG|wrong|not right|^Tool: .* (done|right)" $O/a.log | tail -20 >> $O/say.txt; tail -4 $O/a.log | cut -c1-300 >> $O/say.txt;  fin $rc')
+game "$PCR" --qa=res://tests/qa/terraces1.gd --do=show --out=$O/pics > $O/a.log 2>&1; rc=$?; grep -aE "SCRIPT ERROR|FAIL|WRONG|wrong|not right|^Tool: .* (done|right)" $O/a.log | tail -20 >> $O/say.txt; tail -4 $O/a.log | cut -c1-300 >> $O/say.txt;  ls $O/pics >> $O/say.txt; WIDE=1200; pack $(ls $O/pics/*show_green* | head -1); fin $rc')
