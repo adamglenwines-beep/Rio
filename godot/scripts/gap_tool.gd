@@ -401,9 +401,10 @@ func _taken(m: Dictionary) -> String:
 	for r in f.ramps().on_ground():
 		if hit.call(Ramps.shape(r)):
 			return "a ramp"
-	for q in f.stairs().ground():
-		if hit.call(q):
-			return "steps"
+	if not one_level(str(m.fill)):                                # (FLAT1: his own stairs may come down onto the flat cobbles)
+		for q in f.stairs().ground():
+			if hit.call(q):
+				return "steps"
 	for q in f.terrace_works():
 		if hit.call(q):
 			return "works"

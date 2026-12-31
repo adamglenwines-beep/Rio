@@ -172,15 +172,19 @@ func shore() -> void:
 func one_level() -> void:
 	ok("flat cobbles: nothing stands on them, the price of the court", Fills.cfg.fills.flat.things.is_empty() and Fills.price("flat", 40.0) == Fills.price("court", 40.0))
 	var most := float(Fills.cfg.ground.one_level)
+	PlotField.land = "island"
+	PlotField.hill = true
 	var ground := Ground.new(null, Fills.cfg)
 	ground._w = {"solid": []}
 	var seen := {"flat": 0, "sloping": 0, "steep": 0}
 	for ix in range(-140, 140, 9):
 		for iz in range(-140, 140, 9):
-			var P := PackedVector2Array([Vector2(ix, iz), Vector2(ix + 7, iz), Vector2(ix + 7, iz + 6), Vector2(ix, iz + 6)])
+			var w := 7.0 if (ix + iz) % 2 == 0 else 2.6               # (a larger gap, and a small pocket)
+			var size := w * w * 6.0 / 7.0
+			var P := PackedVector2Array([Vector2(ix, iz), Vector2(ix + w, iz), Vector2(ix + w, iz + w * 6.0 / 7.0), Vector2(ix, iz + w * 6.0 / 7.0)])
 			if Array(P).any(func(p): return PlotField.height(p.x, p.y) < 1.0):
 				continue
-			var old := {"at": P[0], "area": 42.0, "poly": P, "why": "", "todo": 4}
+			var old := {"at": P[0], "area": size, "poly": P, "why": "", "todo": 4}
 			ground.plan(old)
 			var before := str(old)
 			var g := Ground.anew(old, true)
@@ -194,17 +198,17 @@ func one_level() -> void:
 			ok("one floor, no steps: " + kind, g.floors.size() == 1 and g.steps.is_empty() and Tool.too_steep(g) == "")
 			if g.floors.size() != 1:
 				continue
-			ok("the whole gap: " + kind, absf(Suits.size_of(g.floors[0].poly) - 42.0) < 0.5)
+			ok("the whole gap: " + kind, absf(Suits.size_of(g.floors[0].poly) - size) < 0.5)
 			if str(old.why) == "":
-				ok("the outline round the other fillings' floors", absf(Suits.size_of(Ground.whole(old.floors)) - 42.0) < 1.5, str(Suits.size_of(Ground.whole(old.floors))))
+				ok("the outline round the other fillings' floors", absf(Suits.size_of(Ground.whole(old.floors)) - size) < 1.5, str(Suits.size_of(Ground.whole(old.floors))))
 			Levelling.stands = Fills.pads({"floors": g.floors})
 			Levelling.pads_new()
 			for u: Vector2 in [Vector2(1.5, 1.5), Vector2(3.5, 3), Vector2(5.5, 4.5)]:
-				ok("what stands on it stands on the cobbles", absf(PlotField.height(ix + u.x, iz + u.y) - float(g.floors[0].y)) < 0.02)
+				ok("what stands on it stands on the cobbles", absf(Levelling.apply(ix + u.x * w / 7.0, iz + u.y * w / 7.0, PlotField.height_raw(ix + u.x * w / 7.0, iz + u.y * w / 7.0)) - float(g.floors[0].y)) < 0.02)
 			Levelling.stands = []
 			Levelling.pads_new()
 			Fills.reset()
-			Fills.add({"fill": "flat", "at": P[0], "area": 42.0, "coin": 30, "stone": 7, "parts": {}, "town": 0, "seed": 1, "floors": g.floors, "steps": [], "open": g.open, "rows": [], "things": []})
+			Fills.add({"fill": "flat", "at": P[0], "area": size, "coin": 30, "stone": 7, "parts": {}, "town": 0, "seed": 1, "floors": g.floors, "steps": [], "open": g.open, "rows": [], "things": []})
 			var was: Dictionary = Fills.made[0]
 			Fills.from_save(JSON.parse_string(JSON.stringify(Fills.to_save())))
 			ok("saved and loaded", Fills.made.size() == 1 and Fills.made[0].fill == "flat" and Fills.made[0].floors[0].poly.size() == was.floors[0].poly.size() and is_equal_approx(Fills.made[0].floors[0].y, was.floors[0].y))
