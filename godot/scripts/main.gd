@@ -80,6 +80,14 @@ var _roof_now := false              # R1: build every near roof at once (picture
 
 
 func _ready() -> void:
+	var painting: LoadingScreen = null
+	if LoadingScreen.wanted(_opened):                         # LOAD1: an old painting while the game opens or a saved town is loaded (never in a scripted game)
+		painting = LoadingScreen.open(get_tree())
+		process_mode = Node.PROCESS_MODE_DISABLED              # (nothing of the town is there yet: it must not be asked for anything)
+		await painting.drawn()
+		if not is_inside_tree():
+			return
+		process_mode = Node.PROCESS_MODE_INHERIT
 	if OS.has_feature("template"):
 		get_window().title = "Borgo"                          # EXE1: the project keeps its old name (Borgo Godot Test), because the folder of the saves is called after it
 	var p1_args := Array(OS.get_cmdline_user_args()).filter(func(a): return a != "--play" and not a.begins_with("--report=") and not Lands.mine(a))   # (FR1: a report opens as he plays)
@@ -228,13 +236,17 @@ func _ready() -> void:
 	WindowView.start(self, field)                              # WINDOW1: one window for each town
 	PhotoView.start(self, field)                               # PHOTO1: the camera button (after the ones above: it hears the keys before them)
 	FaultReport.start(self, field)                             # FR1: the last child of all
+	if painting != null:
+		painting.stands(field)                                 # LOAD1: from here on it goes as soon as the town stands
 	if FaultReport.open_from_start(self, field):
 		return
 	if opening and Lands.to_open() != "" and FaultReport.asked() == "":   # CT1: a town of another land was asked for, and the game opened again for it
 		field.load_game(Lands.to_open())
 		return
 	if opening and field != null and field.game_ui != null and StartScreen.wanted():
-		StartScreen.open(field.game_ui, true)                      # START1: a player opens the game: which land, Calm, Normal or Hard
+		var start := StartScreen.open(field.game_ui, true)                      # START1: a player opens the game: which land, Calm, Normal or Hard
+		if painting != null:
+			painting.behind(start)                               # LOAD1: the New game screen stands before the painting
 	if not OS.get_cmdline_user_args().is_empty() and ResourceLoader.exists("res://tests/play/flags.gd"):   # (EXE1: the program of its own comes without the tests)
 		await play("flags").run()                             # F2: every other start flag, the tests and the picture-taking (tests/play/)
 

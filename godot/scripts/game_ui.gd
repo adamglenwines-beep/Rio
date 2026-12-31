@@ -460,7 +460,7 @@ func _music_row(mb: Control) -> void:
 			panel.visible = false)
 
 
-const HEARD := {"game": 4, "built": 3, "music": 2, "sound": 1}      # these first
+const HEARD := {"game": 5, "built": 4, "painting": 3, "music": 2, "sound": 1}      # these first
 
 
 ## The game's own credits: the entries of data/credits.json that are in the game, beside the Menu.
