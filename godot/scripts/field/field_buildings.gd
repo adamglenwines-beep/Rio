@@ -1148,6 +1148,7 @@ func _draw_life() -> void:
 	marks.sweep("life", life_props)
 
 
+const CottageKit := preload("res://scripts/cottage_kit.gd")   # MOCK-UP
 var _houses_aside := {}                          # tool stops: key -> [the house, what it was built from]: the houses while the boxes are shown. To take 80 of them away and build them again was a stop at every press
 
 
@@ -1160,7 +1161,7 @@ func _sync_houses() -> void:
 		if pace.over() and await pace.gone("houses", me):
 			return
 		if h.has("cottage"):                                    # v1.217: a fixed model: only its level changes it
-			words.append("%s l%d y%.2f" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y)])
+			words.append("%s l%d y%.2f k%s" % [str(h.pid), clampi(int(h.get("level", 1)), 1, 2), float(h.cot_y), str(CottageKit.on)])
 			continue
 		var key: String = h.get_or_add("plain_key", h.key)    # (tool stops: the same houses drawn a second time: the label begins anew, or all of them would be built again)
 		if hill:
@@ -1439,6 +1440,7 @@ func _cottage_node(h: Dictionary) -> Node3D:
 	root.rotation.y = yaw
 	add_child(root)
 	var model := PropKit.add(root, "cottage_%s_%d" % [str(h.cottage), clampi(int(h.get("level", 1)), 1, 2)], Vector3.ZERO)
+	CottageKit.draw(self, h, root, model)                      # MOCK-UP
 	var tight := bool(h.get("cot_tight", false))
 	if tight:                                                  # no room for the loose things on a tight yard
 		var loose := model.find_child("Props", true, false) as Node3D

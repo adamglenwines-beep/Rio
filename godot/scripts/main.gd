@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.609 · Bigger ships for bigger towns"
+const VERSION := "MOCK-UP cottages · v1.609 · Bigger ships for bigger towns"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1565,3 +1565,13 @@ func _exit_tree() -> void:
 
 ## Plan W2 (v1.208): a cistern on hill ground beyond the wells, by input events. --cisternshots=<prefix>.
 static var _ct_before := ""
+
+
+## MOCK-UP: F9 switches the cottages between the new kit houses and the old models.
+func _unhandled_key_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F9 and field:
+		var K = load("res://scripts/cottage_kit.gd")
+		K.on = not K.on
+		field.refresh(false)
+		if field.game_ui:
+			field.game_ui.toast("Cottages: %s (F9)" % ("NEW" if K.on else "old"))
