@@ -175,8 +175,9 @@ static func moment(T: Dictionary, t: float, D: LiveDay) -> void:
 					continue
 				spoken[w[1]] = int(spoken.get(w[1], 0)) + 1
 				out[fam] = true
-				var there := t + LiveFish._hours(float(w[0]), "person", t)
-				T.loads.append({"id": LiveFish._id(T), "who": "shopper", "carrier": "p2:" + fam, "n": 0, "items": [], "from": "home:" + fam, "to": w[1], "left": t, "arrive": there, "eff": float(w[0]), "fam": fam,
+				var legs: Array = [float(w[0]), float(w[2])] if (w as Array).size() > 2 else LiveFish.legs(T, "home:" + fam, str(w[1]), float(w[0]))   # DEMO-EFFORT3: there and home, each its own: a climb is slow, going down is not
+				var there := t + LiveFish._hours(legs[0], "person", t)
+				T.loads.append({"id": LiveFish._id(T), "who": "shopper", "carrier": "p2:" + fam, "n": 0, "items": [], "from": "home:" + fam, "to": w[1], "left": t, "arrive": there, "eff": float(w[0]), "eff_home": legs[1], "fam": fam,
 					"leg": "out", "good": good, "piece": true})
 				OneDay.note(T, T.loads[-1])                              # (DAY1)
 				D.sent(there)

@@ -3,7 +3,8 @@ extends RefCounted
 ## Follow-on D (v1.154): placeholder movers. Rules only (no drawing): which trips happen in a day,
 ## the way each one takes along the lanes, and where every mover is at an hour. Numbers in
 ## data/movers.json. A trip: {"kind": "people"/"mule"/"cart", "path": PackedVector2Array, "len",
-## "cum": PackedFloat32Array, "start": when it leaves, "stay": how long at the far end, "end", "speed": metres a second}.
+## "cum": PackedFloat32Array, "start": when it leaves, "stay": how long at the far end, "end", "speed": metres a second on the level,
+## "go" and "home": how many seconds the way out and the way back take (DEMO-EFFORT3: each its own, a climb is slow; go_of, home_of)}.
 ## v1.277: times are seconds since dawn at the slow speed (Coin.clock), not hours: the night's hours pass quickly, and
 ## nobody should run because of it. The hours in movers.json are turned into seconds by secs().
 
@@ -139,31 +140,106 @@ static func _round_the_well(hh: Households, home: Vector2, well: Vector2, p: Pac
 
 ## P1: the way for somebody who goes there though no lane joins the two: over open ground, round the water. Set by the game.
 static var across := Callable()
+static var EVEN := PackedFloat32Array()      # DEMO-EFFORT3: the effort of a way that is walked at one even pace (along)
 
 
 static func _trip(kind: String, path: PackedVector2Array, start: float, stay: float, short := 0.0) -> Dictionary:
 	var cum := PackedFloat32Array([0.0])
 	for i in range(1, path.size()):
 		cum.append(cum[i - 1] + path[i].distance_to(path[i - 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i - 1]))      # (ST3: slower on a spiral)
-	var speed := speed_of(kind)
 	var far := maxf(0.5, cum[cum.size() - 1] - short)         # v1.278: they stop a step or two before the well or the stall, not in it
-	var t0 := secs(start)
-	var rest := secs(start + stay) - t0
+	var t := {"kind": kind, "path": path, "cum": cum, "len": far, "wish": [secs(start), secs(start + stay) - secs(start)]}
+	_fit(t, far / speed_of(kind), far / speed_of(kind))       # (as if all were level: climbs() times it again once the heights along it are known)
+	return t
+
+
+## When a trip leaves, how long it stays and when it is home, if the way out takes `go` seconds and the way back `home` at the usual pace.
+static func _fit(t: Dictionary, go: float, home: float) -> void:
+	var speed := speed_of(t.kind)
+	var t0 := float(t.wish[0])
+	var rest := float(t.wish[1])
+	var walk := go + home
 	var day_s := float(Coin.cfg.rent.every_seconds)
 	var least := float(cfg.get("least_stay", 6.0))            # v1.290: a way too long for the day at this pace is walked just fast enough to be home by dawn
 	var last := day_s
 	if RealCarry.on:                                          # RC3: home by home_by where the daylight allows; a longer way is walked into the night, never faster
 		last = day_s if RealCarry.night_looks_only else secs(float(RealCarry.cfg.others.home_by))
-		if rest + 2.0 * far / speed > last:
-			last = minf(day_s, rest + 2.0 * far / speed)
-	if 2.0 * far / speed > day_s - least:
-		speed = 2.0 * far / maxf(1.0, day_s - least)
-	var walk := 2.0 * far / speed
+		if rest + walk > last:
+			last = minf(day_s, rest + walk)
+	if walk > day_s - least:
+		var quick := walk / maxf(1.0, day_s - least)
+		speed *= quick
+		go /= quick
+		home /= quick
+		walk = go + home
 	if t0 + rest + walk > last:                               # home before the next dawn: it leaves earlier, and if need be stays less
 		t0 = maxf(0.0, last - rest - walk)
 		rest = clampf(last - t0 - walk, 0.0, rest)
-	return {"kind": kind, "path": path, "cum": cum, "len": far, "start": t0, "stay": rest,
-		"speed": speed, "end": t0 + rest + walk}
+	if t.has("ready"):                                        # DEMO-LOGI: a straight good: the picking is done when the plan has it lie at the trees (day): he leaves so much earlier
+		var done := float(t.ready)
+		t0 = maxf(0.0, done - go - rest)
+		rest = maxf(0.0, done - go - t0)
+		home = 0.0                                              # (he does not walk home with it)
+	t.merge({"start": t0, "stay": rest, "speed": speed, "go": go, "home": home, "end": t0 + go + rest + home}, true)
+
+
+## DEMO-EFFORT3 (3 Jan 2027, Adam: "climbing is slower than going down. Going down costs nothing extra"): how much effort lies behind each point of a way, by the carriers' own rule
+## (Track.effort_of: metres, and households.json effort.climb for each metre up, effort.down for each metre down): {"out_e": on the way out, from its beginning, "home_e": on the way
+## back, from that point to its beginning (what goes down on the way out is the climb home)}. ys = the height at each point.
+static func efforts(cum: PackedFloat32Array, ys: PackedFloat32Array) -> Dictionary:
+	Households.ready()
+	var climb := float(Households.cfg.effort.climb)
+	var down := float(Households.cfg.effort.get("down", climb))
+	var out_e := PackedFloat32Array([0.0])
+	var home_e := PackedFloat32Array([0.0])
+	out_e.resize(cum.size())
+	home_e.resize(cum.size())
+	var a := 0.0
+	var b := 0.0
+	for i in range(1, cum.size()):
+		var m := cum[i] - cum[i - 1]
+		var d := ys[i] - ys[i - 1] if i < ys.size() else 0.0
+		a += m + (d * climb if d > 0.0 else -d * down)
+		b += m + (d * down if d > 0.0 else -d * climb)
+		out_e[i] = a
+		home_e[i] = b
+	return {"out_e": out_e, "home_e": home_e}
+
+
+## DEMO-EFFORT3: the heights along this trip's way are known now ("ys"; MoversView._build): the way out and the way back each get the time a carrier would take, and the trip is fitted into the
+## day again. On the level and going down he keeps the usual pace.
+static func climbs(t: Dictionary) -> void:
+	if not t.has("ys") or not t.has("wish"):
+		return
+	if not t.has("out_e"):
+		t.merge(efforts(t.cum, t.ys))
+	_fit(t, _read(t.cum, t.out_e, float(t.len)) / speed_of(t.kind), _read(t.cum, t.home_e, float(t.len)) / speed_of(t.kind))
+
+
+## What stands in `b` where `a` (which only grows) is at x.
+static func _read(a: PackedFloat32Array, b: PackedFloat32Array, x: float) -> float:
+	var i := clampi(a.bsearch(x), 1, a.size() - 1)
+	return lerpf(b[i - 1], b[i], clampf((x - a[i - 1]) / maxf(0.0001, a[i] - a[i - 1]), 0.0, 1.0))
+
+
+## The seconds of a trip's way out, and of its way back. (A way without them, as LiveView and the feast keep theirs: one even pace, the same both ways.)
+static func go_of(t: Dictionary) -> float:
+	return maxf(0.01, float(t.go) if t.has("go") else float(t.len) / maxf(0.1, float(t.speed)))
+
+
+static func home_of(t: Dictionary) -> float:
+	return maxf(0.01, float(t.home) if t.has("home") else float(t.len) / maxf(0.1, float(t.speed)))
+
+
+## How many metres from the beginning of his way somebody is who has walked `e` of `all` seconds: on the way out (back = false), or home from `far` metres out. effort: the way's "out_e" or
+## "home_e" (empty = an even pace).
+static func along(cum: PackedFloat32Array, effort: PackedFloat32Array, far: float, e: float, all: float, back: bool) -> float:
+	var u := clampf(e / all, 0.0, 1.0)
+	if effort.is_empty():
+		return (1.0 - u if back else u) * far
+	if u <= 0.0 or u >= 1.0:
+		return far if back == (u <= 0.0) else 0.0
+	return minf(far, _read(effort, cum, _read(cum, effort, far) * (1.0 - u if back else u)))
 
 
 static func day_way(hh: Households, a: Vector2, b: Vector2, grade: float) -> PackedVector2Array:
@@ -221,12 +297,9 @@ static func day(hh: Households, houses: Array, sellers: Array, seed: int, gather
 			p4 = _fine(across.call(gt.home, gt.spot) if across.is_valid() else PackedVector2Array([gt.home, gt.spot]))
 		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
 		if gt.has("ready"):                                   # DEMO-LOGI: a straight good: the picking is done when the plan has it lie at the trees, and the family carries it on from there (the live carriers):
-			var go := float(tg.len) / float(tg.speed)          # he does not walk home with it (where() shows nobody after the picking)
-			var done := secs(float(gt.ready))
-			tg.start = maxf(0.0, done - go - float(tg.stay))
-			tg.stay = maxf(0.0, done - go - float(tg.start))
-			tg.end = float(tg.start) + go + float(tg.stay)
+			tg["ready"] = secs(float(gt.ready))                  # he does not walk home with it (where() shows nobody after the picking)
 			tg["one_way"] = true
+			_fit(tg, float(tg.go), float(tg.home))
 		tg["why"] = "gather"
 		tg["good"] = str(gt.good)
 		tg["n"] = int(gt.n)
@@ -238,18 +311,19 @@ static func day(hh: Households, houses: Array, sellers: Array, seed: int, gather
 
 ## Where a trip's mover is at `now` (seconds since dawn): {"at": Vector2, "dir": Vector2, "seen": bool}. Out, wait, back.
 static func where(t: Dictionary, now: float) -> Dictionary:
-	var go := maxf(0.01, float(t.len) / maxf(0.1, float(t.speed)))   # seconds to walk it
+	var go := go_of(t)                                         # seconds to walk it (DEMO-EFFORT3: and home again: a climb is slow)
+	var home := home_of(t)
 	var e := now - float(t.start)
-	if e < 0.0 or e > go * (1.0 if t.get("one_way", false) else 2.0) + float(t.stay):   # (DEMO-LOGI: a picker of a straight good has no walk home)
+	if e < 0.0 or e > go + (0.0 if t.get("one_way", false) else home) + float(t.stay):   # (DEMO-LOGI: a picker of a straight good has no walk home)
 		return {"seen": false}
 	var s: float
 	var back := false
 	if e <= go:
-		s = e / go * float(t.len)
+		s = along(t.cum, t.get("out_e", EVEN), float(t.len), e, go, false)
 	elif e <= go + float(t.stay):
 		s = float(t.len)
 	else:
-		s = (1.0 - (e - go - float(t.stay)) / go) * float(t.len)
+		s = along(t.cum, t.get("home_e", EVEN), float(t.len), e - go - float(t.stay), home, true)
 		back = true
 	var cum: PackedFloat32Array = t.cum
 	var path: PackedVector2Array = t.path
@@ -285,7 +359,7 @@ static func carries(t: Dictionary, w: Dictionary, now: float) -> Array:
 		return [t.good, n] if n > 0 else []
 	var out_yet: bool = not w.back
 	if out_yet and w.still:                                   # standing there: until half way through the stop
-		out_yet = now < float(t.end) - float(t.len) / maxf(0.1, float(t.speed)) - float(t.stay) * 0.5
+		out_yet = now < float(t.end) - home_of(t) - float(t.stay) * 0.5
 	if why == "water":
 		return ["water_empty", 1] if out_yet else ["water", 1]
 	if not out_yet:

@@ -423,7 +423,7 @@ func _where() -> void:
 		if bool(w.back):
 			_s = 2.0 * float(_way.len) - _s
 			_to = -1.0
-		elif bool(w.still) and Coin.clock > float(who.trip.end) - float(_way.len) / maxf(0.1, float(who.trip.speed)) - 2.0:   # (about to turn round)
+		elif bool(w.still) and Coin.clock > float(who.trip.end) - Movers.home_of(who.trip) - 2.0:   # (about to turn round)
 			_to = -1.0
 	else:
 		_s = float(state.walk.s)

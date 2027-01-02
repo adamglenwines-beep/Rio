@@ -346,3 +346,9 @@ Started at Adam's word (attached to the brief: STORE and TRADE2 "approved for bu
 - **v1.624:** DEMO-STORE (Store yard for Small and Medium, the store house on a plot for Large, outside goods only in yards; claude/demo-store 9ebd1ab). Six questions for Adam.
 - **v1.625:** DEMO-TERR3 (flat fields, looser terrace walls, crops about 15 to 20% less; claude/demo-terr3 d170f3a). Four questions for Adam.
 - **v1.626:** DEMO-TERRPICK (picking at the vines and olives, villager PickUp_Table as a stand-in; claude/demo-terr3 6965f77). Free UAL2 not downloadable: its file is on itch.io. End of session 2b.
+
+## The week run: EFFORT3 (3 Jan 2027)
+
+Adam's go for the week run: "Yes, start and keep going until I say stop"; his text for this job is in `claude/jobs/DEMO-EFFORT3.md`.
+- **Rollback point: `2009fea`** (v1.626) on `godot-v1` and `main`.
+- **v1.627:** DEMO-EFFORT3 (steps slow water carriers, stall sellers, pickers and shoppers as they slow carriers). Three questions for Adam in the job file, and the report on reach he asked for.

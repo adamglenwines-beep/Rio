@@ -19,6 +19,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-ENTRY](DEMO-ENTRY.md) | ✅ done, v1.614 (a look: Adam judges) | 1 Faults 8 | When building and planning plots, make entry to house more visible. Currently white strip, |
 | [DEMO-TEST1](DEMO-TEST1.md) | ✅ done, v1.614 | 1 Faults 9 | Sea floor at Cala - always on, remove Test Switch for this |
 | [DEMO-EFFORT2](DEMO-EFFORT2.md) | ✅ done, v1.616 (one question for Adam) | 1 Faults (1b) | Going downhill costs nothing. I thought i explained this before? When deciding what to do, |
+| [DEMO-EFFORT3](DEMO-EFFORT3.md) | ✅ done, v1.627 (three questions for Adam) | Week run, after 2b | Steps slow everybody down: climbing is slower than going down. Going down costs nothing extra |
 | [DEMO-LIGHT2](DEMO-LIGHT2.md) | ✅ done, v1.617 (part c: Adam picks) | 1 Faults (1b) | A Light tab in Menu, Graphics with the light sliders; Filmic or ACES; far haze from the sky; a list of the Look switches |
 | [DEMO-TEMP1](DEMO-TEMP1.md) | Ready | 1 Faults 10 | Graphics temperature consistently high - has caused problems and freezes (eg Graphics now  |
 | [DEMO-ICONS1](DEMO-ICONS1.md) | ✅ done, v1.618 (a look: Adam judges; two questions) | 2 Screens 1 | Change buid icons in bottom row - see ICONS1 tab for pic |

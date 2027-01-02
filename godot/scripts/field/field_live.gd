@@ -383,11 +383,11 @@ func back_effort(a: Vector2, b: Vector2, cart := false) -> float:
 	return _effort_of("r" + key, r)                            # (kept like the others; a key with "r" in front never goes into the save: KeptWays.pack)
 
 
-## DEMO-EFFORT2: a shopper's walk home from the stall at `stall` to the door at `door`, the way there (effort `there`) walked the other way round. Held to the
-## need's reach as the way there is (the plan gives that leg minf(there, reach)).
-func _home_eff(door: Vector2, stall: Vector2, there: float, reach: float) -> float:
+## DEMO-EFFORT2: a shopper's walk home from the stall at `stall` to the door at `door`, the way there (effort `there`) walked the other way round.
+## DEMO-EFFORT3: the whole of it. (It was held to the need's reach, as the way there was: who was fed from further off than that by the day's sum ran up the last of the steps.)
+func _home_eff(door: Vector2, stall: Vector2, there: float) -> float:
 	var back := back_effort(door, stall)
-	return minf(there if is_nan(back) or is_inf(back) else back, reach)
+	return there if is_nan(back) or is_inf(back) else back
 
 
 ## DEMO-EFFORT2: LiveFish.back_way, set by _point_uses_here. A carrier who took `eff` from place `from` to place `to` walks back: the effort of that, the way
@@ -409,6 +409,20 @@ func way_back(T: Dictionary, from: String, to: String, eff: float, who: String) 
 	if is_nan(back) or is_inf(back) or is_inf(out) or out <= 0.0001:
 		return eff
 	return eff * back / out
+
+
+## DEMO-EFFORT3: LiveFish.both_legs, set by _point_uses_here. `eff` = the effort between two places as the reach of a need counts it (Households.effort: each metre of height, up or down, the
+## same both ways): the walk there and the walk back, each without what goes down on it. Told from the heights of the two ends, so that no way has to be looked for in the middle of a day.
+func walk_legs(T: Dictionary, from: String, to: String, eff: float) -> Array:
+	var a = live_spot(from, T)
+	var b = live_spot(to, T)
+	if a == null or b == null or is_inf(eff):
+		return [eff, eff]
+	var ys: PackedFloat32Array = feet().heights(PackedVector2Array([a, b]))
+	var E: Dictionary = Households.cfg.effort
+	var less := (float(E.climb) - float(E.get("down", E.climb))) * (ys[1] - ys[0])
+	var least := minf(eff, (a as Vector2).distance_to(b))
+	return [maxf(least, eff - maxf(0.0, -less)), maxf(least, eff - maxf(0.0, less))]
 
 
 ## N5b: the way a cart goes: the shortest without steps (it was seen on the way of those on foot, up and down any steps on it); track_way where there is none.
@@ -793,7 +807,7 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 				if at_door.has(fk):
 					continue                                          # DEMO-NUMBERS1: it had its fish at the fisher's door today (_live_join): the stall's crates are for those the sum sent there
 				if best != "" and (be <= reach or fs.has(fk)):
-					plan.shoppers.append({"fam": fk, "stall": best, "eff": minf(be, reach), "eff_home": _home_eff(h.m, at_key[best], be, reach), "first": fs.has(fk)})
+					plan.shoppers.append({"fam": fk, "stall": best, "eff": minf(be, reach), "eff_walk": be, "eff_home": _home_eff(h.m, at_key[best], be), "first": fs.has(fk)})   # (DEMO-EFFORT3: "eff" says how near it counts as, as before; "eff_walk" and "eff_home" are what the walk there and home take)
 		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
 		var rest: Array = plan.shoppers.filter(func(x): return not bool(x.first))
 		plan.shoppers = firsts + rest
@@ -1317,7 +1331,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 	var by_fam := {}
 	for S in plan.shoppers:
 		by_fam[str(S.fam)] = S
-		S["options"] = [{"stall": str(S.stall), "eff": float(S.eff), "eff_home": float(S.get("eff_home", S.eff)), "good": "fish"}]
+		S["options"] = [{"stall": str(S.stall), "eff": float(S.eff), "eff_walk": float(S.get("eff_walk", S.eff)), "eff_home": float(S.get("eff_home", S.eff)), "good": "fish"}]
 	for h in plots.houses:
 		if str(h.get("kind", "")) == "annex" or int(h.get("town", 0)) != tid:
 			continue
@@ -1339,7 +1353,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			for f0 in int(h.get("families", 1)):
 				summed = summed or (w.get("sum_had", {}).get(g, {}) as Dictionary).has("%s/%d" % [hid, f0])
 			if best != "" and (be <= reach or summed):
-				opts.append({"stall": best, "eff": minf(be, reach), "eff_home": _home_eff(h.m, at_key[best], be, reach), "good": g})
+				opts.append({"stall": best, "eff": minf(be, reach), "eff_walk": be, "eff_home": _home_eff(h.m, at_key[best], be), "good": g})
 		if opts.is_empty():
 			continue
 		for f in int(h.get("families", 1)):
@@ -1348,7 +1362,7 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 				(by_fam[fk].options as Array).append_array(opts)
 			elif str(h.get("use", "home")) != "fishing" or OwnFood.on and int(asks.get(fk, 1)) > 1:   # (FOOD1: and a fisher family that wants more than fish)
 				var o0: Dictionary = opts[0]
-				plan.shoppers.append({"fam": fk, "stall": str(o0.stall), "eff": float(o0.eff), "eff_home": float(o0.eff_home), "first": true, "options": opts.duplicate()})
+				plan.shoppers.append({"fam": fk, "stall": str(o0.stall), "eff": float(o0.eff), "eff_walk": float(o0.eff_walk), "eff_home": float(o0.eff_home), "first": true, "options": opts.duplicate()})
 	if NewTime.all_live():                                    # K3: only who has a food the sum still gives (one nobody carries here: no stall for it) waits until noon for the others
 		var live := {}
 		for L in plan.landings:
@@ -1616,7 +1630,7 @@ func gatherers(tid: int) -> Array:
 			if Terraces.some:                                      # K7: round the walls of the player's terraces
 				out[-1]["way"] = track_way(m.at, sp)
 			if Gather.straight(g) and LiveFish.on():                # DEMO-LOGI: done picking at this hour; the goods lie at the trees from then on (_live_plan_foods). By the straight
-				out[-1]["ready"] = Gather.done_hour(g, (m.at as Vector2).distance_to(sp))   # distance, so that the plan and the picker always agree (Movers.day fits his walk to it)
+				out[-1]["ready"] = Gather.done_hour(g, (m.at as Vector2).distance_to(sp), PlotField.height(sp.x, sp.y) - PlotField.height(m.at.x, m.at.y))   # (DEMO-EFFORT3: and how much higher it is) distance, so that the plan and the picker always agree (Movers.day fits his walk to it)
 	return out
 
 

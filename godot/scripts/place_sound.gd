@@ -263,9 +263,9 @@ func people_at(p: Vector2) -> int:
 			var e := now2 - float(t.start)
 			if e < 0.0 or str(t.kind) != "people" or (t.path[-1] as Vector2).distance_squared_to(p) > r * r:
 				continue
-			var go := float(t.len) / maxf(0.1, float(t.speed))
+			var go := Movers.go_of(t)
 			var off := go - e if e < go else e - go - float(t.stay)      # seconds from the far end
-			if off * float(t.speed) <= float(C.walk) and e <= go * 2.0 + float(t.stay):
+			if off * float(t.speed) <= float(C.walk) and e <= go + Movers.home_of(t) + float(t.stay):
 				n += 1
 	return n
 

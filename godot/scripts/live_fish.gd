@@ -21,6 +21,11 @@ static var towns := {}                 # town id -> T
 static var moments := 0                # FPS2: goes up with each moment of a live day that is worked out: whoever is under way can only have changed then
 static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
 static var back_way := Callable()      # DEMO-EFFORT2: (T, from, to, eff, who) -> the effort of walking back from `to` to `from` (set by the field: PlotField.way_back); unset = the same as the way out
+static var both_legs := Callable()     # DEMO-EFFORT3: (T, from, to, effort as the reach of a need counts it) -> [the walk there, the walk back] (set by the field: PlotField.walk_legs)
+
+
+static func legs(T: Dictionary, from: String, to: String, eff: float) -> Array:
+	return both_legs.call(T, from, to, eff) if both_legs.is_valid() else [eff, eff]
 
 
 static func ready() -> void:
@@ -1092,7 +1097,7 @@ static func _shop_old(T: Dictionary, P: Dictionary, t: float) -> void:
 		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
 		T.shopped[f] = true
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
-			"left": t, "arrive": t + _hours(float(S.eff), "person", t), "eff": float(S.eff), "eff_home": float(S.get("eff_home", S.eff)), "fam": f, "leg": "out"})
+			"left": t, "arrive": t + _hours(float(S.get("eff_walk", S.eff)), "person", t), "eff": float(S.eff), "eff_home": float(S.get("eff_home", S.eff)), "fam": f, "leg": "out"})
 
 
 ## T2/T3/T5/T6: the shopping with the new time. Who goes first: an empty larder, then those on their spare, then the
@@ -1212,7 +1217,7 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 		T.shopped[f] = true
 		if caps:
 			_cap_note(T, sk2, g2, "sold", 1)
-		var there := t + _hours(float(pick.eff), "person", t)
+		var there := t + _hours(float(pick.get("eff_walk", pick.eff)), "person", t)   # DEMO-EFFORT3: the whole of the walk, climb and all
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
 			"left": t, "arrive": there, "eff": float(pick.eff), "eff_home": float(pick.get("eff_home", pick.eff)), "fam": f, "leg": "out", "good": g2})
 		OneDay.note(T, T.loads[-1])
@@ -1310,7 +1315,8 @@ static func _kinds_eaten(T: Dictionary, f: String) -> int:
 	return u.size()
 
 
-## T5: a shopper's choices: [{"stall", "eff", "good"}] (the old plans name one stall and any food).
+## T5: a shopper's choices: [{"stall", "eff", "good"}] (the old plans name one stall and any food). DEMO-EFFORT3: "eff" = how near it counts as (held to the need's reach), for choosing;
+## "eff_walk", "eff_home" = the effort of the walk there and of the walk home, which take the time (without them: eff).
 static func _options(S: Dictionary) -> Array:
 	if S.has("options"):
 		return S.options

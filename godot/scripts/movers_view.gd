@@ -190,8 +190,10 @@ func _walkers_of_trips() -> void:
 		w.start = float(t.start)
 		w.end = float(t.end)
 		w.stay = float(t.stay)
-		w.walks_plain = w.length / maxf(0.1, float(t.speed))
-		w.walks = maxf(0.01, w.walks_plain)
+		w.walks = Movers.go_of(t)                                 # DEMO-EFFORT3
+		w.walks_home = Movers.home_of(t)
+		w.out_e = t.get("out_e", Movers.EVEN)
+		w.home_e = t.get("home_e", Movers.EVEN)
 		w.why = {"gather": 1, "water": 2}.get(t.get("why"), 0)
 		w.beat = float(t.get("beat", 0.0))
 		w.n = int(t.get("n", 0))
@@ -487,7 +489,9 @@ func _build() -> void:
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
 			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
+			ys_of[key].merge(Movers.efforts(t.cum, ys_of[key].ys))
 		t.merge(ys_of[key])                                       # "ys" and "treads" (G1)
+		Movers.climbs(t)                                          # DEMO-EFFORT3: now that the climb is known: slow up the steps, each way its own time
 		var rkey := "%d %s" % [key, t.kind]
 		if not room_of.has(rkey):
 			room_of[rkey] = _room(t.path, {"people": 0.32, "mule": 0.55, "cart": 0.8}[t.kind], walls)

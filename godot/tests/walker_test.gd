@@ -124,7 +124,11 @@ func _initialize() -> void:
 			t["why"] = "gather"
 		elif k % 9 == 0:
 			t["why"] = "water"
-		t["end"] = float(t.start) + 2.0 * float(t.len) / float(t.speed) + float(t.stay)
+		if k % 2 == 1:                                           # DEMO-EFFORT3: half of them slow up the climb, each way its own time
+			t.merge(Movers.efforts(cum, ys))
+			t["go"] = (t.out_e as PackedFloat32Array)[-1] / float(t.speed)
+			t["home"] = (t.home_e as PackedFloat32Array)[-1] / float(t.speed)
+		t["end"] = float(t.start) + Movers.go_of(t) + Movers.home_of(t) + float(t.stay)
 		var w := Walker.new()
 		w.folk = kind == "people"
 		w.tall = float(t.tall) if w.folk else 1.0
@@ -134,8 +138,10 @@ func _initialize() -> void:
 		w.start = t.start
 		w.end = t.end
 		w.stay = t.stay
-		w.walks_plain = w.length / float(t.speed)
-		w.walks = maxf(0.01, w.walks_plain)
+		w.walks = Movers.go_of(t)
+		w.walks_home = Movers.home_of(t)
+		w.out_e = t.get("out_e", Movers.EVEN)
+		w.home_e = t.get("home_e", Movers.EVEN)
 		w.why = {"gather": 1, "water": 2}.get(t.get("why"), 0)
 		w.beat = t.beat
 		w.n = t.n
