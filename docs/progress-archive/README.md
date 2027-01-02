@@ -4,6 +4,7 @@ The run in hand is in `PROGRESS.md`.
 
 | Run | File |
 |---|---|
+| Run: plots, checks and cliffs, v1.340 on (from 23 Dec 2026) | `run-23-to-31-dec-2026.md` |
 | Carts show their load, v1.339 (23 Dec 2026, from a chat) | `runs-14-to-23-dec-2026.md` |
 | New carts, v1.338 (23 Dec 2026, from a chat) | `runs-14-to-23-dec-2026.md` |
 | New mules, v1.337 (23 Dec 2026, from a chat) | `runs-14-to-23-dec-2026.md` |

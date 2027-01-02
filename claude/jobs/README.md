@@ -123,7 +123,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 
 | Job | What | Needs first, and notes |
 |---|---|---|
-| [ARCH2](ARCH2.md) | The big code files split again | only if it helps, and only when no side branch waits to be joined |
+| ✅ [ARCH2](ARCH2.md) **done, v1.628 and v1.629** | The big code files split again, and the long notes | kept on the page: remove no job from the list. Left as they are, and why: its file |
 | [EXPLORE1](EXPLORE1.md) | Explore by ship himself, up to 4 rounds | LH1 (out), SAIL1 (out), SHIP1 (out): ready now |
 | [STATUE1](STATUE1.md) | A statue maker | **DECO1**, **MASON1**; DECO1's round 2 is enough: see in DECO1.md whether it is out |
 | [GLASS1](GLASS1.md) | A glass furnace | SHIP1 (out): ready now |

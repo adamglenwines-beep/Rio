@@ -1,9 +1,59 @@
 # Old version notes: the index
 
-One line for each section. The notes from v1.560 on are in `godot/README.md`. Look here first, then read only the section you need.
+One line for each section. The notes from v1.610 on are in `godot/README.md`. Look here first, then read only the section you need.
 
 | Section | File |
 |---|---|
+| v1.609 · Bigger ships for bigger towns | `v1.560-to-v1.609.md` |
+| v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar | `v1.560-to-v1.609.md` |
+| v1.607 · An old painting while the game opens, wet roofs, and two small mends | `v1.560-to-v1.609.md` |
+| v1.606 · Rough seas, hints in a new game, a small rain, four-click plots, brush marks in Graphics | `v1.560-to-v1.609.md` |
+| v1.605 · Ten new decorations, and one shadow for a boat | `v1.560-to-v1.609.md` |
+| v1.604 · Brush marks on painted walls | `v1.560-to-v1.609.md` |
+| v1.603 · A new town no longer closes the game | `v1.560-to-v1.609.md` |
+| v1.602 · Terraces and stairs that fit together | `v1.560-to-v1.609.md` |
+| v1.601 · Goats and cheese, single plots, winter evenings | `v1.560-to-v1.609.md` |
+| v1.600 · Vegetable gardens feed people | `v1.560-to-v1.609.md` |
+| v1.599 · A screen for a new game | `v1.560-to-v1.609.md` |
+| v1.598 · Riomaggiore and Manarola | `v1.560-to-v1.609.md` |
+| v1.597 · The map of light stops the game less | `v1.560-to-v1.609.md` |
+| v1.596 · Fewer stops after a building and after a load | `v1.560-to-v1.609.md` |
+| v1.595 · The harbour mirrors houses, boats and lights | `v1.560-to-v1.609.md` |
+| v1.594 · A neighbour town across the water | `v1.560-to-v1.609.md` |
+| v1.593 · Rings only when they are wanted | `v1.560-to-v1.609.md` |
+| v1.592 · What is coming, beside the clock | `v1.560-to-v1.609.md` |
+| v1.591 · Up to the sea: store houses and Fill a gap | `v1.560-to-v1.609.md` |
+| v1.590 · A camera button (F3) | `v1.560-to-v1.609.md` |
+| v1.589 · Trees that take years | `v1.560-to-v1.609.md` |
+| v1.588 · The evening of lights: people go round each other | `v1.560-to-v1.609.md` |
+| v1.587 · The lighthouse brings boats in at night | `v1.560-to-v1.609.md` |
+| v1.586 · Harbour works take long | `v1.560-to-v1.609.md` |
+| v1.585 · The tuna come past in spring | `v1.560-to-v1.609.md` |
+| v1.584 · A lighter roadside shrine, and two more to choose from | `v1.560-to-v1.609.md` |
+| v1.583 · The decorations as on your sheet: lamps, bunting, lights, pots | `v1.560-to-v1.609.md` |
+| v1.582 · A new town begins with a small store | `v1.560-to-v1.609.md` |
+| v1.581 · The game tells how smooth it runs | `v1.560-to-v1.609.md` |
+| v1.580 · Chapel, store house and cottage on a plot of four corners | `v1.560-to-v1.609.md` |
+| v1.579 · Unknown sea lies under a cover | `v1.560-to-v1.609.md` |
+| v1.578 · The map of light, to try | `v1.560-to-v1.609.md` |
+| v1.577 · Gulls behind the boats | `v1.560-to-v1.609.md` |
+| v1.576 · No long stop after a load | `v1.560-to-v1.609.md` |
+| v1.575 · Land ahoy! | `v1.560-to-v1.609.md` |
+| v1.574 · Where the wells reach, and where a cistern goes | `v1.560-to-v1.609.md` |
+| v1.573 · The goal box leads the way | `v1.560-to-v1.609.md` |
+| v1.572 · The evening of lights: people who bend, turn and sit | `v1.560-to-v1.609.md` |
+| v1.571 · Buy from the ship what the town cannot make | `v1.560-to-v1.609.md` |
+| v1.570 · Decorations | `v1.560-to-v1.609.md` |
+| v1.569 · Sea monsters on the old chart | `v1.560-to-v1.609.md` |
+| v1.568 · A new land: the real Vernazza | `v1.560-to-v1.609.md` |
+| v1.567 · The light by day, two rounds further | `v1.560-to-v1.609.md` |
+| v1.566 · Loading a big town: up to speed sooner | `v1.560-to-v1.609.md` |
+| v1.565 · The far island's walls in the book | `v1.560-to-v1.609.md` |
+| v1.564 · More tools and cards without a stop | `v1.560-to-v1.609.md` |
+| v1.563 · The town's book draws, and a town has a window | `v1.560-to-v1.609.md` |
+| v1.562 · Scaffolding fits its house | `v1.560-to-v1.609.md` |
+| v1.561 · Lights on the water | `v1.560-to-v1.609.md` |
+| v1.560 · The game says why, where you look | `v1.560-to-v1.609.md` |
 | v1.559 · New light by day, without the violet veil | `v1.500-to-v1.559.md` |
 | v1.558 · Borgo as a program of its own | `v1.500-to-v1.559.md` |
 | v1.557 · Families that make food eat other food too | `v1.500-to-v1.559.md` |

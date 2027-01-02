@@ -1,7 +1,7 @@
 # Notes for Claude sessions
 
-**Read `DESIGN.md` first**: it is the shared vision for this game. Keep it up to date
-when a design decision changes.
+**Read `DESIGN.md` first**: it is the shared vision for this game, and short since 3 Jan 2027. Its details stand in parts in `docs/design/`: read only
+the part your job touches. Keep them up to date when a design decision changes.
 **`docs/guide/README.md`** is Adam's own guide (playing, changing numbers, going back, starting a new helper): when a file, number or button it names
 changes, change it there in the same commit.
 
@@ -51,7 +51,7 @@ changes, change it there in the same commit.
      `godot/project.godot` in Godot and presses F5.
 - Add a section per version to `godot/README.md`, and the run's notes to `PROGRESS.md`.
 - If the user dislikes a round, they can ask to roll `main` back to an earlier version.
-- **Old notes are in archives, each with an index in its `README.md` (Adam, 30 Dec 2026): read the index, then only the part you need.** Finished jobs: `claude/archive/`. Versions up to v1.559: `docs/version-notes/`. Earlier runs: `docs/progress-archive/`. A finished job goes to the archive word for word, with a line in the index.
+- **Old notes are in archives, each with an index in its `README.md` (Adam, 30 Dec 2026): read the index, then only the part you need.** Finished jobs: `claude/archive/`. Versions up to v1.609: `docs/version-notes/`. Earlier runs: `docs/progress-archive/`. A finished job goes to the archive word for word, with a line in the index.
 - **The job list is split (Adam, 31 Dec 2026). Read `claude/jobs/README.md`, the short index, then only the file of the job in hand: `claude/jobs/<JOB>.md`.** At the start of a chat that builds, read `claude/jobs/rules.md` once. Never read `claude/plots-checks-and-cliffs-plan.md` again, whatever older notes say: it is the old list, kept as it was, and nothing is ticked or added there. A new job: its own file and a line in the index. A finished job: its words go to `claude/archive/`, with a line in the index there, and its line leaves the job index.
 - **Never delete sections from `PROGRESS.md`.** When a run finishes, move its notes to an
   "Earlier runs" section (or to `docs/progress-archive/`); don't overwrite them.
@@ -110,11 +110,11 @@ changes, change it there in the same commit.
     production, stock) lives in its own modules with no Three.js imports and no DOM
     access. Rendering reads the simulation state and draws it (e.g. the sim says
     "needs 40% met"; the renderer decides that means peeling plaster).
-  - Keep `DESIGN.md` current: it is the blueprint for any rebuild.
+  - Keep `DESIGN.md` and its parts in `docs/design/` current: it is the blueprint for any rebuild.
 
 ## Measured facts about Godot (read `claude/engine-facts.md` before building)
-- `claude/engine-facts.md` lists things already found by testing. Read it before building
+- `claude/engine-facts.md` is the index of things already found by testing; the facts stand in four files in `claude/engine-facts/`. Read the index, then only the sections you need, before building
   around a suspected engine limit, and add to it when you measure something new.
 - **Do not build hand-made "far" or low-detail copies of models.** Godot makes reduced
   versions itself when it imports a `.glb` and swaps them in by distance, in the browser
-  build too (measured 10 Dec 2026). Details and numbers are in that file.
+  build too (measured 10 Dec 2026). Details and numbers: `claude/engine-facts/models-and-materials.md`.
