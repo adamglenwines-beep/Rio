@@ -191,7 +191,7 @@ func details(box: VBoxContainer, r: Dictionary) -> void:
 			if int(r.voyage.settlers) > 0:
 				CardKit.fact(box, "families", CardKit.say(W + "seats"), str(int(r.voyage.settlers)))
 		"explore":
-			CardKit.fact(box, r.pic, CardKit.say(W + "home"), DockFacts.about("boat.home", Chart.whole(r.trip) - float(r.trip.gone)).trim_prefix(CardKit.say(W + "home") + " "))
+			CardKit.fact(box, r.pic, CardKit.say(W + "home"), DockFacts.about("boat.home", Chart.told_whole(r.trip) - float(r.trip.gone)).trim_prefix(CardKit.say(W + "home") + " "))
 		"build":
 			CardKit.fact(box, r.pic, CardKit.say(W + "work"), str(int(r.order.left)))
 			if int(r.lacks) > 0:
@@ -223,6 +223,9 @@ func _foot() -> void:
 		var b := CardKit.small(card.foot, "BoatExplore", CardKit.say("boat.explore"), func() -> void: _isle(str(_nearest(to))), "ink", not to.is_empty() and card.dock != null)
 		if to.is_empty() or card.dock == null:
 			CardKit.why(b, CardKit.say("boat.charted") if isles.is_empty() else CardKit.say("why.going") if card.dock != null else CardKit.say("why.no_dock") % str(f.town_names().get(card.tid, "?")))
+		_steer(f.cannot_sail(card.tid, r.kind), func() -> void: f.helm.take(card.tid, r.kind))   # EXPLORE1
+	elif r.job == "explore":                                   # EXPLORE1: one that is out already
+		_steer(Helm.cannot_steer(r.trip), func() -> void: f.helm.take_trip(r.trip))
 	elif r.job == "found" and Voyages.waits(r.voyage):        # UI6: still at the quay
 		CardKit.tip(CardKit.small(card.foot, "BoatCallOff", CardKit.say("boat.call_off"), func() -> void:
 			FoundFleet.call_off(f, r.voyage)
@@ -233,6 +236,17 @@ func _foot() -> void:
 		f.close_picker()
 		if f.jump_to.is_valid():
 			f.jump_to.call(at))
+
+
+## EXPLORE1: he sets her course himself, with points on the water.
+func _steer(why: String, take: Callable) -> void:
+	if f.land != "island" or f.helm == null:
+		return
+	var b := CardKit.small(card.foot, "BoatSteer", CardKit.say("boat.steer"), take, "ink", why == "")
+	if why == "":
+		CardKit.tip(b, CardKit.say("boat.steer_tip"))
+	else:
+		CardKit.why(b, why)
 
 
 ## What the one that was clicked says, of a row of several ("Home 13:50").

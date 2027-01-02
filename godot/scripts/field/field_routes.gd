@@ -448,20 +448,146 @@ func _way_home(t: Dictionary, from: Vector2) -> PackedVector2Array:
 
 
 ## EXPLORE1: it has seen enough and turns for home where it is now.
-func turn_home(t: Dictionary) -> void:
-	var s := Chart.at(t)
+func turn_home(t: Dictionary, since := 0.0) -> void:
+	var s := Chart.at(t, since)
 	t["path"] = UnknownSea.part(t.path, 0.0, clampf(float(s.t), 0.0, 1.0) * SeaLanes.length(t.path))
-	t.secs = float(t.gone)
+	t.secs = float(t.gone) + since
+	t.erase("plan")
+	t.erase("says")
+	t.erase("wait")
 	t["back"] = _way_home(t, s.at)
 	t["secs_back"] = SeaSpeed.seconds(str(t.boat), SeaLanes.length(t.back))
 	t.erase("lies")
 	LieOff.plan_trip(self, t, Coin.clock)
 
 
+## EXPLORE1, round 2: why this town cannot send such a boat on a course of his own, or "".
+func cannot_sail(tid: int, boat: String) -> String:
+	return Chart.cannot_sail(boat, -1 if not Boatyard.on else int(boat_book(tid).get("boats", {}).get(boat, 0)), int(Towns.book(tid).purse), _dock_of(tid) != null)
+
+
+## The course through these points from a spot on, round the land he knows; empty: there is none.
+func _own_way(from: Vector2, points: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array([from])
+	for p in points:
+		var l := Helm.leg(self, out[-1], p)
+		if l.size() < 2:
+			return PackedVector2Array()
+		out.append_array(l.slice(1))
+	return out
+
+
+## How far she can really go on it: [metres, is there land in her way?].
+func _own_reach(way: PackedVector2Array, free: float) -> Array:
+	var d := SeaLanes.first_stop(way, free)
+	return [SeaLanes.length(way), false] if d == INF else [maxf(2.0, d - float(Helm.cfg.stop_off)), true]
+
+
+## What both have in common: the end of the course, the wait there, the way home from there, and what may be told of it.
+func _own_trip(t: Dictionary, way: PackedVector2Array, free: float) -> void:
+	var R := _own_reach(way, free)
+	var long := SeaLanes.length(way)
+	t["own"] = true
+	t.isle = ""
+	t.erase("round")
+	t.erase("ahoy")
+	t["plan"] = way
+	t["path"] = UnknownSea.part(way, 0.0, float(R[0])) if R[1] else way
+	t.b = t.path[-1]
+	t.secs = SeaSpeed.seconds(str(t.boat), SeaLanes.length(t.path))
+	t["wait"] = float(Helm.cfg.wait_land if R[1] else Helm.cfg.wait)
+	t["stops"] = bool(R[1])
+	t["back"] = _way_home(t, t.b)
+	t["secs_back"] = SeaSpeed.seconds(str(t.boat), SeaLanes.length(t.back))
+	var home := Helm.leg(self, way[-1], t.back[0])
+	t["says"] = SeaSpeed.seconds(str(t.boat), long) + float(Helm.cfg.wait) + float(SeaSpeed.cfg.explore.turn) + SeaSpeed.seconds(str(t.boat), SeaLanes.length(home) if home.size() >= 2 else long)
+	t.erase("lies")
+	if not t.has("rough"):
+		LieOff.plan_trip(self, t, Coin.clock)
+
+
+## One of the town's boats sails the course he has set. "" or why not.
+func sail_out(tid: int, boat: String, points: PackedVector2Array) -> String:
+	var why := cannot_sail(tid, boat)
+	if why != "" or points.is_empty():
+		return why
+	var a := cast_off_at(tid, points[0])
+	var way := _own_way(a, points)
+	if way.size() < 2:
+		return Helm.say("no_way")
+	var bk := Towns.book(tid)
+	bk.purse = int(bk.purse) - int(Chart.cfg.provisions)
+	Records.note(tid, "coin", "building", int(Chart.cfg.provisions))
+	var idle := moored_boats().filter(func(e): return int(e.town) == tid and str(e.kind) == boat).size() if land == "island" else 0
+	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
+	var first := minf(12.0, SeaLanes.length(way) * 0.5)           # from her place at the dock to the open water before it, and then on his course
+	var off := UnknownSea.part(way, 0.0, first)
+	var t := Chart.send(tid, "", boat, 1.0, a, off[-1], off)
+	t["own"] = true
+	_from_mooring(t, lay)
+	var lead := SeaLanes.length(t.path)
+	way = (t.path as PackedVector2Array) + UnknownSea.part(way, first, SeaLanes.length(way)).slice(1)
+	if RoughSea.holds(self, t.a, tid):
+		t["rough"] = true
+	_own_trip(t, way, lead)
+	note = str(RoughSea.cfg.words.sails_later) % ["The %s" % boat, str(bk.name)] if t.has("rough") else Helm.say("sails") % [boat, str(bk.name), SeaSpeed.there(Coin.clock, Chart.told_whole(t))]
+	if game_ui:
+		game_ui.toast(note)
+	refresh(false)
+	return ""
+
+
+## A boat that is at sea already gets a new course from where she is. "" or why not.
+func sail_on(t: Dictionary, points: PackedVector2Array) -> String:
+	var why := Helm.cannot_steer(t)
+	if why != "" or points.is_empty():
+		return why
+	var since := _since_step()
+	var now := Chart.at(t, since)
+	var way := _own_way(now.at, points)
+	if way.size() < 2:
+		return Helm.say("no_way")
+	var fast := (Chart.at(t, since + 0.5).at as Vector2).distance_to(now.at) * 2.0
+	var turn := absf((now.heading as Vector2).angle_to(SeaLanes.along(way, 0.0).heading))
+	t["head"] = (now.heading as Vector2).angle()
+	t["swings"] = float(Helm.cfg.turns)
+	t["start"] = SailPace.PASSES if fast > SeaSpeed.pace(str(t.boat)) * 0.6 and turn < deg_to_rad(float(Helm.cfg.sharp)) else SailPace.REST
+	t.gone = -since
+	_own_trip(t, way, 0.0)
+	note = Helm.say("on") % [str(t.boat), SeaSpeed.there(Coin.clock, Chart.told_whole(t) - float(t.gone))]
+	if game_ui:
+		game_ui.toast(note)
+	return ""
+
+
+## Home from where she is.
+func sail_home(t: Dictionary) -> void:
+	if Helm.cannot_steer(t) != "" or bool(Chart.at(t).back):
+		return
+	t["own"] = true
+	t.isle = ""
+	t.erase("round")
+	if float(t.gone) < float(t.secs):
+		turn_home(t, _since_step())
+	else:
+		t["wait"] = clampf(float(t.gone) - float(t.secs), 0.0, float(t.get("wait", 0.0)))
+		t.erase("lies")
+		LieOff.plan_trip(self, t, Coin.clock)
+	note = Helm.say("turns_home") % str(t.boat)
+	if game_ui:
+		game_ui.toast(note)
+
+
 ## EXPLORE1: what the boats away exploring see from where they are now. One that was sent round an island goes home as soon as that is charted.
 func _look_out() -> void:
 	for t in Chart.trips:
 		UnknownSea.follow(t)
+	for t in Chart.trips:
+		if t.get("stops", false) and float(t.gone) >= float(t.secs):   # she has come to land that was not on his course
+			t["stops"] = false
+			note = Helm.say("stopped") % str(t.boat)
+			if game_ui:
+				game_ui.toast(note)
 	for t in Chart.trips:
 		if t.has("round") and not t.has("rough") and float(t.gone) < float(t.secs) and Chart.known(str(t.isle)):
 			turn_home(t)
@@ -659,7 +785,9 @@ func _sail_voyages() -> void:
 				head = moorings().heading(course, at, head, "out", v.berth, {})
 		elif off_ == "" and v.has("berth") and course.size() >= 2:   # N35: out of the place it lay at, and home into it
 			var home_: bool = e[2] and bool(w.get("back", false))
-			if not home_ or B.is_empty():
+			if not home_ and v.has("start"):                       # (EXPLORE1: this leg began at sea)
+				pass
+			elif not home_ or B.is_empty():
 				head = moorings().heading(course, at, head, "back" if home_ else "out", v.berth, {})
 			else:
 				var p := _on_bend(B, course, float(w.t), true, at, head)

@@ -5,6 +5,8 @@ extends RefCounted
 ##   An exploring trip: {"id", "from": town id, "isle": island name, "boat": kind, "secs": how long the way
 ##   out takes, and the way home again (N34, sea_speed.gd), "gone": how long it has been away; both in seconds of the game's clock,
 ##   "a": Vector2 dock, "b": Vector2 off the island, "path": the course (optional)}
+## EXPLORE1, round 2: a boat steered by him (helm.gd) has isle "" and "own"; "plan": the course as he drew it ("path" ends where she must stop: nothing may tell of that before); "says": how long the whole
+## trip would take by that plan. "start", "head", "swings": how she begins a course that she got while she was under way.
 ## EXPLORE1: a trip with "back" sails home another way than it came: "back": that way, from the dock to where it turns, and "secs_back"; "wait": seconds it lies there before. "round": it sails round an island
 ## until that is charted (UnknownSea.look_from -> charts), then it turns for home where it is (field.turn_home).
 ## N37: a route's boat whose route is given up while it is at sea sails home as such a trip, too: isle "", "home": the route's number.
@@ -94,6 +96,12 @@ static func cannot(isle: String, boat: String, has: int, purse: int, dock: bool)
 		return "%s is already charted." % isle.capitalize()
 	if going(isle):
 		return "A boat is already on its way there."
+	return cannot_sail(boat, has, purse, dock)
+
+
+## The same for a boat that he steers himself.
+static func cannot_sail(boat: String, has: int, purse: int, dock: bool) -> String:
+	ready()
 	if not dock:
 		return "An exploring boat sails from a dock."
 	if has == 0:
@@ -120,6 +128,11 @@ static func whole(t: Dictionary) -> float:
 	if t.has("lies"):                                          # LH1: it lies off the harbour until first light
 		return float(t.lies.go) + float(t.lies.takes)
 	return turns(t) + float(t.get("secs_back", t.secs))
+
+
+## The same as far as it may be told: a boat steered by him may have to stop sooner than he thinks.
+static func told_whole(t: Dictionary) -> float:
+	return float(t.says) if t.has("says") and float(t.gone) < float(t.secs) else whole(t)
 
 
 ## So long after it sailed it has gone round and begins its way home.
@@ -166,6 +179,8 @@ static func news() -> Dictionary:
 ## SAIL1: how the way of such a boat ends (SailPace.ends), at home and at its other end. back: on its way home. It goes round at the island with its sail up; one that lies off its
 ## harbour until first light takes it in there; one that was called home sets it if it lay at a berth.
 static func legs(t: Dictionary, course: PackedVector2Array, back: bool) -> Vector2:
+	if t.has("start") and not back:                            # EXPLORE1: it was under way when it got its new course
+		return Vector2(float(t.start), SailPace.REST)
 	return SailPace.ends(course, "lane" if t.has("berth") and not (back and t.has("lies")) else 0.0, 0.0 if bool(t.get("tied", false)) else SailPace.REST)
 
 
@@ -193,4 +208,6 @@ static func at(t: Dictionary, more := 0.0, course := PackedVector2Array(), waits
 	var head := (w.heading as Vector2).rotated(PI * round_)
 	if t.has("back") and s > secs and s <= off_home:            # (it swings from its way out onto its way home, which begins another way)
 		head = Vector2.from_angle(lerp_angle((SeaLanes.along(t.path, 1.0).heading as Vector2).angle(), (-(SeaLanes.along(way_home(t), 1.0).heading as Vector2)).angle(), round_))
+	if t.has("head") and s < float(t.swings):                   # (and swings onto it)
+		head = Vector2.from_angle(lerp_angle(float(t.head), head.angle(), smoothstep(0.0, 1.0, s / float(t.swings))))
 	return {"at": w.at, "heading": head, "back": s > off_home, "t": u}

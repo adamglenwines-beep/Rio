@@ -1367,6 +1367,8 @@ func plots_of(tid: int) -> Array:
 ## The line that goes with the chosen tool, for the game's tool bar (U1).
 func tool_hint() -> String:
 	var t := ""
+	if helm != null and helm.is_open():                       # EXPLORE1
+		return helm.hint()
 	if deliver_view != null and not deliver_view.job.is_empty():   # UI4
 		return str(deliver_view.job.ask)
 	if deliver_view != null and deliver_view.is_open():       # O12

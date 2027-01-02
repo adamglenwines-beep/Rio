@@ -301,7 +301,7 @@ func _facts(e: Array, p: PackedVector2Array, wait: float, tomorrow := false) -> 
 	var b := {"key": key, "ln": z.x, "bm": z.y, "home": p[0], "way": p, "gather": SeaSpeed.gather(float(v.secs)), "seen": false, "boat": str(v.boat)}
 	var L: Dictionary = v.get("lies", {})                        # LH1
 	var berth = "lane" if v.has("berth") else 0.0              # SAIL1 (as Voyages.legs and Chart.legs)
-	b["sails_out"] = [berth, 0.0 if not v.has("isle") or bool(v.get("tied", false)) else SailPace.REST]
+	b["sails_out"] = [float(v.start) if v.has("start") else berth, 0.0 if not v.has("isle") or bool(v.get("tied", false)) else SailPace.REST]
 	b["sails_back"] = [berth if L.is_empty() else 0.0, b.sails_out[1]]
 	if not L.is_empty() and v.has("isle"):
 		b["way_back"] = L.way

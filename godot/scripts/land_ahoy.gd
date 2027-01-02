@@ -7,15 +7,32 @@ const News := preload("res://scripts/news.gd")
 
 ## After every step of the rules' clock, before the chart hears who has arrived.
 static func look() -> void:
+	News.ready()
 	for t in Chart.trips:
+		if t.has("own"):                                       # EXPLORE1: steered by him: any island that nobody had seen before
+			_new_land(t)
+			continue
 		if str(t.isle) == "" or t.has("ahoy"):
 			continue
 		if Chart.seen.has(str(t.isle)) and float(t.gone) < float(t.secs) and not t.has("round"):
 			t["ahoy"] = false                                      # known already (a town was founded there meanwhile): no news
 		elif sighted(t):
 			t["ahoy"] = true
+			if UnknownSea.glimpsed.has(str(t.isle)):
+				UnknownSea.glimpsed[str(t.isle)] = "told"
 			var S: Dictionary = Island.isles[Island.index_of(str(t.isle))]
 			News.tell("land", key(str(t.isle)), (t.b as Vector2).move_toward(S.at, float(News.cfg.land.inland)), _seen_from_afar(str(t.isle)))
+
+
+## EXPLORE1: a boat on a course of his own has come near an island: it is told once, when nobody has told of it yet.
+static func _new_land(t: Dictionary) -> void:
+	var p: Vector2 = Chart.at(t).at
+	for i in range(1, Island.isles.size()):
+		var nm := str(Island.isles[i].name)
+		if Chart.known(nm) or not UnknownSea.glimpsed.has(nm) or str(UnknownSea.glimpsed[nm]) == "told" or not Lookout.near(i, p, 60.0):
+			continue
+		UnknownSea.glimpsed[nm] = "told"
+		News.tell("land", key(nm), p.move_toward(Island.isles[i].at, float(News.cfg.land.inland) + 40.0), _seen_from_afar(nm))
 
 
 static func sighted(t: Dictionary) -> bool:

@@ -82,13 +82,13 @@ static func tuna_in(today: int) -> int:
 static func next_home() -> Dictionary:
 	var out := {}
 	for t in Chart.trips:
-		if str(t.isle) != "" and (out.is_empty() or Chart.whole(t) - float(t.gone) < Chart.whole(out) - float(out.gone)):
+		if (str(t.isle) != "" or t.has("own")) and (out.is_empty() or Chart.told_whole(t) - float(t.gone) < Chart.told_whole(out) - float(out.gone)):
 			out = t
 	return out
 
 
 static func home_in(t: Dictionary, clock: float) -> int:
-	return int((clock + maxf(0.0, Chart.whole(t) - float(t.gone))) / GameClock.day())
+	return int((clock + maxf(0.0, Chart.told_whole(t) - float(t.gone))) / GameClock.day())
 
 
 ## The weeks of a year: a sunrise is a week.

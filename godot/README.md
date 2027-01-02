@@ -41,6 +41,17 @@ Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then
 It is slow (about a minute per view). `--views=` limits which preset views are saved and
 `--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.
 
+## v1.632 · He steers her himself
+
+EXPLORE1, round 2, Adam: "Explore islands by moving ship yourself", "Shift click to set up waypoints, clicking on mini map too". `scripts/helm.gd`, `data/helm.json`; the trip: `field_routes.gd` (`sail_out`, `sail_on`, `sail_home`).
+- **Take a boat in hand:** dock, Boats, a free boat, **Steer her**. Or click one that is out exploring, in the usual view or on the old sea chart.
+- **Points on the water:** a click puts one, with Shift or without, in the usual view, on the small map or on the old sea chart. A thin dashed line shows them. Backspace or a right-click takes the last one back; Enter or **Send her** sends her; Esc gives it up. A bar says when she is home again and what it costs (6 coin, as before).
+- **Nothing tells of hidden land.** The line goes round land he knows and straight through what nobody has seen, and the hours go by that line. Is there land in her way, she stops 30 m off it: "Land ahoy!", and she waits there for new points.
+- **New points at any time**, also while she sails: she swings onto the new course from where she is. After the last point she lies there a little, then sails home by herself. **Home now** sends her home at once.
+- The small map shows a little more water on every side, and the boats that are out exploring as dots.
+
+Tests: `tests/lookout_test.gd` (59) and `tests/qa/explore_ship.gd`, part "steered": round each of the three islands with real clicks; she stopped off the land, went on round it, never jumped and never sailed over land. Not seen on Adam's PC.
+
 ## v1.631 · An island opens bit by bit
 
 EXPLORE1, round 1, Adam: "Explore islands by moving ship yourself only see small part of island (and blocked by high mountains) until whole mountain has been circumnavigated". This round: what is seen. Steering her himself is the next.

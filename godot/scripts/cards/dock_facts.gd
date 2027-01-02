@@ -445,10 +445,10 @@ static func _trips(f, tid: int) -> Array:
 			continue
 		var gone: float = float(t.gone) + f._since_step()
 		var home: bool = t.has("home")
-		var isle := "" if home else isle_words(str(t.isle))
-		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, Chart.course(t))})
-		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
-		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
+		var isle := "" if home or t.has("own") else isle_words(str(t.isle))
+		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.own") if t.has("own") else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, Chart.course(t))})
+		var out_: bool = not home and not t.has("own") and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
+		var secs := (float(t.secs) if out_ else Chart.told_whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
 		_lies_off(r, t, gone)
 		if t.has("rough"):                                     # ROUGH1: it has not left yet

@@ -147,7 +147,8 @@ static func look_from(p: Vector2) -> bool:
 		version += 1
 	for n: int in land_:
 		var nm := str(Island.isles[n].name)
-		glimpsed[nm] = true
+		if not glimpsed.has(nm):
+			glimpsed[nm] = true                                   # ("told": its Land ahoy! has been heard: land_ahoy.gd)
 		if not Chart.known(nm) and Lookout.share(n) >= float(cfg.sight.charted):
 			Chart.charts(nm)
 	return new
@@ -382,7 +383,9 @@ static func called(isle: String) -> String:
 ## The course of an exploring boat as far as it may be drawn: what it has sailed of it by now, all of it once its island is known. EXPLORE1: of a boat on its way home, or steered by him, nothing that lies
 ## under the cover either: a bend in it would tell of land there.
 static func told_way(t: Dictionary, way: PackedVector2Array) -> PackedVector2Array:
-	if not on() or way.size() < 2 or not t.has("round") and (str(t.isle) == "" or Chart.known(str(t.isle))):
+	if t.has("own") and float(t.gone) < float(t.secs):
+		return t.get("plan", way)                                  # (he drew it himself, and nothing in it tells of land)
+	if not on() or way.size() < 2 or not t.has("round") and not t.has("own") and (str(t.isle) == "" or Chart.known(str(t.isle))):
 		return way
 	var s := Chart.at(t)
 	var long := SeaLanes.length(way)

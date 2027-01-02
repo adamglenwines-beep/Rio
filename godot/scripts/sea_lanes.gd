@@ -50,6 +50,7 @@ static func reset() -> void:
 ## Plan H1: the outlines boats may not cross (piers, each grown by how far a boat keeps off). Every
 ## remembered course is forgotten, so the next one asked for steers round them.
 static func set_blocks(polys: Array) -> void:
+	blocks_version += 1
 	_blocked = {}
 	_paths = {}
 	_rows = PackedInt32Array()
@@ -72,12 +73,88 @@ static func set_blocks(polys: Array) -> void:
 					_blocked[j * _nx + i] = true
 
 
+static var blocks_version := 0              # goes up when piers or walls change what can be sailed
+
+
+## EXPLORE1: the same sea as somebody knows it who has not seen all of it: within these boxes the squares that `hidden` says yes to count as open water. What comes back is for path_on and nearest_on.
+static func blind(boxes: Array, hidden: Callable) -> Array:
+	if not is_set():
+		return []
+	if _ok.is_empty():
+		_build()
+	var ok := _ok.duplicate()
+	for b: Rect2 in boxes:
+		var c0 := _cell(b.position)
+		var c1 := _cell(b.end)
+		for j in range(c0.y, c1.y + 1):
+			for i in range(c0.x, c1.x + 1):
+				if ok[j * _nx + i] == 0 and hidden.call(_mid(i, j)):
+					ok[j * _nx + i] = 1
+	return [ok, {}, PackedInt32Array(), PackedInt32Array()]
+
+
+## Do this with that sea in place of the real one.
+static func _on(sea: Array, what: Callable) -> Variant:
+	var was := [_ok, _paths, _rows, _sea]
+	_ok = sea[0]
+	_paths = sea[1]
+	_rows = sea[2]
+	_sea = sea[3]
+	var out = what.call()
+	sea[2] = _rows
+	sea[3] = _sea
+	_ok = was[0]
+	_paths = was[1]
+	_rows = was[2]
+	_sea = was[3]
+	return out
+
+
+## The course from a to b on that sea; empty: there is none.
+static func path_on(sea: Array, a: Vector2, b: Vector2) -> PackedVector2Array:
+	if sea.is_empty():
+		return PackedVector2Array([a, b])
+	return _on(sea, func() -> PackedVector2Array:
+		if _clear(a, b):
+			return PackedVector2Array([a, b])
+		return path(a, b) if reaches(a, b) else PackedVector2Array())
+
+
+## The water nearest this spot on that sea, no further off than `most`; the spot itself where it is water. INF: none.
+static func nearest_on(sea: Array, p: Vector2, most: float) -> Vector2:
+	if sea.is_empty():
+		return p
+	return _on(sea, func() -> Vector2:
+		var c := _cell(p)
+		if _free(c.x, c.y):
+			return p
+		c = _snap(p)
+		return _mid(c.x, c.y) if c.x >= 0 and _mid(c.x, c.y).distance_to(p) <= most else Vector2.INF)
+
+
+## How far along this course the first spot lies that cannot be sailed, looked for from so many metres on. INF: none.
+static func first_stop(p: PackedVector2Array, from := 0.0) -> float:
+	if not is_set() or p.size() < 2:
+		return INF
+	if _ok.is_empty():
+		_build()
+	var long := length(p)
+	var d := from
+	while d <= long:
+		var c := _cell(along(p, d / maxf(0.001, long)).at)
+		if not _free(c.x, c.y):
+			return d
+		d += 2.0
+	return INF
+
+
 ## D3: what set_blocks() left, to put back after trying other walls (the courses found so far come back with it).
 static func kept() -> Array:
 	return [_blocked, _paths, _rows, _sea]
 
 
 static func put_back(k: Array) -> void:
+	blocks_version += 1
 	_blocked = k[0]
 	_paths = k[1]
 	_rows = k[2]

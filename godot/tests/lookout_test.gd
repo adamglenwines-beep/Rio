@@ -93,6 +93,28 @@ func _initialize() -> void:
 		ok(at_ > 0.3 and was >= float(S.charted) - 0.001, "%s: charted after %d%% of the way round (%d%% of its coast)" % [nm, int(at_ * 100), int(was * 100)])
 		ok(Chart.found == [nm] and Chart.go(0.0) and Chart.news().charted == [nm] and Chart.found.is_empty(), "%s: told once" % nm)
 		ok(UnknownSea.open_charted() == [nm] and UnknownSea.seen_at(far) and UnknownSea.open_at(nm, far), "%s: then all of it opens" % nm)
+	# a course of his own: round the land he knows, straight through what he does not
+	begin()
+	var s1: Dictionary = Island.isles[1]
+	var out1: Vector2 = (s1.at as Vector2).normalized()
+	var a1 := out1 * (UnknownSea.reach(0, out1) + 60.0)
+	var b1: Vector2 = s1.at + out1 * (UnknownSea.reach(1, out1) + 90.0)
+	SeaLanes.path(a1, b1)
+	var boxes := [Rect2((s1.at as Vector2) - Vector2.ONE * (float(s1.half) + 20.0), Vector2.ONE * (float(s1.half) * 2.0 + 40.0))]
+	var hidden := func(p: Vector2) -> bool: return not UnknownSea.seen_at(p)
+	var blind := SeaLanes.blind(boxes, hidden)
+	ok(SeaLanes.path_on(blind, a1, b1) == PackedVector2Array([a1, b1]), "straight on through an island nobody has seen")
+	ok(SeaLanes.nearest_on(blind, s1.at, 30.0) == s1.at, "a point on it is a point on the water")
+	ok(SeaLanes.nearest_on(blind, Vector2.ZERO, 30.0) == Vector2.INF, "but none on land he knows")
+	var stop := SeaLanes.first_stop(PackedVector2Array([a1, b1]))
+	ok(stop < a1.distance_to(b1) and Island.coast((a1 + out1 * (stop - 30.0)).x, (a1 + out1 * (stop - 30.0)).y) < -15.0, "she finds land after %.0f m, and stops before it" % stop)
+	ok(SeaLanes.path(a1, b1).size() > 2, "the real sea is as it was")
+	UnknownSea.look_from(a1 + out1 * (stop - 30.0))
+	blind = SeaLanes.blind(boxes, hidden)
+	var round1 := SeaLanes.path_on(blind, a1, b1)
+	ok(round1.size() > 2 and UnknownSea.seen_at(round1[1]), "the side she has seen is land from now on: %s" % round1)
+	var behind: PackedVector2Array = PackedVector2Array([Vector2(500, 600), Vector2(900, 620)])
+	ok(SeaLanes.first_stop(behind) == INF, "open water: nothing stops her")
 	# the trip: out, a wait, round, home another way
 	begin()
 	var t := Chart.send(0, "giannutri", "gozzo", 100.0, Vector2(300, 0), Vector2(900, 0), PackedVector2Array([Vector2(300, 0), Vector2(900, 0), Vector2(900, 300)]))

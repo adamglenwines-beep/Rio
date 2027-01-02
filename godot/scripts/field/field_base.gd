@@ -177,6 +177,7 @@ var dry_payer := -1                          # PL1: the town that would pay for 
 var dry_footing := 0                         # PL1: the stone more it would take for a footing in the water
 var dry_way := Vector2.ZERO                  # PL1: which way a harbour building in hand would run
 var deliver_view: DeliverView               # O12: "Deliver to" on the map
+var helm: Helm                              # EXPLORE1: a boat steered by points on the water
 var who_pills: WhoPills                     # O12: who may carry, beside each arrow
 var live_view: LiveView                     # L5
 var anglers: AnglerShow                     # N1

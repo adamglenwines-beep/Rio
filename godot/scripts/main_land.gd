@@ -498,8 +498,11 @@ func _island_views() -> void:
 	for s in Island.isles:
 		lo = lo.min(s.at - Vector2(s.half, s.half))
 		hi = hi.max(s.at + Vector2(s.half, s.half))
+	lo -= Vector2.ONE * float(J.get("map_sea", 100.0))       # (EXPLORE1: water on every side of each island, for the points of a boat)
+	hi += Vector2.ONE * float(J.get("map_sea", 100.0))
 	var k := (px - 8.0) / maxf(hi.x - lo.x, hi.y - lo.y)
 	var off := (Vector2(px, px) - (hi - lo) * k) * 0.5
+	panel.set_meta(&"to_map", [lo, k, off])                   # EXPLORE1: where a spot of the sea lies on it (helm.gd)
 	for i in Island.isles.size():
 		var s: Dictionary = Island.isles[i]
 		var b := Button.new()

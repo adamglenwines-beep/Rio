@@ -69,6 +69,8 @@ func _ready() -> void:
 	add_child(track_view)
 	deliver_view = DeliverView.new(self)                      # O12: "Deliver to" on the map, and who may carry beside each arrow
 	add_child(deliver_view)
+	helm = Helm.new(self)                                      # EXPLORE1: a boat steered by points on the water
+	add_child(helm)
 	who_pills = WhoPills.new(self)
 	add_child(who_pills)
 	place_help = PlaceHelp.new(self)                          # PL1: the level beside the building in hand, and the arrows to the others of its kind
@@ -901,6 +903,9 @@ func _ground_under(pos: Vector2) -> bool:
 func _unhandled_input(e: InputEvent) -> void:
 	if deliver_view != null and deliver_view.takes(e):         # O12: he is choosing where the goods go
 		return
+	if helm != null and helm.takes(e):                         # EXPLORE1: he is setting a boat's course
+		get_viewport().set_input_as_handled()
+		return
 	if zone_input(e):                                         # plot drawing: the tool "zone" has its own mouse and keys
 		return
 	if e is InputEventMouseMotion:
@@ -1186,6 +1191,12 @@ func _click_use() -> void:
 			_status()
 			return
 	carrier_open = {}
+	var out_ = helm.at_mouse(_click_pos) if helm != null else null      # EXPLORE1: one of the boats out exploring: he takes her in hand
+	if out_ != null:
+		picked = null
+		helm.take_trip(out_)
+		_status()
+		return
 	var mb = moored_under(_click_pos)                          # overnight 4: a boat of the town's at its dock: the dock's boat page
 	if mb != null:
 		var dk = _dock_of(int(mb.town))

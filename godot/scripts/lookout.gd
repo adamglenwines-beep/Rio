@@ -144,7 +144,7 @@ static func round_from(i: int, p: Vector2, path: Callable) -> PackedVector2Array
 
 
 ## Is this spot on or near the coast of this island? (A boat there has it in sight.)
-static func near(i: int, p: Vector2) -> bool:
+static func near(i: int, p: Vector2, more := 0.0) -> bool:
 	var S: Dictionary = _C().sight
 	var to: Vector2 = p - Island.isles[i].at
-	return to.length() - UnknownSea.reach(i, to) < float(S.sea)
+	return to.length() - UnknownSea.reach(i, to) < float(S.sea) + more

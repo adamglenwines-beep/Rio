@@ -1113,6 +1113,9 @@ func at_mouse(pos: Vector2) -> String:
 func _unhandled_input(e: InputEvent) -> void:
 	if not (is_on and share > 0.5):
 		return
+	if f.helm != null and f.helm.takes(e):                     # EXPLORE1: points on the water, here too
+		get_viewport().set_input_as_handled()
+		return
 	if e is InputEventMouseMotion and (e.button_mask & (MOUSE_BUTTON_MASK_MIDDLE | MOUSE_BUTTON_MASK_RIGHT)) == 0 and not e.alt_pressed:
 		var o := at_mouse(e.position)
 		if o != over:
@@ -1131,6 +1134,9 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func click(what: String) -> void:
 	picked = what.trim_prefix("boat ") if what.begins_with("boat ") else ""
+	for t in Chart.trips:                                      # EXPLORE1: a boat out exploring: he takes her in hand
+		if picked == "x%d" % int(t.id) and not t.has("home") and f.helm != null:
+			f.helm.take_trip(t)
 	_look = 0.0
 	if what.begins_with("town "):
 		for t in towns:

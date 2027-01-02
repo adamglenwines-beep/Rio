@@ -127,6 +127,8 @@ static func strip(f: PlotField) -> void:
 			f.set(n, null)
 	if f.deliver_view != null:                                # O12: a choice half made, and one house's arrow
 		f.deliver_view.forget()
+	if f.helm != null:                                        # EXPLORE1
+		f.helm.forget()
 	if f.one_day != null:                                     # DAY1
 		f.one_day.forget()
 	if f.feast != null:                                       # FEAST1

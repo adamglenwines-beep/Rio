@@ -1,0 +1,31 @@
+{
+ "about": "EXPLORE1, round 2 (3 Jan 2027, Adam: \"Explore islands by moving ship yourself\", \"Shift click to set up waypoints, clicking on mini map too\"): a boat steered by points on the water. Rules and drawing: scripts/helm.gd; the trip: field_routes.gd sail_out, sail_on, sail_home.",
+ "most": 24, "apart": 6.0, "ashore": 30.0, "edge": 30.0, "click_px": 46.0, "bar_up": 52.0,
+ "about_points": "most: points at once; apart: metres between two of them at least; ashore: a click on known land takes the nearest water, no further than so many metres; edge: metres from the rim of the sea's map where no point goes; click_px: how near to a boat at sea a click must be to take her in hand.",
+ "wait": 30.0, "wait_land": 90.0, "stop_off": 30.0, "home_soon": 12.0,
+ "about_trip": "wait: seconds she lies at the last point before she sails home by herself; wait_land: the same when land was in her way; stop_off: metres off that land where she stops. home_soon: a boat that is home in so many seconds is not steered any more.",
+ "turns": 6.0, "sharp": 70.0,
+ "about_turn": "New points for a boat under way: she swings onto her new course in so many seconds; if it is sharper than so many degrees she loses her way first and begins anew.",
+ "look": {"ink": [1.0, 0.97, 0.86, 0.95], "ink_chart": [0.60, 0.13, 0.07, 0.95], "wide": 2.0, "dash": 9.0, "gap": 7.0, "ring": 6.0, "shade": 0.35, "under_way": 0.6},
+ "words": {
+  "title": "%s, steered by you",
+  "ask": "Click the water to set her course, here, on the small map or on the old sea chart. Enter sends her, Esc gives it up.",
+  "more": "Click for the next point. Backspace takes the last one back, Enter sends her, Esc gives it up.",
+  "ask_short": "Click the water to set her course",
+  "hours": "Points: %d. Home %s",
+  "send": "Send her", "back": "Take back", "home": "Home now", "off": "Cancel",
+  "first": "Click the water first",
+  "none": "Choose a boat first: click a dock, Boats.",
+  "far": "That is beyond the edge of the chart.",
+  "most": "No more than %d points at once.",
+  "land": "That is land: click the water.",
+  "no_way": "No boat can get there by water.",
+  "called_home": "She is on her way home from a route.",
+  "rough": "She waits in harbour for a calm sea.",
+  "home_soon": "She is nearly home.",
+  "sails": "A %s sails from %s on the course you set. Home %s.",
+  "on": "The %s takes her new course. Home %s.",
+  "turns_home": "The %s turns for home.",
+  "stopped": "Land ahead! The %s lies off it and waits for a new course."
+ }
+}
