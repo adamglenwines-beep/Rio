@@ -396,15 +396,18 @@ static func _seg_key(a: Vector2, b: Vector2, sea: bool) -> String:
 
 
 ## Live goods L1: the effort of walking a way, one way: metres along it plus the climb (households.json
-## effort.climb for every metre up or down). `ys` = the ground height at each point of the path.
+## effort.climb for every metre up; DEMO-EFFORT2: effort.down for every metre down, 0 = going down costs nothing
+## but its metres). `ys` = the ground height at each point of the path. So the way back has its own effort.
 static func effort_of(path: PackedVector2Array, ys: PackedFloat32Array) -> float:
 	Households.ready()
 	var climb := float(Households.cfg.effort.climb)
+	var down := float(Households.cfg.effort.get("down", climb))
 	var e := 0.0
 	for i in path.size() - 1:
 		e += path[i].distance_to(path[i + 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i + 1])      # (ST3: a spiral is slower)
 		if i + 1 < ys.size():
-			e += absf(ys[i + 1] - ys[i]) * climb
+			var d := ys[i + 1] - ys[i]
+			e += d * climb if d > 0.0 else -d * down
 	return e
 
 
