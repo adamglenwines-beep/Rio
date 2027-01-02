@@ -242,10 +242,12 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 
 
 ## DEMO-EFFORT1 (2 Jan 2027): how much of his way is behind him when `u` of his time has gone by. The rules give a trip its time from the effort
-## of the whole way (metres plus households.json effort.climb for each metre up or down: Track.effort_of, NewTime.trip_hours). Until now he was
-## drawn at one even pace all along it, so a trip with a flight of steps in it was slow on the level piazza too. Now he walks the level at the
-## rules' own pace (NewTime speed), and the time the climb costs is spent where the way climbs: uphill, or only where there is no uphill, downhill.
-## He is there at the same moment as before. A trip shorter than its metres at that pace (a shopper's), or a way with no climb: an even pace as before.
+## of the whole way (metres plus households.json effort.climb for each metre up; DEMO-EFFORT2: effort.down for each metre down, 0: Track.effort_of,
+## NewTime.trip_hours). Until now he was drawn at one even pace all along it, so a trip with a flight of steps in it was slow on the level piazza too.
+## Now he walks the level at the rules' own pace (NewTime speed), and the time the climb costs is spent where the way climbs: uphill. Downhill he
+## goes at his level pace (DEMO-EFFORT2: the rules give going down nothing); only on a way with no uphill at all does what time is left over (a
+## spiral's slower metres, or a trip timed before v1.614) go on the metres down. He is there at the same moment as the rules say.
+## A trip shorter than its metres at that pace (a shopper's), or a way with no climb: an even pace as before.
 ## secs: the real seconds the trip takes; who: whose pace ("person", "mule", ...).
 static func paced(W: Dictionary, u: float, secs: float, who: String) -> float:
 	if u <= 0.0 or u >= 1.0 or not W.has("ys") or secs <= 0.0:

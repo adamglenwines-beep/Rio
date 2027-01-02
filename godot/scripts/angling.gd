@@ -55,7 +55,8 @@ func plan(w: Dictionary, landings: Array, key_of: Callable, at_key: Dictionary, 
 			var e: float = eff.call(home, s.at)
 			if is_inf(e):
 				continue
-			men.append({"at": s.at, "dir": s.dir, "y": s.y, "walk": e})
+			var home_e: float = f.back_effort(home, s.at)        # DEMO-EFFORT2: home again up the way he came down: its own effort (NAN: not known, the same)
+			men.append({"at": s.at, "dir": s.dir, "y": s.y, "walk": e, "walk_home": e if is_nan(home_e) or is_inf(home_e) else home_e})
 		var at: Vector2 = men[0].at if not men.is_empty() else home
 		landings.append({"house": str(hid) + MARK, "at": at, "n": n, "own": own, "to": to, "park": "shore", "row": 0.0,
 			"eff": eff.call(at, at_key[to]) if n > 0 and at_key.has(to) else INF, "hour": LiveFish.landing_hour(str(hid)), "men": men, "crew": "rod"})
@@ -183,7 +184,7 @@ static func hours(L: Dictionary, i: int) -> Dictionary:
 	var own := LiveFish.own_share("%s/%d" % [str(L.house), i])
 	var leaves := float(Coin.cfg.day.dawn_hour) + float(D.leaves) + float(D.spread) * 0.5 * own
 	var until := float(D.until) + float(D.spread) * own
-	return {"leaves": leaves, "there": leaves + NewTime.trip_hours(float(L.men[i].walk), "person", leaves), "until": until, "home": until + NewTime.trip_hours(float(L.men[i].walk), "person", until)}
+	return {"leaves": leaves, "there": leaves + NewTime.trip_hours(float(L.men[i].walk), "person", leaves), "until": until, "home": until + NewTime.trip_hours(float(L.men[i].get("walk_home", L.men[i].walk)), "person", until)}
 
 
 ## Where man `i` is at hour `t`: "home", "out" (on his way there), "fishing", "carrying" (gone with his fish; drawn as every carrier is) or "back", with the hours of the way he is on.
@@ -199,7 +200,7 @@ static func now(T: Dictionary, L: Dictionary, i: int, t: float) -> Dictionary:
 	var goes := maxf(float(H.until), free)
 	if t < goes:
 		return {"does": "fishing", "from": maxf(float(H.there), free), "to": goes}
-	var home := float(H.home) if goes == float(H.until) else goes + NewTime.trip_hours(float(L.men[i].walk), "person", goes)
+	var home := float(H.home) if goes == float(H.until) else goes + NewTime.trip_hours(float(L.men[i].get("walk_home", L.men[i].walk)), "person", goes)
 	return {"does": "back", "from": goes, "to": home} if t < home else {"does": "home"}
 
 

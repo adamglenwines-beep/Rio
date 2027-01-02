@@ -78,6 +78,7 @@ func _point_uses_here() -> void:
 		Households.steepest = feet().steepest
 		Households.no_way = feet().note
 		Movers.across = feet().across
+		LiveFish.back_way = way_back                           # DEMO-EFFORT2: the way back has its own effort (going down costs nothing)
 
 
 func _touches_piazza(h: Dictionary) -> bool:

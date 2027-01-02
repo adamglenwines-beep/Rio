@@ -693,6 +693,16 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.616 · Going downhill costs nothing
+
+DEMO-EFFORT2, Adam's answer to 1a's question: "Going downhill costs nothing [...] It would be realistic for someone to go up steps slower than going
+down." (Built by a helper on claude/demo-effort2, 9341c42.) In the rules a metre down adds no effort (`data/households.json` effort.down = 0; a metre
+up still costs 8), and the way back has its own time: the way out walked backwards (`field_live.gd` back_effort, way_back; `live_fish.gd`,
+`rounds.gd`, `live_day.gd`, `angling.gd`). Walkers climb steps slowly and come down at their level pace. EFFORT1.save: the fish family of zone:12:1
+takes 128.2 s up to stall 2 as before, and now 42.5 s back down in place of 128.2 s (1.40 m/s all the way). Carriers and shoppers are free sooner;
+cards that show a trip's effort show less for a way down. Not changed (a question for Adam): reach of needs still counts every metre up or down.
+Checks in `walker_test.gd`, `rounds_test.gd`; all 253 rule tests on the helper's branch. Not seen on screen.
+
 ## v1.615 · R is the camera again; Shift + wheel turns a building to any angle
 
 DEMO-ROTATE (built by a helper on claude/demo-rotate, aed4a60). R always tilts the camera, whatever is in hand (this takes back v1.607's

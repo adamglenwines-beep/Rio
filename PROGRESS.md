@@ -323,3 +323,4 @@ Started at Adam's word ("Start 1b please", 2 Jan). TEMP1 is out of it, his word:
 - Publishing: to `godot-v1`, then `main` fast-forwarded to the same commit (Adam made `main` the repo's default branch on 2 Jan; GitHub's tests still run on pushes to `godot-v1`).
 - **v1.614:** DEMO-TIME1 (1x after a pause), DEMO-TERR2 (Delete in the Terraces tool), DEMO-ENTRY (green door side), DEMO-TEST1 (sea floor at Cala always on, its buttons gone).
 - **v1.615:** DEMO-ROTATE (R is the camera's; Shift + wheel turns what is in hand, a building to any angle in 15 degree steps). Helper on claude/demo-rotate, aed4a60. Five questions for Adam in the job file.
+- **v1.616:** DEMO-EFFORT2 (going downhill costs nothing in the rules; the way back has its own time). Helper on claude/demo-effort2, 9341c42. EFFORT1.save: way back down 128.2 s -> 42.5 s. One question for Adam (reach of needs).
