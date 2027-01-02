@@ -1,0 +1,14 @@
+File: vivaldi_motet_larghetto.mp3
+Work: Antonio Vivaldi (1678-1741), Motet for soprano and orchestra, Larghetto
+Players: the Advent Chamber Orchestra; Cristina Piccardi, soprano; Roxanna Pavel Goldstein, musical director. Concert of December 2006
+Licence: CC BY-SA 3.0 US
+         https://creativecommons.org/licenses/by-sa/3.0/us/
+         The recording, and this copy of it, stay under this licence.
+Licence read on the file's own page (3 January 2027): https://archive.org/details/Selections_from_the_December_2006_Concert-12520
+This track's own page there: https://archive.org/details/Selections_from_the_December_2006_Concert-12520/Advent_Chamber_Orchestra_-_08_-_Vivaldi_-_Motet_for_Soprano_and_Orchestra_larghetto.mp3
+Changed: made into mp3, 160kbit/s. Not cut, not mixed, nothing else.
+Original file: Advent_Chamber_Orchestra_-_08_-_Vivaldi_-_Motet_for_Soprano_and_Orchestra_larghetto.mp3 (track 8)
+SHA-1 of the original: 0506044c0cb3092b4a9af38414a373fd77ca0cd3
+SHA-1 of this file: 9d71c26e9606960f48f4f3886e5eb313c2401a66
+Measured: -19.4 LUFS, peak -3.1 dBFS; played -8.1 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

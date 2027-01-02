@@ -1,0 +1,13 @@
+File: boccherini_minuet_1915.mp3
+Work: Luigi Boccherini (1743-1805), Minuet
+Players: the Florentine Quartet of the Victor company: Clement Barone, flute; Howard Rattay, violin; Rosario Bourdon, cello; Francis J. Lapitino, harp. Victor matrix B-14026/5, 27 January 1915
+Licence: Public Domain Mark 1.0 (no known copyright)
+         https://creativecommons.org/publicdomain/mark/1.0/
+Licence read on the file's own page (3 January 2027): https://archive.org/details/loc-jukebox-133978-minuet
+The page is the copy in the Internet Archive of the Library of Congress National Jukebox: https://www.loc.gov/item/jukebox-133978/
+Changed: made into mp3, 160kbit/s, with a 2-second fade in. Not cut, not mixed, nothing else.
+Original file: jukebox-133978_minuet.mp3
+SHA-1 of the original: 26385d007c27b7b0f2268add1ae10ced676c0c98
+SHA-1 of this file: 20c1cd9a95f8491a4d9cb8da8d660fd9793a45d7
+Measured: -21.2 LUFS, peak -3.5 dBFS; played -6.3 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

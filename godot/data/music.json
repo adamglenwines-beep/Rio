@@ -36,13 +36,22 @@
  "pieces": [
   {"file": "res://music/vivaldi_winter_largo.mp3", "title": "Winter: Largo", "composer": "Antonio Vivaldi", "minutes": 2.21, "kind": "violin and strings", "gain_db": 0.0},
   {"file": "res://music/de_curtis_torna_a_surriento_1917.mp3", "title": "Torna a Surriento", "composer": "Ernesto De Curtis", "minutes": 3.03, "kind": "flute, violin and harp", "gain_db": 2.0},
+  {"file": "res://music/vivaldi_oboe_concerto_andante.mp3", "title": "Oboe concerto in C: Andante", "composer": "Antonio Vivaldi", "minutes": 3.39, "kind": "oboe and strings", "gain_db": -7.6},
   {"file": "res://music/paganini_dans_les_bois_1914.mp3", "title": "Dans les bois", "composer": "Niccolò Paganini", "minutes": 3.07, "kind": "violin and piano", "gain_db": -0.1},
+  {"file": "res://music/corelli_concerto_grosso_g_minor.mp3", "title": "Concerto grosso in G minor", "composer": "Arcangelo Corelli", "minutes": 10.22, "kind": "strings", "gain_db": -7.4},
   {"file": "res://music/albinoni_two_oboes_adagio.mp3", "title": "Concerto for two oboes: Adagio", "composer": "Tomaso Albinoni", "minutes": 2.62, "kind": "two oboes and strings", "gain_db": -10.4},
   {"file": "res://music/braga_angels_serenade_1905.mp3", "title": "Angel's Serenade", "composer": "Gaetano Braga", "minutes": 2.68, "kind": "mandolin and orchestra", "gain_db": -8.0},
+  {"file": "res://music/vivaldi_spring_largo.mp3", "title": "Spring: Largo", "composer": "Antonio Vivaldi", "minutes": 2.86, "kind": "violin and strings", "gain_db": 2.4},
+  {"file": "res://music/mascagni_intermezzo_1919.mp3", "title": "Cavalleria rusticana: Intermezzo", "composer": "Pietro Mascagni", "minutes": 2.96, "kind": "orchestra", "gain_db": 0.0},
   {"file": "res://music/pergolesi_nina_1920.mp3", "title": "Nina", "composer": "attributed to Pergolesi", "minutes": 3.48, "kind": "cello and orchestra", "gain_db": -0.5},
+  {"file": "res://music/tartini_sonata_g_minor_1923.mp3", "title": "Sonata in G minor", "composer": "Giuseppe Tartini", "minutes": 8.86, "kind": "violin, 1923 record", "gain_db": 1.0},
   {"file": "res://music/carulli_divertissement_op317.mp3", "title": "Divertissement, Op. 317", "composer": "Ferdinando Carulli", "minutes": 4.91, "kind": "guitar", "gain_db": -8.3},
+  {"file": "res://music/pergolesi_stabat_mater_violin.mp3", "title": "Stabat Mater (for violin)", "composer": "Giovanni Battista Pergolesi", "minutes": 3.29, "kind": "violin", "gain_db": -4.7},
   {"file": "res://music/drigo_serenade_1914.mp3", "title": "Serenade", "composer": "Riccardo Drigo", "minutes": 3.28, "kind": "flute, violin, cello and harp", "gain_db": -5.2},
+  {"file": "res://music/vivaldi_motet_larghetto.mp3", "title": "Motet for soprano: Larghetto", "composer": "Antonio Vivaldi", "minutes": 7.45, "kind": "soprano and strings", "gain_db": -8.1},
   {"file": "res://music/corelli_concerto_op6_no4.mp3", "title": "Concerto grosso, Op. 6 No. 4", "composer": "Arcangelo Corelli", "minutes": 3.42, "kind": "strings", "gain_db": -8.8},
+  {"file": "res://music/boccherini_minuet_1915.mp3", "title": "Minuet", "composer": "Luigi Boccherini", "minutes": 3.06, "kind": "flute, violin, cello and harp", "gain_db": -6.3},
+  {"file": "res://music/vivaldi_autumn_adagio.mp3", "title": "Autumn: Adagio molto", "composer": "Antonio Vivaldi", "minutes": 2.55, "kind": "strings", "gain_db": 11.5},
   {"file": "res://music/morelli_speranze_perdute_1919.mp3", "title": "Speranze perdute", "composer": "Alessandro Morelli", "minutes": 3.27, "kind": "mandolins and guitar", "gain_db": -2.8}
  ]
 }
