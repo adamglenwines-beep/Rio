@@ -82,6 +82,7 @@ func _init() -> void:
 	var F := FlatFields.add(P, 0)
 	ok("one field", FlatFields.list.size() == 1 and FlatFields.field_at(flat) == int(F.id))
 	ok("no second field on it, and no wall", FlatFields.may_at(0, flat) == "field")
+	ok("a picker stands between the rows, not in a trunk", FlatFields.spots(F).all(func(q): return FlatFields.rows(F).all(func(t): return (t.at as Vector2).distance_to(q) > 1.2)))
 	ok("lemon trees stand on it in rows", FlatFields.rows(F).size() >= 4 and FlatFields.rows(F).size() <= P.sown / 8, str(FlatFields.rows(F).size()))
 	ok("young: nothing in the first year", Terraces.grounds("lemons").is_empty() and FlatFields.growing_all().size() == 1 and int(FlatFields.growing_all()[0].left) == Terraces.year())
 	Records.today = 100 + Terraces.year()

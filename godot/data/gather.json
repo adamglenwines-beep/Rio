@@ -1,8 +1,79 @@
 {
- "about": "v1.281 (rules in scripts/gather.gd): goods that come from where they really are. A family whose trade has a good listed here walks from its house to the nearest ground of that resource (islands' `resources`), picks there, and carries the day's goods home; from the house they go on as before. Looks only for now: how much is made, and when it reaches the stalls, is still the day's sum. For each good: resource = the kind of ground; out_h = the hours between which the picker leaves home; pick_h = hours spent picking, during which the count goes up one at a time; inside = how far into the ground the picking spot is, as a share of its radius from the edge nearest the house; fan_deg = the houses spread their spots over this many degrees of the ground, so two pickers do not stand on one spot. With the good shown on the map, its picture and the number picked so far stand over the picker, at the trees and on the walk home, and a line runs from the trees to the house. DEMO-LOGI (2 Jan 2027, Adam: \"They should carry from point of harvest to point of delivery\"): straight = true (with the live carrying on): the day's goods are left at the trees when the picking is done, and the family carries them from there to the stall or store house, with no stop at home (the picker does not walk home with them; the line on the map runs from the trees to where they go). The picker then leaves home so that the picking is done at the hour the goods lie there for the carriers: the latest out_h, a walk to the trees and pick_h. Only lemons have it for now: cheese (from the goats) and salt (from the pans) still go home first, until Adam says whether they should go straight too (salt would also need the same change in stock_live.gd).",
+ "about": "v1.281 (rules in scripts/gather.gd): goods that come from where they really are. A family whose trade has a good listed here walks from its house to the nearest ground of that resource (islands' `resources`), picks there, and carries the day's goods home; from the house they go on as before. Looks only for now: how much is made, and when it reaches the stalls, is still the day's sum. For each good: resource = the kind of ground; out_h = the hours between which the picker leaves home; pick_h = hours spent picking, during which the count goes up one at a time; inside = how far into the ground the picking spot is, as a share of its radius from the edge nearest the house; fan_deg = the houses spread their spots over this many degrees of the ground, so two pickers do not stand on one spot. With the good shown on the map, its picture and the number picked so far stand over the picker, at the trees and on the walk home, and a line runs from the trees to the house. DEMO-LOGI (2 Jan 2027, Adam: \"They should carry from point of harvest to point of delivery\"): straight = true (with the live carrying on): the day's goods are left at the trees when the picking is done, and the family carries them from there to the stall or store house, with no stop at home (the picker does not walk home with them; the line on the map runs from the trees to where they go). The picker then leaves home so that the picking is done at the hour the goods lie there for the carriers: the latest out_h, a walk to the trees and pick_h. Only lemons have it for now: cheese (from the goats) and salt (from the pans) still go home first, until Adam says whether they should go straight too (salt would also need the same change in stock_live.gd). DEMO-TERRPICK (3 Jan 2027, Adam: 'Terrace food should be picked at the terrace.'): winemakers (wine, from the vines) and olive growers (oil, from the olives) walk out and pick at their terrace or flat field too; both still go home with the day's goods (grapes to the cellar, olives to be pressed), so what is made and carried is as before: looks only.",
  "goods": {
-  "lemons": {"resource": "lemons", "out_h": [7.2, 7.8], "pick_h": 2.5, "inside": 0.55, "fan_deg": 90.0, "straight": true},
-  "cheese": {"resource": "goats", "out_h": [6.9, 7.4], "pick_h": 1.5, "inside": 0.2, "fan_deg": 60.0},
-  "salt": {"resource": "salt", "out_h": [6.8, 7.4], "pick_h": 4.5, "inside": 0.2, "fan_deg": 60.0}
+  "lemons": {
+   "resource": "lemons",
+   "out_h": [
+    7.2,
+    7.8
+   ],
+   "pick_h": 2.5,
+   "inside": 0.55,
+   "fan_deg": 90.0,
+   "straight": true
+  },
+  "cheese": {
+   "resource": "goats",
+   "out_h": [
+    6.9,
+    7.4
+   ],
+   "pick_h": 1.5,
+   "inside": 0.2,
+   "fan_deg": 60.0
+  },
+  "salt": {
+   "resource": "salt",
+   "out_h": [
+    6.8,
+    7.4
+   ],
+   "pick_h": 4.5,
+   "inside": 0.2,
+   "fan_deg": 60.0
+  },
+  "wine": {
+   "resource": "vines",
+   "out_h": [
+    7.0,
+    7.6
+   ],
+   "pick_h": 2.5,
+   "inside": 0.5,
+   "fan_deg": 90.0
+  },
+  "oil": {
+   "resource": "olives",
+   "out_h": [
+    7.0,
+    7.6
+   ],
+   "pick_h": 2.5,
+   "inside": 0.5,
+   "fan_deg": 90.0
+  }
+ },
+ "picking": {
+  "about": "DEMO-TERRPICK: how a picker moves while picking at the terrace or field (scripts/picker_view.gd). Within near_m metres of the camera somebody who stands picking is drawn as the test villager (model, with Quaternius' UAL1 movements, CC0) playing clip in a loop (pingpong: reach out and back), at speed; at most `most` at once, the rest stand still as before. moves: which movement each good's picker makes. STAND-INS, for Adam to film himself (claude/jobs/DEMO-TERRPICK.md): the villager is not the game's man or woman, and the reach is PickUp_Table (a reach forward to waist height), also for picking from a tree.",
+  "model": "res://kit/people/test/villager.glb",
+  "near_m": 30.0,
+  "most": 24,
+  "moves": {
+   "low": {
+    "clip": "PickUp_Table",
+    "speed": 0.55,
+    "about": "vines: a reach down to the grapes and back"
+   },
+   "tree": {
+    "clip": "PickUp_Table",
+    "speed": 0.45,
+    "about": "lemon and olive trees: STAND-IN, a reach up into the tree is wanted"
+   }
+  },
+  "by_good": {
+   "lemons": "tree",
+   "oil": "tree",
+   "wine": "low"
+  }
  }
 }
