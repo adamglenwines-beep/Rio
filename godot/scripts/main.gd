@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.613 · The fish numbers add up"
+const VERSION := "v1.614 · 1x after a pause, a Delete button for terraces, green doors"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1390,6 +1390,9 @@ func _ui() -> void:
 		sea2_floor = not sea2_floor
 		sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
 		_shore_switch())
+	# DEMO-TEST1 (Adam, 2 Jan 2027: "Sea floor at Cala - always on, remove Test Switch for this"): the button is no longer in
+	# Test tools; the floor is always on (data/water.json sea2.on), and --nosea2 still turns it off for a test.
+	sea2_btn.visible = false
 	row.add_child(sea2_btn)
 	newtime_btn = Button.new()                                # T section: the one switch for the new time
 	newtime_btn.text = " New time: on " if NewTime.on else " New time: off "

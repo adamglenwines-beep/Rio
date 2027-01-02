@@ -1,5 +1,5 @@
 {
- "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. The flag named in `start`, if there is one, starts it with it on. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run.",
+ "about": "The stone and quay run's switches (scripts/stone_run.gd; claude/stone-and-quay-plan.md). on: whether each is on when the game starts; the flag named in `off` starts the game with it off. The flag named in `start`, if there is one, starts it with it on. Each has a button in Test tools with the words in `button` and `tip`. Off = the game as it was before the run. no_button: true = no button in Test tools, it stays as set (DEMO-TEST1, 2 Jan 2027: the sea floor at Cala is always on).",
  "switches": {
   "weave": {
    "on": true,
@@ -150,6 +150,7 @@
   "sea_beds": {
    "on": true,
    "off": "--oldfloor",
+   "no_button": true,
    "button": "Sea floor at Cala: dark beds",
    "tip": "V12b: under the water at Cala del Ceppo lie large dark beds of stone and weed with a winding lane of pale sand between them; the stones throw shadows, and a net of sunlight wanders over the sand, there and in the other bays. Off = the floor of v1.417 (also off with 'Sea: repairs' off)"
   },

@@ -693,6 +693,20 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.614 · 1x after a pause, a Delete button for terraces, green doors
+
+Session 1b of the demo run, four small jobs together.
+- **DEMO-TIME1:** the pause button and the Space bar always set the game going again at 1x, whatever speed it had before
+  (`field_screens.gd` `pause_or_go`). Clicking 5x or 10x while paused still starts at that speed. Check: `tests/time_after_pause_test.gd`.
+- **DEMO-TERR2:** the Terraces tool has its own **Delete** button (the bin). Then a click on a terrace wall deletes it; half its cost comes back.
+  It was only under Roads, "Delete a path". Words in `data/terraces.json` (say.delete); check: `tests/qa/terrace_height.gd --do=delete`.
+- **DEMO-ENTRY:** the door side of a planned house, and of a building being placed, is a green bar in place of a white one
+  (`data/plot_draw.json` colours.front). Yellow still means no lane reaches it yet.
+- **DEMO-TEST1:** the sea floor at Cala is always on; its two buttons are gone from Test tools ("Sea floor at Cala" and
+  "Sea floor at Cala: dark beds"). Their flags `--nosea2` and `--oldfloor` still turn them off for a test.
+
+Not seen on screen or on Adam's PC.
+
 ## v1.613 · The fish numbers add up
 
 DEMO-NUMBERS1. In a small town (EFFORT1.save) fishers sell at their own door. Five faults there: families who had their fish at a door also

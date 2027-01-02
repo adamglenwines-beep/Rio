@@ -315,3 +315,10 @@ Brief: Adam's sheet, `claude/jobs/DEMO-RUN-PLAN.md` and the `claude/jobs/DEMO-*.
 - **DEMO-EFFORT1, v1.611:** carriers walk the level at the rules' pace and slow down only where the way climbs; same arrival times (`live_view.gd` `paced`). EFFORT1.save: the fish family on the piazza 0.46 -> 1.40 m/s. Downhill in the rules: a question for Adam.
 - **DEMO-LOGI, v1.612:** lemons go from the terrace straight to the stall or store house, no stop at home (built by a helper on claude/demo-logi, 6ed7c41). Cheese, salt, the way back: questions for Adam.
 - **DEMO-NUMBERS1, v1.613:** door buyers no longer take the stall's fish, a fisher's own meal lands, "who made" counts the own share, firewood is no longer food on the cards, the map shows fish left at a door (helper on claude/demo-numbers1, b90387a). End of session 1a.
+
+## Demo run, session 1b: TIME1, ROTATE, TERR2, ENTRY, TEST1, EFFORT2, LIGHT2 (from 2 Jan 2027)
+
+Started at Adam's word ("Start 1b please", 2 Jan). TEMP1 is out of it, his word: "my pc won't be on for another week and I'll test everything then". He tests all of 1a and 1b in a week: the list is `claude/jobs/demo/TEST-NEXT-WEEK.md`.
+- **Rollback point: `5527515`** (v1.613 and 1a's notes) on `godot-v1` and `main`.
+- Publishing: to `godot-v1`, then `main` fast-forwarded to the same commit (Adam made `main` the repo's default branch on 2 Jan; GitHub's tests still run on pushes to `godot-v1`).
+- **v1.614:** DEMO-TIME1 (1x after a pause), DEMO-TERR2 (Delete in the Terraces tool), DEMO-ENTRY (green door side), DEMO-TEST1 (sea floor at Cala always on, its buttons gone).

@@ -55,7 +55,7 @@
   "say": {
     "about": "What the tool and the card of a wall say. In `plan`: metres of wall, depth of the flat, stone, what it is deep enough for.",
     "first": "Click where the wall begins. It runs along the height lines, and the ground above it becomes flat.",
-    "choose": "Choose a height, then build.", "pick": "Click a terrace to make it higher or lower.", "height": "Height", "height_tip": "Makes a terrace that stands higher or lower: click it, then choose.", "no_wall": "No terrace here.",
+    "choose": "Choose a height, then build.", "pick": "Click a terrace to make it higher or lower.", "height": "Height", "height_tip": "Makes a terrace that stands higher or lower: click it, then choose.", "delete": "Delete", "delete_tip": "Then click a terrace wall to delete it. Half its cost comes back. Esc: done.", "no_wall": "No terrace here.",
     "high_tip": "%s m high", "now": " (as it is now)", "build_tip": "Build it (Enter)", "drop_tip": "Drop the plan (Esc)", "stone_tip": "Stone it takes", "back_tip": "Stone that comes back", "flat_tip": "Flat ground", "goes_tip": "What has to go", "free": "Drawing again.",
     "at_works": "It is being built: wait until it is finished.", "holds_high": "Its height cannot be changed: %s stands on it.",
     "high_no": {"deep": "the flat would be more than 14 m deep", "steep": "the flat would be too narrow", "wall": "it would reach the terrace above", "wall_works": "it would reach a terrace that is being built", "short": "there would be no room"},

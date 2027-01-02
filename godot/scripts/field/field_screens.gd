@@ -911,9 +911,11 @@ func set_speed(id: String) -> void:
 		game_ui.update()
 
 
-## U1: the pause button, or its key: the game stops, or goes on at the speed it had.
+## U1: the pause button, or its key: the game stops, or goes on.
+## DEMO-TIME1 (Adam, 2 Jan 2027: "game SHOULD go to 1x speed after unpaused"): it always goes on at 1x, whatever speed it
+## had before. Clicking 5x or 10x while paused still starts at that speed (set_speed).
 func pause_or_go() -> void:
-	set_speed(_speed_was if GameClock.paused() else "paused")
+	set_speed("slow" if GameClock.paused() else "paused")
 
 
 ## What the game says about arrivals, for the panel.

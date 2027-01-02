@@ -79,7 +79,7 @@ The top bar shows your town. On the left are families, room, porters, mules, boa
 ### All the keys
 | Key | What it does |
 |---|---|
-| Space | Pause, or go on |
+| Space | Pause, or go on at normal speed (1x) |
 | W A S D, arrows | Move the view |
 | Q, E | Turn the view |
 | R, F | Tilt the view |

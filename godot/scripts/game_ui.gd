@@ -1337,6 +1337,14 @@ func _fill_strip() -> void:
 			hb.add_theme_constant_override("icon_max_width", 26)
 			hb.custom_minimum_size = Vector2(112, 0)
 			style_button(hb, field.terraces().reshape)
+			var tdel := _button(strip_box, TerraceTool.say("delete"), wrap_tip(TerraceTool.say("delete_tip")), func():      # DEMO-TERR2
+				field.set_tool("delete")
+				update())
+			tdel.name = "Terrace_Delete"
+			tdel.icon = load("res://ui/tools/bin.svg")
+			tdel.expand_icon = true
+			tdel.add_theme_constant_override("icon_max_width", 26)
+			tdel.custom_minimum_size = Vector2(112, 0)
 			if field.terraces().plans.up:                       # TH1: the round buttons are over the wall itself
 				_key_hint(["Enter", "Right-click"], "Build", field.terraces().finish)
 				if field.terraces().plans.old.is_empty():

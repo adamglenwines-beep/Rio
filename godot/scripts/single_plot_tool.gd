@@ -498,7 +498,7 @@ func _flat(mb: MeshBuilder, q: PackedVector2Array, c: Color) -> void:
 		mb.tri("zline", f._g3(q[tri[i]], 0.12), f._g3(q[tri[i + 1]], 0.12), f._g3(q[tri[i + 2]], 0.12), Vector3.UP, c)
 
 
-## Its door side: white, or yellow while no lane reaches it, as on every planned house.
+## Its door side: green (DEMO-ENTRY), or yellow while no lane reaches it, as on every planned house.
 func _front_bar(mb: MeshBuilder, h: Dictionary) -> void:
 	var a: Vector2 = h.poly[0]
 	var b: Vector2 = h.poly[1]
