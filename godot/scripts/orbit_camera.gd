@@ -42,7 +42,7 @@ var cur_pitch := -0.5
 var cur_dist := 42.0
 var _preset_view := true          # a preset is shown exactly as written until the player moves
 var over_panel := Callable()     # FIT1, optional: func(e: InputEvent) -> bool: the wheel or a pinch belongs to a panel under the pointer (GameUI.takes_wheel)
-var hand_turns := Callable()     # optional: func() -> bool: something is in hand that R turns (PlotField.hand_turns): R is not the camera's then
+var hand_turns := Callable()     # optional: func() -> bool: something is in hand that Shift + wheel turns (PlotField.hand_turns): the wheel does not zoom then (DEMO-ROTATE; R is always the camera's)
 var led = null                    # DAY1: OneDayView while it goes with somebody: it places the camera; turning and zooming are passed on to it, moving the map lets them go
 
 
@@ -193,6 +193,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			target += rot * Vector3(-e.relative.x, 0, -e.relative.y) * dist * 0.0012
 			_apply()
 	elif e is InputEventMouseButton and e.pressed:
+		if e.shift_pressed and e.button_index >= MOUSE_BUTTON_WHEEL_UP and e.button_index <= MOUSE_BUTTON_WHEEL_RIGHT and hand_turns.is_valid() and hand_turns.call():
+			return                                                 # DEMO-ROTATE: Shift + wheel turns what is in hand (PlotField), it does not zoom
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_zoom(0.88, top_under(e.position))
 		elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -250,7 +252,7 @@ func _process(dt: float) -> void:
 			turn += 1
 		if Input.is_key_pressed(KEY_E):
 			turn -= 1
-		if Input.is_key_pressed(KEY_R) and not (hand_turns.is_valid() and hand_turns.call()):
+		if Input.is_key_pressed(KEY_R):
 			tilt -= 1
 		if Input.is_key_pressed(KEY_F):
 			tilt += 1

@@ -12,7 +12,7 @@ var f: PlotField
 var view: View
 var kind := ""                               # what is in the hand ("" = nothing)
 var bin := false                             # taking away
-var turn := 0                                # presses of R
+var turn := 0                                # notches of Shift + wheel (DEMO-ROTATE; was presses of R)
 var look := 0                                # its colour
 var first := {}                              # the first end of a line
 var last := []                               # what Ctrl+Z takes back: [["add" / "gone", [pieces]], ...]
@@ -830,7 +830,7 @@ func take_back() -> bool:
 	return true
 
 
-## R or T. Ground pieces turn, lines and pots have other colours. (A lamp on a wall has nothing to turn.)
+## Shift + wheel, one notch (DEMO-ROTATE; was R or T). Ground pieces turn, lines and pots have other colours. (A lamp on a wall has nothing to turn.)
 func turned(by: int) -> bool:
 	if not on() or bin:
 		return false
@@ -843,7 +843,7 @@ func turned(by: int) -> bool:
 	return true
 
 
-## Is a decoration in hand that R and T turn, or give another look?
+## Is a decoration in hand that Shift + wheel turns, or give another look?
 func turns() -> bool:
 	if not on() or bin:
 		return false

@@ -330,17 +330,17 @@ func front_and_undo() -> void:
 	if why != "":
 		return
 	var was: Array = S.now.house.poly
-	await P._in_key(KEY_T)
+	await P._in_wheel(false)
 	await ready_now()
-	ok(S.now.why == "" and S.now.house.poly[0] != was[0], "T: another side is the front")
+	ok(S.now.why == "" and S.now.house.poly[0] != was[0], "Shift + wheel: another side is the front")
 	var turned: Array = S.now.house.poly
 	await P._in_key(KEY_ENTER)
 	await frames(2)
 	var zid := PlotDraw.picked
 	ok(S.one(zid) and PlotDraw.zones[zid].houses.values()[0].poly == turned, "Enter plans the house that is shown")
-	await P._in_key(KEY_R)
+	await P._in_wheel(true)
 	await frames(2)
-	ok(PlotDraw.zones[zid].houses.values()[0].poly[0] != turned[0], "R: a finished plot turns too")
+	ok(PlotDraw.zones[zid].houses.values()[0].poly[0] != turned[0], "Shift + wheel: a finished plot turns too")
 	f.zd_undo()
 	await frames(2)
 	ok(PlotDraw.zones[zid].houses.values()[0].poly == turned, "undo turns it back")

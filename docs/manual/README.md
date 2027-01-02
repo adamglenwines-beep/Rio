@@ -83,7 +83,7 @@ The top bar shows your town. On the left are families, room, porters, mules, boa
 | W A S D, arrows | Move the view |
 | Q, E | Turn the view |
 | R, F | Tilt the view |
-| R, T | Turn a building, plot or decoration you are placing |
+| Shift + mouse wheel | Turn a building, plot, stairs or decoration you are placing (a building: 15 degrees a notch, to any angle). R is always the camera's |
 | 1 to 9 | Ready-made views |
 | Tab (Shift+Tab) | Next (previous) island you have charted |
 | M | Look over the sea |
@@ -193,7 +193,7 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 ### Build
 <img src="icons/build.svg" width="40" alt="">
 
-**For:** placing a building. **Use:** pick a group (**Town and water**, **Food and market**, **Work and stores**, **Faith**, **Harbour**), pick the building, and click the ground. **R** and **T** turn it. Right-click to visit buildings of that kind you already have. **Stops you:** not enough coin or stone, or bad ground.
+**For:** placing a building. **Use:** pick a group (**Town and water**, **Food and market**, **Work and stores**, **Faith**, **Harbour**), pick the building, and click the ground. Hold **Shift** and turn the mouse wheel to turn it, a little at a time, to any angle. Right-click to visit buildings of that kind you already have. **Stops you:** not enough coin or stone, or bad ground.
 
 ### Fill a gap
 <img src="icons/gap.svg" width="40" alt="">
@@ -203,7 +203,7 @@ A town grows from **Landing** to **Hamlet**, **Village**, **Parish**, **Borgo** 
 ### Logistics
 <img src="icons/logistics.svg" width="40" alt="">
 
-**For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. At a terrace wall, point at its edge: where straight stairs have no room, stairs along the wall show in green, and one click builds them. **R** and **T** turn them. See [part 8](#8-money-stone-limits-and-logistics).
+**For:** seeing who carries and why somebody stands still, and making shorter ways. **Use:** open it and read the list. You can build stairs where you want them, or turn steps into a ramp for carts. At a terrace wall, point at its edge: where straight stairs have no room, stairs along the wall show in green, and one click builds them. **Shift** and the mouse wheel turn them. See [part 8](#8-money-stone-limits-and-logistics).
 
 ### Functions
 <img src="icons/functions.svg" width="40" alt="">
@@ -564,7 +564,7 @@ The ready-made levels are **Low**, **Medium**, **High** and **As now**. **Back t
 9. **How do I undo a mistake?** Press **Backspace** while drawing, or **Ctrl+Z** afterwards. [More](#2-the-screen)
 10. **How do I make room for families?** Draw plots beside a road, then approve them. [More](#plots)
 11. **How do I draw one house only?** In **Plots**, choose **One house** and click four corners. [More](#plots)
-12. **How do I turn a building or house?** Press **R** or **T** while placing it. [More](#build)
+12. **How do I turn a building or house?** Hold **Shift** and turn the mouse wheel while placing it. [More](#build)
 13. **How do I give a family work?** Choose **Functions**, click the house and click a trade square. [More](#functions)
 14. **How do I get food to people?** Make a fishing family and build a fish stall with a plain home nearby. [More](#fish-shellfish-anchovy-lemon-bread-oil-and-salted-fish-stalls)
 15. **How do I get firewood?** Make a woodcutter near the woods and build a wood store. [More](#wood-store)

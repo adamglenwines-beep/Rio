@@ -10,7 +10,7 @@
   "above_sea": 0.6,
   "keep_least": 0.45
  },
- "about_shape": "side_least, side_most = how short and how long one side may be; area_most = the largest plot in m2; half = how far round the plot is looked at what stands there. at_lane = a side no further than this from a lane's edge is the front (the nearest one; R and T take another side; no lane: the side drawn first). above_sea = no lower than this. keep_least = what lies in the way is cut off the plot; at least this share of what was drawn has to be left.",
+ "about_shape": "side_least, side_most = how short and how long one side may be; area_most = the largest plot in m2; half = how far round the plot is looked at what stands there. at_lane = a side no further than this from a lane's edge is the front (the nearest one; Shift + the mouse wheel takes another side; no lane: the side drawn first). above_sea = no lower than this. keep_least = what lies in the way is cut off the plot; at least this share of what was drawn has to be left.",
  "find": {
   "off_house": 0.03,
   "off_yard": 0.3,
@@ -243,7 +243,7 @@
   "plot": "On a plot of four corners",
   "first": "Click the first corner, best at a lane's edge.",
   "next": "Click the next corner.",
-  "last": "The fourth corner builds it. R, T: turn it.",
+  "last": "The fourth corner builds it. Shift + wheel: turn it.",
   "short": "Too narrow there.",
   "long": "Too long a side: at most %d m.",
   "big": "Too large: at most %d m².",

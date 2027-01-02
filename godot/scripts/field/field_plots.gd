@@ -1074,9 +1074,6 @@ func zone_input(e: InputEvent) -> bool:
 				zd_escape()
 			KEY_X:
 				zd_snap_toggle()
-			KEY_R, KEY_T:                                           # PLOT1: another front
-				if ctrl or not singles().turn_by(1 if e.keycode == KEY_R else -1):
-					return false
 			KEY_Z:
 				if not ctrl:
 					return false

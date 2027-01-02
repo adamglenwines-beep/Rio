@@ -3,7 +3,7 @@ extends RefCounted
 ## clicks and keys, the preview, the two picture buttons over the tool bar, paying and taking back. Numbers and words: data/own_plots.json. Used by preload, without a class_name.
 ##
 ## Pick the chapel, the store house or the cistern in the Build menu; over the tool bar two pictures: the building only (as always), or with a plot. Four clicks: the corners catch lanes
-## and walls as in the Plots tool. From the second corner on one sees what will stand there, and it changes while the plot is pulled larger. R and T: another side in front. Right-click or
+## and walls as in the Plots tool. From the second corner on one sees what will stand there, and it changes while the plot is pulled larger. Shift + wheel (DEMO-ROTATE; was R and T): another side in front. Right-click or
 ## Backspace: the last corner back. Esc: start again. Ctrl+Z: the last one built comes back, with all its price.
 ##
 ## The building itself is placed by PlotField.place_service like every other one (its price, its town, its water, its level); it only stands on ground that is level already.
@@ -325,15 +325,17 @@ func build(kind: String, C: Array, turned := 0, known := {}) -> bool:
 		giving["house"] = P.house
 	if P.has("goats"):
 		giving["goats"] = int(P.goats)
-	var was := [f.place_face, f._face_spot, f.place_turn]
+	var was := [f.place_face, f._face_spot, f.place_turn, f.place_rest]
 	f.place_face = float(P.yaw)
 	f._face_spot = P.at
 	f.place_turn = 0
+	f.place_rest = 0.0                                          # (DEMO-ROTATE: the plot's own way of turning)
 	var n := f.services.size()
 	var why := f.place_service(kind, P.at)
 	f.place_face = was[0]
 	f._face_spot = was[1]
 	f.place_turn = was[2]
+	f.place_rest = was[3]
 	giving = {}
 	if why != "" or f.services.size() == n:
 		refused = why
@@ -621,7 +623,7 @@ func buttons(row: HBoxContainer) -> void:
 	if not pts.is_empty():
 		ui._key_hint(["Backspace", "Right-click"], "Corner back", undo, row)
 	if pts.size() > 1:
-		ui._key_hint(["R", "T"], "Turn it", turn_by.bind(1), row)
+		ui._key_hint(["Shift+Wheel"], "Turn it", turn_by.bind(1), row)   # DEMO-ROTATE: R is the camera's
 	if pts.is_empty() and not last.is_empty():
 		ui._key_hint(["Ctrl+Z"], "Take the last one back", take_back, row)
 	for i in range(keys, row.get_child_count()):
