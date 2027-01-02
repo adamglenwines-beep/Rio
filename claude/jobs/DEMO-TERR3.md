@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built on branch claude/demo-terr3 (3 Jan 2027), not yet published.
+- **Status:** ✅ done, v1.625: flat fields with no wall, looser walls, crops about 15 to 20% less. Four questions for Adam.
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 4 Rules, order 4
-- **Version run:** not yet (built after v1.620)
+- **Version run:** v1.625
 
 ## Adam's words (Details)
 

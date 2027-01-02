@@ -344,3 +344,4 @@ Started at Adam's word (attached to the brief: STORE and TRADE2 "approved for bu
 - **v1.622:** DEMO-VEG (a plot helps 1 to 3 houses within 25 m with one kind of food; claude/demo-veg 51dcf5c). Three questions for Adam.
 - **v1.623:** DEMO-TRADE2 (Send once on the dock card's Routes page; claude/demo-trade2 7664e86). Three questions for Adam.
 - **v1.624:** DEMO-STORE (Store yard for Small and Medium, the store house on a plot for Large, outside goods only in yards; claude/demo-store 9ebd1ab). Six questions for Adam.
+- **v1.625:** DEMO-TERR3 (flat fields, looser terrace walls, crops about 15 to 20% less; claude/demo-terr3 d170f3a). Four questions for Adam.
