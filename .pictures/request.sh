@@ -1,5 +1,5 @@
 AT='/home/claude/base'
 DATA=''
 LIMIT=2700
-ROOTS='/home/claude/gh/base-fresh'
-CMD=('bash' '/home/claude/gh/base-fresh/job.sh' 'fresh' '/home/claude/gh/base-fresh/out')
+ROOTS='/home/claude/gh/base-old'
+CMD=('bash' '/home/claude/gh/base-old/job.sh' 'old' '/home/claude/gh/base-old/out')
