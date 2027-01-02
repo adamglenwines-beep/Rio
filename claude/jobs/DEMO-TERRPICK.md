@@ -2,9 +2,9 @@
 
 From Adam's answer to DEMO-LOGI's questions (2 Jan 2027, 9:30 PM), word for word: "Terrace food should be picked at the terrace. For now, search for free animations online that w can use. You may even have one already in the github".
 
-- **Status:** Built on branch claude/demo-terr3 (3 Jan 2027), after DEMO-TERR3, not yet published. Nothing downloaded.
+- **Status:** ✅ done, v1.626: picking at the terrace, with a stand-in movement. Movements for Adam to film listed below. Two questions for Adam.
 - **What it is for:** vines and olives (wine and oil appear at the maker's house today; nobody is seen picking at those terraces), and lemons.
-- **Version run:** not yet
+- **Version run:** v1.626
 
 ## What the game has already (checked 2 Jan 2027)
 
@@ -87,3 +87,7 @@ Each of these is drawn with a movement that is not the right one. A short clip o
 - 2 Jan 2027: made from Adam's answer. Nothing searched or built yet.
 - 2 Jan 2027: searched the repo and online (list above). Nothing downloaded or built.
 - 3 Jan 2027: built on branch claude/demo-terr3 with what the repo has (villager.glb, PickUp_Table); grapes and olives picked at the terrace too. Nothing downloaded. Not yet published.
+
+## Quaternius, tried again (3 Jan 2027, session 2b lead)
+
+Adam allowed quaternius.com and *.quaternius.com. Its UAL2 page (read 3 Jan 2027) says CC0 and "A portion of the kit is completely free", but its free download is served from quaternius.itch.io, which this machine's network still refuses. So nothing was downloaded, and the stand-in above stays. To get the free clips (Farm_Harvest, Walk_Carry_Loop, perhaps Farm_PickingTree): allow quaternius.itch.io and itch.io's download host, or download the free Standard file on the PC and put it in Rio-reference. Rio-reference and Rio hold no UAL2 files (checked 3 Jan 2027).
