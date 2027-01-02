@@ -1186,6 +1186,9 @@ func garden_lines(g: Dictionary) -> Array:
 		out.append({"icon": "families", "words": Gardens.words("empty" if g.cottage else "nobody"), "bad": true})
 		return out
 	out.append({"icon": "families", "words": "%s %s" % [Gardens.words("tended"), HomeFacts.surname(home, 0)], "bad": false})
+	var most := Gardens.houses_of(float(g.area))
+	if most > 0:                                               # DEMO-VEG: the houses near that count it as one kind of food, of how many it could
+		out.append({"icon": "home", "words": Gardens.words("helps") % [(g.get("helps", []) as Array).size(), most], "bad": false, "tip": Gardens.words("helps_tip")})
 	if float(Gardens.cfg.seasons[season]) < 1.0:
 		out.append({"icon": "stuck", "words": Gardens.words("winter"), "bad": false})
 	if n > 1.0:
@@ -1215,7 +1218,7 @@ func _picture_lines(lines: Array, called: String, tip: String) -> void:
 		row.name = called
 		row.add_theme_constant_override("separation", 8)
 		row.mouse_filter = Control.MOUSE_FILTER_PASS
-		row.tooltip_text = tip
+		row.tooltip_text = str(ln.get("tip", tip))
 		picker_box.add_child(row)
 		var pic := TextureRect.new()
 		pic.texture = GameUI.icon(str(ln.icon))
@@ -1363,7 +1366,7 @@ func card_tabs(h: Dictionary) -> Dictionary:
 	var gd := Gardens.of_home(id)                             # VEG1: the garden it tends beside its trade
 	if not gd.is_empty():
 		for ln in garden_lines(gd):
-			if str(ln.icon) != "families":
+			if str(ln.icon) != "families" and str(ln.icon) != "home":
 				fn.append({"label": Gardens.words("made") if str(ln.icon) == Gardens.good() else "", "good": str(ln.icon), "words": str(ln.words)})
 	if use == PressYard.USE:                                  # O2
 		var L2: Array = presses().load_of(tid)
@@ -1541,6 +1544,8 @@ func card_facts(h: Dictionary) -> Dictionary:
 					for g in work.get("goods", {}):
 						if Records.is_food(str(g)) and int(work.goods[g].get("sold", 0)) + int(work.goods[g].get("own", 0)) > 0:
 							kinds += 1
+					if Gardens.helps_house(house_id(h)) and int(work.get("goods", {}).get(Gardens.good(), {}).get("sold", 0)) + int(work.get("goods", {}).get(Gardens.good(), {}).get("own", 0)) <= 0:
+						kinds += 1                                       # DEMO-VEG: its vegetable plot is one kind
 					if kinds >= int(N.kinds):
 						state = "in_reach"
 				elif bool(c.get("supplied", false)) and bool(c.get("staffed", false)) and bool(c.get("exists", true)):

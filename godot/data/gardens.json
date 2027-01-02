@@ -11,6 +11,8 @@
  "about_near": "Who tends a filled gap: the nearest home of its town, beside its own trade, one garden to a home. near_m = at most so far, as the crow flies; each metre higher or lower counts as so many metres more (climb). A cottage with a garden of its own tends that one.",
  "near_m": 60.0,
  "climb": 3.0,
+ "about_help": "DEMO-VEG (3 Jan 2027, Adam: 'Veg plots remove the need for 1 food from nearby houses (limited by plot size)', 'not too generous just a little boost like manor lords chicken coops'): a tended plot stands for vegetables, one kind of food, for the houses nearest to it. Their families count it among the kinds of food they had (the needs two and three kinds of food); they still have to eat, and to find their other kinds at the stalls. reach_m = at most so far from the middle of the plot to the house, as the crow flies; each metre higher or lower counts as climb metres more. each_m2 = one house for so many m2 of plot, at least one, at most most. A house is helped by one plot only (the nearest first); a plot nobody tends helps nobody.",
+ "help": {"on": true, "reach_m": 25.0, "climb": 3.0, "each_m2": 40.0, "most": 3},
  "words": {
   "job": "Gardener",
   "own": "vegetables from their own garden",
@@ -27,6 +29,9 @@
   "no_out": "What this garden grows beyond the family's own need is not picked: no lemon stall or store house in carrying reach",
   "size": "%d m²",
   "made": "Garden",
-  "more": "Fill gaps with vegetable gardens"
+  "more": "Fill gaps with vegetable gardens",
+  "helps": "%d/%d",
+  "helps_tip": "Houses near that count it as one kind of food",
+  "plot_tip": "A vegetable plot near: one kind of food"
  }
 }

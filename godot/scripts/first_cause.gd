@@ -252,6 +252,9 @@ static func _can_have(C: Dictionary, fam: Dictionary) -> Array:
 			have.append(str(g))
 		elif not bool(S.none) or not (S.faults as Array).all(func(q): return _nobody(q, str(g))):   # (some of it is about, or somebody is there to make it)
 			held.append(str(g))
+	if Gardens.helps_house(str(fam.house)) and not have.has(Gardens.good()):   # DEMO-VEG: a vegetable plot near stands for one kind
+		have.append(Gardens.good())
+		held.erase(Gardens.good())
 	return [have, held]
 
 
