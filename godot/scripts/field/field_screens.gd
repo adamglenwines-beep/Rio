@@ -387,7 +387,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				F.hauls.append({"path": track_way(gt.spot, gt.home), "n": int(gt.n), "kind": "gather"})
 		for d in work.get("doors", []):
 			if Records.day_key(str(d.good)) == key:
-				F.doors.append({"at": d.at, "sold": int(d.sold)})
+				F.doors.append({"at": d.at, "sold": int(d.sold), "stock": int(d.get("stock", d.sold))})
 	else:
 		if not live:                                          # (Real carrying off: nobody carries, all of it is simply in the store)
 			F["pool"] = {"at": spot, "n": int(b.stock.get(key, 0))}

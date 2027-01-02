@@ -95,7 +95,7 @@ static func _say(what: String, n: int, more := {}) -> String:
 
 
 ## The marks and lines for one town. F (all optional):
-##  makers [{at, made}], users [{at, used}], stalls [{at, stock, sold}], stores [{at, n}], doors [{at, sold}],
+##  makers [{at, made}], users [{at, used}], stalls [{at, stock, sold}], stores [{at, n}], doors [{at, sold, stock}],
 ##  pool {at, n} (a stored good's heap), sites [{at, n}], queue [{at, n}] (lying at a maker's house),
 ##  idle [{at, reason, n, words, soft}], reasons {reason: short words},
 ##  hauls [{path: PackedVector2Array, n, sea}].
@@ -161,8 +161,9 @@ static func marks(F: Dictionary) -> Dictionary:
 		if int(s.n) > 0:
 			add.call(s.at, "holder", _say("store", int(s.n)), false, int(s.n))
 	for d in F.get("doors", []):
-		if int(d.get("sold", 0)) > 0:
-			add.call(d.at, "holder", _say("door", int(d.sold)), false)
+		if int(d.get("sold", 0)) > 0:                         # DEMO-NUMBERS1: and what nobody took there (it spoils: the Production screen counts it)
+			var dl := int(d.get("stock", 0)) - int(d.sold)
+			add.call(d.at, "holder", _say("door_left", int(d.sold), {"left": dl}) if dl > 0 else _say("door", int(d.sold)), false)
 	var pool: Dictionary = F.get("pool", {})
 	if not pool.is_empty() and int(pool.n) > 0:
 		add.call(pool.at, "holder", _say("pool", int(pool.n)), false, int(pool.n))
