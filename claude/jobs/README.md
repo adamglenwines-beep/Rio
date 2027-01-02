@@ -25,8 +25,8 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-TOOM1](DEMO-TOOM1.md) | Ready | 2 Screens 2 | Restrict icons at start - only have those icons display that player has unlocked - eg befo |
 | [DEMO-INFO](DEMO-INFO.md) | Ready | 2 Screens 3 | House card info has lots of good info, but a lot of this needs to be discovered by hoverin |
 | [DEMO-LOAD1](DEMO-LOAD1.md) | Ready | 2 Screens 4 | Have series of tips displayed at start up on loading screen |
-| [DEMO-MUSIC1](DEMO-MUSIC1.md) | Ready | 2 Screens 5 | When music plays, have name of song and composer fade in over second in bottom left.  |
-| [DEMO-MUSIC2](DEMO-MUSIC2.md) | Ready | 2 Screens 6 | Find more music, including some longer pieces (eg 10 minutes). Focus should be relaxing, I |
+| [DEMO-MUSIC1](DEMO-MUSIC1.md) | Built, not yet published | 2 Screens 5 | When music plays, have name of song and composer fade in over second in bottom left.  |
+| [DEMO-MUSIC2](DEMO-MUSIC2.md) | Stuck: no download here | 2 Screens 6 | Find more music, including some longer pieces (eg 10 minutes). Focus should be relaxing, I |
 | [DEMO-SOUNDS1](DEMO-SOUNDS1.md) | Ready | 2 Screens 7 | Add the sound of seagulls |
 | [DEMO-TERR1](DEMO-TERR1.md) | Ready | 3 Ground 1 | See save slot - terrace above town joins terribly to road |
 | [DEMO-TERR4](DEMO-TERR4.md) | Ready | 3 Ground 2 | Make terraces look the same as the other walls in the game (eg walls made by roads or piaz |
