@@ -3,7 +3,8 @@ extends Node3D
 ## The field, lowest part (F3): what more than one of its files uses: the variables and constants they share, and the list of what a lower file asks of a higher one.
 ## The field (scripts/plot_field.gd, class PlotField) is one object in several files, each built on the one before, from this one up to plot_field.gd:
 ##   field_base       what they share (this file)
-##   field_harbour    the harbour: docks, piers, ramps, breakwalls and quays, where they fit and how they are drawn
+##   field_shore      breakwalls and boat ramps: where they fit, how they are drawn and built up, the Breakwall tool
+##   field_harbour    the harbour: docks, piers and quays, where they fit and how they are drawn
 ##   field_boats      the towns' boats: where they lie, the fishing boats' day, the boatyard's book
 ##   field_routes     boats to other places: outposts, founding, exploring, routes, the trading ship
 ##   field_cards      the cards: of a house, a placed building, a carrier, the dock, a store house; the picker of functions
@@ -446,6 +447,14 @@ var _ways_wanted := []
 @abstract func fish_lines() -> String
 @abstract func good_lines(good: String) -> String
 @abstract func _button(parent: Control, text: String, tip: String, action: Callable) -> Button
+@abstract func _open_sea(s: Dictionary, berth: Vector2, dir: Vector2) -> Vector2
+@abstract func _pier_block_polys() -> Array
+@abstract func _sync_pier_blocks() -> void
+@abstract func moorings() -> Mooring
+@abstract func quays() -> QuayTool
+@abstract func ramps() -> RampTool
+@abstract func site_busy(p: Vector2) -> String
+@abstract func stairs() -> StairsTool
 
 
 ## The square of ground the top-down maps (dug-out ground, wear) cover. With several islands in
