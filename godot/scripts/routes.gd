@@ -50,20 +50,49 @@ static func from_town(tid: int) -> Array:
 
 ## UI1: what makes two boats' routes one route to the player: the same towns and stores, the same good, the same boat.
 static func key_of(r: Dictionary) -> String:
-	return "%d>%d %s %s %s %s" % [int(r.from), int(r.to), str(r.good), "land" if is_land(r) else str(r.boat), str(r.get("from_store", "")), str(r.get("to_store", ""))]
+	return "%d>%d %s %s %s %s%s" % [int(r.from), int(r.to), str(r.good), "land" if is_land(r) else str(r.boat), str(r.get("from_store", "")), str(r.get("to_store", "")), " once" if once(r) else ""]
+
+
+## TRADE2: a boat sent once: it makes one trip with its load, comes home, and the route is gone (Field.routes_day ends it at the next dawn).
+static func once(r: Dictionary) -> bool:
+	return bool(r.get("once", false))
+
+
+## TRADE2: a regular route whose boat has been sent once (r.lent = the id of that one trip): it stays at home as if paused until that trip is over.
+static func lent(r: Dictionary) -> bool:
+	return r.has("lent")
+
+
+## TRADE2: the one trips whose boat has sailed and whose load is there: they end now.
+static func done_once() -> Array:
+	return list.filter(func(r): return once(r) and bool(r.get("went", false)) and not bool(r.get("loading", false)) and int(r.get("aboard", 0)) <= 0)
+
+
+## TRADE2: a regular route of this town whose boat of this kind can be sent once: a paused one first (its boat lies idle), else the first. {} = none.
+## `prefer` = a route the player started from (its key): that one, if it can.
+static func lendable(tid: int, boat: String, prefer := "") -> Dictionary:
+	var can := from_town(tid).filter(func(r): return not is_land(r) and not once(r) and not lent(r) and str(r.boat) == boat)
+	for r in can:
+		if key_of(r) == prefer:
+			return r
+	for r in can:
+		if bool(r.get("paused", false)):
+			return r
+	return {} if can.is_empty() else can[0]
 
 
 ## UI1: how many routes a town sends, as the player counts them (a route with two boats is one).
 static func sent(tid: int) -> int:
 	var seen := {}
 	for r in from_town(tid):
-		seen[key_of(r)] = true
+		if not once(r):                                         # (TRADE2: a trip sent once is not one of the town's routes)
+			seen[key_of(r)] = true
 	return seen.size()
 
 
 ## UI1: a route the player has stopped for a while: its boat stays at home and costs nothing, and nobody brings it a load.
 static func paused(r: Dictionary) -> bool:
-	return bool(r.get("paused", false))
+	return bool(r.get("paused", false)) or lent(r)                # (TRADE2: its boat is away on a trip sent once)
 
 
 static func pause(r: Dictionary, yes: bool) -> void:
@@ -206,12 +235,12 @@ static func cannot(from: int, to: int, good: String, boat: String, docks: Dictio
 			return no_depth_words(shallow, boat, opts.get("names", {})) + "."
 		if Haul.heavy(good) and not (docks.has(from) and docks.has(to)):   # X1: stone and timber need a quay at both ends
 			return "%s needs a dock at both ends (the %s town has none)." % [str(cfg.goods[good].name).capitalize(), "sending" if not docks.has(from) else "receiving"]
-	if bool(opts.get("more", false)):                         # UI1: one more boat on a route that is there already
+	if bool(opts.get("more", false)) or bool(opts.get("once", false)):   # UI1: one more boat on a route that is there already; TRADE2: a trip sent once
 		return ""
 	if sent(from) >= int(cfg.most_routes):
 		return "A town can send %d routes at most." % int(cfg.most_routes)
 	for r in list:
-		if int(r.from) == from and int(r.to) == to and str(r.good) == good and bool(r.get("land", false)) == bool(opts.get("land", false)) and str(r.get("from_store", "")) == str(opts.get("from_store", "")) and str(r.get("to_store", "")) == str(opts.get("to_store", "")):
+		if not once(r) and int(r.from) == from and int(r.to) == to and str(r.good) == good and bool(r.get("land", false)) == bool(opts.get("land", false)) and str(r.get("from_store", "")) == str(opts.get("from_store", "")) and str(r.get("to_store", "")) == str(opts.get("to_store", "")):
 			return "There is already a route for that between these %s." % ("stores" if opts.has("from_store") or opts.has("to_store") else "towns")
 	return ""
 
@@ -233,6 +262,13 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 		r["land"] = true
 		r["effort"] = float(opts.land_effort)
 		r["every"] = 1
+	if bool(opts.get("once", false)) and not bool(opts.get("land", false)):   # TRADE2: it sails at the next dawn, once
+		r["once"] = true
+		r["every"] = int(cfg.boats[boat].days)
+		r.days = int(r.every) - 1
+		for x in list:
+			if int(x.id) == int(opts.get("borrow", -1)):             # the boat of a regular route goes; that route waits for it at home
+				x["lent"] = _next
 	_next += 1
 	list.append(r)
 	LastActs.did("route: town %d to town %d, %s, by %s" % [from, to, good, boat])   # FR1
@@ -242,6 +278,9 @@ static func add(from: int, to: int, good: String, boat: String, docks: Dictionar
 ## N34: `books` as for day(): what its boat had aboard goes back to the town that sent it.
 static func remove(id: int, books := {}) -> void:
 	LastActs.did("route %d ended" % id)
+	for r in list:                                             # TRADE2: a route whose boat that was goes on as before
+		if int(r.get("lent", -1)) == id:
+			r.erase("lent")
 	for r in list:
 		if int(r.id) == id and books.has(int(r.from)):
 			_ashore(r, int(r.from), books[int(r.from)], "back")
@@ -381,6 +420,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			continue
 		var B: Dictionary = cfg.boats[r.boat]
 		var g := str(r.good)
+		if once(r) and bool(r.get("went", false)):             # TRADE2: it has sailed its one trip (and is ended when its load is there)
+			continue
 		r["no_dock"] = false
 		r["rough"] = false
 		r["sails"] = false                                     # N34: does its boat sail today
@@ -456,6 +497,8 @@ static func day(books: Dictionary, left: Dictionary, store_left := {}, opts := {
 			r["waited"] = 0
 		r.days = 0
 		r["sails"] = true
+		if once(r):
+			r["went"] = true                                     # TRADE2
 		if live:
 			r["short"] = 0 if is_land(r) else int(r.get("short", 0))
 			if is_land(r):                                         # what got there yesterday
@@ -548,6 +591,8 @@ static func words(r: Dictionary, names: Dictionary) -> String:
 	var B: Dictionary = cfg.boats[r.boat]
 	var t := "%s%s to %s%s: %s by %s (up to %d a trip, every %s, %d coin a day)" % [str(names.get(int(r.from), "a town")), " (a store house)" if r.has("from_store") else "", str(names.get(int(r.to), "a town")), " (a store house)" if r.has("to_store") else "", str(cfg.goods[r.good].name), str(B.name), RealCarry.hold_for(int(B.hold), str(r.good)),
 		"day" if every(r) == 1 else "%d days" % every(r), route_upkeep(r)]
+	if once(r):
+		t = t.replace("every day", "once").replace("every %d days" % every(r), "once")   # TRADE2
 	if int(r.last) > 0:
 		t += "; last trip carried %d" % int(r.last)
 	if int(r.waiting) > 0:
