@@ -1,0 +1,2965 @@
+{
+"_head": {
+"day": 10,
+"families": 10,
+"home": "manarola",
+"town_names": ["Town 1"],
+"when": "2027-01-01 13:14:18"
+},
+"_panes": [],
+"_pens": ["2fb64c82c0d1dcd7", "2d3349c3d517fe20", "2ffcecd5731fd903", "09beda9ff78ceec5"],
+"building_works": {
+"list": {},
+"live": {
+"next": 5,
+"orders": {},
+"paid": {
+0: []
+}
+}
+},
+"chart": {
+"beasts": 772365740,
+"next": 1,
+"seen": {
+"manarola": true
+},
+"trips": []
+},
+"clock_owed": 0.11845333333332786,
+"coin_clock": 655.1184533333334,
+"cottages": {
+"next": 1,
+"removed": []
+},
+"day": 10,
+"decor": [],
+"door_steps": {
+"zone:2:7": [[PackedFloat32Array(-13.31545, 104.229576, 1, -0.80590653, -0.59204274, 0.5, 18.827042, 0.72703534, 19.29199, 18.810007, 17.128891, 16.028442, 0.43062478, 1.3974315, 1.7984096), {
+"kind": "plain",
+"landing": 1.3,
+"ok": true,
+"riser": 0.18,
+"sgn": -1.0,
+"slim": false
+}]]
+},
+"families": 10,
+"field": {
+"arrivals": {},
+"built": {
+"-9.3,103.1": true,
+"zone:11:1": true,
+"zone:12:1": true,
+"zone:2:7": true,
+"zone:3:1": true,
+"zone:4:1": true,
+"zone:4:2": true,
+"zone:4:3": true,
+"zone:6:1": true,
+"zone:8:1": true,
+"zone:9:1": true
+},
+"fleet_plan": {},
+"house_levels": {
+"zone:11:1": 1,
+"zone:12:1": 1,
+"zone:2:7": 1,
+"zone:3:1": 1,
+"zone:4:1": 1,
+"zone:4:2": 1,
+"zone:4:3": 1,
+"zone:6:1": 1,
+"zone:8:1": 1,
+"zone:9:1": 1
+},
+"level_log": ["Town 1 reached level 2 (Hamlet) with { \"families\": 10, \"l2\": 0, \"l3\": 0, \"l4\": 0, \"l5\": 0, \"portoro\": 0, \"piazza_area\": 284, \"piazza_main\": 284, \"piazza_front\": 0.45, \"piazzettas\": 0, \"piazzetta_area\": 0 }; the well's look goes to 2"],
+"levels": {
+"zone:11:1/0": 1,
+"zone:12:1/0": 1,
+"zone:2:7/0": 1,
+"zone:3:1/0": 1,
+"zone:4:1/0": 1,
+"zone:4:2/0": 1,
+"zone:4:3/0": 1,
+"zone:6:1/0": 1,
+"zone:8:1/0": 1,
+"zone:9:1/0": 1
+},
+"upgrades_today": {},
+"well_looks": {
+0: 2
+}
+},
+"format": 1,
+"gaps": [],
+"growth": {
+"speed": "fastest"
+},
+"hill": true,
+"hints": {
+"done": ["hover", "plots", "well", "road", "approve", "work", "stall"],
+"on": true
+},
+"home": "manarola",
+"land": "island",
+"live_fish": {
+0: {
+"ate": {},
+"ate_food": {
+"zone:12:1/0": "fish",
+"zone:2:7/0": "fish",
+"zone:3:1/0": "fish"
+},
+"ate_log": {
+"zone:12:1/0": ["fish", "fish", "fish"],
+"zone:2:7/0": ["fish", "fish", "fish"],
+"zone:3:1/0": ["fish", "fish", "fish"],
+"zone:4:1/0": ["fish", "fish", "fish"],
+"zone:4:2/0": ["fish", "fish", "fish"],
+"zone:4:3/0": ["fish", "fish", "fish"],
+"zone:6:1/0": ["fish", "fish", "fish"],
+"zone:8:1/0": ["fish", "fish"],
+"zone:9:1/0": ["fish", "fish"]
+},
+"boats_seen": 2714679034,
+"boats_told": true,
+"bought": {
+"fuel": {
+"zone:11:1/0": true,
+"zone:12:1/0": true,
+"zone:2:7/0": true,
+"zone:3:1/0": true,
+"zone:4:1/0": true,
+"zone:4:2/0": true,
+"zone:4:3/0": true,
+"zone:6:1/0": true,
+"zone:8:1/0": true,
+"zone:9:1/0": true
+}
+},
+"bought_last": {
+"fuel": {
+"zone:12:1/0": true,
+"zone:2:7/0": true,
+"zone:3:1/0": true,
+"zone:4:1/0": true,
+"zone:4:2/0": true,
+"zone:4:3/0": true,
+"zone:6:1/0": true,
+"zone:8:1/0": true,
+"zone:9:1/0": true
+}
+},
+"busy": {
+"c2:zone:11:1": 27.595361730598263,
+"c2:zone:12:1": 16.307534002954995,
+"c2:zone:3:1#fuel": -135.90425153404948,
+"p1:zone:11:1": 27.595361730598263,
+"p1:zone:12:1": 16.307534002954995,
+"p1:zone:2:7#stone": 13.523269042968764,
+"p1:zone:3:1#fuel": -135.90425153404948,
+"porter:0": 31.198453910199415,
+"porter:1": -121.12448037351882
+},
+"carried": {
+8: {
+"good": {
+"fish": {
+"own": 2
+}
+},
+"lacking": 0,
+"late": {},
+"late_at": [],
+"late_store": {},
+"who": {
+"own": {
+"hours": 11.395068005909991,
+"n": 2,
+"trips": 2
+}
+}
+},
+9: {
+"good": {
+"fish": {
+"own": 6,
+"porter": 1
+},
+"stone": {
+"own": 4
+}
+},
+"lacking": 0,
+"late": {},
+"late_at": [],
+"late_store": {},
+"who": {
+"own": {
+"hours": 36.2323938434086,
+"n": 10,
+"trips": 8
+},
+"porter": {
+"hours": 13.56512057686609,
+"n": 1,
+"trips": 1
+}
+}
+}
+},
+"changed": false,
+"count": {
+"caught": 122,
+"eaten": 120,
+"salted": 0,
+"shipped": 21,
+"spoiled": 0,
+"start": 58
+},
+"day": 9,
+"day_why": {
+"day": 9,
+"why": {
+"land:zone:11:1|fish": "own",
+"land:zone:2:7#stone|stone": "full",
+"land:zone:3:1#wood|wood": "full"
+}
+},
+"fed": {
+"zone:12:1/0": true,
+"zone:2:7/0": true,
+"zone:3:1/0": true
+},
+"goods_live": true,
+"had": {},
+"hour": 25.666666666666664,
+"hungry": {
+"zone:4:1/0": true,
+"zone:4:2/0": true,
+"zone:4:3/0": true,
+"zone:6:1/0": true,
+"zone:8:1/0": true,
+"zone:9:1/0": true
+},
+"knows": {
+"zone:11:1/0": true,
+"zone:12:1/0": true,
+"zone:2:7/0": true,
+"zone:4:1/0": true,
+"zone:4:2/0": true,
+"zone:4:3/0": true,
+"zone:6:1/0": true,
+"zone:8:1/0": true,
+"zone:9:1/0": true
+},
+"larder": {
+"zone:11:1/0": [[1, 9]],
+"zone:12:1/0": [[1, 9]],
+"zone:2:7/0": [[1, 9]],
+"zone:3:1/0": [[1, 9]],
+"zone:4:1/0": [],
+"zone:4:2/0": [],
+"zone:4:3/0": [],
+"zone:6:1/0": [],
+"zone:8:1/0": [],
+"zone:9:1/0": []
+},
+"left_day": 9,
+"left_for": {},
+"loads": [],
+"moved": {
+"aside:-22,112#-11,123|stone": 60.266666666666666,
+"aside:-22,112#-11,123|wood": 60.266666666666666,
+"aside:-22,112#-4,118|stone": 65.85555555555555,
+"aside:-22,112#-4,118|wood": 65.85555555555555,
+"aside:-22,112#-42,109|stone": 80.8111111111111,
+"aside:-22,112#-42,109|wood": 80.8111111111111,
+"aside:-22,112#-56,111|stone": 87.36666666666667,
+"aside:-22,112#-56,111|wood": 87.36666666666667,
+"heap|stone": 54.43721620868596,
+"heap|wood": 6.0,
+"land:zone:11:1|fish": 233.63333333333333,
+"land:zone:12:1|fish": 226.61,
+"land:zone:2:7#stone|stone": 229.29495178222658,
+"land:zone:3:1#fuel|fuel": 223.41,
+"land:zone:3:1#wood|wood": 33.41,
+"site:-11,123|stone": 60.6228597611662,
+"site:-11,123|wood": 60.6228597611662,
+"site:-4,118|stone": 66.5314106455871,
+"site:-4,118|wood": 66.5314106455871,
+"site:-42,109|stone": 81.99358750061383,
+"site:-42,109|wood": 81.99358750061383,
+"site:-56,111|stone": 89.49591993774686,
+"site:-56,111|wood": 89.49591993774686,
+"stall:1|fuel": 34.015306449882566,
+"stall:2|fish": 235.24768086529912
+},
+"next": 27.595361730598263,
+"next_id": 56,
+"places": {
+"heap": [[16, 0, "wood"], [6, 1, "stone"]],
+"land:zone:11:1": [],
+"land:zone:12:1": [],
+"land:zone:2:7#stone": [[2, 5, "stone"]],
+"land:zone:3:1#fuel": [],
+"land:zone:3:1#wood": [[6, 1, "wood"]],
+"stall:1": [],
+"stall:2": [[5, 9]]
+},
+"plan": {
+"boats": [],
+"boats_sig": 17000103000157,
+"buys": {
+"fuel": [[17.01762342453003, "zone:4:3", 1, ["stall:1"]], [18.286576580356908, "zone:2:7", 1, ["stall:1"]], [19.00989592075348, "zone:4:2", 1, ["stall:1"]], [22.333034992218018, "zone:8:1", 1, ["stall:1"]], [31.967991769313812, "zone:4:1", 1, ["stall:1"]], [36.164298951625824, "zone:6:1", 1, ["stall:1"]], [41.8796683549881, "zone:9:1", 1, ["stall:1"]], [67.23177029554908, "zone:12:1", 1, ["stall:1"]], [119.60978629057472, "zone:11:1", 1, ["stall:1"]]]
+},
+"caps": {},
+"carriers": {
+"cart": 0,
+"mule": 0,
+"porter": 5
+},
+"fallback": {},
+"fetch": {
+"furniture": []
+},
+"given": {
+"cart": 0,
+"porter": 0
+},
+"heap_at": Vector2(-22, 112),
+"hops": {
+"land:zone:11:1>land:zone:12:1": [8.910191, inf]
+},
+"kept": [],
+"landings": [{
+"ashore": 10.510384294068505,
+"at": Vector2(-66.82357, 110.285324),
+"eff": 175.30129817128181,
+"hour": 9.69,
+"house": "zone:11:1",
+"landed": true,
+"mules": 0,
+"n": 5,
+"own": ["zone:11:1/0"],
+"park": "beach",
+"row": 0.37593984962406013,
+"to": "stall:2"
+}, {
+"ashore": 10.61,
+"at": Vector2(-72, 110),
+"eff": 179.47232109308243,
+"hour": 9.36,
+"house": "zone:12:1",
+"landed": true,
+"mules": 0,
+"n": 5,
+"own": ["zone:12:1/0"],
+"park": "buoy",
+"row": 1.25,
+"to": "stall:2"
+}, {
+"ashore": 7.41,
+"at": Vector2(-9.772569, 110.838425),
+"eff": 21.906529806554317,
+"fams": 1,
+"good": "fuel",
+"hour": 7.41,
+"house": "zone:3:1#fuel",
+"keep": 0,
+"landed": true,
+"mules": 0,
+"n": 9,
+"own": ["zone:3:1/0"],
+"park": "house",
+"row": 0.0,
+"to": "stall:1"
+}, {
+"ashore": 9.045,
+"at": Vector2(-13.574795, 108.0452),
+"door_most": 6,
+"eff": 7.1919937,
+"fams": 1,
+"good": "stone",
+"hour": 9.045,
+"house": "zone:2:7#stone",
+"keep": 0,
+"landed": true,
+"mules": 0,
+"n": 2,
+"own": [],
+"park": "house",
+"row": 0.0,
+"stock": true,
+"to": "heap"
+}, {
+"ashore": 9.41,
+"at": Vector2(-9.772569, 110.838425),
+"door_most": 6,
+"eff": 12.777022,
+"fams": 1,
+"good": "wood",
+"hour": 9.41,
+"house": "zone:3:1#wood",
+"keep": 0,
+"landed": true,
+"mules": 0,
+"n": 2,
+"own": [],
+"park": "house",
+"row": 0.0,
+"stock": true,
+"to": "heap"
+}],
+"left_over": {
+"anchovies": 0,
+"bread": 0,
+"cheese": 0,
+"clothing": 0,
+"fibre": 0,
+"fish": 2,
+"furniture": 0,
+"lemons": 0,
+"luxuries": 0,
+"oil": 0,
+"pottery": 0,
+"salted_fish": 0,
+"shellfish": 0,
+"tuna": 0,
+"vegetables": 0,
+"wine": 0,
+"wood": 0
+},
+"links": [],
+"places": ["stall:2", "stall:1", "heap", "quay:-22,112"],
+"quay_at": Vector2(-22, 112),
+"quays": ["quay:-22,112"],
+"sellers": {
+"fish": ["stall:2"],
+"fuel": ["stall:1"]
+},
+"shoppers": [{
+"eff": 7.7464914,
+"fam": "zone:2:7/0",
+"first": true,
+"options": [{
+"eff": 7.7464914,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 10.097446918487549,
+"fam": "zone:3:1/0",
+"first": true,
+"options": [{
+"eff": 10.097446918487549,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 14.542578384280205,
+"fam": "zone:4:1/0",
+"first": true,
+"options": [{
+"eff": 14.542578384280205,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 5.256307,
+"fam": "zone:4:2/0",
+"first": true,
+"options": [{
+"eff": 5.256307,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 5.9399676,
+"fam": "zone:4:3/0",
+"first": true,
+"options": [{
+"eff": 5.9399676,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 15.964587554335594,
+"fam": "zone:6:1/0",
+"first": true,
+"options": [{
+"eff": 15.964587554335594,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 5.398207,
+"fam": "zone:8:1/0",
+"first": true,
+"options": [{
+"eff": 5.398207,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}, {
+"eff": 18.145128950476646,
+"fam": "zone:9:1/0",
+"first": true,
+"options": [{
+"eff": 18.145128950476646,
+"good": "fish",
+"stall": "stall:2"
+}],
+"stall": "stall:2"
+}],
+"spots": {
+"quay:-22,112": Vector2(-22, 112)
+},
+"stock_at": "heap",
+"stores": {},
+"tid": 0,
+"tidy": {
+"export": {},
+"ours": {
+"ship": true
+},
+"quay": Vector2(-22, 112)
+},
+"works": [],
+"works_most": {}
+},
+"plan_no": 26,
+"quay_open": {},
+"quay_was": "quay:-22,112",
+"returns": [{
+"arrive": 27.595361730598263,
+"carrier": "p1:zone:11:1",
+"from": "stall:2",
+"left": 19.24768086529913,
+"n": 0,
+"to": "land:zone:11:1",
+"who": "person"
+}, {
+"arrive": 27.595361730598263,
+"carrier": "c2:zone:11:1",
+"from": "stall:2",
+"left": 19.24768086529913,
+"n": 0,
+"to": "land:zone:11:1",
+"who": "child"
+}, {
+"arrive": 31.198453910199415,
+"carrier": "porter:0",
+"from": "stall:2",
+"left": 25.24768086529911,
+"n": 0,
+"to": "land:zone:11:1",
+"who": "person"
+}],
+"sells": {
+"anchovies": [0, 0, 0],
+"fish": [2, 2, 2],
+"shellfish": [0, 0, 0],
+"tuna": [0, 0, 0]
+},
+"shop": true,
+"shopped": {
+"zone:2:7/0": true,
+"zone:3:1/0": true
+},
+"short_days": 0,
+"sites": {},
+"spare": {
+"zone:12:1/0": true,
+"zone:2:7/0": true,
+"zone:3:1/0": true
+},
+"spoil_checked": true,
+"stuck": {},
+"told": {
+"fish": {
+"bought": 2,
+"eaten": 2,
+"made": 9
+},
+"fuel": {
+"bought": 9,
+"eaten": 1,
+"made": 10
+}
+},
+"told_of": {
+"zone:11:1": true,
+"zone:12:1": true,
+"zone:2:7#stone": true,
+"zone:3:1#fuel": true,
+"zone:3:1#wood": true
+},
+"waiting": {
+"stall:2": 0,
+"stall:2|fish": 0
+}
+}
+},
+"news": [],
+"paths": [{
+"cart": false,
+"closed": false,
+"pts": [Vector2(-16.895325, 105.31402), Vector2(-14.335976, 102.216125), Vector2(-4.501671, 101.449844), Vector2(5.867935, 101.83228), Vector2(12.083065, 95.918846)]
+}, {
+"cart": false,
+"closed": false,
+"pts": [Vector2(3.902779, 102.00608), Vector2(-7.264122, 115.28697), Vector2(-9.463939, 113.795006)]
+}, {
+"cart": false,
+"closed": false,
+"pts": [Vector2(-31.240744, 112.769226), Vector2(-36.88134, 114.76617), Vector2(-38.171883, 114.695045), Vector2(-39.22778, 114.63685)]
+}, {
+"cart": false,
+"closed": false,
+"pts": [Vector2(-52.799763, 110.703835), Vector2(-51.99127, 109.51216), Vector2(-46.602783, 108.084175), Vector2(-43.4184, 108.120766), Vector2(-44.03515, 111.36735), Vector2(-44.449856, 114.349045), Vector2(-43.159313, 114.420166), Vector2(-42.103416, 114.47836)]
+}, {
+"cart": false,
+"closed": false,
+"pts": [Vector2(-52.799763, 110.703835), Vector2(-57.52555, 109.47832), Vector2(-60.76554, 107.03002), Vector2(-62.741386, 106.90827), Vector2(-66.51323, 107.421745), Vector2(-68.80073, 110.12994)]
+}, {
+"cart": false,
+"closed": false,
+"pts": [Vector2(-27.876415, 97.393585), Vector2(-20.047958, 97.45961), Vector2(-9.523715, 101.488045)]
+}],
+"play": {
+"approved": [Vector2(-12.272297, 106.2722), Vector2(-6.121076, 106.22489), Vector2(-2.1870975, 116.15381), Vector2(-16.750902, 125.93831), Vector2(-21.10191, 126.1196), Vector2(-5.4822817, 118.464645), Vector2(-9.2711, 121.15902), Vector2(-12.726187, 124.717476), Vector2(-56.97017, 114.05798), Vector2(-40.610043, 108.58563)],
+"approved_town": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+"arrived": 10,
+"fixed": {
+"zone:11:1": {
+"a": Vector2(-53.140125, 112.16471),
+"annexes": [],
+"b": Vector2(-58.9441, 110.112404),
+"back": Vector2(-0.33337554, 0.9427941),
+"by_lane": true,
+"c": Vector2(-56.97017, 114.05798),
+"d": 6.123625946044922,
+"dir": Vector2(-0.9427941, -0.33337554),
+"eaves": [0, 2],
+"faces": ["lane", "side", "back", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-53.140125, 112.16471),
+"b": Vector2(-58.9441, 110.112404),
+"gives": {
+"door_at": "first",
+"floor_y": 5.890196,
+"front_rise": 1.1389332
+},
+"seen": 1
+},
+"floors": 3,
+"joined": false,
+"key": "-53.14,112.16;-58.94,110.11;-60.99,115.89;-54.81,118.07;3sbs,42828",
+"kind": "strip",
+"local": [Vector2(-3.0780725, 6.556511e-07), Vector2(3.078069, 6.556511e-07), Vector2(3.0780687, -6.1236215), Vector2(-3.4712834, -6.1236234)],
+"m": Vector2(-56.042114, 111.13856),
+"na": Vector2(-0.27227557, 0.9622193),
+"nb": Vector2(-0.33337554, 0.9427941),
+"path": 4,
+"paving": [],
+"pid": "zone:11:1",
+"poly": [Vector2(-53.140125, 112.16471), Vector2(-58.9441, 110.112404), Vector2(-60.985565, 115.88572), Vector2(-54.810875, 118.069115)],
+"r": 4.555406,
+"s0": 0.0,
+"s1": 6.1913810729980465,
+"seed": 42828,
+"shutter": 3,
+"side": -1.0,
+"steep": 1.0,
+"tint": 4,
+"trim": 2,
+"w": 6.1561418,
+"walls": {},
+"wealth": "middle",
+"yaw": 2.8017109624656205,
+"zone": 11
+},
+"zone:12:1": {
+"a": Vector2(-41.877922, 111.27495),
+"annexes": [],
+"b": Vector2(-43.058796, 107.17115),
+"back": Vector2(0.9610051, -0.27653062),
+"by_lane": true,
+"c": Vector2(-40.610043, 108.58563),
+"d": 4.344475,
+"dir": Vector2(-0.27653062, -0.9610051),
+"eaves": [0, 2],
+"faces": ["lane", "side", "back", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-41.877922, 111.27495),
+"b": Vector2(-43.058796, 107.17115),
+"gives": {
+"door_at": "last",
+"floor_y": 10.758196,
+"front_rise": 0.27021885
+},
+"seen": 1
+},
+"floors": 2,
+"joined": false,
+"key": "-43.06,107.17;-41.88,111.27;-37.81,109.69;-39.69,106.20;2sbs,93382",
+"kind": "strip",
+"local": [Vector2(-2.1351624, -2.861023e-06), Vector2(2.1351562, -2.9206276e-06), Vector2(1.740449, -4.344478), Vector2(-2.1351635, -3.5040002)],
+"m": Vector2(-42.46836, 109.22305),
+"na": Vector2(0.9320428, -0.36234814),
+"nb": Vector2(0.96100503, -0.27653092),
+"path": 3,
+"paving": [],
+"pid": "zone:12:1",
+"poly": [Vector2(-41.877922, 111.27495), Vector2(-43.058796, 107.17115), Vector2(-39.691437, 106.20219), Vector2(-37.812008, 109.69425)],
+"r": 3.0096571,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 93382,
+"shutter": 3,
+"side": 0.0,
+"steep": 0.0,
+"tint": 2,
+"trim": 3,
+"w": 4.2703185,
+"walls": {},
+"wealth": "middle",
+"yaw": -1.29061425265982,
+"zone": 12
+},
+"zone:2:7": {
+"a": Vector2(-15.226903, 106.831505),
+"annexes": [{
+"a": Vector2(-11.228188, 103.13101),
+"b": Vector2(-7.347412, 103.03092),
+"back": Vector2(0.02578267, 0.9996676),
+"c": Vector2(-10.05879, 103.841515),
+"d": 2.630278,
+"dir": Vector2(0.9996676, -0.02578267),
+"eaves": [0, 1],
+"faces": ["lane", "lane", "party", "party"],
+"floors": 2,
+"joined": false,
+"key": "-7.35,103.03;-11.23,103.13;-12.34,103.49;-9.32,105.71;2lpp,56661",
+"kind": "annex",
+"local": [Vector2(-1.9410329, -3.810972e-06), Vector2(1.9410331, -3.8146973e-06), Vector2(3.0636363, -0.33139977), Vector2(0.097736344, -2.630282)],
+"m": Vector2(-9.2878, 103.08096),
+"na": Vector2(0.02578267, 0.9996676),
+"nb": Vector2(0.02578267, 0.9996676),
+"of_pid": "zone:2:7",
+"path": -1,
+"poly": [Vector2(-11.228188, 103.13101), Vector2(-7.347412, 103.03092), Vector2(-9.317688, 105.71289), Vector2(-12.341873, 103.49124)],
+"r": 2.8299527,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 56661,
+"shutter": 2,
+"side": 0.0,
+"tint": 4,
+"trim": 3,
+"w": 3.882066,
+"walls": {
+0: {
+"door": false
+},
+1: {
+"door": false
+}
+},
+"wealth": "middle",
+"yaw": -3.1158071257614135
+}],
+"b": Vector2(-11.922688, 109.25888),
+"back": Vector2(0.592043, -0.8059063),
+"by_lane": true,
+"c": Vector2(-12.272297, 106.2722),
+"d": 4.399999999999999,
+"dir": Vector2(0.8059063, 0.592043),
+"eaves": [0, 2],
+"faces": ["lane", "party", "party", "lane"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-15.226903, 106.831505),
+"b": Vector2(-11.922688, 109.25888),
+"gives": {
+"door_at": "",
+"floor_y": 15.527041,
+"front_rise": 5.154996305378745e-07
+},
+"seen": 1
+},
+"floors": 3,
+"front": true,
+"joined": false,
+"key": "-15.23,106.83;-11.92,109.26;-9.32,105.71;-12.62,103.29;3ppl,26938",
+"kind": "through",
+"local": [Vector2(-2.050002, -2.7418137e-06), Vector2(2.0499969, -2.861023e-06), Vector2(2.05001, -4.4000053), Vector2(-2.0500038, -4.400004)],
+"m": Vector2(-13.574795, 108.0452),
+"na": Vector2(0.592043, -0.8059063),
+"nb": Vector2(0.59204566, -0.8059044),
+"path": -1,
+"paving": [[Vector2(-15.912659, 106.51384), Vector2(-15.149506, 105.37303), Vector2(-14.007973, 104.27419), Vector2(-14.007973, 104.27419)], [Vector2(-15.912659, 106.51384), Vector2(-14.007973, 104.27419), Vector2(-13.091866, 103.92521), Vector2(-13.091866, 103.92521)], [Vector2(-15.912659, 106.51384), Vector2(-13.091866, 103.92521), Vector2(-15.315704, 106.95237), Vector2(-15.315704, 106.95237)]],
+"pid": "zone:2:7",
+"poly": [Vector2(-15.226903, 106.831505), Vector2(-11.922688, 109.25888), Vector2(-9.317686, 105.7129), Vector2(-12.621914, 103.285515)],
+"r": 3.0070825,
+"s0": 19.399999999999995,
+"s1": 23.499999999999996,
+"seed": 26938,
+"shutter": 2,
+"side": -1.0,
+"steep": 1.0,
+"tint": 4,
+"trim": 3,
+"w": 4.0999994,
+"walls": {
+3: {
+"door": false
+}
+},
+"wealth": "middle",
+"yaw": -0.6335915544664412,
+"zone": 2
+},
+"zone:3:1": {
+"a": Vector2(-7.6224494, 112.41797),
+"annexes": [],
+"b": Vector2(-11.9226885, 109.25888),
+"back": Vector2(0.59204346, -0.80590606),
+"by_lane": true,
+"c": Vector2(-6.121076, 106.22489),
+"d": 11.702204,
+"dir": Vector2(-0.80590606, -0.59204346),
+"eaves": [0, 1, 2, 3],
+"faces": ["lane", "side", "back", "back", "party"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-7.6224494, 112.41797),
+"b": Vector2(-11.9226885, 109.25888),
+"gives": {
+"door_at": "",
+"floor_y": 15.5270405,
+"front_rise": 0.0
+},
+"seen": 1
+},
+"floors": 2,
+"front": true,
+"joined": false,
+"key": "-11.92,109.26;-7.62,112.42;-0.17,103.37;-3.54,103.05;-7.35,103.03;2sbbp,48103",
+"kind": "infill",
+"local": [Vector2(-2.6679533, 2.3841858e-07), Vector2(2.667953, 0), Vector2(3.313489, -11.702204), Vector2(0.41117287, -9.969479), Vector2(-2.6679308, -7.727913)],
+"m": Vector2(-9.772569, 110.838425),
+"na": Vector2(0.59204346, -0.80590606),
+"nb": Vector2(0.59204346, -0.80590606),
+"path": -1,
+"paving": [],
+"pid": "zone:3:1",
+"poly": [Vector2(-7.6224494, 112.41797), Vector2(-11.9226885, 109.25888), Vector2(-7.34741, 103.03092), Vector2(-3.5388374, 103.04739), Vector2(-0.1739955, 103.36928)],
+"r": 6.597143,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 48103,
+"shutter": 3,
+"side": 0.0,
+"steep": 0.0,
+"tint": 6,
+"trim": 0,
+"w": 5.335906,
+"walls": {},
+"wealth": "poor",
+"yaw": -0.6335920799065867,
+"zone": 3
+},
+"zone:4:1": {
+"a": Vector2(-2.3970091, 112.8608),
+"annexes": [],
+"b": Vector2(-5.433357, 115.56239),
+"back": Vector2(0.6647233, 0.7470896),
+"by_lane": true,
+"c": Vector2(-2.1870975, 116.15381),
+"d": 5.199413061141968,
+"dir": Vector2(-0.7470896, 0.6647233),
+"eaves": [0, 2],
+"faces": ["lane", "side", "back", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-2.3970091, 112.8608),
+"b": Vector2(-5.433357, 115.56239),
+"gives": {
+"door_at": "",
+"floor_y": 15.77897,
+"front_rise": 0.03263569
+},
+"seen": 1
+},
+"floors": 3,
+"joined": false,
+"key": "-2.40,112.86;-5.43,115.56;-1.98,119.45;1.06,116.75;3sbs,31497",
+"kind": "cut",
+"local": [Vector2(-2.032115, -2.861023e-06), Vector2(2.0321198, -2.9802322e-06), Vector2(2.0321212, -5.1994176), Vector2(-2.0321136, -5.199418)],
+"m": Vector2(-3.915183, 114.21159),
+"na": Vector2(0.6647233, 0.7470896),
+"nb": Vector2(0.6647233, 0.7470896),
+"path": 1,
+"paving": [],
+"pid": "zone:4:1",
+"poly": [Vector2(-2.3970091, 112.8608), Vector2(-5.433357, 115.56239), Vector2(-1.9771857, 119.44682), Vector2(1.0591619, 116.74523)],
+"r": 3.299698,
+"s0": 12.399999999999988,
+"s1": 16.49999999999999,
+"seed": 31497,
+"shutter": 3,
+"side": -1.0,
+"steep": 0.0,
+"tint": 2,
+"trim": 0,
+"w": 4.0642347,
+"walls": {},
+"wealth": "middle",
+"yaw": -2.4144692720507264,
+"zone": 4
+},
+"zone:4:2": {
+"a": Vector2(-14.544121, 122.47812),
+"annexes": [],
+"b": Vector2(-19.051912, 122.60318),
+"back": Vector2(0.027732633, 0.9996153),
+"by_lane": true,
+"c": Vector2(-16.750902, 125.93831),
+"d": 6.795317116197711,
+"dir": Vector2(-0.9996153, 0.027732633),
+"eaves": [0, 2],
+"faces": ["lane", "party", "back", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-14.544121, 122.47812),
+"b": Vector2(-19.051912, 122.60318),
+"gives": {
+"door_at": "",
+"floor_y": 15.527040919742069,
+"front_rise": 0.0
+},
+"seen": 1
+},
+"floors": 5,
+"front": true,
+"joined": false,
+"key": "-14.54,122.48;-19.05,122.60;-19.05,129.40;-14.36,129.27;5pbs,45664",
+"kind": "strip",
+"local": [Vector2(-2.254762, 2.2351742e-08), Vector2(2.2547638, 2.9802322e-08), Vector2(2.4432883, -6.7953124), Vector2(-2.2547617, -6.7953224)],
+"m": Vector2(-16.798016, 122.54065),
+"na": Vector2(0.027732633, 0.9996153),
+"nb": Vector2(0, 1),
+"path": -1,
+"paving": [],
+"pid": "zone:4:2",
+"poly": [Vector2(-14.544121, 122.47812), Vector2(-19.051912, 122.60318), Vector2(-19.051912, 129.40111), Vector2(-14.355669, 129.27083)],
+"r": 4.1575985,
+"s0": 39.300000000000054,
+"s1": 43.81694327845194,
+"seed": 45664,
+"shutter": 1,
+"side": -1.0,
+"steep": 0.5231316860984353,
+"taller": true,
+"tint": 1,
+"trim": 1,
+"w": 4.5095263,
+"walls": {},
+"wealth": "middle",
+"yaw": -3.113856462647222,
+"zone": 4
+},
+"zone:4:3": {
+"a": Vector2(-19.051912, 122.60318),
+"annexes": [],
+"b": Vector2(-23.151909, 122.60318),
+"back": Vector2(0, 1),
+"by_lane": true,
+"c": Vector2(-21.10191, 126.1196),
+"d": 7.032834793721393,
+"dir": Vector2(-1, 0),
+"eaves": [0, 2],
+"faces": ["lane", "side", "back", "party"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-19.051912, 122.60318),
+"b": Vector2(-23.151909, 122.60318),
+"gives": {
+"door_at": "",
+"floor_y": 15.527040919742069,
+"front_rise": 0.0
+},
+"seen": 1
+},
+"floors": 3,
+"front": true,
+"joined": true,
+"key": "-19.05,122.60;-23.15,122.60;-23.15,129.64;-19.05,129.64;3sbp,94456",
+"kind": "strip",
+"local": [Vector2(-2.0499973, 0), Vector2(2.0499992, 0), Vector2(2.0499992, -7.032837), Vector2(-2.0499973, -7.032837)],
+"m": Vector2(-21.10191, 122.60318),
+"na": Vector2(0, 1),
+"nb": Vector2(0, 1),
+"path": -1,
+"paving": [],
+"pid": "zone:4:3",
+"poly": [Vector2(-19.051912, 122.60318), Vector2(-23.151909, 122.60318), Vector2(-23.151909, 129.63602), Vector2(-19.051912, 129.63602)],
+"r": 4.0703435,
+"s0": 43.81694327845194,
+"s1": 47.91694327845194,
+"seed": 94456,
+"shutter": 0,
+"side": -1.0,
+"steep": 0.3969769653152017,
+"tint": 0,
+"trim": 3,
+"w": 4.0999966,
+"walls": {},
+"wealth": "middle",
+"yaw": -3.141592653589793,
+"zone": 4
+},
+"zone:6:1": {
+"a": Vector2(-5.4333496, 115.56239),
+"annexes": [],
+"b": Vector2(-1.9771876, 119.44682),
+"back": Vector2(-0.74709064, 0.6647221),
+"by_lane": true,
+"c": Vector2(-5.4822817, 118.464645),
+"d": 4.8743863,
+"dir": Vector2(0.6647221, 0.74709064),
+"eaves": [0, 2],
+"faces": ["lane", "lane", "back", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-5.4333496, 115.56239),
+"b": Vector2(-1.9771876, 119.44682),
+"gives": {
+"door_at": "last",
+"floor_y": 15.732624,
+"front_rise": 0.18710041
+},
+"seen": 1
+},
+"floors": 2,
+"free": true,
+"front": true,
+"joined": false,
+"key": "-1.98,119.45;-5.43,115.56;-8.63,116.46;-5.88,122.39;2lbs,2016",
+"kind": "strip",
+"local": [Vector2(-2.5997043, 0), Vector2(2.5997043, 0), Vector2(4.057111, -2.9885995), Vector2(-2.2011647, -4.8743863)],
+"m": Vector2(-3.7052686, 117.50461),
+"na": Vector2(-0.9628588, 0.27000543),
+"nb": Vector2(-0.79877424, 0.6016309),
+"path": -1,
+"paving": [],
+"pid": "zone:6:1",
+"poly": [Vector2(-5.4333496, 115.56239), Vector2(-1.9771876, 119.44682), Vector2(-5.8837147, 122.38919), Vector2(-8.634875, 116.46017)],
+"r": 3.9450226,
+"road": true,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 2016,
+"shutter": 0,
+"side": 0.0,
+"steep": 0.0,
+"tint": 0,
+"trim": 0,
+"w": 5.199409,
+"walls": {
+1: {
+"door": false
+}
+},
+"wealth": "poor",
+"yaw": 2.297918144183472,
+"zone": 6
+},
+"zone:8:1": {
+"a": Vector2(-12.623062, 120.320816),
+"annexes": [],
+"b": Vector2(-8.634874, 116.46017),
+"back": Vector2(0.69552493, 0.718502),
+"by_lane": true,
+"c": Vector2(-9.2711, 121.15902),
+"d": 6.173517,
+"dir": Vector2(0.718502, -0.69552493),
+"eaves": [0, 2],
+"faces": ["lane", "side", "back", "party"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-12.623062, 120.320816),
+"b": Vector2(-8.634874, 116.46017),
+"gives": {
+"door_at": "",
+"floor_y": 15.527040919742069,
+"front_rise": 4.381746858683755e-07
+},
+"seen": 1
+},
+"floors": 2,
+"front": true,
+"joined": false,
+"key": "-8.63,116.46;-12.62,120.32;-9.94,125.47;-5.88,122.39;2sbp,30229",
+"kind": "strip",
+"local": [Vector2(-2.7753468, -2.7418137e-06), Vector2(2.775352, -2.7418137e-06), Vector2(4.4280825, -5.56098), Vector2(-0.6282785, -6.17352)],
+"m": Vector2(-10.628968, 118.39049),
+"na": Vector2(0.46201238, 0.8868735),
+"nb": Vector2(0.4209101, 0.9071023),
+"path": -1,
+"paving": [],
+"pid": "zone:8:1",
+"poly": [Vector2(-12.623062, 120.320816), Vector2(-8.634874, 116.46017), Vector2(-5.883712, 122.38919), Vector2(-9.942754, 125.465904)],
+"r": 4.7417297,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 30229,
+"shutter": 2,
+"side": 0.0,
+"steep": 0.0,
+"tint": 7,
+"trim": 2,
+"w": 5.5506983,
+"walls": {},
+"wealth": "poor",
+"yaw": -2.372442435599224,
+"zone": 8
+},
+"zone:9:1": {
+"a": Vector2(-12.069749, 121.38295),
+"annexes": [],
+"b": Vector2(-9.942757, 125.465904),
+"back": Vector2(-0.8868737, 0.4620119),
+"by_lane": true,
+"c": Vector2(-12.726187, 124.717476),
+"d": 5.6716146,
+"dir": Vector2(0.4620119, 0.8868737),
+"eaves": [0, 2],
+"faces": ["lane", "side", "party", "side"],
+"fixed_plot": true,
+"floor": {
+"a": Vector2(-12.069749, 121.38295),
+"b": Vector2(-9.942757, 125.465904),
+"gives": {
+"door_at": "first",
+"floor_y": 15.517336,
+"front_rise": 0.24495602
+},
+"seen": 1
+},
+"floors": 2,
+"free": true,
+"front": true,
+"joined": false,
+"key": "-9.94,125.47;-12.07,121.38;-14.54,122.75;-14.36,129.27;2sps,87336",
+"kind": "strip",
+"local": [Vector2(-2.3018835, -2.2053719e-06), Vector2(2.3018773, -2.1457672e-06), Vector2(2.22899, -2.8194578), Vector2(-3.6375532, -5.6716166)],
+"m": Vector2(-11.006252, 123.42442),
+"na": Vector2(-0.87463784, 0.48477697),
+"nb": Vector2(-0.75735134, 0.6530076),
+"path": -1,
+"paving": [],
+"pid": "zone:9:1",
+"poly": [Vector2(-12.069749, 121.38295), Vector2(-9.942757, 125.465904), Vector2(-14.355667, 129.27083), Vector2(-14.536575, 122.75021)],
+"r": 4.8361373,
+"road": true,
+"s0": 0.0,
+"s1": 0.0,
+"seed": 87336,
+"shutter": 2,
+"side": 0.0,
+"steep": 0.0,
+"tint": 2,
+"trim": 3,
+"w": 4.6037607,
+"walls": {},
+"wealth": "poor",
+"yaw": 2.0510587232980626,
+"zone": 9
+}
+},
+"home_town": {
+"zone:11:1": 0,
+"zone:12:1": 0,
+"zone:2:7": 0,
+"zone:3:1": 0,
+"zone:4:1": 0,
+"zone:4:2": 0,
+"zone:4:3": 0,
+"zone:6:1": 0,
+"zone:8:1": 0,
+"zone:9:1": 0
+},
+"homes": {
+"zone:11:1": 1,
+"zone:12:1": 1,
+"zone:2:7": 1,
+"zone:3:1": 1,
+"zone:4:1": 1,
+"zone:4:2": 1,
+"zone:4:3": 1,
+"zone:6:1": 1,
+"zone:8:1": 1,
+"zone:9:1": 1
+},
+"origins": {},
+"roof_of": {
+"-9.3,103.1": "tile",
+"zone:11:1": "tile",
+"zone:12:1": "tile",
+"zone:2:7": "tile",
+"zone:3:1": "tile",
+"zone:4:1": "tile",
+"zone:4:2": "tile",
+"zone:4:3": "tile",
+"zone:6:1": "tile",
+"zone:8:1": "tile",
+"zone:9:1": "tile"
+},
+"room_by": {
+0: 0
+},
+"stone_of": {
+"-9.3,103.1": "manarola",
+"zone:11:1": "manarola",
+"zone:12:1": "plain",
+"zone:2:7": "manarola",
+"zone:3:1": "manarola",
+"zone:4:1": "manarola",
+"zone:4:2": "manarola",
+"zone:4:3": "manarola",
+"zone:6:1": "manarola",
+"zone:8:1": "manarola",
+"zone:9:1": "manarola"
+},
+"waiting_by": {
+0: 0
+}
+},
+"plot_draw": {
+"mode": "on",
+"next": 13,
+"zones": {}
+},
+"plot_edit": {
+"bare": {},
+"hand": {},
+"next": 1
+},
+"plot_spots": {
+"zone:11:1": Vector2(-56.042114, 111.13856),
+"zone:12:1": Vector2(-42.46836, 109.22305),
+"zone:2:7": Vector2(-13.574795, 108.0452),
+"zone:3:1": Vector2(-9.772569, 110.838425),
+"zone:4:1": Vector2(-3.915183, 114.21159),
+"zone:4:2": Vector2(-16.798016, 122.54065),
+"zone:4:3": Vector2(-21.10191, 122.60318),
+"zone:6:1": Vector2(-3.7052686, 117.50461),
+"zone:8:1": Vector2(-10.628968, 118.39049),
+"zone:9:1": Vector2(-11.006252, 123.42442)
+},
+"ramps": [],
+"records": {
+"days": {
+0: [{
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 2,
+"waited": {},
+"waiting": 0
+},
+"day": 1,
+"goods": {
+"coin": {
+"by": {},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 70,
+"stock": 70,
+"used": 0
+},
+"stone": {
+"by": {},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 0,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 24,
+"stock": 24,
+"used": 0,
+"wanted": 0
+}
+},
+"live": [],
+"stores": {}
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 2,
+"waited": {},
+"waiting": 0
+},
+"day": 2,
+"goods": {
+"coin": {
+"by": {
+"building": 30,
+"rent": 4,
+"upkeep": 2
+},
+"in": 0,
+"lost": 0,
+"made": 4,
+"out": 0,
+"start": 70,
+"stock": 42,
+"used": 32
+},
+"fuel": {
+"by": {
+"bought": 3,
+"eaten": 1,
+"kept_out": 6,
+"made": 10
+},
+"got": 4,
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 6,
+"start": 0,
+"stock": 0,
+"used": 4,
+"wanted": 4
+},
+"stone": {
+"by": {
+"building": 10
+},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 6,
+"used": 10
+},
+"wood": {
+"by": {},
+"got": 4,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 24,
+"stock": 24,
+"used": 0,
+"wanted": 4
+}
+},
+"live": [],
+"stores": {}
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 4,
+"waited": {
+"stone": 1
+},
+"waiting": 1
+},
+"day": 3,
+"goods": {
+"coin": {
+"by": {
+"building": 30,
+"rent": 6,
+"reward": 30,
+"upkeep": 3
+},
+"in": 0,
+"lost": 0,
+"made": 36,
+"out": 0,
+"start": 42,
+"stock": 45,
+"used": 33
+},
+"fuel": {
+"by": {
+"bought": 4,
+"eaten": 1,
+"kept_out": 5,
+"made": 10
+},
+"got": 6,
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 5,
+"start": 0,
+"stock": 0,
+"used": 5,
+"wanted": 6
+},
+"stone": {
+"by": {
+"building": 5,
+"made": 1
+},
+"in": 0,
+"lost": 0,
+"made": 1,
+"out": 0,
+"start": 6,
+"stock": 2,
+"used": 5
+},
+"wood": {
+"by": {},
+"got": 6,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 24,
+"stock": 24,
+"used": 0,
+"wanted": 6
+}
+},
+"idle": [],
+"live": ["fuel"],
+"makers": [{
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 1,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 6,
+"waited": {},
+"waiting": 0
+},
+"day": 4,
+"goods": {
+"coin": {
+"by": {
+"rent": 8,
+"upkeep": 4
+},
+"in": 0,
+"lost": 0,
+"made": 8,
+"out": 0,
+"start": 45,
+"stock": 49,
+"used": 4
+},
+"fuel": {
+"by": {
+"bought": 5,
+"eaten": 1,
+"kept_in": 5,
+"kept_out": 8,
+"made": 9
+},
+"got": 8,
+"in": 5,
+"lost": 0,
+"made": 9,
+"out": 8,
+"start": 0,
+"stock": 0,
+"used": 6,
+"wanted": 8
+},
+"stone": {
+"by": {
+"back": 2,
+"building": 2,
+"homes": 2,
+"made": 3
+},
+"in": 2,
+"lost": 0,
+"made": 3,
+"out": 0,
+"start": 2,
+"stock": 3,
+"used": 4
+},
+"wood": {
+"by": {
+"homes": 4
+},
+"got": 8,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 24,
+"stock": 20,
+"used": 4,
+"wanted": 8
+}
+},
+"idle": [],
+"live": ["fuel"],
+"makers": [{
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 2,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 8,
+"waited": {},
+"waiting": 0
+},
+"day": 5,
+"goods": {
+"coin": {
+"by": {
+"rent": 10,
+"upkeep": 5
+},
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 0,
+"start": 49,
+"stock": 54,
+"used": 5
+},
+"fuel": {
+"by": {
+"bought": 7,
+"eaten": 1,
+"kept_in": 8,
+"kept_out": 9,
+"made": 9
+},
+"got": 10,
+"in": 8,
+"lost": 0,
+"made": 9,
+"out": 9,
+"start": 0,
+"stock": 0,
+"used": 8,
+"wanted": 10
+},
+"stone": {
+"by": {
+"homes": 2,
+"made": 2
+},
+"in": 0,
+"lost": 0,
+"made": 2,
+"out": 0,
+"start": 3,
+"stock": 3,
+"used": 2
+},
+"wood": {
+"by": {
+"homes": 4
+},
+"got": 10,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 20,
+"stock": 16,
+"used": 4,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fuel"],
+"makers": [{
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 5,
+"waited": {},
+"waiting": 0
+},
+"day": 6,
+"goods": {
+"coin": {
+"by": {
+"building": 30,
+"rent": 10,
+"upkeep": 6
+},
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 0,
+"start": 54,
+"stock": 28,
+"used": 36
+},
+"fish": {
+"by": {
+"bought": 6,
+"eaten": 2,
+"kept_out": 2,
+"made": 12,
+"spoiled": 2
+},
+"got": 6,
+"in": 0,
+"lost": 2,
+"made": 12,
+"out": 2,
+"start": 0,
+"stock": 0,
+"used": 8,
+"wanted": 10
+},
+"fuel": {
+"by": {
+"bought": 9,
+"eaten": 1,
+"kept_in": 9,
+"kept_out": 6,
+"made": 7
+},
+"got": 10,
+"in": 9,
+"lost": 0,
+"made": 7,
+"out": 6,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"stone": {
+"by": {
+"made": 2
+},
+"in": 0,
+"lost": 0,
+"made": 2,
+"out": 0,
+"start": 3,
+"stock": 5,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 10,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fuel", "fish"],
+"makers": [{
+"at": Vector2(-56.042114, 111.13856),
+"can": 5,
+"good": "fish",
+"id": "zone:11:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"can": 5,
+"good": "fish",
+"id": "zone:12:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 5,
+"waited": {},
+"waiting": 0
+},
+"day": 7,
+"goods": {
+"coin": {
+"by": {
+"rent": 10,
+"upkeep": 6
+},
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 0,
+"start": 28,
+"stock": 32,
+"used": 6
+},
+"fish": {
+"by": {
+"bought": 10,
+"eaten": 2,
+"kept_in": 2,
+"made": 12,
+"spoiled": 2
+},
+"got": 9,
+"in": 2,
+"lost": 2,
+"made": 12,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 12,
+"wanted": 10
+},
+"fuel": {
+"by": {
+"bought": 9,
+"eaten": 1,
+"kept_in": 6,
+"kept_out": 4,
+"made": 8
+},
+"got": 10,
+"in": 6,
+"lost": 0,
+"made": 8,
+"out": 4,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"stone": {
+"by": {
+"made": 1
+},
+"in": 0,
+"lost": 0,
+"made": 1,
+"out": 0,
+"start": 5,
+"stock": 6,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 10,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fish", "fuel"],
+"makers": [{
+"at": Vector2(-56.042114, 111.13856),
+"can": 5,
+"good": "fish",
+"id": "zone:11:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"can": 5,
+"good": "fish",
+"id": "zone:12:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 5,
+"waited": {},
+"waiting": 0
+},
+"day": 8,
+"goods": {
+"coin": {
+"by": {
+"rent": 10,
+"upkeep": 6
+},
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 0,
+"start": 32,
+"stock": 36,
+"used": 6
+},
+"fish": {
+"by": {
+"bought": 8,
+"eaten": 2,
+"made": 12,
+"spoiled": 2
+},
+"got": 9,
+"in": 0,
+"lost": 2,
+"made": 12,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"fuel": {
+"by": {
+"bought": 9,
+"eaten": 1,
+"kept_in": 4,
+"kept_out": 1,
+"made": 7
+},
+"got": 10,
+"in": 4,
+"lost": 0,
+"made": 7,
+"out": 1,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"stone": {
+"by": {},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 6,
+"stock": 6,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 10,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fuel", "fish"],
+"makers": [{
+"at": Vector2(-56.042114, 111.13856),
+"can": 5,
+"good": "fish",
+"id": "zone:11:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"can": 5,
+"good": "fish",
+"id": "zone:12:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 5,
+"waited": {},
+"waiting": 0
+},
+"day": 9,
+"goods": {
+"coin": {
+"by": {
+"rent": 10,
+"upkeep": 6
+},
+"in": 0,
+"lost": 0,
+"made": 10,
+"out": 0,
+"start": 36,
+"stock": 40,
+"used": 6
+},
+"fish": {
+"by": {
+"bought": 8,
+"eaten": 2,
+"made": 12,
+"spoiled": 2
+},
+"got": 9,
+"in": 0,
+"lost": 2,
+"made": 12,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"fuel": {
+"by": {
+"bought": 8,
+"eaten": 1,
+"kept_in": 1,
+"made": 8
+},
+"got": 10,
+"in": 1,
+"lost": 0,
+"made": 8,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 9,
+"wanted": 10
+},
+"stone": {
+"by": {},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 6,
+"stock": 6,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 10,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fuel", "fish"],
+"makers": [{
+"at": Vector2(-56.042114, 111.13856),
+"can": 5,
+"good": "fish",
+"id": "zone:11:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"can": 5,
+"good": "fish",
+"id": "zone:12:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}, {
+"carry": {
+"busy_carts": 0,
+"busy_mules": 0,
+"busy_porters": 0,
+"by_cart": 0,
+"cart_blocked": 0,
+"carts": 0,
+"mules": 0,
+"porters": 5,
+"waited": {},
+"waiting": 0
+},
+"day": 10,
+"goods": {
+"coin": {
+"by": {
+"building": 35,
+"rent": 17,
+"upkeep": 7
+},
+"in": 0,
+"lost": 0,
+"made": 17,
+"out": 0,
+"start": 40,
+"stock": 15,
+"used": 42
+},
+"fish": {
+"by": {
+"bought": 8,
+"eaten": 2,
+"made": 12,
+"spoiled": 2
+},
+"got": 7,
+"in": 0,
+"lost": 2,
+"made": 12,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 10,
+"wanted": 10
+},
+"fuel": {
+"by": {
+"bought": 8,
+"eaten": 1,
+"made": 9
+},
+"got": 9,
+"in": 0,
+"lost": 0,
+"made": 9,
+"out": 0,
+"start": 0,
+"stock": 0,
+"used": 9,
+"wanted": 10
+},
+"stone": {
+"by": {},
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 6,
+"stock": 6,
+"used": 0
+},
+"wood": {
+"by": {},
+"got": 9,
+"in": 0,
+"lost": 0,
+"made": 0,
+"out": 0,
+"start": 16,
+"stock": 16,
+"used": 0,
+"wanted": 10
+}
+},
+"idle": [{
+"at": Vector2(-13.574795, 108.0452),
+"good": "stone",
+"id": "zone:2:7",
+"key": "stone",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 stone at a quarryman's house: the town has no store house and its loose heap is full"
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"good": "wood",
+"id": "zone:3:1",
+"key": "wood",
+"n": 1,
+"reason": "no_carrier",
+"stored": true,
+"words": "6 wood at a woodcutter's house: the town has no store house and its loose heap is full"
+}],
+"live": ["fuel", "fish"],
+"makers": [{
+"at": Vector2(-56.042114, 111.13856),
+"can": 5,
+"good": "fish",
+"id": "zone:11:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"can": 5,
+"good": "fish",
+"id": "zone:12:1",
+"job": "fisher",
+"key": "fish",
+"made": 5,
+"n": 1,
+"stored": false
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"could": 2,
+"good": "stone",
+"id": "zone:2:7",
+"job": "quarryman",
+"key": "stone",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"could": 2,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "wood",
+"made": 2,
+"n": 1,
+"stored": true
+}, {
+"at": Vector2(-9.772569, 110.838425),
+"can": 9,
+"good": "wood",
+"id": "zone:3:1",
+"job": "woodcutter",
+"key": "fuel",
+"made": 10,
+"n": 1,
+"stored": false
+}],
+"stores": {},
+"users": []
+}]
+},
+"foods_seen": {
+"fish": true
+},
+"last": {
+0: {
+"coin": 15,
+"stone": 6,
+"wood": 16
+}
+},
+"open": {
+0: {
+"stone": {
+"building": 4,
+"made": 4
+}
+}
+},
+"today": 10
+},
+"rough_sea": {
+"asked": [],
+"number": 198094
+},
+"routes": {
+"list": [],
+"next": 1
+},
+"services": [{
+"at": Vector2(-22, 112),
+"kind": "fountain",
+"land": "island",
+"lane_entries": [[-17.466866, 106.116585, 0.580083, -0.8145573, 0, 0], [-30.381851, 112.45228, -0.9381617, 0.34619755, 2, 0], [-8.669232, 112.5796, 0.74333495, 0.66891944, -1, 0]],
+"lanes_sig": "[[-17.5, 106.1, 0, 0], [-30.4, 112.5, 2, 0], [-9.4, 113.8, -1, 0]]",
+"off": [],
+"pad_y": 15.527040919742069,
+"piazza_area": 283.5287369864788,
+"piazza_base": PackedVector2Array(-33.012375, 107.94281, -24.897993, 104.46522, -14.465218, 106.783615, -8.669232, 112.5796, -14.465218, 121.85318, -24.897993, 121.85318),
+"piazza_poly": PackedVector2Array(-30.381851, 112.45228, -24.897993, 104.46522, -17.466866, 106.116585, -8.669232, 112.5796, -8.59349, 114.34521, -14.465218, 121.85318, -24.897993, 121.85318),
+"town": 0,
+"y": 15.527040919742069
+}, {
+"at": Vector2(-24.85928, 106.13398),
+"kind": "wood_store",
+"land": "island",
+"off": [],
+"town": 0,
+"y": 15.527040919742069
+}, {
+"at": Vector2(-17.724228, 116.138504),
+"kind": "fish_stall",
+"land": "island",
+"off": [],
+"town": 0,
+"y": 15.527040919742069
+}, {
+"at": Vector2(-19.13505, 102.61193),
+"face": 0.9607607213719459,
+"kind": "shrine",
+"land": "island",
+"look": 2,
+"off": [],
+"town": 0,
+"y": 17.734013
+}],
+"stairs": [{
+"at": [-39.22773, 114.635956],
+"in": [-0.99848473, -0.05503006],
+"on": "terrace",
+"parts": {
+"plain": 3
+},
+"stone": 3,
+"town": 0
+}],
+"start": {
+"faith": "yes",
+"sea": "none",
+"supplies": "double",
+"wells": "springs"
+},
+"step_works": [],
+"suggest": {
+"legacy": [],
+"mode": "asked",
+"stretches": []
+},
+"terraces": {
+"next": 7,
+"walls": [{
+"K": 5,
+"built": 1.0,
+"crop": "",
+"high": 1.6,
+"id": 1,
+"isle": "manarola",
+"line": PackedVector2Array(-39.29977, 107.010475, -39.323883, 107.67612, -39.335342, 108, -39.33571, 108.00983, -39.359406, 108.640594, -39.372437, 109, -39.396225, 109.60379, -39.411057, 110, -39.434723, 110.56528, -39.45172, 111, -39.475388, 111.52463, -39.49504, 112, -39.518723, 112.48129, -39.541718, 113, -39.565186, 113.434814, -39.59247, 114, -39.61502, 114.38498, -39.647537, 115, -39.667892, 115.33212, -39.706192, 116, -39.722733, 116.27728, -39.766296, 117, -39.77797, 117.222046, -39.824417, 118, -39.831665, 118.168335, -39.876907, 119, -39.84796, 119.15204, -39.898636, 120, -39.79576, 120.20422, -39.94702, 121, -39, 121.748505, -38.68132, 122, -38.20204, 122.79794, -38.07605, 123, -38.041092, 123.16757),
+"paid": 2,
+"root": Vector2(-39.647537, 115),
+"since": 1,
+"site": {},
+"town": 0
+}, {
+"K": 3,
+"built": 1.0,
+"crop": "",
+"high": 4.8,
+"id": 2,
+"isle": "manarola",
+"line": PackedVector2Array(-50.342297, 109.57042, -50.345276, 109.654724, -50.3575, 110, -50.377625, 110.56979, -50.379425, 110.620575, -50.392853, 111, -50.41353, 111.58646, -50.42816, 112, -50.4476, 112.5524, -50.46341, 113, -50.48163, 113.51837, -50.498596, 114, -50.515625, 114.484375, -50.533768, 115, -50.549637, 115.45038, -50.569, 116, -50.583755, 116.41623, -50.6044, 117, -50.618103, 117.3819, -50.640137, 118, -50.652817, 118.3472, -50.676346, 119, -50.68802, 119.31198, -50.713257, 120, -50.79915, 120.200836, -51, 120.57919, -51.13942, 120.860596, -51.223816, 121, -51.759796, 121.240204, -52, 121.34668, -52.451828, 121.54816, -53, 121.78937, -53.145935, 121.854065, -53.480194, 122, -53.862793, 122.13721, -54, 122.18631, -54.59941, 122.400604, -55, 122.543396, -55.336685, 122.6633, -56, 122.898315, -56.080536, 122.919464, -56.403946, 123, -56.89572, 123.10428, -57, 123.125336, -57.864548, 123.13547, -58, 123.13202, -58.585693, 123, -59, 122.907104, -59.137314, 122.8627, -60, 122.424866, -60.12708, 122.38132),
+"paid": 8,
+"root": Vector2(-51, 120.57919),
+"since": 1,
+"site": {},
+"town": 0
+}, {
+"K": 8,
+"built": 1.0,
+"crop": "",
+"high": 2.4,
+"id": 5,
+"isle": "manarola",
+"line": PackedVector2Array(-43.00337, 96.85071, -43, 96.852295, -42.64235, 97, -42, 97.274536, -41.567047, 97.43295, -41, 97.643524, -40.05974, 97.94028, -40, 97.95929, -39.853607, 98, -39, 98.25223, -38.652924, 98.34708, -38, 98.52347, -37.293167, 98.70682, -37, 98.782074, -36.14853, 99, -36, 99.04086, -35.94368, 99.056305, -35, 99.31467, -34.572723, 99.42728, -34, 99.5795, -33.233093, 99.76691, -33, 99.82526, -32.191025, 100, -32, 100.04346, -31.948593, 100.05139, -31, 100.224335, -30.754059, 100.24594, -30, 100.34454, -29.647171, 100.352844, -29, 100.40506, -28.606506, 100.39349, -28, 100.41577, -27.6091, 100.3909, -27, 100.39288, -26.635117, 100.3649, -26, 100.35431, -25.66951, 100.330475, -25, 100.31473, -24.70163, 100.29837, -24.550552, 100.29544, -24, 100.28473, -23.723282, 100.2767, -23.550777, 100.27555),
+"paid": 4,
+"root": Vector2(-33, 99.82526),
+"since": 10,
+"site": {},
+"town": 0
+}]
+},
+"town_book": {
+"books": {
+0: {
+"arrived": 10,
+"began": 1,
+"boat": {
+"other": true
+},
+"coin": {
+"had": true
+},
+"done": {
+"building shrine": true,
+"first_boat": true,
+"first_family": true,
+"founded": true,
+"number 10": true,
+"second_family": true,
+"stairs": true,
+"terrace": true
+},
+"empty": {},
+"entries": [{
+"art": "2fb64c82c0d1dcd7",
+"at": Vector2(-22, 112),
+"kind": "founded",
+"text": "A well was dug and the place was called Town 1. There was nobody in it yet.",
+"week": 1,
+"what": "town"
+}, {
+"art": "2d3349c3d517fe20",
+"at": Vector2(-13.574795, 108.0452),
+"kind": "first_family",
+"text": "The Cavagnaro family came by sea and moved into the first house. They were the only ones.",
+"week": 1,
+"what": "house:zone:2:7"
+}, {
+"art": "2ffcecd5731fd903",
+"at": Vector2(-51.399055, 121.29198),
+"kind": "stairs",
+"text": "The first stairs were laid.",
+"week": 2,
+"what": "thing:stairs"
+}, {
+"at": null,
+"kind": "number",
+"text": "Ten families. It was no longer possible to know what everybody had for supper.",
+"week": 4,
+"what": ""
+}, {
+"art": "09beda9ff78ceec5",
+"at": null,
+"kind": "first_boat",
+"text": "A boat went out for the first time and came back with fish.",
+"week": 5,
+"what": ""
+}, {
+"at": Vector2(-19.13505, 102.61193),
+"kind": "church",
+"text": "The shrine was finished.",
+"week": 9,
+"what": "thing:shrine"
+}],
+"feast": -1,
+"first": "zone:2:7",
+"first_high": 2,
+"first_name": "Cavagnaro",
+"first_rise": [],
+"first_since": 1,
+"floors": 2,
+"homes": {
+"zone:11:1": 1,
+"zone:12:1": 1,
+"zone:2:7": 1,
+"zone:3:1": 1,
+"zone:4:1": 1,
+"zone:4:2": 1,
+"zone:4:3": 1,
+"zone:6:1": 1,
+"zone:8:1": 1,
+"zone:9:1": 1
+},
+"late": false,
+"missed": [{
+"kind": "terrace",
+"line": "terrace",
+"season": "spring",
+"v": {
+"building": "",
+"isle": "",
+"town": ""
+},
+"what": "thing:terrace"
+}],
+"new": [],
+"one": true,
+"out": "",
+"quiet": -999,
+"read": 0,
+"seen": ["zone:2:7", 1],
+"short": {
+"clothing": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+},
+"food": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+},
+"fuel": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+},
+"oil": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+},
+"pottery": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+},
+"wine": {
+"end": -999,
+"from": -1,
+"good": 0,
+"told": false
+}
+},
+"since": {
+"zone:11:1": [4, Vector2(-56.042114, 111.13856)],
+"zone:12:1": [4, Vector2(-42.46836, 109.22305)],
+"zone:2:7": [1, Vector2(-13.574795, 108.0452)],
+"zone:3:1": [1, Vector2(-9.772569, 110.838425)],
+"zone:4:1": [2, Vector2(-3.915183, 114.21159)],
+"zone:4:2": [1, Vector2(-16.798016, 122.54065)],
+"zone:4:3": [1, Vector2(-21.10191, 122.60318)],
+"zone:6:1": [3, Vector2(-3.7052686, 117.50461)],
+"zone:8:1": [2, Vector2(-10.628968, 118.39049)],
+"zone:9:1": [3, Vector2(-11.006252, 123.42442)]
+},
+"stirred": 9,
+"things": {
+"fish_stall@-17.7,116.1": {
+"begun": 5,
+"kind": "fish_stall",
+"since": 5,
+"up": true
+},
+"fountain@-22.0,112.0": {
+"begun": 1,
+"kind": "fountain",
+"since": 1,
+"up": true
+},
+"shrine@-19.1,102.6": {
+"begun": 9,
+"kind": "shrine",
+"since": 9,
+"up": true
+},
+"stairs@-39.2,114.6": {
+"begun": 2,
+"kind": "stairs",
+"since": 2,
+"up": true
+},
+"terrace@-39.6,115.0": {
+"begun": 1,
+"kind": "terrace",
+"since": 1,
+"up": true
+},
+"terrace@-51.0,120.6": {
+"begun": 1,
+"kind": "terrace",
+"since": 1,
+"up": true
+},
+"wood_store@-24.9,106.1": {
+"begun": 2,
+"kind": "wood_store",
+"since": 2,
+"up": true
+}
+},
+"thread": true,
+"total": 10,
+"used": {
+"church 0shrine": 9,
+"first_boat 0": 5,
+"first_family 0": 1,
+"founded 0": 1,
+"number 0": 4,
+"stairs 0": 2
+}
+}
+},
+"came": {
+0: {
+"first": "zone:2:7",
+"nobody": true,
+"second": ["zone:3:1", 0]
+}
+}
+},
+"town_names": ["Town 1"],
+"town_window": {},
+"towns": {
+"active": 0,
+"books": {
+0: {
+"approval": 69,
+"at": Vector2(-22, 112),
+"berths": {
+"fish:zone:11:1:0": {
+"at": Vector2(-67.08668, 111.81283),
+"how": "beach"
+},
+"fish:zone:12:1:0": {
+"at": Vector2(-90.95138, 119.43134),
+"how": "buoy"
+},
+"idle:0:gozzo:0": {
+"at": Vector2(-86.03647, 122.8728),
+"how": "buoy"
+}
+},
+"berths_for": "d41d8cd98f00b204e9800998ecf8427e",
+"boat_orders": [],
+"boats": {
+"gozzo": 3.0
+},
+"carry": {},
+"carry_note": {
+"fish": {
+"in": 0,
+"kept": 0,
+"spoiled": 2
+}
+},
+"due": 0,
+"food": 0,
+"founded": true,
+"from": -1,
+"goal": 1,
+"goals": "goals",
+"grow_t": 0.0,
+"home_stone": [],
+"id": 0,
+"kept": ["fountain", "wood_store", "fish_stall", "shrine"],
+"last_rent": 17,
+"last_town": 3,
+"last_upkeep": 7,
+"level": 2,
+"low_days": 0,
+"moved": 0,
+"name": "Town 1",
+"perks": [],
+"placed": true,
+"points": 1,
+"post": {
+"days": 0,
+"export": {},
+"import": {},
+"last": {},
+"waiting": {}
+},
+"purse": 15,
+"rent_days": 10,
+"spot_pieces": {
+"": 13
+},
+"stock": {
+"stone": 6,
+"wood": 16
+},
+"stone_from": {
+"manarola": 5,
+"plain": 1
+},
+"stone_origin": "manarola",
+"yards_staffed": 0
+}
+},
+"next": 1,
+"well_r": {}
+},
+"unknown_sea": {
+"cover": PackedByteArray(40, 181, 47, 253, 160, 16, 214, 1, 0, 61, 77, 0, 170, 159, 132, 26, 57, 32, 84, 246, 129, 85, 11, 72, 200, 116, 79, 137, 184, 127, 250, 221, 28, 179, 0, 7, 110, 89, 183, 236, 100, 79, 206, 10, 49, 121, 28, 135, 183, 34, 51, 14, 99, 146, 49, 63, 208, 13, 252, 210, 56, 200, 117, 243, 45, 97, 222, 168, 60, 145, 144, 113, 217, 83, 140, 1, 148, 1, 173, 1, 84, 45, 118, 37, 50, 74, 179, 104, 247, 20, 98, 92, 60, 78, 35, 5, 52, 237, 153, 90, 50, 208, 71, 174, 44, 82, 81, 101, 145, 171, 143, 12, 212, 242, 204, 180, 128, 70, 202, 41, 30, 168, 110, 219, 174, 69, 27, 230, 149, 99, 193, 114, 197, 90, 85, 21, 43, 87, 176, 99, 175, 12, 19, 237, 218, 182, 110, 65, 205, 35, 117, 83, 72, 5, 157, 243, 172, 89, 43, 145, 12, 219, 53, 171, 138, 84, 190, 38, 158, 128, 113, 70, 175, 97, 145, 180, 210, 236, 217, 57, 5, 133, 116, 83, 82, 127, 121, 233, 94, 186, 168, 159, 106, 207, 130, 73, 182, 201, 3, 126, 173, 17, 128, 88, 175, 90, 77, 17, 197, 170, 84, 167, 76, 156, 74, 181, 106, 138, 43, 186, 24, 64, 27, 115, 244, 177, 200, 36, 33, 72, 22, 204, 179, 106, 253, 92, 244, 82, 186, 121, 165, 206, 125, 171, 232, 159, 116, 162, 53, 51, 131, 86, 50, 41, 54, 200, 30, 119, 204, 177, 128, 94, 107, 228, 58, 163, 140, 50, 206, 200, 181, 70, 175, 57, 246, 56, 228, 2, 157, 164, 50, 75, 13, 126, 208, 132, 108, 210, 249, 167, 162, 111, 231, 150, 250, 179, 59, 23, 110, 163, 108, 243, 76, 155, 166, 153, 94, 114, 153, 37, 150, 85, 74, 9, 165, 147, 13, 84, 50, 201, 36, 149, 108, 160, 147, 80, 82, 73, 193, 178, 96, 158, 169, 230, 155, 50, 188, 225, 14, 11, 109, 20, 238, 92, 187, 191, 187, 116, 51, 165, 52, 209, 65, 247, 164, 51, 206, 55, 215, 100, 97, 154, 40, 28, 161, 153, 101, 142, 57, 102, 153, 102, 142, 16, 133, 106, 182, 80, 206, 26, 230, 144, 135, 64, 108, 148, 210, 75, 227, 134, 122, 247, 71, 234, 220, 76, 43, 125, 116, 209, 67, 13, 37, 148, 45, 160, 125, 242, 169, 103, 158, 121, 234, 201, 103, 159, 128, 178, 109, 203, 168, 164, 110, 53, 245, 52, 212, 186, 120, 247, 254, 242, 218, 29, 149, 238, 220, 78, 227, 42, 17, 83, 184, 110, 141, 104, 169, 165, 70, 116, 11, 23, 83, 37, 202, 165, 187, 196, 187, 122, 127, 191, 189, 123, 245, 226, 189, 43, 245, 46, 94, 189, 123, 127, 127, 7, 3, 197, 52, 175, 83, 67, 219, 156, 32, 216, 43, 3, 106, 249, 38, 16, 229, 254, 24, 149, 179, 236, 144, 47, 250, 2, 120, 228, 151, 52, 124, 84, 212, 164, 119, 138, 57, 86, 70, 19, 125, 94, 159, 68, 83, 135, 111, 75, 141, 23, 110, 159, 37, 124, 210, 107, 85, 31, 214, 31, 179, 108, 179, 208, 184, 123, 123, 227, 22, 202, 38, 217, 176, 88, 125, 91, 199, 130, 89, 231, 16, 67, 253, 53, 74, 39, 152, 72, 84, 212, 81, 202, 20, 250, 9, 247, 14, 238, 159, 103, 173, 4, 203, 34, 70, 177, 93, 198, 137, 168, 220, 159, 162, 106, 205, 142, 229, 74, 213, 119, 162, 87, 40, 73, 200, 103, 165, 117, 118, 223, 250, 121, 246, 74, 31, 91, 244, 165, 184, 35, 89, 23, 182, 141, 171, 55, 119, 209, 57, 195, 100, 96, 87, 20, 44, 2, 89, 86, 237, 163, 164, 46, 245, 82, 65, 209, 106, 73, 164, 214, 169, 190, 172, 10, 12, 19, 79, 75, 239, 232, 66, 186, 246, 204, 40, 191, 98, 245, 209, 216, 36, 154, 127, 98, 170, 183, 105, 219, 180, 102, 151, 236, 106, 213, 183, 162, 142, 87, 174, 249, 67, 185, 63, 82, 221, 2, 138, 118, 75, 177, 91, 85, 5, 56, 214, 75, 181, 67, 28, 5, 106, 164, 123, 158, 16, 203, 32, 99, 104, 21, 146, 130, 105, 250, 249, 246, 142, 83, 69, 237, 12, 161, 148, 97, 45, 242, 24, 165, 8, 239, 116, 244, 211, 223, 221, 76, 219, 170, 29, 19, 202, 84, 95, 223, 213, 27, 153, 244, 160, 156, 109, 53, 197, 187, 148, 208, 180, 98, 66, 176, 199, 172, 84, 125, 125, 93, 199, 118, 233, 166, 160, 111, 235, 222, 178, 133, 83, 76, 40, 195, 198, 88, 149, 192, 45, 213, 236, 147, 136, 161, 254, 220, 178, 77, 59, 166, 148, 65, 110, 181, 234, 179, 42, 64, 35, 43, 120, 118, 207, 71, 231, 238, 141, 250, 150, 80, 181, 33, 196, 82, 108, 87, 172, 83, 83, 177, 118, 53, 50, 203, 20, 226, 217, 104, 167, 121, 75, 188, 180, 173, 157, 39, 220, 114, 201, 175, 90, 81, 244, 161, 168, 245, 235, 146, 91, 170, 16, 79, 70, 227, 226, 213, 205, 84, 209, 61, 209, 154, 141, 146, 200, 174, 45, 6, 112, 237, 238, 8, 200, 100, 152, 106, 17, 229, 84, 207, 209, 58, 61, 78, 89, 194, 61, 39, 21, 245, 167, 41, 91, 180, 22, 1, 68, 32, 151, 110, 246, 16, 83, 60, 74, 243, 4, 161, 3, 109, 172, 242, 218, 36, 153, 53, 108, 84, 174, 94, 16, 225, 44, 91, 100, 22, 144, 100, 85, 200, 167, 164, 161, 254, 146, 24, 232, 217, 41, 117, 180, 226, 106, 228, 5, 215, 12, 244, 109, 29, 17, 215, 146, 185, 36, 141, 84, 93, 149, 52, 155, 182, 173, 18, 243, 18, 141, 179, 44, 145, 48, 116, 132, 82, 132, 107, 27, 229, 20, 79, 83, 30, 170, 105, 229, 142, 42, 0, 40, 100, 149, 33, 156, 179, 45, 166, 165, 220, 230, 96, 227, 9, 23, 117, 108, 242, 75, 24, 178, 133, 91, 231, 193, 35, 99, 52, 97, 227, 216, 12, 182, 25, 168, 155, 162, 113, 98, 80, 72, 23, 91, 197, 110, 137, 70, 40, 90, 141, 78, 146, 176, 79, 184, 120, 151, 250, 105, 66, 8, 122, 173, 154, 81, 201, 50, 245, 180, 180, 148, 165, 122, 150, 185, 228, 214, 41, 95, 152, 119, 18, 177, 46, 82, 59, 191, 76, 160, 150, 216, 14, 214, 25, 233, 18, 161, 136, 124, 241, 98, 145, 27, 156, 243, 209, 81, 127, 26, 68, 24, 90, 240, 71, 22, 66, 150, 77, 203, 40, 157, 220, 182, 110, 146, 5, 123, 245, 233, 143, 211, 66, 209, 94, 185, 163, 21, 88, 178, 110, 182, 149, 251, 235, 161, 154, 84, 230, 152, 226, 43, 150, 107, 26, 218, 9, 135, 21, 218, 66, 57, 21, 16, 86, 203, 23, 34, 58, 247, 167, 68, 182, 105, 78, 137, 35, 138, 35, 193, 172, 225, 164, 164, 8, 101, 97, 149, 57, 166, 232, 35, 96, 148, 40, 4, 52, 137, 121, 107, 98, 249, 85, 69, 159, 139, 66, 114, 25, 195, 32, 206, 253, 121, 122, 232, 155, 89, 250, 184, 162, 175, 175, 134, 158, 149, 218, 41, 10, 231, 5, 129, 196, 42, 160, 148, 43, 28, 84, 83, 61, 81, 27, 149, 97, 151, 67, 186, 224, 81, 130, 108, 26, 202, 105, 137, 144, 210, 176, 131, 98, 179, 250, 130, 188, 32, 156, 137, 126, 250, 43, 226, 218, 15, 34, 209, 154, 64, 179, 52, 132, 116, 212, 17, 117, 120, 102, 147, 53, 82, 9, 144, 73, 51, 113, 104, 105, 41, 189, 153, 10, 122, 54, 130, 55, 162, 192, 81, 202, 179, 127, 122, 164, 138, 10, 234, 92, 79, 229, 122, 58, 247, 211, 80, 71, 173, 107, 151, 247, 195, 107, 87, 84, 79, 55, 133, 91, 169, 164, 142, 46, 138, 40, 16, 219, 182, 61, 52, 81, 33, 62, 74, 105, 17, 45, 125, 139, 68, 77, 59, 165, 75, 42, 222, 189, 186, 160, 198, 189, 180, 136, 67, 60, 148, 135, 125, 230, 105, 167, 218, 56, 95, 216, 66, 55, 221, 124, 19, 134, 114, 210, 121, 231, 218, 60, 249, 220, 225, 160, 134, 50, 58, 41, 220, 184, 116, 243, 60, 77, 34, 165, 139, 250, 208, 79, 60, 233, 116, 97, 154, 104, 146, 233, 65, 13, 114, 169, 37, 5, 201, 146, 205, 210, 130, 101, 189, 12, 83, 204, 49, 205, 68, 243, 108, 155, 114, 222, 217, 103, 161, 142, 106, 90, 247, 167, 41, 165, 65, 12, 116, 173, 156, 104, 77, 56, 166, 151, 90, 82, 249, 64, 37, 21, 88, 36, 144, 97, 123, 228, 17, 108, 143, 63, 10, 41, 246, 200, 5, 38, 217, 192, 7, 70, 112, 130, 101, 197, 44, 33, 155, 54, 252, 161, 91, 186, 122, 142, 178, 205, 19, 206, 179, 100, 102, 80, 130, 79, 42, 41, 246, 199, 28, 187, 110, 213, 250, 34, 214, 21, 175, 170, 168, 226, 85, 22, 93, 204, 170, 53, 70, 25, 185, 218, 120, 35, 216, 33, 199, 62, 73, 214, 76, 56, 1, 149, 84, 46, 94, 157, 104, 65, 88, 118, 202, 37, 139, 228, 113, 128, 51, 102, 197, 106, 245, 196, 41, 20, 175, 190, 40, 163, 87, 32, 159, 236, 32, 90, 28, 10, 209, 19, 89, 7, 22, 169, 35, 141, 48, 94, 173, 58, 5, 99, 142, 73, 110, 153, 194, 59, 43, 189, 11, 107, 99, 86, 171, 84, 43, 218, 40, 118, 130, 106, 26, 234, 233, 175, 106, 235, 1, 191, 92, 235, 22, 207, 43, 149, 109, 38, 26, 234, 143, 44, 115, 135, 175, 22, 156, 161, 164, 159, 238, 189, 245, 201, 164, 160, 238, 25, 217, 37, 155, 127, 22, 81, 212, 141, 75, 114, 240, 205, 65, 63, 28, 29, 8, 102, 218, 31, 38, 209, 174, 197, 175, 80, 154, 73, 39, 162, 155, 226, 101, 5, 178, 74, 18, 222, 41, 68, 185, 122, 50, 18, 73, 246, 108, 14, 52, 42, 176, 172, 155, 131, 6, 129, 3, 168, 81, 21, 49, 2, 35, 32, 2, 37, 144, 130, 20, 148, 36, 73, 33, 7, 49, 5, 134, 16, 66, 4, 68, 42, 230, 238, 14, 18, 160, 128, 64, 134, 35, 160, 8, 56, 132, 65, 24, 2, 135, 64, 33, 64, 8, 28, 2, 132, 64, 33, 64, 8, 16, 6, 129, 40, 162, 212, 119, 14, 241, 29, 237, 53, 118, 213, 240, 170, 174, 16, 239, 126, 150, 43, 150, 165, 91, 91, 62, 224, 75, 243, 32, 179, 110, 225, 71, 15, 220, 37, 146, 186, 120, 207, 186, 232, 26, 89, 143, 169, 146, 141, 80, 33, 239, 134, 96, 141, 65, 198, 107, 29, 118, 205, 101, 60, 252, 144, 15, 104, 236, 174, 104, 35, 227, 139, 21, 241, 50, 165, 46, 229, 221, 36, 237, 64, 188, 7, 209, 117, 91, 55, 84, 100, 126, 87, 24, 148, 156, 171, 0, 137, 236, 110, 31, 232, 54, 20, 121, 158, 109, 173, 85, 180, 118, 113, 64, 50, 212, 39, 33, 53, 187, 243, 195, 93, 91, 49, 231, 143, 254, 215, 218, 215, 117, 29, 147, 181, 203, 210, 73, 88, 221, 180, 209, 48, 47, 159, 29, 154, 241, 86, 56, 117, 73, 54, 3, 152, 178, 211, 253, 214, 35, 162, 62, 55, 165, 209, 213, 20, 179, 166, 202, 210, 40, 135, 110, 149, 56, 86, 121, 28, 73, 147, 220, 97, 248, 92, 8, 21, 187, 0, 123, 228, 0, 9, 251, 46, 231, 47, 172, 227, 145, 239, 72, 77, 16, 150, 28, 232, 174, 97, 234, 104, 245, 220, 23, 49, 58, 230, 105, 64, 119, 203, 36, 91, 90, 93, 119, 28, 243, 12, 8, 159, 92, 44, 87, 126, 109, 111, 47, 62, 159, 231, 115, 252, 126, 130, 112, 254, 79, 73, 23, 195, 68, 191, 146, 223, 192, 129, 116, 9, 134, 226, 178, 159, 239, 45, 74, 124, 4, 131, 39, 92, 4, 45, 124, 87, 4, 191, 125, 220, 131, 117, 194, 42, 74, 102, 33, 152, 172, 27, 250, 226, 33, 35, 51, 214, 174, 249, 68, 71, 191, 120, 14, 237, 191, 242, 109, 233, 121, 160, 136, 193, 151, 123, 201, 76, 224, 199, 192, 20, 247, 200, 218, 175, 161, 144, 220, 49, 89, 217, 253, 38, 125, 120, 12, 177, 188, 54, 196, 251, 205, 184, 163, 225, 235, 43, 46, 192, 247, 172, 143, 103, 105, 200, 169, 135, 158, 73, 142, 239, 36, 226, 91, 1, 223, 52, 163, 16, 172, 183, 113, 43, 182, 137, 62, 129, 150, 249, 70, 241, 170, 196, 74, 88, 172, 154, 166, 245, 218, 137, 36, 100, 30, 213, 54, 70, 102, 189, 21, 237, 111, 81, 144, 39, 248, 249, 61, 240, 103, 29, 121, 78, 3, 22, 69, 95, 140, 20, 232, 249, 86, 128, 25, 224, 87, 60, 205, 73, 214, 72, 192, 152, 197, 36, 185, 225, 39, 104, 191, 245, 107, 20, 52, 22, 15, 112, 5, 226, 70, 88, 59, 218, 55, 96, 240, 29, 221, 44, 204, 16, 41, 42, 5, 143, 98, 241, 71, 0, 75, 167, 29, 112, 117, 137, 47, 27, 46, 193, 21, 196, 205, 104, 200, 147, 73, 88, 10, 244, 29, 0, 142, 37, 111, 88, 124, 138, 38, 60, 48, 142, 148, 4, 63, 23, 164, 112, 17, 214, 191, 139, 47, 46, 57, 136, 249, 148, 189, 138, 124, 62, 5, 104, 197, 207, 114, 189, 84, 112, 172, 49, 196, 88, 69, 50, 157, 2, 151, 209, 197, 64, 54, 138, 165, 99, 180, 160, 189, 90, 112, 58, 210, 178, 41, 58, 36, 221, 141, 186, 59, 35, 166, 252, 179, 147, 13, 119, 194, 152, 114, 197, 211, 106, 85, 97, 41, 148, 48, 255, 220, 112, 160, 139, 193, 139, 206, 121, 89, 179, 111, 30, 182, 16, 129, 156, 80, 106, 246, 19, 8, 183, 40, 72, 164, 32, 124, 208, 106, 205, 5, 41, 224, 37, 13, 52, 129, 167, 60, 133, 146, 77, 143, 175, 64, 40, 49, 82, 84, 37, 118, 90, 62, 17, 125, 86, 71, 149, 209, 78, 172, 62, 108, 11, 170, 148, 218, 8, 39, 136, 190, 237, 65, 199, 129, 139, 19, 198, 126, 108, 170, 155, 197, 34, 206, 75, 32, 33, 162, 191, 111, 44, 176, 195, 43, 131, 62, 4, 241, 39, 92, 168, 157, 169, 150, 52, 83, 214, 26, 65, 115, 77, 176, 95, 228, 234, 197, 99, 200, 63, 212, 103, 232, 215, 119, 228, 81, 39, 65, 202, 45, 171, 110, 198, 107, 105, 72),
+"given": {
+"manarola": true
+},
+"glimpsed": {}
+},
+"upgrades": {
+"approved": {},
+"automatic": false,
+"levels": {},
+"marks": false,
+"waiting": {}
+},
+"uses": [{
+"at": Vector2(-9.772569, 110.838425),
+"use": "woodcutter"
+}, {
+"at": Vector2(-13.574795, 108.0452),
+"use": "quarry"
+}, {
+"at": Vector2(-56.042114, 111.13856),
+"use": "fishing"
+}, {
+"at": Vector2(-42.46836, 109.22305),
+"use": "fishing"
+}],
+"version": "v1.609 · Bigger ships for bigger towns",
+"voyages": {
+"list": [],
+"next": 1
+},
+"ways": "7832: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",
+"when": "2027-01-01 13:14:18"
+}

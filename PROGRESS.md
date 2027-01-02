@@ -305,3 +305,9 @@ Brief: `claude/plots-checks-and-cliffs-plan.md`. One line per chunk here; detail
 
 Which ship calls goes by families and berth depth (`TradePost.ship_for`), looked at once a day. Decided without Adam: flour comes with the gozzo; all ships hold 40;
 an order for a good the ship does not bring stays written down and is filled once the right ship calls. Not seen on his PC yet.
+
+## Demo run, session 1a: FISH, EFFORT1, NUMBERS1, LOGI (from 2 Jan 2027)
+
+Brief: Adam's sheet, `claude/jobs/DEMO-RUN-PLAN.md` and the `claude/jobs/DEMO-*.md` files. Session 1 is split in two at Adam's word: 1a is these four jobs, 1b (TIME1, ROTATE, TERR2, ENTRY, TEST1, TEMP1) waits until he has played 1a.
+- **Rollback point: `c823dca`** (v1.609) on `godot-v1` and `main`. To go back: put the files of `c823dca` back as a new version.
+- Checked before starting: no push to the repo since 31 Dec 10:07 UTC, so no other session is changing the game.

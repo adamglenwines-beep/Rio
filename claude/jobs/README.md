@@ -2,6 +2,51 @@
 
 Read this page, then only the file of the job in hand. `rules.md` once at the start of a chat. **Build only a job on this page, or what Adam asks for himself.** What Adam wants to talk over first, and what he put off, is in `claude/archive/job-list-2026-12-31.md`: not a go.
 
+## The demo run (Adam, 2 Jan 2027): this goes above "Adam's order" below
+
+Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.md) first, then the file of the job in hand. The sheet, the light report, the pictures and the saves are in `demo/`. One session at a time, and the next only after Adam has played the last.
+
+| Job | Status | Session, order | Adam's words, the start |
+|---|---|---|---|
+| [DEMO-FISH](DEMO-FISH.md) | Ready | 1 Faults 1 | Seem to have lost fishing animation?!!! |
+| [DEMO-EFFORT1](DEMO-EFFORT1.md) | Ready | 1 Faults 2 | Appears walkers calculate difficulty of entire walk, rather than sections (so if walk is d |
+| [DEMO-NUMBERS1](DEMO-NUMBERS1.md) | Ready | 1 Faults 3 | See also EFFORT1.save, appears numbers of fish caught and transported and fed to ppl don't |
+| [DEMO-LOGI](DEMO-LOGI.md) | Ready | 1 Faults 4 | Appears lemon harvesters carry lemons from the terraces, to their homes, then to the store |
+| [DEMO-TIME1](DEMO-TIME1.md) | Ready | 1 Faults 5 | If time paused, when it is unpaused it goes back to 1 x speed (regardless of speed it was  |
+| [DEMO-ROTATE](DEMO-ROTATE.md) | Ready | 1 Faults 6 | Re-instate R to always be for camera - make new way to rotate building to be hold Shift an |
+| [DEMO-TERR2](DEMO-TERR2.md) | Ready | 1 Faults 7 | Appears no way to delete a terrace |
+| [DEMO-ENTRY](DEMO-ENTRY.md) | Ready | 1 Faults 8 | When building and planning plots, make entry to house more visible. Currently white strip, |
+| [DEMO-TEST1](DEMO-TEST1.md) | Ready | 1 Faults 9 | Sea floor at Cala - always on, remove Test Switch for this |
+| [DEMO-TEMP1](DEMO-TEMP1.md) | Ready | 1 Faults 10 | Graphics temperature consistently high - has caused problems and freezes (eg Graphics now  |
+| [DEMO-ICONS1](DEMO-ICONS1.md) | Ready | 2 Screens 1 | Change buid icons in bottom row - see ICONS1 tab for pic |
+| [DEMO-TOOM1](DEMO-TOOM1.md) | Ready | 2 Screens 2 | Restrict icons at start - only have those icons display that player has unlocked - eg befo |
+| [DEMO-INFO](DEMO-INFO.md) | Ready | 2 Screens 3 | House card info has lots of good info, but a lot of this needs to be discovered by hoverin |
+| [DEMO-LOAD1](DEMO-LOAD1.md) | Ready | 2 Screens 4 | Have series of tips displayed at start up on loading screen |
+| [DEMO-MUSIC1](DEMO-MUSIC1.md) | Ready | 2 Screens 5 | When music plays, have name of song and composer fade in over second in bottom left.  |
+| [DEMO-MUSIC2](DEMO-MUSIC2.md) | Ready | 2 Screens 6 | Find more music, including some longer pieces (eg 10 minutes). Focus should be relaxing, I |
+| [DEMO-SOUNDS1](DEMO-SOUNDS1.md) | Ready | 2 Screens 7 | Add the sound of seagulls |
+| [DEMO-TERR1](DEMO-TERR1.md) | Ready | 3 Ground 1 | See save slot - terrace above town joins terribly to road |
+| [DEMO-TERR4](DEMO-TERR4.md) | Ready | 3 Ground 2 | Make terraces look the same as the other walls in the game (eg walls made by roads or piaz |
+| [DEMO-ROAD2](DEMO-ROAD2.md) | Ready | 3 Ground 3 | Ability to click on road and make it wider - probs can only do after first placing, before |
+| [DEMO-ROAD1](DEMO-ROAD1.md) | Talk first | 3 Ground 4 | Option to change height of road (and creation of terraces as part of this), rather than ha |
+| [DEMO-TOWN](DEMO-TOWN.md) | Talk first | 4 Rules 1 | Change so that any well accessible by land only is a part of that same town - discuss due  |
+| [DEMO-STORE](DEMO-STORE.md) | Talk first | 4 Rules 2 | Loosen size restrictions on Storehouse, so can place small one but this builds goods stora |
+| [DEMO-FAITH](DEMO-FAITH.md) | Talk first | 4 Rules 3 | Everyone needs shrine in reach - more shrines needed generally (but these will be connecte |
+| [DEMO-TERR3](DEMO-TERR3.md) | Talk first | 4 Rules 4 | Probs need to loosen terrace restriction for growing crops AND make crops less productive |
+| [DEMO-VEG](DEMO-VEG.md) | Talk first | 4 Rules 5 | Veg plots remove the need for 1 food from nearby houses (limited by plot size) |
+| [DEMO-CONNECT](DEMO-CONNECT.md) | Talk first | 4 Rules 6 | ?? Placed buildings need to connect to roads? |
+| [DEMO-MARX](DEMO-MARX.md) | Talk first | 4 Rules 7 | Workers wont START new jobs after certain time (eg my porters are still carrying stones at |
+| [DEMO-ACCOUNT](DEMO-ACCOUNT.md) | After demo | Later - | Create new persona - 3 accountants who think this is an accounting game. What are their in |
+| [DEMO-CLOTHES](DEMO-CLOTHES.md) | After demo | Later - | Different professions wear different clothes |
+| [DEMO-GOZZO](DEMO-GOZZO.md) | After demo | Later - | Likely ties in with ROUGH or harbour, but if village doesn't have enough places to store b |
+| [DEMO-LHOUSE](DEMO-LHOUSE.md) | After demo | Later - | Loosen lighthouse building restrictions - can place in many more places, BUT if placed in  |
+| [DEMO-TRADE](DEMO-TRADE.md) | After demo | Later - | Slow ships down - I want it to take longer to get to another island BUT don't want to slow |
+| [DEMO-TRADE2](DEMO-TRADE2.md) | After demo | Later - | Can send boats as one off rather than regular |
+| [DEMO-TREE](DEMO-TREE.md) | After demo | Later - | Add in ability to draw trees like that Reddit post?? Eg draw branches |
+| [DEMO-LIGHT1](DEMO-LIGHT1.md) | No build | - - | Upload Gemini light report |
+| [DEMO-QOINS](DEMO-QOINS.md) | No build | - - | New qoins not in game??? |
+| [DEMO-REFINE](DEMO-REFINE.md) | Rule | All - | Focus only on things that relate to Core Gameplay, Level 1+2 houses. Ignore all else for n |
+
 ## Adam's order for what is left (31 Dec 2026, 4:45 PM)
 
 This goes above every "a priority" and every "in the order" further down. The tables below say what a job is and what it needs first, not when it is its turn.
