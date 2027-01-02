@@ -555,6 +555,10 @@ A new game now begins with a screen of its own, mostly pictures.
 - **The scripted game's rule about coin lying about too long counts for Normal only** (Adam, 30 Dec 2026): the limit was made for it. On Calm and Hard the days are still counted and said (`pile_cards` in `data/fresh_start.json`).
 - Two harmless errors in the log, when a load puts the old screen away, are gone.
 
+## v1.628 · The screen's code in four files
+
+ARCH2, Adam: "Go ahead if safe". Nothing in the game changes: code was only moved. `scripts/game_ui.gd` (131 KB) is now four files, each built on the one before: `scripts/ui/ui_base.gd` (what they share: pictures, colours, styles), `ui_bar.gd` (the top bar), `ui_menu.gd` (the Menu, map layers, Test tools window) and `game_ui.gd` (65 KB: goal box, tool bar, messages, pop-up). From outside there is still only `GameUI`. Proof that no line was lost: `tools/run/split_check.py`.
+
 ## v1.627 · Steps slow everybody down
 
 DEMO-EFFORT3, Adam: "climbing is slower than going down. Going down costs nothing extra." Water carriers, stall sellers and pickers now take the carriers' own time up a hill (`data/households.json` effort: 8 for each metre up, 0 down), each way its own, and keep the normal pace on the level and going down (`movers.gd` `climbs`, `_fit`, `along`; `walker.gd`; `movers_view.gd`). Shoppers: the cap at the need's reach is out of the timing and only chooses the stall (`field_live.gd` `eff_walk`, `_home_eff`); who shops on the quay or fetches furniture has an own time for the way home (`boats_live.gd`, `furniture.gd`, `walk_legs`). Lemon growers leave earlier for the climb; from very high up the lemons are ready later, 15:00 at the latest (`data/gather.json` `climb`). One hillside on Manarola, 12.4 m of steps: carrier, shopper and water carrier 98 s up and 28 s down (the water carrier took 28 s both ways). Nobody is sped up to fit the day, before or after, in four towns. What is in reach of a house is not changed. New: `tests/climb_test.gd`, `tests/qa/effort3_measure.gd`, `tests/qa/effort3_reach.gd` (a report for Adam, in the job file). Not seen on screen.

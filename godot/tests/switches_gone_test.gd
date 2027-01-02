@@ -39,7 +39,7 @@ func ok(yes: bool, what: String) -> void:
 
 
 func _init() -> void:
-	for dir in ["res://scripts", "res://scripts/field", "res://shaders", "res://data"]:
+	for dir in ["res://scripts", "res://scripts/field", "res://scripts/ui", "res://shaders", "res://data"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.get_extension() in ["gd", "gdshader", "gdshaderinc", "json"]:
 				texts[dir + "/" + f] = FileAccess.get_file_as_string(dir + "/" + f)

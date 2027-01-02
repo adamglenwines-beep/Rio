@@ -134,7 +134,7 @@ func _init() -> void:
 	# 4. nobody else says who is out
 	var writes := RegEx.create_from_string("\\bT\\.busy(\\[[^\\]]*\\])?\\s*[-+*/]?=(?!=)|\\.busy\\.(erase|clear|merge|assign|get_or_add)\\(|\\[\"busy\"\\]\\s*=(?!=)")
 	var wrong := []
-	for dir in ["res://scripts/", "res://scripts/field/"]:
+	for dir in ["res://scripts/", "res://scripts/field/", "res://scripts/ui/"]:
 		for file in DirAccess.get_files_at(dir):
 			if file.get_extension() != "gd" or file == "who_carries.gd":
 				continue

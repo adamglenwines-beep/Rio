@@ -170,7 +170,7 @@ func _settle() -> void:
 
 func _all() -> Dictionary:
 	var out := {}
-	var files: Array = Array(DirAccess.get_files_at("res://scripts/")) + Array(DirAccess.get_files_at("res://scripts/field/")).map(func(x): return "field/" + x)   # (S2: the field's files too)
+	var files: Array = Array(DirAccess.get_files_at("res://scripts/")) + Array(DirAccess.get_files_at("res://scripts/field/")).map(func(x): return "field/" + x) + Array(DirAccess.get_files_at("res://scripts/ui/")).map(func(x): return "ui/" + x)   # (S2, ARCH2: the field's files too)
 	for p: String in files:
 		if not p.ends_with(".gd"):
 			continue
