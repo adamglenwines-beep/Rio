@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.615 · R is the camera again; Shift + wheel turns a building to any angle
+
+DEMO-ROTATE (built by a helper on claude/demo-rotate, aed4a60). R always tilts the camera, whatever is in hand (this takes back v1.607's
+R key). **Shift + mouse wheel** turns what is in hand: a building 15 degrees a notch, to any angle (`data/play.json` place.turn_step_deg); stairs,
+a one-house plot's front, a four-corner plot and decorations in their old steps. While something turns, the wheel does not zoom. The angle past
+whole quarters goes in the building's "face" angle, which already drives its footprint, door, terrace, paving before the door, walking outline
+and model. Shift + click for more plot corners was already so. Checks: `tests/r_key_test.gd`, `tests/qa/free_turn.gd` (EFFORT1.save: four
+buildings at 30 degrees, beside a lane and in the open). Not tried with a real mouse wheel on Adam's PC.
+
 ## v1.614 · 1x after a pause, a Delete button for terraces, green doors
 
 Session 1b of the demo run, four small jobs together.

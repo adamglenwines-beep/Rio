@@ -388,10 +388,10 @@ func _do_show() -> void:
 	await _shot("show_own")
 	S().plan.pick["go"] = ""
 	# the keys
-	for w in [[KEY_R, "left"], [KEY_R, "right"], [KEY_R, ""], [KEY_T, "right"], [KEY_T, "left"], [KEY_T, ""]]:
-		await P._in_key(w[0])
+	for w in [[true, "left"], [true, "right"], [true, ""], [false, "right"], [false, "left"], [false, ""]]:     # DEMO-ROTATE: Shift + wheel up (was R), down (was T)
+		await P._in_wheel(w[0])
 		F = await _point(0.0, false)
-		check(S().plan.pick.go == w[1] and (w[1] == "" or F.has("no") or S().plan.shape_at(F).go == w[1]), "key %s: '%s': %s" % [OS.get_keycode_string(w[0]), S().plan.pick.go, S().say(F)])
+		check(S().plan.pick.go == w[1] and (w[1] == "" or F.has("no") or S().plan.shape_at(F).go == w[1]), "Shift + wheel %s: '%s': %s" % ["up" if w[0] else "down", S().plan.pick.go, S().say(F)])
 	# to and fro along the wall, a hand at a time: in the middle, and where both sides have room
 	for mid: float in [0.0, -16.0]:
 		var tops := []

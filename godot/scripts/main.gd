@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.614 · 1x after a pause, a Delete button for terraces, green doors"
+const VERSION := "v1.615 · R is the camera again; Shift + wheel turns a building to any angle"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -155,7 +155,7 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
-		cam.hand_turns = field.hand_turns                       # R turns what is in hand, or else tilts the camera
+		cam.hand_turns = field.hand_turns                       # DEMO-ROTATE: Shift + wheel turns what is in hand, or else the wheel zooms
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests

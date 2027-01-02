@@ -14,7 +14,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-LOGI](DEMO-LOGI.md) | v1.612 (lemons; questions for Adam) | 1 Faults 4 | Appears lemon harvesters carry lemons from the terraces, to their homes, then to the store |
 | [DEMO-TERRPICK](DEMO-TERRPICK.md) | Ready (search only) | after 1a | Terrace food picked at the terrace: search for free animations first |
 | [DEMO-TIME1](DEMO-TIME1.md) | ✅ done, v1.614 (one question for Adam) | 1 Faults 5 | If time paused, when it is unpaused it goes back to 1 x speed (regardless of speed it was  |
-| [DEMO-ROTATE](DEMO-ROTATE.md) | Ready | 1 Faults 6 | Re-instate R to always be for camera - make new way to rotate building to be hold Shift an |
+| [DEMO-ROTATE](DEMO-ROTATE.md) | ✅ done, v1.615 (five questions for Adam) | 1 Faults 6 | Re-instate R to always be for camera - make new way to rotate building to be hold Shift an |
 | [DEMO-TERR2](DEMO-TERR2.md) | ✅ done, v1.614 | 1 Faults 7 | Appears no way to delete a terrace |
 | [DEMO-ENTRY](DEMO-ENTRY.md) | ✅ done, v1.614 (a look: Adam judges) | 1 Faults 8 | When building and planning plots, make entry to house more visible. Currently white strip, |
 | [DEMO-TEST1](DEMO-TEST1.md) | ✅ done, v1.614 | 1 Faults 9 | Sea floor at Cala - always on, remove Test Switch for this |

@@ -322,3 +322,4 @@ Started at Adam's word ("Start 1b please", 2 Jan). TEMP1 is out of it, his word:
 - **Rollback point: `5527515`** (v1.613 and 1a's notes) on `godot-v1` and `main`.
 - Publishing: to `godot-v1`, then `main` fast-forwarded to the same commit (Adam made `main` the repo's default branch on 2 Jan; GitHub's tests still run on pushes to `godot-v1`).
 - **v1.614:** DEMO-TIME1 (1x after a pause), DEMO-TERR2 (Delete in the Terraces tool), DEMO-ENTRY (green door side), DEMO-TEST1 (sea floor at Cala always on, its buttons gone).
+- **v1.615:** DEMO-ROTATE (R is the camera's; Shift + wheel turns what is in hand, a building to any angle in 15 degree steps). Helper on claude/demo-rotate, aed4a60. Five questions for Adam in the job file.

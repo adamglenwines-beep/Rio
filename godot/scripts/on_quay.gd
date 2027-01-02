@@ -94,8 +94,9 @@ static func _step(D: Array) -> PackedVector2Array:
 	return PackedVector2Array([D[2] + side, D[1] + out * float(cfg.door_free) + side, D[1] + out * float(cfg.door_free) - side, D[2] - side])
 
 
-## Where a building of this kind goes when the pointer is at p, turned by hand `turn` quarters: {} = not on a quay; else {"quay", "at", "face", "why" ("" = it may stand there)}.
-static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary:
+## Where a building of this kind goes when the pointer is at p, turned by hand `turn` quarters and `rest` radians more (DEMO-ROTATE): {} = not on a quay; else {"quay", "at", "face", "why" ("" = it may stand there)}.
+## "face" has the `rest` in it; the quarters stay apart, in the building's "turn".
+static func fit(f: PlotField, kind: String, p: Vector2, turn: int, rest := 0.0) -> Dictionary:
 	var q := under(f, kind, p)
 	if q.is_empty():
 		return {}
@@ -112,7 +113,7 @@ static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary
 	var R := room(kind)
 	var d := _door(kind, R)[0] as Vector2
 	var face := atan2(look.x, look.y) - atan2(d.x, d.y)
-	var got := {"quay": q, "at": p, "face": face, "why": ""}
+	var got := {"quay": q, "at": p, "face": face + rest, "why": ""}
 	if HarbourSite.still_laid(q):
 		got.why = str(W.laid)
 		return got
@@ -126,8 +127,8 @@ static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary
 		back = n
 	var along := (L[0] as Vector2) * side
 	var first := ""
-	for q_: float in ([0.0, look.angle_to(along), -look.angle_to(along), PI] if turn == 0 else [0.0]):
-		var yaw := face - q_ + turn * PI * 0.5
+	for q_: float in ([0.0, look.angle_to(along), -look.angle_to(along), PI] if turn == 0 and rest == 0.0 else [0.0]):
+		var yaw := face - q_ + turn * PI * 0.5 + rest
 		var tried := PackedVector2Array()
 		for o: Vector2 in _offs:
 			var at := p + (L[0] as Vector2) * o.x + out * o.y
@@ -138,7 +139,7 @@ static func fit(f: PlotField, kind: String, p: Vector2, turn: int) -> Dictionary
 				var shuts := _shuts(f, K, kind, at, R, yaw)
 				if shuts == "":
 					got.at = at
-					got.face = face - q_
+					got.face = face - q_ + rest
 					return got
 				why = str(W.shuts) % shuts if shuts != "door" else str(W.door)
 				tried.append(at)

@@ -56,9 +56,9 @@ static func cards(ui: GameUI) -> void:
 	GameUI.square_style(d, T.bin, true)
 	var K := Decor.kind(T.kind)
 	if not T.bin and (K.has("looks") or K.has("cloth")):
-		ui._key_hint(["R"], Decor.words("look"), T.turned.bind(1))
+		ui._key_hint(["Shift+Wheel"], Decor.words("look"), T.turned.bind(1))   # DEMO-ROTATE: R is the camera's
 	elif not T.bin and K.has("turn"):
-		ui._key_hint(["R"], Decor.words("turn"), T.turned.bind(1))
+		ui._key_hint(["Shift+Wheel"], Decor.words("turn"), T.turned.bind(1))
 	if not (T.last as Array).is_empty():
 		ui._key_hint(["Ctrl+Z"], Decor.words("back"), T.take_back)
 	ui._key_hint(["Esc"], Decor.words("done"), func():

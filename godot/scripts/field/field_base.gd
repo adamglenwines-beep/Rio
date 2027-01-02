@@ -657,7 +657,7 @@ static func house_id(h: Dictionary) -> String:
 	return "%.1f,%.1f" % [(h.m as Vector2).x, (h.m as Vector2).y]
 
 
-## Issue 14: can this kind be turned with R / T? Whole buildings that do not face something by rule.
+## Issue 14: can this kind be turned by hand (Shift + wheel since DEMO-ROTATE; was R / T)? Whole buildings that do not face something by rule.
 static func can_turn(kind: String) -> bool:
 	var S: Dictionary = Households.cfg.services.get(kind, {})
 	if faces_lane(kind):                                       # R8: every building that faces a lane can be turned by hand too

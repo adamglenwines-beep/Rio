@@ -228,7 +228,7 @@ func _answer(C: Array) -> Dictionary:
 
 # ------------------------------------------------------------------ the plan it makes
 
-## Is a house in hand that R and T turn: one being drawn, or a chosen one with more than one front?
+## Is a house in hand that Shift + wheel turns (DEMO-ROTATE; was R and T): one being drawn, or a chosen one with more than one front?
 func turns() -> bool:
 	if f.tool != "zone" or not f.zd_on():
 		return false
