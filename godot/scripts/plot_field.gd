@@ -1153,6 +1153,8 @@ func _click() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().pull_down(tw)
+			elif FlatFields.any():                                 # DEMO-TERR3: a flat field of his
+				terraces().delete_field(_hover)
 
 
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of

@@ -55,7 +55,7 @@ func shore_dist(h: Dictionary) -> float:
 
 ## What near_dists looks through: the same for every spot, so who asks for many in one go asks for it once.
 static func near_all() -> Dictionary:
-	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else [], "growing": Terraces.growing_all() if Terraces.some else []}
+	return {} if land != "island" else {"grounds": Terraces.grounds(), "idle": Terraces.idle_walls() if Terraces.some else [], "growing": Terraces.growing_all() if Terraces.some or FlatFields.any() else []}
 
 
 ## Metres from a spot to the edge of the nearest area of each island resource the trades ask
@@ -88,7 +88,7 @@ static func near_dists(at: Vector2, all := near_all()) -> Dictionary:
 		out["soil"] = soil
 	if not part.is_empty():
 		out["part"] = part
-	if Terraces.some:                                          # (and those that are planted but feed nobody: why not)
+	if Terraces.some or FlatFields.any():                      # (and those that are planted but feed nobody: why not; DEMO-TERR3: flat fields too)
 		var lacks := Terraces.lacks(at, all.idle)
 		if not lacks.is_empty():
 			out["lacks"] = lacks
