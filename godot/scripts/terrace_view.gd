@@ -66,6 +66,9 @@ func setup(cover_: GroundCover, field_: PlotField, gcfg: Dictionary) -> void:
 		(grounds[i].near as Node3D if grounds[i].has("near") else self).add_child(W)      # (with the island's near ground: gone when it is far off)
 		walls[i] = W
 	_set_up = true
+	var flats := FlatFieldView.new()                           # DEMO-TERR3: the vines of the flat fields
+	flats.name = "FlatFields"
+	add_child(flats)
 	if Terraces.may.is_empty():
 		get_tree().create_timer(3.0).timeout.connect(_lines_make)
 	_seen = Terraces.turn
@@ -143,6 +146,10 @@ func _some_walls(_dt: float) -> void:
 func _grown() -> void:
 	var young := Terraces.walls.filter(func(w) -> bool: return Terraces.young(w) or int(w.get("drawn", 0)) != 0)
 	young = young.filter(func(w) -> bool: return int(w.get("drawn", -1)) != Terraces.look_of(w))
+	if FlatFields.list.any(func(F): return FlatFields.size_of(F) < 1.0 or float(F.get("drawn", 1.0)) < 1.0) and field.trees != null:      # DEMO-TERR3: flat fields grow too
+		for F in FlatFields.list:
+			F["drawn"] = FlatFields.size_of(F)
+		_steps.append(["trees", func(): field.trees.planted()])
 	if young.is_empty():
 		return
 	var trees := false

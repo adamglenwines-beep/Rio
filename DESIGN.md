@@ -79,6 +79,8 @@ A **Manor Lords-style hybrid**:
   pines. **Terraces appear only where the player builds or farms.** They are a system
   (`src/terraces.js`) that can be laid on any slope: the ground is re-cut into level treads
   held by dry-stone walls that follow the contours. The demo lays a few around the town.
+- **Flat fertile ground needs no terrace** (DEMO-TERR3, Adam, 3 Jan 2027: "regions that are flat enough and fertile don't need terraces"): there
+  the player sows a flat field or orchard with one click (`scripts/flat_fields.gd`); on a slope the crop still needs a wall.
 - **Rock** is layered sandstone and shale dipping about 55° inland, as at Riomaggiore: on
   the cliffs either side of the harbour the strata run diagonally. Rock shows where the
   ground is too steep to build on; soil and scrub cover gentler ground, blended by slope.

@@ -80,7 +80,7 @@ static func can_buy(f, tid: int, g: String) -> bool:
 ## bears already), "at" (the terrace)}; {} = no.
 static func grows(f, tid: int, g: String) -> Dictionary:
 	var maker := maker_of(g)
-	if maker == "" or not Trades.planted(maker) or not Terraces.some:
+	if maker == "" or not Trades.planted(maker) or not Terraces.some and not FlatFields.any():
 		return {}
 	var T: Dictionary = Trades.cfg.trades[maker]
 	var best := {}
@@ -98,6 +98,15 @@ static func grows(f, tid: int, g: String) -> Dictionary:
 			var some := float(r.bears) > 0.0
 			if best.is_empty() or some and not best.more or some == best.more and int(r.left) < int(best.left):
 				best = {"what": Terraces.crop_of(str(w.crop)).what, "left": int(r.left), "more": some, "at": r.at}
+	for F in FlatFields.list:                                  # DEMO-TERR3: and the flat fields
+		if str(F.crop) != str(T.near) or int(F.isle) != isle:
+			continue
+		var r := FlatFields.ground_of(F)
+		if float(r.bears) >= 1.0:
+			return {}
+		var some := float(r.bears) > 0.0
+		if best.is_empty() or some and not best.more or some == best.more and int(r.left) < int(best.left):
+			best = {"what": Terraces.crop_of(str(F.crop)).what, "left": int(r.left), "more": some, "at": r.at}
 	return best
 
 
