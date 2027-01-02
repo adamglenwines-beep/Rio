@@ -313,3 +313,4 @@ Brief: Adam's sheet, `claude/jobs/DEMO-RUN-PLAN.md` and the `claude/jobs/DEMO-*.
 - Checked before starting: no push to the repo since 31 Dec 10:07 UTC, so no other session is changing the game.
 - **DEMO-FISH, v1.610:** the net was never thrown in a town of drawn plots: each boat came home 9 s early for every number in its house's name ("zone:12:1"), too soon for a throw. Mended in `fishing_day.gd`; EFFORT1.save 0 throws a day before, 3 now.
 - **DEMO-EFFORT1, v1.611:** carriers walk the level at the rules' pace and slow down only where the way climbs; same arrival times (`live_view.gd` `paced`). EFFORT1.save: the fish family on the piazza 0.46 -> 1.40 m/s. Downhill in the rules: a question for Adam.
+- **DEMO-LOGI, v1.612:** lemons go from the terrace straight to the stall or store house, no stop at home (built by a helper on claude/demo-logi, 6ed7c41). Cheese, salt, the way back: questions for Adam.

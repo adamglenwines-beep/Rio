@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.612 · Lemons go straight from the terrace
+
+DEMO-LOGI. Picked lemons went to the grower's house first: the picker walked home with them, and the family carried the crates from the house to
+the stall or store house (their crates were even laid at the house before the picking was done). Now the crates lie at the terrace when the
+picking is done, and the family carries them from there to the stall or store. The picker's day is timed so that the picking ends at that hour,
+and he does not walk home with them. The line on the map runs from the terrace to where the lemons go; the card says "From: the lemon terraces".
+Switch: `data/gather.json` `straight`, lemons only. Rules: `gather.gd`, `field_live.gd`, `movers.gd`. Checks in `gather_test.gd`.
+Not changed: cheese and salt (questions for Adam); wine and oil are made at the maker's house, so they have no stop at home.
+
 ## v1.611 · Carriers walk the level at a normal pace
 
 DEMO-EFFORT1. A trip's time comes from the effort of its whole way (metres, plus 8 for each metre up or down), and the carrier was drawn at one
