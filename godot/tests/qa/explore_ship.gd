@@ -389,3 +389,162 @@ func _small() -> void:
 	print("ES: map %s, sheet %s, at %s, mouse %s over %s" % [m.sea_map_panel.get_global_rect(), s.get_global_rect(), at, m.get_viewport().get_mouse_position(), m.get_viewport().gui_get_hovered_control()])
 	await _small_click(at)
 	ok(H.points.size() == 1 and H.points[0].distance_to(q) < 12.0, "a click on the small map: %s %s" % [H.points, f.note])
+
+
+# ---------------------------------------------------------------- the small finds
+
+func _finds() -> void:
+	var tid := _fresh()
+	Finds.reset()
+	m.sun_follows = false
+	m._set_time(11.0)
+	f.finds_view.still = RenderingServer.get_current_rendering_method() != "forward_plus"
+	var S := Finds.spots()
+	ok(S.size() == Finds.cfg.finds.size(), "%d finds" % S.size())
+	await secs_(0.8)
+	ok(f.finds_view.nodes.is_empty(), "none is there before its water is seen")
+	var only := QA.arg("only")
+	for id in S:
+		if only != "" and not id in only.split(","):
+			continue
+		var at: Vector2 = S[id].at
+		var sea: Vector2 = S[id]["in"]
+		UnknownSea.look_from(at + sea * 30.0)
+		f.finds_view._wait = 0.0
+		await secs_(0.7)
+		var n = f.finds_view.nodes.get(id)
+		ok(n != null and n.visible, "%s is there" % id)
+		if n == null:
+			continue
+		var Spot := preload("res://scripts/book_spot.gd")          # the town's book finds a place to draw it from
+		if id == "whale":
+			f.finds_view.hold = "whale"
+			f.finds_view._ride("whale", n)
+		var look = Spot.new(f, Spot.boat(n), null)
+		var turns := 0
+		while not look.step(20.0) and turns < 2000:
+			turns += 1
+		ok(not look.found.is_empty(), "%s: %d places to draw it from" % [id, look.found.size()])
+		f.finds_view.hold = ""
+		var y := PlotField.height(at.x, at.y)
+		if id == "whale":
+			f.finds_view.hold = "whale"
+			f.finds_view._wait = 1e6
+		f.set_speed("paused")
+		for v in [["near", 15.0 if id in ["chest", "jars", "shrine"] else 30.0, -14.0], ["far", 75.0, -22.0]]:
+			await shot("find_%s_%s" % [id, v[0]], Vector3(at.x, maxf(y, 0.0) + 1.0, at.y), rad_to_deg(atan2(sea.x, sea.y)) + 18.0, v[2], v[1])
+
+
+func secs_(s: float) -> void:
+	var t := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t < s * 1000.0:
+		await frames(1)
+
+
+## A boat that passes them: each is told, its gift is brought home, the town's book tells of it.
+func _found() -> void:
+	var tid := _fresh()
+	Finds.reset()
+	if Boatyard.on:
+		Boatyard.add(f.boat_book(tid), "gozzo")
+	await frames(10)
+	var S := Finds.spots()
+	var H: Helm = f.helm
+	H.take(tid, "gozzo")
+	if QA.arg("find") != "":                                  # (one that is on a shore, found there and then: for its drawing in the book)
+		UnknownSea.look_from(S[QA.arg("find")].at + S[QA.arg("find")]["in"] * 30.0)
+		Finds.found(QA.arg("find"), tid)
+	var go_to := ["casks", "timber"] if QA.arg("all") == "" else ["casks", "timber", "whale"]
+	go_to.sort_custom(func(a, b): return (S[a].at as Vector2).length() < (S[b].at as Vector2).length())
+	if QA.arg("all") == "":
+		go_to = go_to.slice(0, 1)
+	for id in go_to:
+		ok(H.add(S[id].at + Vector2(20, 0)) == "", "a point near the %s" % id)
+	ok(H.send() == "", "sent: %s" % f.note)
+	var t: Dictionary = Chart.trips[0]
+	var jumps := []
+	_last = Vector2.INF
+	var wood: int = Stock.lying(Towns.book(tid), "wood")
+	var purse := int(Towns.book(tid).purse)
+	f.set_speed("fastest")
+	ok(await _until(t, jumps, func(): return Finds.got.size() >= 1, 60.0), "one is found: %s" % [Finds.got])
+	ok(preload("res://scripts/news.gd").list.any(func(e): return str(e.kind) == "find"), "its button: %s" % [preload("res://scripts/news.gd").list])
+	ok(await _until(t, jumps, func(): return Finds.got.size() >= go_to.size() or Chart.trips.is_empty(), 90.0) and Finds.got.size() >= go_to.size(), "all on her way: %s, she carries %s" % [Finds.got, t.get("gifts", {})])
+	if Chart.trips.size() == 1:
+		H.take_trip(t)
+		H.home()
+	ok(await _until(t, jumps, func(): return Chart.trips.is_empty(), 90.0), "home")
+	await frames(3)
+	print("ES: purse %d before, %d now; wood %s before, now %s; %s" % [purse, int(Towns.book(tid).purse), wood, Stock.lying(Towns.book(tid), "wood"), f.note])
+	ok(QA.arg("find") != "" or not t.has("gifts") and str(f.note).contains("brought home"), "what she found is ashore")
+	var day := Records.today
+	ok(await _until(t, [], func(): return Records.today > day, 100.0), "a sunrise on")
+	await secs_(2.0)
+	var L: Array = TownBook.entries(tid).filter(func(e): return str(e.kind) == "find")
+	ok(L.size() >= 1, "the town's book: %s" % [L.map(func(e): return [e.text, e.get("art", "no drawing yet")])])
+	if DisplayServer.get_name() != "headless":
+		TownBook.cfg.drawing["any_time"] = true
+		await _frames_until(func(): return L.any(func(e): return e.has("art")), 3000)
+		print("ES: drawings: %s" % [L.map(func(e): return [e.what, e.get("art", "-")])])
+	else:
+		SaveGame.save(f, "es_book")
+	ok(jumps.is_empty(), "no jumps %s" % [jumps.slice(0, 3)])
+
+
+# ---------------------------------------------------------------- saved on the way, and opened in another game
+
+func _keep() -> void:
+	var tid := _fresh()
+	if Boatyard.on:
+		Boatyard.add(f.boat_book(tid), "gozzo")
+	await frames(10)
+	var H: Helm = f.helm
+	H.take(tid, "gozzo")
+	var mid: Vector2 = Island.isles[i].at
+	H.add(mid)
+	ok(H.send() == "", "sent: %s" % f.note)
+	var t: Dictionary = Chart.trips[0]
+	f.set_speed("fastest")
+	ok(await _until(t, [], func(): return float(t.gone) > 90.0), "under way")
+	f.set_speed("paused")
+	Finds.found("jars", tid, t)
+	Finds.found("chest", tid, t)
+	ok(SaveGame.save(f, "es_keep"), "saved with a boat on a course of his own, and %s found" % [Finds.got.keys()])
+	var was := UnknownSea.cover.duplicate()
+	UnknownSea.from_save(UnknownSea.to_save())
+	ok(was == UnknownSea.cover, "what she has seen is the same after saving and loading")
+
+
+## ... --qasave=es_keep --parts=resume, in the same home folder.
+func _resume() -> void:
+	LieOff.cfg.on = false
+	RoughSea.cfg.on = false
+	ok(Chart.trips.size() == 1 and Chart.trips[0].has("own") and Chart.trips[0].has("plan"), "the boat is on her way")
+	ok(Finds.got.has("jars") and Finds.got.has("chest"), "what was found is still found")
+	var t: Dictionary = Chart.trips[0]
+	var tid := int(t.from)
+	var purse := int(Towns.book(tid).purse)
+	await frames(20)
+	f.set_speed("fastest")
+	_last = Vector2.INF
+	var jumps := []
+	ok(await _until(t, jumps, func(): return float(t.gone) >= float(t.secs), 60.0), "she comes to land and stops")
+	f.helm.take_trip(t)
+	ok(f.helm.is_open(), "she can be steered")
+	f.helm.home()
+	ok(await _until(t, jumps, func(): return Chart.trips.is_empty(), 90.0), "and is home")
+	ok(jumps.is_empty(), "no jumps %s" % [jumps.slice(0, 3)])
+	ok(int(Towns.book(tid).purse) >= purse + 40, "with the coin of the chest: %d, then %d" % [purse, int(Towns.book(tid).purse)])
+
+
+## The book's drawing of a find: after "found" without a window, in the same home folder, in a window with the PC's renderer: --qasave=es_book --parts=drawn.
+func _drawn() -> void:
+	var tid: int = Towns.ids()[0]
+	TownBook.cfg.drawing["any_time"] = true
+	TownBook.cfg.drawing.kinds = {"find": "find"}
+	var L: Array = TownBook.entries(tid).filter(func(e): return str(e.kind) == "find")
+	ok(not L.is_empty(), "in the book: %s" % [L.map(func(e): return e.text)])
+	f.set_speed("normal")
+	await _frames_until(func(): return L.any(func(e): return e.has("art")), 900)
+	ok(L.any(func(e): return e.has("art")), "drawn: %s" % [L.map(func(e): return [e.what, e.get("art", "-")])])
+	print("ES: in %s" % OS.get_user_data_dir())

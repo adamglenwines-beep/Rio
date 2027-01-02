@@ -175,6 +175,9 @@ func _begin(W: Dictionary) -> bool:
 			_S = Spot.subject(f, _tid, "well", _e.at)
 		"boat":
 			_S = _find_boat()
+		"find":                                                # EXPLORE1
+			var n = f.finds_view.nodes.get(str(_e.what).trim_prefix("find:")) if f.finds_view != null else null
+			_S = Spot.boat(n) if n != null and is_instance_valid(n) and n.visible else {}
 		_:
 			_S = Spot.subject(f, _tid, str(_e.what), _e.at)
 	if _S.is_empty():

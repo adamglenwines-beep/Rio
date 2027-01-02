@@ -1,0 +1,30 @@
+{
+ "about": "EXPLORE1, round 3 (3 Jan 2027; the job: \"Eight to ten small finds along the coasts and at sea, each once: a wreck with some crates, a chest of coin, a whale, a sea cave. A picture in the town's book and at most a small gift; no new rules\"). Rules: scripts/finds.gd; how they look: scripts/finds_view.gd. A boat that is out exploring, sent or steered, finds one when it comes near. Each new game has them elsewhere. The lines for the town's book: data/town_book.json, lines find_*.",
+ "on": true,
+ "near": 70.0, "apart": 130.0, "tries": 60, "behind": 12.0, "stays": 5, "click": 9.0,
+ "numbers_about": "near: metres from which one is found (each may have its own). apart: metres between two of them at least. tries: how many spots are tried for each. behind: over how many metres inland the steepness is measured. stays: sunrises until what was taken aboard is gone from the sea. click: how near a click on one must be.",
+ "sea": {"rect": [-560, -820, 1500, 1260], "off": 75.0, "home": 210.0, "about": "those at sea: the part of the sea they lie in (x, z, width, height), and how far off any coast, and off the home island's."},
+ "whale": {"every": 26.0, "roams": 16.0, "about": "every: seconds from one breath to the next (she is up for a third of it); roams: metres round her spot."},
+ "finds_about": "where: coast or sea. coast: metres inland from the water's edge (less than 0: in the water); high: how high the ground is there, steep: how steep it rises behind it (1 = 45 degrees): least and most; flat: how much higher or lower the ground may be a good metre away. gift: what the boat brings home. goes: it is taken aboard, and gone some days later. near: see above.",
+ "finds": {
+  "wreck": {"name": "An old wreck", "where": "coast", "coast": -3.0, "high": [-4.0, -0.4], "steep": [0.0, 3.0], "gift": {"wood": 12}},
+  "chest": {"name": "A sea chest", "where": "coast", "coast": 2.5, "high": [0.2, 3.0], "steep": [0.0, 0.7], "flat": 0.35, "gift": {"coin": 40}, "goes": true},
+  "cave": {"name": "A sea cave", "where": "coast", "coast": 0.5, "high": [-2.5, 9.0], "steep": [0.9, 9.0]},
+  "jars": {"name": "Old jars", "where": "coast", "coast": 2.5, "high": [0.2, 3.0], "steep": [0.0, 1.2], "flat": 0.4},
+  "shrine": {"name": "A sailors' shrine", "where": "coast", "coast": 4.5, "high": [0.6, 7.0], "steep": [0.0, 1.2], "flat": 0.7},
+  "whale": {"name": "A whale", "where": "sea", "near": 95.0},
+  "casks": {"name": "Casks adrift", "where": "sea", "gift": {"coin": 25}, "goes": true},
+  "timber": {"name": "Timber adrift", "where": "sea", "gift": {"wood": 15}, "goes": true}
+ },
+ "words": {
+  "home": "The %s brought home %s to %s.",
+  "wreck": "An old wreck on the rocks. Her planks came home with our boat.",
+  "chest": "A sea chest, washed ashore.",
+  "cave": "A sea cave. The water goes in under the rock.",
+  "jars": "Old jars from a ship that sank long ago.",
+  "shrine": "A shrine that sailors put up.",
+  "whale": "A whale. She comes up to breathe and goes down again.",
+  "casks": "Casks adrift, still full.",
+  "timber": "Timber adrift."
+ }
+}

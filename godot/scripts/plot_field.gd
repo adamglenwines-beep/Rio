@@ -71,6 +71,8 @@ func _ready() -> void:
 	add_child(deliver_view)
 	helm = Helm.new(self)                                      # EXPLORE1: a boat steered by points on the water
 	add_child(helm)
+	finds_view = FindsView.new(self)                           # EXPLORE1: the small finds
+	add_child(finds_view)
 	who_pills = WhoPills.new(self)
 	add_child(who_pills)
 	place_help = PlaceHelp.new(self)                          # PL1: the level beside the building in hand, and the arrows to the others of its kind
@@ -1217,6 +1219,15 @@ func _click_use() -> void:
 			picked = null
 			note = ""
 			open_garden(gd)
+			_status()
+			return
+		var fd := Finds.at(_hover) if near == null else ""      # EXPLORE1: one of the small finds
+		if fd != "":
+			picked = null
+			note = str(Finds.cfg.words[fd])
+			close_picker()
+			if game_ui:
+				game_ui.toast(note)
 			_status()
 			return
 		if near == null and _hover_ok:

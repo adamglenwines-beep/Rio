@@ -129,6 +129,8 @@ static func strip(f: PlotField) -> void:
 		f.deliver_view.forget()
 	if f.helm != null:                                        # EXPLORE1
 		f.helm.forget()
+	if f.finds_view != null:
+		f.finds_view.forget()
 	if f.one_day != null:                                     # DAY1
 		f.one_day.forget()
 	if f.feast != null:                                       # FEAST1

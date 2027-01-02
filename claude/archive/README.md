@@ -13,6 +13,7 @@ A new finished job: move it word for word into the file of its subject, and add 
 | CT2 | v1.598 | `job-list-2026-12-31.md` | Riomaggiore and Manarola |
 | HELP1 | v1.606 | `job-list-2026-12-31.md` | Help at the moment it is needed |
 | HELP1, version 2 | v1.630 | `../../godot/README.md`, v1.630 | The four hints that never came up |
+| EXPLORE1 | v1.631 to v1.633 | `../jobs/EXPLORE1.md` | An island opens bit by bit, he steers a boat himself, eight small finds |
 | START1 | v1.599 | `job-list-2026-12-31.md` | Game settings when a new game begins |
 | WINTER1 | v1.601 | `job-list-2026-12-31.md` | Dark earlier in winter, later in summer |
 | BRUSH1 | v1.604 | `job-list-2026-12-31.md` | Brush marks on painted walls |

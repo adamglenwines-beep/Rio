@@ -79,3 +79,4 @@ Adam's go: "Missing hints: Approve", "Explore by ship: Approve", "Start the week
 - **v1.630:** HELP1 version 2, the four hints that never came up.
 - **v1.631:** EXPLORE1 round 1, an island opens bit by bit as a boat sails round it.
 - **v1.632:** EXPLORE1 round 2, he steers a boat himself with points on the water.
+- **v1.633:** EXPLORE1 round 3, eight small finds. EXPLORE1 is done; its last round stays free for what he says after playing.

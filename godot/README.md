@@ -41,6 +41,17 @@ Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then
 It is slow (about a minute per view). `--views=` limits which preset views are saved and
 `--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.
 
+## v1.633 · Small finds
+
+EXPLORE1, round 3: eight small finds along the coasts and at sea, each once. `scripts/finds.gd` (where they are, who found which), `scripts/finds_view.gd` (how they look), `data/finds.json`.
+- **On the coasts of the other islands:** an old wreck (12 wood), a sea chest (40 coin), a sea cave, old jars, a sailors' shrine. **At sea:** a whale that comes up to breathe, casks adrift (25 coin), timber adrift (15 wood).
+- **Each new game has them elsewhere.** A boat that is out exploring, sent or steered, finds one when it passes within 70 m. A round button says "A find!", and a click on it goes there. None is there before the water round it has been seen.
+- **The boat brings the gift home;** it is the town's when she is in. What she took aboard is gone from the sea five sunrises later. The rest stays, and a click on it says what it is.
+- **The town's book** tells of each one, with a drawing of it where there is room for one that year.
+- An old save has all eight still to find.
+
+Made only of what the game has already, and a few plain shapes for the chest and the whale: nothing was downloaded. Tests: `tests/finds_test.gd` (775, on all four lands: every game has a place for each), `tests/qa/explore_ship.gd`, parts "finds" and "found" (a boat finds the casks, brings 25 coin home, the book tells of it, "keep" and "resume": a saved boat under way goes on, "drawn": the book drew the casks with the PC's renderer on the processor). Not seen on Adam's PC.
+
 ## v1.632 · He steers her himself
 
 EXPLORE1, round 2, Adam: "Explore islands by moving ship yourself", "Shift click to set up waypoints, clicking on mini map too". `scripts/helm.gd`, `data/helm.json`; the trip: `field_routes.gd` (`sail_out`, `sail_on`, `sail_home`).

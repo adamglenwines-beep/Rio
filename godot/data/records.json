@@ -100,6 +100,10 @@
    "side": "in",
    "words": "landed by a founding boat"
   },
+  "found": {
+   "side": "in",
+   "words": "found by a boat out exploring"
+  },
   "back": {
    "side": "in",
    "words": "given back for something deleted"

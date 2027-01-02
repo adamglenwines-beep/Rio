@@ -213,6 +213,7 @@ static func look(tid: int, F: Dictionary) -> Array:
 	_away(B, F, news)
 	_feast(B, F, t, news)
 	_tuna(B, F, t, news)
+	_finds(B, F, news)
 	if not news.is_empty():
 		B.stirred = t
 	_seasons_end(B, F, t, news)
@@ -589,6 +590,15 @@ static func _tuna(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:
 	if n <= 0 or int(B.get("tuna", 0)) == int(date(t).year):
 		return
 	news.append(_n("tuna", {"Number": big(num(n))}, null, [], "", "tuna" if int(B.get("tuna", 0)) == 0 else "tuna_again"))
+
+
+## EXPLORE1: what a boat of the town came upon, each once. It is done when it stands in the book: what finds no room this week comes the next.
+static func _finds(B: Dictionary, F: Dictionary, news: Array) -> void:
+	for e in F.get("finds", []):
+		if not B.done.has("find " + str(e[0])):
+			var N := _n("find", {}, e[1], [], "find:" + str(e[0]), "find_" + str(e[0]))
+			N["done"] = "find " + str(e[0])
+			news.append(N)
 
 
 static func _seasons_end(B: Dictionary, F: Dictionary, t: int, news: Array) -> void:

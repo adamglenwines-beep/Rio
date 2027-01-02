@@ -105,7 +105,7 @@ static func collect(field: Node, copy := false) -> Dictionary:   # (`copy`: V3, 
 		"coin_clock": Coin.clock, "clock_owed": GameClock.to_save(),   # U1
 		"routes": {"list": Routes.list, "next": Routes._next},
 		"voyages": {"list": Voyages.list, "next": Voyages._next},
-		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts},
+		"chart": {"seen": Chart.seen, "trips": Chart.trips, "next": Chart._next, "beasts": Chart.beasts, "finds": Finds.to_save()},
 		"unknown_sea": UnknownSea.to_save(),                    # FOG1: what of the sea has been seen
 		"news": preload("res://scripts/news.gd").to_save(),     # AHOY1: good news nobody has clicked yet
 		"suggest": Suggest.to_save(),
@@ -418,6 +418,7 @@ static func load_into_statics(slot: String) -> bool:
 	Chart.trips = d.chart.trips
 	Chart._next = int(d.chart.next)
 	Chart.beasts = int(d.chart.get("beasts", 1))
+	Finds.from_save(d.chart.get("finds"))
 	Chart.version += 1
 	LieOff.reset()                                             # LH1: who keeps the light is looked at again at the first step
 	Lighthouse.reset()

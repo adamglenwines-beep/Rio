@@ -1085,5 +1085,6 @@ func _words() -> void:
 	for k in TownBook.cfg.late:
 		var s := str(TownBook.cfg.late[k])
 		ok(k in ["and", "finished_rest"] or s.ends_with("."), "%s: %s" % [k, s])
+	Finds.ready()
 	for k in TownBook.cfg.order:
-		ok(L.has(k), "%s has its line" % k)
+		ok(L.has(k) or k == "find" and Finds.cfg.finds.keys().all(func(id): return L.has("find_" + str(id))), "%s has its line" % k)

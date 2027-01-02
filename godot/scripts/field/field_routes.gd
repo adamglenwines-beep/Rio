@@ -582,6 +582,7 @@ func sail_home(t: Dictionary) -> void:
 func _look_out() -> void:
 	for t in Chart.trips:
 		UnknownSea.follow(t)
+		Finds.look(t)                                          # round 3: has she come upon something?
 	for t in Chart.trips:
 		if t.get("stops", false) and float(t.gone) >= float(t.secs):   # she has come to land that was not on his course
 			t["stops"] = false
@@ -659,6 +660,9 @@ func charts_day() -> String:
 			if on_ != "":
 				Chart.see(on_)
 	var said := ""
+	for t in res.home:                                         # EXPLORE1: what she found is brought ashore
+		var b := Finds.bring(self, t)
+		said = b if said == "" else said
 	if not res.charted.is_empty():
 		services_changed()                                     # its springs get their rings
 	for nm in res.charted:

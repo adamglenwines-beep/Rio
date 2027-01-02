@@ -22,6 +22,15 @@
    "db": 7.0,
    "dist": [120, 320],
    "about": "db: how loud beside the sounds of the place, whose slider and switch it obeys. dist: a click takes the camera there, no nearer and no farther than this (metres)."
+  },
+  "find": {
+   "picture": "chest",
+   "colour": "#8a6a2f",
+   "words": "A find!",
+   "sound": "bell_ship",
+   "db": 3.0,
+   "dist": [28, 60],
+   "about": "EXPLORE1: a boat out exploring has come upon something (scripts/finds.gd)."
   }
  },
  "land": {

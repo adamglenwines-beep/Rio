@@ -58,7 +58,9 @@ A part of `DESIGN.md`, moved here word for word on 3 January 2027 (ARCH2). When 
   island is charted, and all of it is open. **Nothing may tell where an unknown
   island lies**: not the chart, the small map, a sign, a sound or a list; until then it is called by its side of the sea ("the north-east").
   A boat that is sent sails round the island until it is charted, then home. Or he steers her himself with points on the water ("Explore islands by moving ship yourself"): in the usual
-  view, on the small map or on the old sea chart. His line never tells of hidden land: she stops off it herself. Numbers: `unknown_sea.json`; switch in Test tools, "Cover over the unknown sea".
+  view, on the small map or on the old sea chart. His line never tells of hidden land: she stops off it herself. **Eight small finds** lie along the far coasts and at
+  sea, elsewhere in each game, each found once by a boat that passes: a wreck, a chest, a cave, jars, a shrine, a whale, casks, timber. A small gift at most, a line and a drawing in
+  the town's book, no new rule (`finds.json`). Numbers: `unknown_sea.json`; switch in Test tools, "Cover over the unknown sea".
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.

@@ -41,6 +41,7 @@ static func reset(home: String) -> void:
 	seen = {home: true}
 	trips = []
 	found = []
+	Finds.reset()
 	beasts = 0
 	_next = 1
 	version += 1

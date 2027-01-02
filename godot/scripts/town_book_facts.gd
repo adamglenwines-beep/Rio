@@ -126,6 +126,7 @@ static func of(f, tid: int, all: Dictionary, ev: Dictionary) -> Dictionary:
 	if int(b.get("from", -1)) >= 0 and Towns.books.has(int(b.from)):
 		F.from = str(Towns.book(int(b.from)).name)
 	F["came"] = TownBook.came.get(tid, {})
+	F["finds"] = Finds.of_town(tid)                             # EXPLORE1: what its boats came upon
 	F["feast"] = Feast.for_book(tid, Records.today - 1)         # FEAST1: were lights set on the water last evening?
 	F.merge(all.towns.get(tid, {}), true)
 	for s in f.services:

@@ -1,6 +1,18 @@
 # EXPLORE1: Explore by ship himself, up to 4 rounds
 
-One job from the old list, word for word. State on the day of the split: waits. Needs first: LH1 (out), SAIL1 (out), **SHIP1**.
+One job from the old list, word for word. **State (3 Jan 2027): done in three rounds.** v1.631 what she sees, v1.632 steering, v1.633 the small finds. Not played by Adam yet; the fourth round is free for what he says then.
+
+## As it was built, with the picks (his to change)
+
+- A boat sees about 120 m, nothing behind higher ground. An island is charted at nine tenths of its coast; then all of it opens. (`unknown_sea.json`: `sea` and `fades`, `charted`)
+- The easy way stays: the boat sails round that island until it is charted, then home. About a day and a half longer than before. (`round`)
+- Steering: dock, Boats, **Steer her**, or a click on a boat that is out exploring. A click puts a point, with Shift or without: usual view, small map, old sea chart. Backspace or a right-click takes one back, Enter or the button sends her.
+- It costs 6 coin, as exploring does. After the last point she waits 30 s, off land that was in her way 90 s, then sails home by herself; new points at any time. (`helm.json`: `wait`, `wait_land`)
+- His line and its hours never tell of hidden land.
+- Eight finds: wreck 12 wood, chest 40 coin, casks 25 coin, timber 15 wood; cave, jars, shrine and whale bring nothing. Found within 70 m; the boat brings the gift home. (`finds.json`)
+- Islands charted in an old save stay open.
+
+State on the day of the split: waits. Needs first: LH1 (out), SAIL1 (out), **SHIP1**.
 
 ## The job
 
