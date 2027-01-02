@@ -319,7 +319,7 @@ func isle_name_at(at: Vector2) -> String:
 ## X3: is the island under this spot charted (always true off the island map or with the chart off)?
 func charted_at(at: Vector2) -> bool:
 	var nm := isle_name_at(at)
-	return (nm == "" or Chart.known(nm)) and UnknownSea.sailed(at)      # FOG1: and nobody can tell the open sea in the fog from an island there
+	return (nm == "" or UnknownSea.open_at(nm, at)) and UnknownSea.sailed(at)      # FOG1: and nobody can tell the open sea in the fog from an island there (EXPLORE1: what of an island has been seen can be used at once)
 
 
 ## X3: the islands not yet charted, by name, in the order of the sea's file.
@@ -405,7 +405,7 @@ func _from_mooring(v: Dictionary, sp: Dictionary) -> void:
 		return
 	v["path"] = c
 	v["a"] = c[0]
-	v["berth"] = {"at": sp.at, "yaw": sp.yaw, "how": sp.how, "key": str(sp.get("key", ""))}
+	v["berth"] = {"at": sp.at, "yaw": sp.yaw, "how": sp.how, "key": str(sp.get("key", "")), "way": Array(sp.get("way", []))}   # (way: EXPLORE1, for its way home from elsewhere)
 
 
 ## K2: a course round the land; N34: and round the boats at their berths.
@@ -427,8 +427,56 @@ func explore_way(tid: int, isle: String) -> Dictionary:
 			b = q + (a - mid).normalized() * 8.0
 			break
 		dd += 4.0
+	if UnknownSea.on():                                        # EXPLORE1: one sees only the side one is on: so it sails on round the island
+		var round_ := Lookout.round_from(Island.index_of(isle), a, sea_path)
+		if not round_.is_empty():
+			var there := _open_way(a, round_[0])
+			var home := _open_way(a, round_[-1])
+			if there.size() >= 2 and home.size() >= 2:
+				return {"a": a, "b": round_[0], "way": there, "round": round_, "back": home, "metres": SeaLanes.length(there) + SeaLanes.length(round_), "metres_back": SeaLanes.length(home)}
 	var course := _open_way(a, b)
 	return {"a": a, "b": b, "way": course, "metres": SeaLanes.length(course) if course.size() >= 2 else a.distance_to(b)}
+
+
+## EXPLORE1: the way home of a boat away exploring, from this spot to its own place, from that place on.
+func _way_home(t: Dictionary, from: Vector2) -> PackedVector2Array:
+	if t.has("berth") and t.berth.has("way"):
+		var c := moorings().from_berth(t.berth, from)
+		if c.size() >= 2:
+			return c
+	return _open_way(t.a, from)
+
+
+## EXPLORE1: it has seen enough and turns for home where it is now.
+func turn_home(t: Dictionary) -> void:
+	var s := Chart.at(t)
+	t["path"] = UnknownSea.part(t.path, 0.0, clampf(float(s.t), 0.0, 1.0) * SeaLanes.length(t.path))
+	t.secs = float(t.gone)
+	t["back"] = _way_home(t, s.at)
+	t["secs_back"] = SeaSpeed.seconds(str(t.boat), SeaLanes.length(t.back))
+	t.erase("lies")
+	LieOff.plan_trip(self, t, Coin.clock)
+
+
+## EXPLORE1: what the boats away exploring see from where they are now. One that was sent round an island goes home as soon as that is charted.
+func _look_out() -> void:
+	for t in Chart.trips:
+		UnknownSea.follow(t)
+	for t in Chart.trips:
+		if t.has("round") and not t.has("rough") and float(t.gone) < float(t.secs) and Chart.known(str(t.isle)):
+			turn_home(t)
+	var n := 0                                                  # a spring comes in sight: it gets its ring
+	if not UnknownSea.all_known():
+		for i in range(1, Island.isles.size()):
+			var nm := str(Island.isles[i].name)
+			if not Chart.known(nm) and UnknownSea.glimpsed.has(nm):
+				n += Island.springs(i).filter(func(q): return UnknownSea.seen_at(q)).size()
+	if n > _springs_seen:
+		services_changed()
+	_springs_seen = n
+
+
+var _springs_seen := 0                      # springs in sight on islands that are not charted
 
 
 ## X3: send one of the town's boats to chart an island. "" or why not.
@@ -449,6 +497,11 @@ func explore(tid: int, isle: String, boat: String) -> String:
 	var lay := _lay_at(tid, "idle:%d:%s:%d" % [tid, boat, idle - 1])
 	var trip := Chart.send(tid, isle, boat, secs, W.a, W.b, W.way)
 	_from_mooring(trip, lay)
+	if W.has("round"):                                         # EXPLORE1
+		trip["round"] = true
+		trip.path = (trip.path as PackedVector2Array) + (W.round as PackedVector2Array).slice(1)
+		trip["back"] = _way_home(trip, W.round[-1])
+		trip["secs_back"] = SeaSpeed.seconds(boat, SeaLanes.length(trip.back))
 	if RoughSea.holds(self, trip.a, tid):                      # ROUGH1
 		trip["rough"] = true
 	else:
@@ -472,7 +525,7 @@ func charts_day() -> String:
 	var res := Chart.news()
 	for tid in Towns.ids():
 		var tn := isle_name_at(Towns.book(tid).at as Vector2)
-		if tn != "":
+		if tn != "" and not (UnknownSea.on() and town_sites().has(tid)):   # (EXPLORE1: a place marked on the seen side of an island tells nobody of the other side; its people do)
 			Chart.see(tn)
 	for sv in services:
 		if sv.has("outpost"):
@@ -581,8 +634,8 @@ func _sail_voyages() -> void:
 		var more := 0.0 if v.has("rough") or not e[2] and Voyages.waits(v) else since   # (O11 step 7: it lies there until it is loaded; UI6: and until its fleet is)
 		var course := PackedVector2Array([v.a, v.b])
 		if v.has("path"):                                       # E3 (N34: a side of its own on the way home)
-			var home := bool(e[2]) and float(v.gone) + more >= float(v.secs)
-			course = boat_ways().way(key, "back" if home else "out", v.lies.way if home and v.has("lies") else v.path)
+			var home := bool(e[2]) and float(v.gone) + more >= (Chart.turns(v) if v.has("back") else float(v.secs))
+			course = boat_ways().way(key, "back" if home else "out", v.lies.way if home and v.has("lies") else Chart.way_home(v) if home else v.path)
 		var waits := boat_ways().waits(key)
 		var B := _bend_to(course, true, v.berth, str(v.boat), [str(v.berth.key)]) if v.has("berth") and bool(e[2]) and not v.has("lies") else {}   # N35
 		var way_in := PackedVector2Array()                      # LH1: from the place where it lies off the harbour
@@ -637,7 +690,7 @@ func _sail_voyages() -> void:
 			var now_ := phase - (float(v.gone) + more) / whole
 			_under_sail(node, key, t, "back" if off_ == "in" else "", phase, now_ + float(v.lies.go) / whole, now_ + (float(v.lies.go) + float(v.lies.takes)) / whole, way_in, SeaSpeed.gather(float(v.lies.takes)), LieOff.legs(v, way_in))
 		elif bool(e[2]) and float(v.gone) + more >= float(v.secs):   # SAIL1: an exploring boat on its way home; it goes round before that with its sail up
-			var turns := phase + (float(v.secs) + float(SeaSpeed.cfg.explore.turn) - float(v.gone) - more) / whole
+			var turns := phase + (Chart.turns(v) - float(v.gone) - more) / whole
 			var home_at := phase + ((float(v.lies.reach) if v.has("lies") else Chart.whole(v)) - float(v.gone) - more) / whole
 			_under_sail(node, key, t, "back" if phase >= turns else "round", phase, turns, home_at, course, SeaSpeed.gather((home_at - turns) * whole), Chart.legs(v, course, true))
 		else:                                                   # T2

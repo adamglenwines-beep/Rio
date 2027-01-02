@@ -10,7 +10,7 @@ static func look() -> void:
 	for t in Chart.trips:
 		if str(t.isle) == "" or t.has("ahoy"):
 			continue
-		if Chart.seen.has(str(t.isle)) and float(t.gone) < float(t.secs):
+		if Chart.seen.has(str(t.isle)) and float(t.gone) < float(t.secs) and not t.has("round"):
 			t["ahoy"] = false                                      # known already (a town was founded there meanwhile): no news
 		elif sighted(t):
 			t["ahoy"] = true
@@ -20,6 +20,8 @@ static func look() -> void:
 
 static func sighted(t: Dictionary) -> bool:
 	News.ready()
+	if t.has("round"):                                          # EXPLORE1: she sails on round it
+		return Lookout.near(Island.index_of(str(t.isle)), Chart.at(t).at)
 	if float(t.gone) >= float(t.secs):
 		return float(t.gone) < Chart.whole(t)                      # (there in one step; not one that is home)
 	var L: Dictionary = News.cfg.land

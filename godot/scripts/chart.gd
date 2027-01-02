@@ -5,12 +5,15 @@ extends RefCounted
 ##   An exploring trip: {"id", "from": town id, "isle": island name, "boat": kind, "secs": how long the way
 ##   out takes, and the way home again (N34, sea_speed.gd), "gone": how long it has been away; both in seconds of the game's clock,
 ##   "a": Vector2 dock, "b": Vector2 off the island, "path": the course (optional)}
+## EXPLORE1: a trip with "back" sails home another way than it came: "back": that way, from the dock to where it turns, and "secs_back"; "wait": seconds it lies there before. "round": it sails round an island
+## until that is charted (UnknownSea.look_from -> charts), then it turns for home where it is (field.turn_home).
 ## N37: a route's boat whose route is given up while it is at sea sails home as such a trip, too: isle "", "home": the route's number.
 
 static var cfg := {}
 static var seen := {}                 # island name -> true
 static var trips: Array = []
 static var version := 0               # goes up whenever an island becomes known (for the drawing)
+static var found := []                # EXPLORE1: islands of which a boat has just seen enough to chart them; news() tells of them
 static var beasts := 0                # CHART3: the game's own number for the monsters of the sea chart (0 = none given yet: the chart gives one when it is made)
 static var _next := 1
 
@@ -35,6 +38,7 @@ static func reset(home: String) -> void:
 	ready()
 	seen = {home: true}
 	trips = []
+	found = []
 	beasts = 0
 	_next = 1
 	version += 1
@@ -51,6 +55,12 @@ static func see(isle: String) -> bool:
 	seen[isle] = true
 	version += 1
 	return true
+
+
+## EXPLORE1: nearly all of its coast has been seen from his boats: it is charted, and told with the next news.
+static func charts(isle: String) -> void:
+	if see(isle):
+		found.append(isle)
 
 
 ## Is a trip to this island already under way?
@@ -109,12 +119,30 @@ static func whole(t: Dictionary) -> float:
 	SeaSpeed.ready()
 	if t.has("lies"):                                          # LH1: it lies off the harbour until first light
 		return float(t.lies.go) + float(t.lies.takes)
-	return 2.0 * float(t.secs) + float(SeaSpeed.cfg.explore.turn)
+	return turns(t) + float(t.get("secs_back", t.secs))
+
+
+## So long after it sailed it has gone round and begins its way home.
+static func turns(t: Dictionary) -> float:
+	SeaSpeed.ready()
+	return float(t.secs) + float(t.get("wait", 0.0)) + float(SeaSpeed.cfg.explore.turn)
+
+
+## Its way home, from its dock to where it turns. (For most boats the way they came.)
+static func way_home(t: Dictionary) -> PackedVector2Array:
+	return t.get("back", t.get("path", PackedVector2Array([t.a, t.b])))
+
+
+## The course it is on now: its way out or, when it has turned, its way home from its dock on (LH1: only as far as where it lies off).
+static func course(t: Dictionary) -> PackedVector2Array:
+	if float(t.gone) <= turns(t):
+		return t.get("path", PackedVector2Array([t.a, t.b]))
+	return t.lies.way if t.has("lies") else way_home(t)
 
 
 ## So many seconds go by for every boat away. True when one of them has reached its island or is home.
 static func go(seconds: float) -> bool:
-	var news := false
+	var news := not found.is_empty()
 	for t in trips:
 		if t.has("rough"):                                     # ROUGH1: it waits in its harbour for a calmer sea
 			continue
@@ -125,7 +153,8 @@ static func go(seconds: float) -> bool:
 
 ## What has happened by now: {"charted": [island names], "home": [trips that are home: they leave the list]}.
 static func news() -> Dictionary:
-	var charted := []
+	var charted := found
+	found = []
 	for t in trips:
 		if float(t.gone) >= float(t.secs) and str(t.isle) != "" and see(str(t.isle)):
 			charted.append(str(t.isle))
@@ -150,14 +179,18 @@ static func at(t: Dictionary, more := 0.0, course := PackedVector2Array(), waits
 	SeaSpeed.ready()
 	var secs := maxf(0.001, float(t.secs))
 	var turn := float(SeaSpeed.cfg.explore.turn)
-	var home := float(t.lies.reach) - secs - turn if t.has("lies") else secs   # (LH1: its way home ends where it lies off)
+	var off_home := turns(t)                                    # (EXPLORE1: it may lie there for a while first)
+	var home := float(t.lies.reach) - off_home if t.has("lies") else float(t.get("secs_back", secs))   # (LH1: its way home ends where it lies off)
 	var s := float(t.gone) + more
-	var round_ := smoothstep(0.0, 1.0, (s - secs) / maxf(0.001, turn))
-	var p: PackedVector2Array = course if course.size() >= 2 else (t.lies.way if t.has("lies") and s > secs + turn else t.get("path", PackedVector2Array([t.a, t.b])))
+	var round_ := smoothstep(0.0, 1.0, (s - off_home + turn) / maxf(0.001, turn))
+	var p: PackedVector2Array = course if course.size() >= 2 else ((t.lies.way if t.has("lies") else way_home(t)) if s > off_home else t.get("path", PackedVector2Array([t.a, t.b])))
 	var long := SeaLanes.length(p)
-	var e := legs(t, p, s > secs + turn)                        # SAIL1
+	var e := legs(t, p, s > off_home)                           # SAIL1
 	var u := SailPace.gone((s - waits) / maxf(0.001, secs - waits), SeaSpeed.gather(secs), secs - waits, long, str(t.boat), e)
 	if s > secs:
-		u = 1.0 - SailPace.behind(ends, (s - secs - turn) / maxf(0.001, home), SeaSpeed.gather(home), home, long, str(t.boat), SailPace.turned(e))
+		u = 1.0 - SailPace.behind(ends, (s - off_home) / maxf(0.001, home), SeaSpeed.gather(home), home, long, str(t.boat), SailPace.turned(e))
 	var w := SeaLanes.along(p, u)
-	return {"at": w.at, "heading": (w.heading as Vector2).rotated(PI * round_), "back": s > secs + turn, "t": u}
+	var head := (w.heading as Vector2).rotated(PI * round_)
+	if t.has("back") and s > secs and s <= off_home:            # (it swings from its way out onto its way home, which begins another way)
+		head = Vector2.from_angle(lerp_angle((SeaLanes.along(t.path, 1.0).heading as Vector2).angle(), (-(SeaLanes.along(way_home(t), 1.0).heading as Vector2)).angle(), round_))
+	return {"at": w.at, "heading": head, "back": s > off_home, "t": u}

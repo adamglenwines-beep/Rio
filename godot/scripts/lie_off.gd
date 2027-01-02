@@ -175,6 +175,8 @@ static func ways_of(f, own: String) -> Array:
 	for t in Chart.trips:
 		if own != "x%d" % int(t.id) and t.has("path"):
 			out.append(t.path)
+			if t.has("back"):
+				out.append(t.back)
 	for tid in f.boat_ways()._ships():
 		var W: Dictionary = f.trade_ship_way(tid)
 		if not W.is_empty():
@@ -312,7 +314,7 @@ static func plan_trip(f, v: Dictionary, now: float) -> void:
 	var tid := int(v.from) if trip else _town_at(f, v.site)
 	var whole := Chart.whole(v) if trip else float(v.secs)
 	var there := (now + whole - float(v.gone)) / _day()
-	var home: PackedVector2Array = v.path                       # the harbour it comes to first
+	var home: PackedVector2Array = Chart.way_home(v) if trip else v.path   # the harbour it comes to first
 	if not trip:
 		home = home.duplicate()
 		home.reverse()
@@ -321,8 +323,8 @@ static func plan_trip(f, v: Dictionary, now: float) -> void:
 	var L := spot(f, home, str(v.boat), ways_of(f, own), taken(own))
 	if L.is_empty():
 		return
-	var leg := float(v.secs) * SeaLanes.length(L.way) / maxf(1.0, SeaLanes.length(home))
-	L["reach"] = (whole - float(v.secs) if trip else 0.0) + leg
+	var leg := float(v.get("secs_back", v.secs)) * SeaLanes.length(L.way) / maxf(1.0, SeaLanes.length(home))
+	L["reach"] = (Chart.turns(v) if trip else 0.0) + leg
 	L["go"] = maxf(float(L.reach), float(v.gone) + opens(f, tid, there, home[0]) * _day() - now)
 	if not trip:
 		L["usual"] = float(v.secs)

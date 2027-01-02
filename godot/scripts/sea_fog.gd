@@ -125,9 +125,12 @@ func _boats() -> void:
 		for f in sea_.floats:
 			var n = f.node
 			if is_instance_valid(n) and n is Node3D and n.is_visible_in_tree() and not traders.has(n):
-				UnknownSea.look_from(Vector2(n.global_position.x, n.global_position.z))
+				var at := Vector2(n.global_position.x, n.global_position.z)
+				if not UnknownSea.looked(at):                       # (EXPLORE1: one new look in a picture; the next boat has hers a quarter of a second later)
+					UnknownSea.look_from(at)
+					break
 	for t in Chart.trips:
-		UnknownSea.look_from(Chart.at(t).at)
+		UnknownSea.follow(t)
 	UnknownSea.open_charted()
 	var news := UnknownSea.news
 	UnknownSea.news = []

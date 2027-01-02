@@ -868,7 +868,7 @@ func _island_marks() -> void:
 				if PlotField.height(p.x, p.z) > p.y + 0.5:
 					seen = false
 					break
-			l.visible = seen and Chart.known(str(l.get_meta("isle", "")))   # X3: nothing marked on an uncharted island
+			l.visible = seen and UnknownSea.open_at(str(l.get_meta("isle", "")), Vector2(l.position.x, l.position.z))   # X3: nothing marked on an uncharted island (EXPLORE1: but what a boat has seen of it)
 	tick.timeout.connect(look)
 	look.call_deferred()
 
@@ -885,12 +885,12 @@ func _map_fade() -> void:
 	var far := MapLayers.icons_at(float(cam.cur_dist))
 	var signs := MapLayers.signs_at(float(cam.cur_dist))
 	var size := MapLayers.icon_size(float(cam.cur_dist))
-	var now := [far, signs, size, MapLayers.version, Chart.version]
+	var now := [far, signs, size, MapLayers.version, Chart.version, UnknownSea.version if not UnknownSea.all_known() else 0]
 	if now == _faded:
 		return
 	_faded = now
 	for sp: Sprite3D in map_icons:
-		sp.visible = far > 0.004 and MapLayers.ticked(str(sp.get_meta("layer"))) and Chart.known(str(sp.get_meta("isle", "")))
+		sp.visible = far > 0.004 and MapLayers.ticked(str(sp.get_meta("layer"))) and UnknownSea.open_at(str(sp.get_meta("isle", "")), Vector2(sp.position.x, sp.position.z))
 		if sp.visible:
 			sp.modulate.a = far
 			sp.scale = Vector3.ONE * size
@@ -1785,8 +1785,16 @@ func _crags_rehide(cfg: Dictionary, cover: GroundCover, pace = null) -> void:
 	for b in crag_xf:
 		var mm: MultiMesh = b[0]
 		for i in b[1].size():
-			var built: bool = (cover != null and cover.wear_at(b[2][i]) > float(cfg.hide_wear)) or (chart_on and not field.charted_at(b[2][i]))   # X3: no rocks on a chart
+			var built: bool = (cover != null and cover.wear_at(b[2][i]) > float(cfg.hide_wear)) or (chart_on and _no_rock(b[2][i]))   # X3: no rocks on a chart
 			mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.0001), Vector3(0, -50, 0)) if built else b[1][i])
+
+
+## Does this spot lie on an island that is not drawn yet? (EXPLORE1: one that a boat has seen something of is drawn whole, and the cover lies on the rest.)
+func _no_rock(p: Vector2) -> bool:
+	if not UnknownSea.on():
+		return not field.charted_at(p)
+	var i := Island.which_at(p)
+	return i > 0 and not UnknownSea.shows(str(Island.isles[i].name))
 
 
 ## Fallen rocks along the foot of the cliffs (v1.31). Numbers: plots.json -> valley.boulders.

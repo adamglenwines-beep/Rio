@@ -225,6 +225,8 @@ func _signature() -> String:
 			today.append([e[0], roundi(e[2] * 200.0)])
 		if e[1].has("lies"):                                    # LH1
 			today.append(roundi(float(e[1].lies.go) * 10.0))
+		if e[1].has("back"):                                    # EXPLORE1
+			today.append(roundi(float(e[1].secs)))
 	for r in Routes.list:
 		today.append([r.id, r.boat, bool(r.get("sails", true)), hash(r.get("go", {}))])
 	f.fishing_day().look()                                     # H1: the fishing boats' hours of today
@@ -242,9 +244,9 @@ func _trips_today() -> Array:
 	for t in Chart.trips:
 		var from := (GameClock.at() - float(t.gone)) / day
 		var secs := float(t.secs) / day
-		var home := ["back", from + Chart.whole(t) / day - secs, from + Chart.whole(t) / day]
+		var home := ["back", from + Chart.turns(t) / day, from + Chart.whole(t) / day]
 		if t.has("lies"):                                      # LH1: that leg ends where it lies off the harbour (_comes_in has the rest)
-			home = ["back", from + secs + float(SeaSpeed.cfg.explore.turn) / day, from + float(t.lies.reach) / day]
+			home = ["back", from + Chart.turns(t) / day, from + float(t.lies.reach) / day]
 		out.append(["x%d" % int(t.id), t, from, [home] if t.has("home") else [["out", from, from + secs], home]])   # (home: it was called home on its way)
 	return out
 
@@ -266,7 +268,11 @@ func _trip(e: Array) -> Dictionary:
 	var v: Dictionary = e[1]
 	var p: PackedVector2Array = v.get("path", PackedVector2Array([v.a, v.b]))
 	var key: String = "voyage:" + e[0]
-	var p_home: PackedVector2Array = v.lies.way if v.has("isle") and v.has("lies") else p   # LH1
+	var p_home: PackedVector2Array = v.lies.way if v.has("isle") and v.has("lies") else v.get("back", p)   # LH1, EXPLORE1
+	if v.has("back"):                                          # EXPLORE1: it may turn or be sent on anywhere: it keeps to its very course, and the others give way
+		for leg in [["out", p], ["back", p_home]]:
+			if not _keeps(key, leg[0], leg[1]):
+				_keep(key, leg[0], leg[1], 0.0)
 	if v.has("home") and not _keeps(key, "back", p_home):
 		_keep(key, "back", p_home, 0.0)                              # (its course is the very way it came)
 	if plan != null and not _keeps(key, "out", p) and e[3][0][0] == "out" and float(e[3][0][2]) > 0.0 and float(e[3][0][1]) < 1.0:
@@ -299,6 +305,8 @@ func _facts(e: Array, p: PackedVector2Array, wait: float, tomorrow := false) -> 
 	b["sails_back"] = [berth if L.is_empty() else 0.0, b.sails_out[1]]
 	if not L.is_empty() and v.has("isle"):
 		b["way_back"] = L.way
+	elif v.has("back"):
+		b["way_back"] = v.back
 	if v.has("berth"):                                         # N35: it leaves from its own mooring
 		b["home_yaw"] = float(v.berth.yaw)
 		b["bend"] = func(way: PackedVector2Array, leg: String) -> Dictionary: return f._bend_to(way, true, v.berth, str(v.boat), [str(v.berth.key)]) if leg == "back" else {}

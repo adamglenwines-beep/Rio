@@ -52,10 +52,12 @@ A part of `DESIGN.md`, moved here word for word on 3 January 2027 (ARCH2). When 
   always there. Few and well placed; nothing lies under a name, a coast, a course or a ship. A game always has the same ones.
 - **The unknown sea lies under a cover** (FOG1, Adam, 30 Dec 2026: "the standard fog of war type that gives unexplored game regions, rather than a
   realistic nature for fog"). A plain, calm grey-blue sheet with a soft edge lies over all water nobody has seen; the islands under it are not drawn. The
-  home island and the water round it are open. Every boat of the player's opens the water round it on its way, and what was seen once stays
-  open (saved with the town); a trading ship opens nothing. An island and its waters open when a boat gets there. **Nothing may tell where an unknown
+  home island and the water round it are open. Every boat of the player's opens what it sees on its way, and what was seen once stays
+  open (saved with the town); a trading ship opens nothing. **An island opens bit by bit** (EXPLORE1, Adam: "only see small part of island (and blocked by high mountains) until
+  whole mountain has been circumnavigated"): a boat sees about 120 m, and nothing behind higher ground. What is open can be used at once. With nine tenths of its coast seen an
+  island is charted, and all of it is open. **Nothing may tell where an unknown
   island lies**: not the chart, the small map, a sign, a sound or a list; until then it is called by its side of the sea ("the north-east").
-  Exploring costs and takes what it always did. Numbers: `unknown_sea.json`; switch in Test tools, "Cover over the unknown sea".
+  A boat that is sent sails round the island until it is charted, then home. Numbers: `unknown_sea.json`; switch in Test tools, "Cover over the unknown sea".
 
 ## The island (agreed 11 Dec 2026, built as Godot v1.65)
 The plan and its rules are in `claude/island-run-plan.md`.

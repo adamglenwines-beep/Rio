@@ -41,6 +41,17 @@ Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then
 It is slow (about a minute per view). `--views=` limits which preset views are saved and
 `--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.
 
+## v1.631 · An island opens bit by bit
+
+EXPLORE1, round 1, Adam: "Explore islands by moving ship yourself only see small part of island (and blocked by high mountains) until whole mountain has been circumnavigated". This round: what is seen. Steering her himself is the next.
+- **A boat sees about 120 m, and nothing behind higher ground** (`scripts/lookout.gd`; numbers `data/unknown_sea.json`, "sight"). So an island she passes shows its near side only; the rest stays under the cover. That goes for every boat of his at sea.
+- **An island is charted when nine tenths of its coast has been seen.** Then all of it opens, and its name is told. Until then it is "the east".
+- **What is open can be used at once:** a spring on the seen side can be settled, and its signs show. The old sea chart inks the coast in as she passes.
+- **The easy way is still there, and takes longer:** a boat sent to "the north-east" sails round that island until it is charted, and turns for home from there. About a day and a half more than before.
+- Islands that are charted in an old save stay wholly open, and a boat already on its way there charts its island when it arrives, as before. A place marked for a new town no longer charts an island by itself; the town does when its people are there.
+
+Rules for the trip: `scripts/chart.gd` ("back", "secs_back", "round"), `field_routes.gd` (`explore_way`, `turn_home`, `_look_out`). Tests: `tests/lookout_test.gd` (52, on all four lands) and `tests/qa/explore_ship.gd` (the real game: a boat sent to each of the three islands by the real clock: it opened in 40 steps and more, the boat never jumped, it came home to its own place). One look takes about 3 ms in the cloud, one every few seconds for each boat. Not seen on Adam's PC.
+
 ## v1.630 · The four hints that never came up
 
 HELP1, version 2, Adam: "Missing hints: Approve". Why each of the four never showed in a played new game, and what was mended (`scripts/hints.gd`, `scripts/cards/hint_view.gd`, `data/hints.json`):

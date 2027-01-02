@@ -77,3 +77,4 @@ Adam: "Go ahead if safe". Moving only; details in `claude/jobs/ARCH2.md`.
 Adam's go: "Missing hints: Approve", "Explore by ship: Approve", "Start the week run: Yes, start and keep going until I say stop".
 - **Rollback point: `3f76bdde`** (v1.629) on `godot-v1` and `main`.
 - **v1.630:** HELP1 version 2, the four hints that never came up.
+- **v1.631:** EXPLORE1 round 1, an island opens bit by bit as a boat sails round it.

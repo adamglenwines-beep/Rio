@@ -446,7 +446,7 @@ static func _trips(f, tid: int) -> Array:
 		var gone: float = float(t.gone) + f._since_step()
 		var home: bool = t.has("home")
 		var isle := "" if home else isle_words(str(t.isle))
-		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, t.get("path", PackedVector2Array([t.a, t.b])))})
+		var r := _row("x%d" % int(t.id), "home" if home else "explore", str(t.boat), _say("boat.on_way") if home else _say("boat.exploring") % isle, {"trip": t, "way": UnknownSea.told_way(t, Chart.course(t))})
 		var out_: bool = not home and gone < float(t.secs) and (Chart.known(str(t.isle)) or not UnknownSea.on())      # (FOG1: when it is there nobody knows; when it is home it is said)
 		var secs := (float(t.secs) if out_ else Chart.whole(t)) - gone
 		r.sub = about("boat.there" if out_ else "boat.home", secs)
@@ -659,5 +659,5 @@ static func exploring(f, tid: int, isle: String, want: String, way: Dictionary) 
 		O.why = _say("why.short_coin")
 	if not way.is_empty():
 		O["secs"] = SeaSpeed.seconds(O.boat, float(way.metres))
-		O["home"] = Chart.whole({"secs": O.secs})
+		O["home"] = Chart.whole({"secs": O.secs, "secs_back": SeaSpeed.seconds(O.boat, float(way.get("metres_back", way.metres)))})
 	return O

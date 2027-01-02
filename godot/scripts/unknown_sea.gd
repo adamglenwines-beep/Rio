@@ -53,6 +53,7 @@ static func reset() -> void:
 	glimpsed = {}
 	given = {}
 	_done = {}
+	_followed = {}
 	news = []
 	_fresh = true
 	version += 1
@@ -77,7 +78,7 @@ static func from_save(d) -> void:
 			return
 	for s in Island.isles:
 		if Chart.known(str(s.name)):
-			along(PackedVector2Array([Island.isles[0].at, s.at]))
+			along(PackedVector2Array([Island.isles[0].at, s.at]), true)
 
 
 static func _square(p: Vector2) -> Vector2i:
@@ -111,14 +112,61 @@ static func dark_round(p: Vector2, r: float) -> bool:
 	return true
 
 
-## A boat is here: the water round it is seen. True if some of that is new.
+## Nothing new can be seen from here: a boat has looked from this square already, or all round it is open.
+static func looked(p: Vector2) -> bool:
+	ready()
+	var c := _square(p)
+	if _done.has(c):
+		return true
+	var r := float(cfg.sight.sea) + float(cfg.sight.fades)
+	for k in 48:
+		var q := _square(p + Vector2.from_angle(TAU * k / 48.0) * r * (1.0 if k % 2 == 0 else 0.6))
+		if q.x < 0 or q.y < 0 or q.x >= w or q.y >= h or cover[(q.y * w + q.x) * 2 + 1] > 0:
+			return false
+	_done[c] = true
+	return true
+
+
+## A boat is here: what she sees from there is open from now on (EXPLORE1: not what lies behind higher ground: lookout.gd). True if some of that is new.
 static func look_from(p: Vector2) -> bool:
+	if looked(p):
+		return false
+	_done[_square(p)] = true
+	var new := false
+	var land_ := {}                                            # islands she has ground of in sight
+	var see := Lookout.from(p)
+	for i: int in see:
+		if int(see[i]) < cover[i]:
+			cover[i] = int(see[i])
+			new = true
+			if int(see[i]) < 128 and Lookout.high(((i - 1) >> 1) % w, ((i - 1) >> 1) / w) > 0.0:
+				var n := Island.which_at(_middle(i))
+				if n > 0:
+					land_[n] = true
+	if new:
+		version += 1
+	for n: int in land_:
+		var nm := str(Island.isles[n].name)
+		glimpsed[nm] = true
+		if not Chart.known(nm) and Lookout.share(n) >= float(cfg.sight.charted):
+			Chart.charts(nm)
+	return new
+
+
+## The middle of a square of the map, by its place in `cover`.
+static func _middle(i: int) -> Vector2:
+	var k := (i - 1) >> 1
+	return Vector2(cfg.map.rect[0], cfg.map.rect[1]) + Vector2(k % w + 0.5, k / w + 0.5) * float(cfg.map.cell)
+
+
+## The water round a spot is simply known.
+static func _round(p: Vector2) -> bool:
 	ready()
 	var S: Dictionary = cfg.sight
 	var c := _square(p)
-	if c.x >= 0 and c.y >= 0 and c.x < w and c.y < h and _done.has(c):
-		return false                                            # (looked from this square already)
-	_done[c] = true
+	if _done.has([c]):
+		return false
+	_done[[c]] = true
 	var r := float(S.boat)
 	var far := r + float(S.soft)
 	var cell := float(cfg.map.cell)
@@ -137,9 +185,6 @@ static func look_from(p: Vector2) -> bool:
 				new = true
 	if new:
 		version += 1
-		var on_ := Island.which_at(p)
-		if on_ > 0 and Island.coast(p.x, p.y) > -far:
-			glimpsed[str(Island.isles[on_].name)] = true
 	return new
 
 
@@ -149,12 +194,33 @@ static var _fresh := true                  # a game that has just begun or was j
 static var _done := {}                     # squares from which a boat has looked
 
 
-## Everything along a way is seen.
-static func along(way: PackedVector2Array) -> void:
+## Everything along a way is seen: from a boat on it, or (plain) simply known.
+static func along(way: PackedVector2Array, plain := false) -> void:
 	for i in way.size() - 1:
-		var n := maxi(1, ceili(way[i].distance_to(way[i + 1]) / 16.0))
+		var n := maxi(1, ceili(way[i].distance_to(way[i + 1]) / (16.0 if plain else 24.0)))
 		for k in n + 1:
-			look_from(way[i].lerp(way[i + 1], float(k) / n))
+			var p := way[i].lerp(way[i + 1], float(k) / n)
+			if plain:
+				_round(p)
+			else:
+				look_from(p)
+
+
+## EXPLORE1: a boat away exploring has sailed on: what she saw on the way since the last time is open, however fast the hours go by.
+static func follow(t: Dictionary) -> void:
+	if t.has("rough") or not on():
+		return
+	var gone := float(t.gone)
+	var d := minf(float(_followed.get(int(t.id), gone)), gone)
+	var step := 16.0 / SeaSpeed.pace(str(t.boat))
+	while d + step < gone:
+		d += step
+		look_from(Chart.at(t, d - gone).at)
+	look_from(Chart.at(t).at)
+	_followed[int(t.id)] = gone
+
+
+static var _followed := {}                 # a boat away exploring: its number -> how long it had been away when it was followed last
 
 
 ## The waters of every charted island are open. Returns the names of those that were charted just now (and keeps them in `news` for the one who draws the opening).
@@ -162,7 +228,7 @@ static func open_charted() -> Array:
 	ready()
 	var out := []
 	if NeighbourTown.can_be():
-		look_from(NeighbourTown.at())                              # NEIGH1: the neighbour's water lies open from the first day
+		_round(NeighbourTown.at())                              # NEIGH1: the neighbour's water lies open from the first day
 	if Island.isles.all(func(s): return given.has(str(s.name)) or not Chart.known(str(s.name))):
 		_fresh = false
 		return out
@@ -174,7 +240,7 @@ static func open_charted() -> Array:
 		given[nm] = true
 		out.append(nm)
 		for t in Chart.trips:                                  # (the way its boat came, however fast the hours went by)
-			if str(t.isle) == nm:
+			if str(t.isle) == nm and not t.has("round"):
 				along(t.get("path", PackedVector2Array([t.a, t.b])))
 		var R: Array = ring(i)
 		var at: PackedInt32Array = R[0]
@@ -256,7 +322,12 @@ static func sailed(p: Vector2) -> bool:
 	if not on():
 		return true
 	var i := Island.which_at(p)
-	return Chart.known(str(Island.isles[i].name)) if i >= 0 else seen_at(p)
+	return i >= 0 and Chart.known(str(Island.isles[i].name)) or seen_at(p)
+
+
+## EXPLORE1: may something at this spot of this island be shown? All of a charted island, and of another one what a boat has seen of it.
+static func open_at(isle: String, p: Vector2) -> bool:
+	return Chart.known(isle) or on() and glimpsed.has(isle) and seen_at(p)
 
 
 ## The map as a picture for a flat map: white, and as strong as the cover is.
@@ -270,12 +341,20 @@ static func hides(p: Vector2) -> bool:
 	if not on():
 		return false
 	var i := Island.which_at(p)
-	return i > 0 and not shows(str(Island.isles[i].name))
+	return i > 0 and not open_at(str(Island.isles[i].name), p)
 
 
 ## The height of the ground as the camera may know it: over an island nobody has seen, the bottom of the sea.
 static func ground(x: float, z: float) -> float:
-	return -float(Island.cfg.sea_depth) if hides(Vector2(x, z)) else PlotField.height(x, z)
+	var p := Vector2(x, z)
+	if not on():
+		return PlotField.height(x, z)
+	var i := Island.which_at(p)
+	if i <= 0 or Chart.known(str(Island.isles[i].name)):
+		return PlotField.height(x, z)
+	if not glimpsed.has(str(Island.isles[i].name)):
+		return -float(Island.cfg.sea_depth)
+	return lerpf(PlotField.height(x, z), -float(Island.cfg.sea_depth), smoothstep(0.0, 255.0, float(left_at(p))))      # (EXPLORE1: no step where the seen part ends)
 
 
 # ---------------------------------------------------------------- what it is called
@@ -300,20 +379,32 @@ static func called(isle: String) -> String:
 	return str(cfg.quarters.there) % str(cfg.quarters.sides[quarter(isle)])
 
 
-## The course of an exploring boat as far as it may be drawn: what it has sailed of it by now, all of it once its island is known.
+## The course of an exploring boat as far as it may be drawn: what it has sailed of it by now, all of it once its island is known. EXPLORE1: of a boat on its way home, or steered by him, nothing that lies
+## under the cover either: a bend in it would tell of land there.
 static func told_way(t: Dictionary, way: PackedVector2Array) -> PackedVector2Array:
-	if not on() or str(t.isle) == "" or Chart.known(str(t.isle)) or way.size() < 2:
+	if not on() or way.size() < 2 or not t.has("round") and (str(t.isle) == "" or Chart.known(str(t.isle))):
 		return way
-	var at: Vector2 = Chart.at(t).at
-	var left := clampf(float(Chart.at(t).t), 0.0, 1.0) * SeaLanes.length(way)
-	var out := PackedVector2Array([way[0]])
+	var s := Chart.at(t)
+	var long := SeaLanes.length(way)
+	var at_ := clampf(float(s.t), 0.0, 1.0) * long
+	if not bool(s.back):
+		return part(way, 0.0, at_)
+	var d := at_                                                 # (on its way home: from where it is toward home, as far as he has seen the water)
+	while d > 0.0 and seen_at(SeaLanes.along(way, d / maxf(0.001, long)).at):
+		d -= 8.0
+	return part(way, maxf(d, 0.0), at_)
+
+
+## A piece of a way, from so many metres along it to so many.
+static func part(way: PackedVector2Array, from: float, to: float) -> PackedVector2Array:
+	var long := maxf(0.001, SeaLanes.length(way))
+	var out := PackedVector2Array([SeaLanes.along(way, from / long).at])
+	var d := 0.0
 	for i in range(1, way.size()):
-		var d := way[i].distance_to(way[i - 1])
-		if d >= left:
-			break
-		left -= d
-		out.append(way[i])
-	out.append(at)
+		d += way[i].distance_to(way[i - 1])
+		if d > from and d < to:
+			out.append(way[i])
+	out.append(SeaLanes.along(way, to / long).at)
 	return out
 
 

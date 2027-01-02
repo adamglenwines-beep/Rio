@@ -553,6 +553,10 @@ func _tall() -> float:
 	return clampf(1.0 / maxf(sin(-cam.cur_pitch), 0.1), 1.0, 1.7)
 
 
+var _seen_pic: ImageTexture = null        # EXPLORE1: the map of what has been seen, for islands that are seen in part
+var _seen_for := -1
+
+
 func _turn() -> void:
 	var yaw: float = cam.cur_yaw
 	var tall := _tall()
@@ -562,16 +566,29 @@ func _turn() -> void:
 	for nm in _isles:
 		var o: Dictionary = _isles[nm]
 		var known := 1.0 if Chart.known(nm) else 0.0
-		if o.known != known:
+		var partly := 1.0 if known < 0.5 and UnknownSea.on() and UnknownSea.shows(nm) else 0.0   # EXPLORE1: its coast is inked in as his boats pass it
+		if o.known != known or o.get("partly", 0.0) != partly:
 			o.known = known
+			o["partly"] = partly
 			if o.has("mat"):
-				o.mat.set_shader_parameter("known", known)
+				o.mat.set_shader_parameter("known", maxf(known, partly))
+				o.mat.set_shader_parameter("partly", partly)
 			_yaw = INF
+		if partly > 0.5 and o.has("mat") and o.get("seen_v", -1) != UnknownSea.version:
+			o["seen_v"] = UnknownSea.version
+			if _seen_pic == null:
+				_seen_pic = ImageTexture.create_from_image(UnknownSea.picture())
+			elif _seen_for != UnknownSea.version:
+				_seen_pic.update(UnknownSea.picture())
+			_seen_for = UnknownSea.version
+			var R: Array = UnknownSea.cfg.map.rect
+			o.mat.set_shader_parameter("seen", _seen_pic)
+			o.mat.set_shader_parameter("seen_rect", Vector4(R[0], R[1], 1.0 / float(R[2]), 1.0 / float(R[3])))
 		o.label.visible = known > 0.5
 		o.dark.visible = known < 0.5 and not UnknownSea.on()
 		o.dark2.visible = known < 0.5 and not UnknownSea.on()
 		if o.has("sheet"):                                    # FOG1: what nobody has seen is not drawn
-			o.sheet.visible = known > 0.5 or not UnknownSea.on()
+			o.sheet.visible = maxf(known, partly) > 0.5 or not UnknownSea.on()
 	if is_inf(_yaw) or absf(angle_difference(_yaw, yaw)) > 0.12 or absf(_tall_was - tall) > 0.08:
 		_yaw = yaw
 		_tall_was = tall
