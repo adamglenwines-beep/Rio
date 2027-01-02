@@ -180,5 +180,14 @@ func _init() -> void:
 			a = month("steps", s)
 		ok(a == month("go", s), "seed %d: in one go: the same month" % s)
 		ok(a == month("slice", s), "seed %d: a little in each picture: the same month" % s)
+	# 14. DEMO-EFFORT2 (2 Jan 2027): a hop has its own effort each way round (going down costs nothing), and keeps it when the places are named anew
+	var D := LiveDay.new()
+	D.hops = {"stall:1>stall:2": [30.0, 35.0, 10.0, 12.0], "stall:1>stall:3": [20.0, 20.0]}
+	ok(Rounds._hop(D, "stall:1", "stall:2", "person") == 30.0 and Rounds._hop(D, "stall:2", "stall:1", "person") == 10.0, "on foot: each way round its own effort")
+	ok(Rounds._hop(D, "stall:2", "stall:1", "cart") == 12.0, "a cart the other way round: its own")
+	ok(Rounds._hop(D, "stall:3", "stall:1", "person") == 20.0, "a hop with one effort only (as before): the same both ways")
+	var TR := {"loads": [], "plan": {"hops": {"stall:1>stall:2": [30.0, 35.0, 10.0, 12.0]}}}
+	Rounds.renumber(TR, func(k: String) -> String: return "stall:9" if k == "stall:1" else k)
+	ok(TR.plan.hops.get("stall:2>stall:9", []) == [10.0, 12.0, 30.0, 35.0], "named anew the other way round: the two ways change places (%s)" % str(TR.plan.hops))
 	print("rounds_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)

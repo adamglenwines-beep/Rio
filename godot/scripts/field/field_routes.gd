@@ -808,6 +808,8 @@ func routes_day() -> String:
 	if not bool(Routes.cfg.on) or Routes.list.is_empty():
 		return ""
 	_routes_ashore(INF)                                        # (whatever is still at sea is there first)
+	for r in Routes.done_once():                               # TRADE2: a boat sent once has made its trip: the trip is over, and a route whose boat it was goes on
+		end_route(r)
 	var built := town_sites()                                  # N37: towns still being built can be sent goods
 	for r in Routes.list.duplicate():
 		if not Towns.ids().has(int(r.to)) and not built.has(int(r.to)):   # (its site was taken away)
@@ -933,6 +935,23 @@ func route_more(r: Dictionary) -> String:
 	if str(got.why) == "" and Routes.paused(r):
 		Routes.pause(got.route, true)
 	return str(got.why)
+
+
+## TRADE2: send a boat once: P as field.route_pick (to, good, boat), opts as DockFacts.offer gives them. A free boat of that kind goes; with none free, the boat of
+## one of the town's regular routes (that one waits at home for it). `prefer` = the key of the route the player started from. {"why", "route"}.
+func send_once(tid: int, P: Dictionary, opts: Dictionary, prefer := "") -> Dictionary:
+	var o := opts.duplicate()
+	o["once"] = true
+	o.erase("land")
+	if boat_free_why(tid, str(P.boat)) != "":
+		var r := Routes.lendable(tid, str(P.boat), prefer)
+		if r.is_empty():
+			return {"why": boat_free_why(tid, str(P.boat)), "route": {}}
+		o["borrow"] = int(r.id)
+	var got := Routes.add(tid, int(P.to), str(P.good), str(P.boat), docks_by_town(), o)
+	if str(got.why) == "":
+		live_replan(tid)
+	return got
 
 
 ## UI5: the same for an outpost's boat: {"st": "home" / "out" / "camp" / "back" (Outposts.at), "at", "there", "home": seconds from now, "leaves": the same, "way"}. {} = its town has no dock.
@@ -1107,7 +1126,7 @@ func _sail_route_boats() -> void:
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da == null or Routes.is_land(r):
+		if da == null or Routes.is_land(r) or Routes.lent(r):    # (TRADE2: its boat is the one away on a trip sent once)
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var bdir: Vector2 = (db.get("dir", Vector2(1, 0)) as Vector2).normalized() if db != null else (Towns.book(int(r.to)).at as Vector2).direction_to(a)
@@ -1316,6 +1335,7 @@ func trade_post_day(tid: int) -> String:
 	if not has_trade_post(tid):
 		return ""
 	var b := Towns.book(tid)
+	size_ship(tid)
 	if BoatsLive.on(tid):                                     # O11 step 7: carriers have brought it to the quay, and the ship has bought there at its hour (BoatsLive.after)
 		var P := TradePost.of(b)
 		P["took"] = {}
@@ -1333,6 +1353,16 @@ func trade_post_day(tid: int) -> String:
 		return ""
 	var said := TradePost.words(TradePost.visit(b))
 	return ("%s: " % str(b.name) if Towns.ids().size() > 1 and str(b.name) != "" else "") + said
+
+
+## SHIP1: which ship calls here, by the families and the water at the berths; looked at once a day, so that it never changes in the middle of a visit.
+func size_ship(tid: int) -> void:
+	var post := TradePost.of(Towns.book(tid))
+	var deep := 99.0
+	if berths_on and land == "island":
+		var d := berth_depths(tid)
+		deep = float(d[-1]) if not d.is_empty() else 0.0
+	post["ship"] = TradePost.ship_for((fams_by.get(tid, []) as Array).size(), deep, int(post.get("ship", -1)))
 
 
 ## ROUGH1: does the trading ship stay away from this town today, as the sea is rough and its dock does not lie in calm water? It comes on the next calm day: its days are not counted on (trade_post_day).
@@ -1365,6 +1395,7 @@ func _sail_trade_ships() -> void:
 			continue
 		var tid := int(s.get("town", 0))
 		var post := TradePost.of(Towns.book(tid))
+		var kind := str(TradePost.ship_of(post).boat)            # SHIP1
 		var w := TradePost.ship_at(phase)
 		if int(post.days) != int(TradePost.cfg.ship.every_days) - 1 or str(w.state) == "away" or ship_waits(tid):
 			continue
@@ -1379,12 +1410,12 @@ func _sail_trade_ships() -> void:
 		var ends := Vector2(SailPace.PASSES, 0.0)                # SAIL1: from the open sea at full speed; its sail comes in before the dock
 		if str(w.state) == "in":
 			var cw := boat_ways().way("ship:%d" % tid, "out", way)
-			var ci := SeaLanes.along(cw, SailPace.gone(float(w.t), 0.0, (float(S.in_to) - float(S.in_from)) * sday, BoatRoutes.length(cw), "leudo", ends))
+			var ci := SeaLanes.along(cw, SailPace.gone(float(w.t), 0.0, (float(S.in_to) - float(S.in_from)) * sday, BoatRoutes.length(cw), kind, ends))
 			at = ci.at
 			head = ci.heading
 		elif str(w.state) == "out":
 			var cw := boat_ways().way("ship:%d" % tid, "back", way)
-			var co := SeaLanes.along(cw, 1.0 - SailPace.gone(float(w.t), 0.0, (float(S.out_to) - float(S.out_from)) * sday, BoatRoutes.length(cw), "leudo", SailPace.turned(ends)))
+			var co := SeaLanes.along(cw, 1.0 - SailPace.gone(float(w.t), 0.0, (float(S.out_to) - float(S.out_from)) * sday, BoatRoutes.length(cw), kind, SailPace.turned(ends)))
 			at = co.at
 			head = -(co.heading as Vector2)
 		elif str(w.state) == "docked":
@@ -1392,8 +1423,8 @@ func _sail_trade_ships() -> void:
 		if str(w.state) == "in" and ComesIn.on():                  # N35: it comes round to lie so while it is still under way
 			var cw := boat_ways().way("ship:%d" % tid, "out", way)
 			var lies := {"at": cw[-1], "yaw": atan2(-out.y, out.x), "how": "deck"}
-			var B := _bend_to(cw, false, lies, "leudo", ["ship:%d" % tid])
-			var u := SailPace.behind(B, float(w.t), 0.0, (float(S.in_to) - float(S.in_from)) * sday, BoatRoutes.length(cw), "leudo", ends)
+			var B := _bend_to(cw, false, lies, kind, ["ship:%d" % tid])
+			var u := SailPace.behind(B, float(w.t), 0.0, (float(S.in_to) - float(S.in_from)) * sday, BoatRoutes.length(cw), kind, ends)
 			var ci := SeaLanes.along(cw, u)
 			var p := _on_bend(B, cw, u, false, ci.at, ci.heading)
 			if B.is_empty():                                       # (no room for a bend: it swings round over its last metres, not in the moment it is there)
@@ -1405,20 +1436,26 @@ func _sail_trade_ships() -> void:
 			at = p[0]
 			head = p[1]
 		live[tid] = true
+		var model := str(Routes.cfg.boats[kind].get("model", kind))
+		if is_instance_valid(_trade_ships.get(tid)) and str(_trade_ships[tid].get_meta(&"ship_kind", kind)) != kind:   # SHIP1: a bigger one comes now
+			_trade_ships[tid].queue_free()
+			_trade_ships.erase(tid)
 		if not _trade_ships.has(tid) or not is_instance_valid(_trade_ships[tid]):
-			var ship := PropKit.add(self, "leudo", Vector3(at.x, 0.0, at.y), 0.0, "Sailing")
+			var ship := PropKit.add(self, model, Vector3(at.x, 0.0, at.y), 0.0, "Sailing", _sail_colours(model, "ship:%d" % tid))
 			if ship == null:
 				continue
 			ship.name = "TradingShip_%d" % tid
+			ship.set_meta(&"ship_kind", kind)
 			_trade_ships[tid] = ship
 			if float_boat.is_valid():
 				float_boat.call(ship)
 		var node: Node3D = _trade_ships[tid]
 		var sload := {}                                          # K4: it comes with what the town imports and leaves with what it exports
 		for g in (post.get("import", {}) if str(w.state) == "in" else post.get("export", {})):
-			sload[g] = 10
+			if str(w.state) != "in" or TradePost.brings(post, str(g)):
+				sload[g] = 10
 		node.set_meta(&"crew_key", "ship:%d" % tid)
-		var ship_hoists := Hoist.on() and BigBoats.is_new(node)   # T3-hoist: what it brings comes off first, then it takes on the rest
+		var ship_hoists := kind == "leudo" and Hoist.on() and BigBoats.is_new(node)   # T3-hoist: what it brings comes off first, then it takes on the rest
 		if ship_hoists:
 			var h := HoistShow.of(node, "ship:%d" % tid)
 			var both: bool = not (post.get("import", {}) as Dictionary).is_empty() and not (post.get("export", {}) as Dictionary).is_empty()
@@ -1426,13 +1463,14 @@ func _sail_trade_ships() -> void:
 			var brings := {}
 			var takes := {}
 			for g in post.get("import", {}):
-				brings[g] = 40
+				if TradePost.brings(post, str(g)):
+					brings[g] = 40
 			for g in post.get("export", {}):
 				takes[g] = 40
 			h.stow("off", {} if str(w.state) == "out" else brings, most, false)
 			h.stow("on", {} if str(w.state) == "in" else takes, most, false)
 		else:
-			_show_cargo(node, "leudo", sload)
+			_show_cargo(node, model, sload)
 		node.set_meta(&"lies", str(w.state) == "docked")          # Y1
 		var t := Transform3D(Basis(Vector3.UP, atan2(head.x, head.y)), Vector3(at.x, 0.0, at.y))
 		if move_boat.is_valid():

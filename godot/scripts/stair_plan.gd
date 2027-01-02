@@ -252,7 +252,7 @@ func _no_way(along: Dictionary) -> String:
 	return str(A.one) % why[0] if why[0] == why[1] else str(A.two) % why
 
 
-## R and T: the stairs turned. While he points: as the game finds them, to the left, to the right; on open stairs: straight, left, right, those that have room.
+## Shift + wheel (DEMO-ROTATE; was R and T): the stairs turned. While he points: as the game finds them, to the left, to the right; on open stairs: straight, left, right, those that have room.
 func turn(by: int) -> void:
 	if open():
 		var L := ["straight", "left", "right"]

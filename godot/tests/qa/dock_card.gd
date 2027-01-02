@@ -8,7 +8,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["SAVE", "ROUTES", "BEACH", "STATES"]
+	return ["SAVE", "ROUTES", "BEACH", "STATES", "ONCE"]
 
 
 func box() -> Node:
@@ -286,3 +286,87 @@ func _SAVE() -> void:
 	check(Routes.list.filter(func(r): return Routes.key_of(r) == key and Routes.paused(r)).size() == 2, "a route with two boats is paused")
 	f.save_game("dockcard")
 	loading = {"slot": "dockcard", "key": key}
+
+
+## TRADE2: a route's boat sent once from its foot, through the box; saved while it is out; the trip ends and the route has its boat again.
+func _ONCE() -> void:
+	var a: int = Towns.ids()[0]
+	if after.has("once"):
+		var back := Routes.list.filter(func(x): return int(x.id) == int(after.once))
+		check(back.size() == 1 and Routes.once(back[0]) and (not bool(after.lent) or Routes.list.any(func(x): return int(x.get("lent", -1)) == int(after.once))), "loaded: the trip sent once is still there, and its route still waits (%s)" % str(back))
+		await _secs(float(Coin.cfg.rent.every_seconds) * 2.5)
+		check(not Routes.list.any(func(x): return int(x.id) == int(after.once)), "two days on the trip is over and gone")
+		check(not Routes.list.any(func(x): return x.has("lent")), "and its route has its boat again")
+		await _dock_card(a)
+		await _panel("once_after")
+		await pt._in_key(KEY_ESCAPE)
+		return
+	var regs := Routes.from_town(a).filter(func(x): return not Routes.is_land(x) and not Routes.once(x))
+	if f._dock_of(a) == null:                                  # (a game with no dock: one in the port's cove, as tests/qa/gozzo.gd has it)
+		for k in ["stone", "wood"]:
+			Towns.book(a).stock[k] = 500
+		Towns.book(a).purse = 5000
+		for q in [Vector2(76, -86), Vector2(84, -84), Vector2(90, -70), Vector2(80, -96)]:
+			if f.place_service("dock", f.place_spot("dock", q)) == "":
+				break
+		f.refresh()
+		f.finish_steps()
+		for sv in f.services:
+			if str(sv.kind) == "dock":
+				sv.erase("site")
+		f.refresh()
+	if Towns.ids().size() < 2:                                  # (a game of one town: a second is founded, as tests/qa/quit_early.gd does)
+		f.sea_from = a
+		for q in f.springs():
+			var n: int = f.services.size()
+			f.place_service("fountain", q)
+			if f.services.size() > n and f.services[-1].has("site"):
+				break
+		f.sea_from = -1
+		var site: Dictionary = f.services[-1]
+		if site.has("site"):
+			for i in 40:
+				if not Founding.done(site.site):
+					Founding.deliver(site.site, 999, 999, 9999, true)
+			f._town_founded(site, a)
+		await _frames(3)
+	if regs.is_empty() and Towns.ids().size() > 1:                # (a game with no route yet: one of stone by gozzo, with the boat it needs)
+		Boatyard.add(f.boat_book(a), "gozzo")
+		var got := Routes.add(a, int(Towns.ids()[1]), "stone", "gozzo", f.docks_by_town(), {"names": f.town_names()})
+		print("  a route made for the check: ", got.why if str(got.why) != "" else str(got.route))
+		regs = Routes.from_town(a).filter(func(x): return not Routes.is_land(x) and not Routes.once(x))
+	print("  towns ", Towns.ids(), ", routes ", Routes.list.size(), ", boats ", f.boat_book(a).get("boats", {}), ", used ", f.boats_used(a))
+	check(not regs.is_empty(), "the town has a route by boat")
+	if regs.is_empty():
+		return
+	var r: Dictionary = regs[0]
+	var n0 := Routes.list.size()
+	if not QA.has("free"):                                      # (every boat of that kind busy: the route's own boat is the one that goes; --free: one is left free)
+		f.boat_book(a).boats[str(r.boat)] = int(f.boats_used(a).get(str(r.boat), 0))
+	await _dock_card(a)
+	await press("Route_%d" % int(r.id))
+	check(at("RouteOnce") != null and not at("RouteOnce").get("disabled"), "the picked route has Send once")
+	await press("RouteOnce")
+	check(at("NewRoute") != null and bool(f.route_pick.get("once", false)) and at("RouteTrip") != null and at("NewEveryMore") == null, "its box opens set to once, with no How often")
+	check(str(f.route_pick.good) == str(r.good) and int(f.route_pick.to) == int(r.to) and str(f.route_pick.boat) == str(r.boat), "with that route's load (%s)" % str(f.route_pick))
+	await _panel("once_box")
+	var busy: bool = f.boat_free_why(a, str(r.boat)) != ""
+	check(not busy or at("RouteBorrow") != null, "with no boat free it says which route's boat goes")
+	await press("RouteAdd")
+	var made: Dictionary = Routes.list[-1]
+	check(Routes.list.size() == n0 + 1 and Routes.once(made) and str(made.good) == str(r.good), "Send once makes one trip (%s)" % str(made))
+	check(not busy or Routes.lent(r) and int(r.lent) == int(made.id), "its route waits for the boat")
+	check(_texts("Route_%d" % int(made.id)).contains("Once"), "its row says Once (%s)" % _texts("Route_%d" % int(made.id)))
+	check(not busy or _texts("Route_%d" % int(r.id)).contains("Boat sent once"), "the route's row says its boat is sent once (%s)" % _texts("Route_%d" % int(r.id)))
+	await _panel("once_row")
+	var waited := 0.0
+	while not bool(made.get("went", false)) or int(made.get("aboard", 0)) <= 0 and bool(made.get("loading", false)):
+		await _secs(20.0)
+		waited += 20.0
+		if waited > float(Coin.cfg.rent.every_seconds) * 2.0:
+			break
+	check(bool(made.get("went", false)), "it sails (%s)" % str(made))
+	print("  saved with the trip at: ", {"aboard": made.get("aboard", 0), "loading": made.get("loading", false), "went": made.get("went", false)})
+	await pt._in_key(KEY_ESCAPE)
+	f.save_game("dockonce")
+	loading = {"slot": "dockonce", "once": int(made.id), "lent": busy}

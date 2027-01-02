@@ -383,11 +383,11 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				if Records.day_key(str(gk).get_slice("/", 0)) == key and k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					F.hauls.append({"path": track_way(oat, services[idx[int(stalls[k].service)]].at), "n": int(so.gave[gk])})
 		for gt in gatherers(tid):                              # v1.281: from the trees to the house that picked there
-			if Records.day_key(str(gt.good)) == key:
+			if Records.day_key(str(gt.good)) == key and not (live and gt.has("ready")):   # (DEMO-LOGI: a straight good's line runs from the trees to where it goes, with the carriers')
 				F.hauls.append({"path": track_way(gt.spot, gt.home), "n": int(gt.n), "kind": "gather"})
 		for d in work.get("doors", []):
 			if Records.day_key(str(d.good)) == key:
-				F.doors.append({"at": d.at, "sold": int(d.sold)})
+				F.doors.append({"at": d.at, "sold": int(d.sold), "stock": int(d.get("stock", d.sold))})
 	else:
 		if not live:                                          # (Real carrying off: nobody carries, all of it is simply in the store)
 			F["pool"] = {"at": spot, "n": int(b.stock.get(key, 0))}
@@ -911,9 +911,11 @@ func set_speed(id: String) -> void:
 		game_ui.update()
 
 
-## U1: the pause button, or its key: the game stops, or goes on at the speed it had.
+## U1: the pause button, or its key: the game stops, or goes on.
+## DEMO-TIME1 (Adam, 2 Jan 2027: "game SHOULD go to 1x speed after unpaused"): it always goes on at 1x, whatever speed it
+## had before. Clicking 5x or 10x while paused still starts at that speed (set_speed).
 func pause_or_go() -> void:
-	set_speed(_speed_was if GameClock.paused() else "paused")
+	set_speed("slow" if GameClock.paused() else "paused")
 
 
 ## What the game says about arrivals, for the panel.

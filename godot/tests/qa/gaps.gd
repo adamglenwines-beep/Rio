@@ -320,6 +320,8 @@ func run(m_) -> void:
 		floors[f.house_id(h)] = h.floor_y
 	f.set_tool("select")
 	await frames(3)
+	await P._in_press("Tool_place")                          # DEMO-ICONS1: Fill a gap is a tab of the Build row
+	await frames(3)
 	if not await P._in_press("Tool_gaps"):
 		print("Gaps: the button is pressed by its key")
 		f.set_tool("gaps")

@@ -163,7 +163,27 @@ static func needs(h: Dictionary, id: String, fam: Dictionary) -> Dictionary:
 				out.market.append(food)
 			continue
 		(out.market if is_market(str(need)) else out.town).append({"name": need_name(str(need)), "slots": [{"need": str(need), "pic": need_pic(str(need)), "good": "", "state": "met" if met else "not", "count": "", "name": need_name(str(need))}]})
+	_plot_slot(food.slots, fk)
 	return out
+
+
+## DEMO-VEG: a vegetable plot near stands for one kind of food: the slot it fills (the first of two or three kinds that has no food of its own, else the one with vegetables, else the last) gets "plot".
+static func _plot_slot(slots: Array, fk: String) -> void:
+	if slots.size() < 2 or not Gardens.helps(fk) or str(slots[0].state) == "not":    # (it has to eat first)
+		return
+	var veg := Gardens.good()
+	var at := -1
+	for k in range(1, slots.size()):
+		if str(slots[k].good) == "" and at < 0:
+			at = k
+	for k in range(1, slots.size()):
+		if str(slots[k].good) == veg and at < 0:
+			at = k
+	at = slots.size() - 1 if at < 0 else at
+	slots[at]["plot"] = true
+	if str(slots[at].good) == "":
+		slots[at].pic = veg
+		slots[at].name = HouseFacts.cap(Records.name_of(veg))
 
 
 ## The foods this family has at home or ate lately, most at home first: [[good, how much is at home], ..].

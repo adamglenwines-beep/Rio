@@ -230,7 +230,8 @@ func sooner(b: Node3D) -> Array:
 
 
 static func _nth(b: Node3D) -> int:
-	return int(str(b.get_meta("place", "::0")).get_slice(":", 2))
+	var key := str(b.get_meta("place", "::0"))                  # "fish:<house>:<n>". DEMO-FISH: a drawn house is "zone:12:1", so <n> is the last part, not the third
+	return int(key.get_slice(":", key.get_slice_count(":") - 1))
 
 
 ## How much later or sooner it may leave, in parts of the day: it still fishes long enough.

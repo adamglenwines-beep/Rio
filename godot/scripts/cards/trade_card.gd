@@ -35,7 +35,8 @@ static func facts(field, tid: int) -> Dictionary:
 	var T: Dictionary = LiveFish.towns.get(tid, {})
 	var there: Dictionary = LiveFish.there(T) if not T.is_empty() else {}
 	var B: Dictionary = field.ship_brings(tid)
-	var out := {"days": maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days)), "hold": int(TradePost.cfg.ship.hold), "purse": int(book.purse), "cost": 0, "n": 0, "goods": []}
+	var out := {"days": maxi(0, int(TradePost.cfg.ship.every_days) - 1 - int(post.days)), "boat": "", "hold": int(TradePost.cfg.ship.hold), "purse": int(book.purse), "cost": 0, "n": 0, "goods": []}
+	out.boat = str(TradePost.ship_of(post).boat)              # SHIP1
 	if T.get("plan", {}).has("ship"):
 		out.days = maxi(0, int(T.plan.ship.day) - int(T.day))
 	for g in order():
@@ -44,7 +45,7 @@ static func facts(field, tid: int) -> Dictionary:
 		out.n += n
 		out.cost += n * int(G.get("buy", 0))
 		out.goods.append({"good": g, "name": StoreFacts.good_name(g), "have": int(book.stock.get(g, 0)) if TradePost.stored(g) else int(there.get(GoodsLive.key_of(g), 0)), "sell": float(G.get("sell", -1)),
-			"on": (post.export as Dictionary).has(g), "buy": int(G.get("buy", -1)), "ask": int((post.import as Dictionary).get(g, 0)), "brings": n})
+			"on": (post.export as Dictionary).has(g), "buy": int(G.get("buy", -1)), "ask": int((post.import as Dictionary).get(g, 0)), "brings": n, "comes": TradePost.brings(post, g), "with": TradePost.cfg.ships.kinds[TradePost.ship_with(g)]})
 	return out
 
 
@@ -103,10 +104,15 @@ func _build() -> void:
 	_show()
 
 
+## SHIP1: the picture of a kind of boat.
+static func boat_pic(boat: String) -> Texture2D:
+	return CardKit.pic(boat)
+
+
 func _draw_strip() -> void:
 	var z := _strip.size
 	_strip.draw_rect(Rect2(Vector2.ZERO, z), CardKit.col("veil"))
-	_strip.draw_texture_rect(CardKit.pic("leudo"), Rect2(10.0, 0.0, z.y - 4.0, z.y - 4.0), false)
+	_strip.draw_texture_rect(boat_pic(str(D.boat)), Rect2(10.0, 0.0, z.y - 4.0, z.y - 4.0), false)
 	var x := z.y + 14.0
 	var when := CardKit.say("trade.today") if int(D.days) <= 0 else CardKit.say("trade.day") if int(D.days) == 1 else CardKit.say("trade.days") % int(D.days)
 	_strip.draw_string(CardKit.font("700"), Vector2(x, 28), when, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, CardKit.col("ink"))
@@ -148,7 +154,16 @@ func _line(o: Dictionary) -> void:
 	else:
 		_gap(r, 92)
 	_gap(r, 16)
-	if int(o.buy) >= 0:
+	if int(o.buy) >= 0 and not bool(o.comes):                 # SHIP1: grey: the ship that would bring it, and the families it wants
+		var w := CardKit.row(r, 8)
+		w.name = "Later_" + g
+		var ship := CardKit.picture(w, boat_pic(str(o.with.boat)), 44, 0.5)
+		ship.name = "Ship"
+		CardKit.picture(w, "families", 28, 0.6)
+		CardKit.label(w, str(int(o.with.families)), 19, "700", "quiet").size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		w.mouse_filter = Control.MOUSE_FILTER_STOP
+		CardKit.tip(w, CardKit.say("trade.later") % [o.name, str(Routes.cfg.boats[str(o.with.boat)].name), int(o.with.families)])
+	elif int(o.buy) >= 0:
 		var step := int(TradePost.cfg.import_step)
 		var less := CardKit.square(r, "ImportLess_" + g, "minus", func() -> void:
 			TradePost.change_import(post, g, -1)

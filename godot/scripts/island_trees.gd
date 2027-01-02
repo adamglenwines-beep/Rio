@@ -288,6 +288,26 @@ func planted() -> void:
 			keys[_key(one)] = true
 		_own[w.id] = {"mark": mark, "rows": rows, "list": list, "keys": keys}
 		dirty.merge(keys)
+	for F in FlatFields.list:                                  # DEMO-TERR3: and the trees of his flat fields (their key: "f" and the field's number)
+		if not Terraces.crop_of(str(F.crop)).has("tree"):
+			continue
+		var fid := "f%d" % int(F.id)
+		there[fid] = true
+		var grow := FlatFields.size_of(F)
+		var fmark := hash([F.isle, F.at, F.crop, grow])
+		if _own.has(fid) and _own[fid].mark == fmark:
+			continue
+		if _own.has(fid):
+			dirty.merge(_own[fid].keys)
+		var fkind := str(Terraces.crop_of(str(F.crop)).tree)
+		var flist := []
+		var fkeys := {}
+		for t in FlatFields.rows(F):
+			var one := [fkind, t.at, float(t.size) * grow, float(t.turn) * TAU, 1.0 - float(t.shade) * float(cfg().shade_vary), t]
+			flist.append(one)
+			fkeys[_key(one)] = true
+		_own[fid] = {"mark": fmark, "rows": [], "list": flist, "keys": fkeys}
+		dirty.merge(fkeys)
 	for id in _own.keys():
 		if not there.has(id):
 			dirty.merge(_own[id].keys)

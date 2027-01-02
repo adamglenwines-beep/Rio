@@ -70,7 +70,7 @@ static func cause(C: Dictionary, fam: Dictionary, what: String) -> Dictionary:
 ## TRADE1: nobody here can make this good, but the trading ship sells it, and the town has a trade post and has asked for none.
 static func can_buy(f, tid: int, g: String) -> bool:
 	var sum := GoodsLive.sum_name(g) if not Routes.stored(g) else g
-	if not TradePost.can_import(sum) or not f.has_trade_post(tid) or TradePost.of(Towns.book(tid)).import.has(sum):
+	if not TradePost.brings(TradePost.of(Towns.book(tid)), sum) or not f.has_trade_post(tid) or TradePost.of(Towns.book(tid)).import.has(sum):
 		return false
 	var maker := maker_of(g)
 	return maker == "" or Trades.cfg.trades.has(maker) and (free_home(f, tid, maker) == null or not bool(grows(f, tid, g).get("more", true)))
@@ -80,7 +80,7 @@ static func can_buy(f, tid: int, g: String) -> bool:
 ## bears already), "at" (the terrace)}; {} = no.
 static func grows(f, tid: int, g: String) -> Dictionary:
 	var maker := maker_of(g)
-	if maker == "" or not Trades.planted(maker) or not Terraces.some:
+	if maker == "" or not Trades.planted(maker) or not Terraces.some and not FlatFields.any():
 		return {}
 	var T: Dictionary = Trades.cfg.trades[maker]
 	var best := {}
@@ -98,6 +98,15 @@ static func grows(f, tid: int, g: String) -> Dictionary:
 			var some := float(r.bears) > 0.0
 			if best.is_empty() or some and not best.more or some == best.more and int(r.left) < int(best.left):
 				best = {"what": Terraces.crop_of(str(w.crop)).what, "left": int(r.left), "more": some, "at": r.at}
+	for F in FlatFields.list:                                  # DEMO-TERR3: and the flat fields
+		if str(F.crop) != str(T.near) or int(F.isle) != isle:
+			continue
+		var r := FlatFields.ground_of(F)
+		if float(r.bears) >= 1.0:
+			return {}
+		var some := float(r.bears) > 0.0
+		if best.is_empty() or some and not best.more or some == best.more and int(r.left) < int(best.left):
+			best = {"what": Terraces.crop_of(str(F.crop)).what, "left": int(r.left), "more": some, "at": r.at}
 	return best
 
 

@@ -252,6 +252,9 @@ static func _can_have(C: Dictionary, fam: Dictionary) -> Array:
 			have.append(str(g))
 		elif not bool(S.none) or not (S.faults as Array).all(func(q): return _nobody(q, str(g))):   # (some of it is about, or somebody is there to make it)
 			held.append(str(g))
+	if Gardens.helps_house(str(fam.house)) and not have.has(Gardens.good()):   # DEMO-VEG: a vegetable plot near stands for one kind
+		have.append(Gardens.good())
+		held.erase(Gardens.good())
 	return [have, held]
 
 
@@ -566,7 +569,7 @@ static func _supply_of(C: Dictionary, g: String, deep: int) -> Dictionary:
 ## TRADE1: this good, as the town's trade post asks the trading ship for it: {"brings": crates a day, by its last call, "no_coin": crates a day the purse did not reach for}. {} = nothing is asked for.
 static func _ship(C: Dictionary, sum: String) -> Dictionary:
 	var post: Dictionary = C.book.get("post", {})
-	if int((post.get("import", {}) as Dictionary).get(sum, 0)) <= 0 or not C.services.any(func(s): return str(s.kind) == "trade_post" and not bool(s.site)):
+	if int((post.get("import", {}) as Dictionary).get(sum, 0)) <= 0 or not TradePost.brings(post, sum) or not C.services.any(func(s): return str(s.kind) == "trade_post" and not bool(s.site)):
 		return {}
 	TradePost.ready()
 	var every := float(TradePost.cfg.ship.every_days)
@@ -678,11 +681,11 @@ static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String:
 	var mine: Array = [str(w.to)] + (w.get("tos", []) as Array)
 	var some := false
 	for k in S:
-		if not (S[k].get("never", {}) as Dictionary).has(g):
+		if not StoreRules.barred(S[k], g):                      # (DEMO-STORE: a yard bars what needs a roof)
 			some = some or mine.has(k)
 		elif mine.has(k):
 			return "store_forbids"
-	return "store_range" if some or not S.values().any(func(q): return (q.get("never", {}) as Dictionary).has(g)) else "store_forbids"
+	return "store_range" if some or not S.values().any(func(q): return StoreRules.barred(q, g)) else "store_forbids"
 
 
 static func _in_stores(C: Dictionary, g: String) -> int:

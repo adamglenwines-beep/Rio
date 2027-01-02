@@ -36,7 +36,7 @@
  "catch": 2.0,
  "about_catch": "A pointer this far out over the water still means the quay.",
  "sea_first": 1.0,
- "about_sea_first": "The door looks to the side with more paving; to the water while there is no more than this many metres less of it there. R and T turn it.",
+ "about_sea_first": "The door looks to the side with more paving; to the water while there is no more than this many metres less of it there. Shift + the mouse wheel turns it.",
  "tries": 4,
  "about_tries": "So many spots are asked whether the building would shut something in.",
  "door": 0.5,

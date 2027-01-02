@@ -107,6 +107,20 @@ func _in_click(sp: Vector2, button := MOUSE_BUTTON_LEFT, shift := false) -> void
 	await game.get_tree().process_frame
 
 
+## DEMO-ROTATE (2 Jan 2027): one notch of the mouse wheel with Shift held (up = what R once did, down = what T did), where the pointer last was.
+func _in_wheel(up := true, shift := true) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+		ev.position = game.get_viewport().get_mouse_position()
+		ev.global_position = ev.position
+		ev.pressed = pressed
+		ev.shift_pressed = shift
+		game.get_viewport().push_input(ev, true)
+		await game.get_tree().process_frame
+		await game.get_tree().process_frame
+
+
 func _in_key(code: Key) -> void:
 	for pressed in [true, false]:
 		var ev := InputEventKey.new()

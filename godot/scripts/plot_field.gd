@@ -928,6 +928,9 @@ func _unhandled_input(e: InputEvent) -> void:
 			_ground_under(e.position)                         # plan G1: dragging a corner of the picked plot
 			if _hover_ok:
 				edit_drag_to(_hover)
+	elif e is InputEventMouseButton and e.pressed and e.shift_pressed and _wheel_way(e.button_index) != 0 and hand_turns():
+		turn_in_hand(_wheel_way(e.button_index))                 # DEMO-ROTATE: Shift + wheel turns what is in hand (the camera does not zoom then)
+		get_viewport().set_input_as_handled()
 	elif e is InputEventMouseButton and e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if e.pressed:
 			_press = e.position
@@ -1006,20 +1009,6 @@ func _unhandled_input(e: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			KEY_B:
 				set_view("houses" if view == "boxes" else "boxes")
-			KEY_R, KEY_T:
-				if not (e.ctrl_pressed or e.meta_pressed) and decor().turned(1 if e.keycode == KEY_R else -1):      # DECO1
-					return
-				if tool == "logistics" and stairs().on and not (e.ctrl_pressed or e.meta_pressed):      # STAIRSHOW1
-					stairs().plan.turn(1 if e.keycode == KEY_R else -1)
-					return
-				if own_plots().on() and not (e.ctrl_pressed or e.meta_pressed):      # YARD1: another side in front
-					own_plots().turn_by(1 if e.keycode == KEY_R else 3)
-				elif _placing_turns() and not (e.ctrl_pressed or e.meta_pressed):   # issue 14: turn the building to be placed
-					place_turn = (place_turn + (1 if e.keycode == KEY_R else 3)) % 4
-					_ghost = {}
-					if _hover_ok:
-						_update_ghost()
-					_draw_preview()
 			KEY_V:
 				if quays().drawing() or wall_drawing():               # D3, BW1: the next stretch of the quay or the breakwall straight or curved
 					quays().bend(not quays().curved)
@@ -1164,6 +1153,8 @@ func _click() -> void:
 			var tw := Terraces.wall_at(_hover)
 			if not tw.is_empty():
 				terraces().pull_down(tw)
+			elif FlatFields.any():                                 # DEMO-TERR3: a flat field of his
+				terraces().delete_field(_hover)
 
 
 ## The function tool (v1.33; a picker since v1.57): a click on a house opens a small list of
@@ -1745,9 +1736,40 @@ func drop_half_done() -> void:
 	_close_second()                                           # B4
 
 
-## Is there something in hand that R turns: a building, a house or a plot being drawn, a decoration? The camera leaves R alone then (orbit_camera.gd).
+## Is there something in hand that Shift + wheel turns: a building, a house or a plot being drawn, a decoration, stairs? The camera does not zoom on
+## Shift + wheel then (orbit_camera.gd). DEMO-ROTATE (2 Jan 2027): R is the camera's again, always.
 func hand_turns() -> bool:
-	return decor().turns() or own_plots().on() or singles().turns() or _placing_turns()
+	return decor().turns() or own_plots().on() or singles().turns() or _placing_turns() or (tool == "logistics" and stairs().on)
+
+
+## DEMO-ROTATE: +1 for the wheel turned up (or to the left), -1 down (or to the right), 0 for any other button.
+static func _wheel_way(b: int) -> int:
+	return 1 if b in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT] else -1 if b in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT] else 0
+
+
+## DEMO-ROTATE: one notch of Shift + wheel (`by` = +1 or -1) turns what is in hand. A building turns by Play.cfg.place.turn_step_deg degrees, to any
+## angle; a decoration, stairs, a house's front or a plot's front go on to the next of their own ways. true = something was turned.
+func turn_in_hand(by: int) -> bool:
+	if decor().turned(by):                                    # DECO1
+		return true
+	if tool == "logistics" and stairs().on:                   # STAIRSHOW1
+		stairs().plan.turn(by)
+		return true
+	if singles().turns():                                     # PLOT1: another front
+		return singles().turn_by(by)
+	if own_plots().on():                                      # YARD1: another side in front
+		own_plots().turn_by(1 if by > 0 else 3)
+		return true
+	if not _placing_turns():
+		return false
+	var t := PlaceRules.turned(place_turn, place_rest, by, float(Play.cfg.get("place", {}).get("turn_step_deg", 15.0)))
+	place_turn = int(t[0])
+	place_rest = float(t[1])
+	_ghost = {}
+	if _hover_ok:
+		_update_ghost()
+	_draw_preview()
+	return true
 
 
 func _placing_turns() -> bool:

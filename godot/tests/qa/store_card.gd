@@ -1,6 +1,6 @@
 extends "res://tests/qa/dock_card.gd"
 ## UI4 with SH1 (28 Dec 2026): the store house's card with real clicks: a good's range and "never", allow all and none, picking places in the town (Supplied by, Deliver to), the workers' locks, the warnings,
-## Level 2, saving and loading in the middle, the dockhouse's card.
+## Level 2, saving and loading in the middle, the dockhouse's card. YARD (DEMO-STORE): a store yard's card says its size; fish needs a roof there, stone has its range (in a town with a yard).
 ##   godot --path godot --rendering-driver opengl3 --rendering-method gl_compatibility -- --play --plotdraw --askplots --qasave=late --qa=res://tests/qa/store_card.gd
 ## --out=<dir>: pictures; --look: with the town behind it; --parts=CARD,...
 
@@ -9,7 +9,7 @@ func title() -> String:
 
 
 func parts() -> Array:
-	return ["CARD", "MAP", "SAVE", "DOCKHOUSE", "BOTH"]
+	return ["CARD", "MAP", "SAVE", "DOCKHOUSE", "BOTH", "YARD"]
 
 
 func box() -> Node:
@@ -254,3 +254,23 @@ func _PICTURES() -> void:
 	await press("Upgrade")
 	await _frames(20)
 	await _panel("sh1-level2")
+
+
+## DEMO-STORE: a store yard's card.
+func _YARD() -> void:
+	var s := _store("store_yard")
+	if s.is_empty():
+		print("  no store yard in this town: YARD skipped")
+		return
+	await _open(s)
+	if box() == null:
+		return
+	var lv := _texts("Level")
+	check(lv.contains("yard"), "the card says its size (%s), %d spaces" % [lv, int(card().D.most)])
+	await _panel("yard")
+	await press("Good_fish")
+	check(at("Roof") != null and not _texts("Side").contains("Fetch below"), "fish: needs a roof, no range to set (%s)" % _texts("Side"))
+	await _panel("yard_fish")
+	await press("Good_stone")
+	check(at("Roof") == null and _texts("Side").contains("Fetch below"), "stone: its range (%s)" % _texts("Side"))
+	check(_plan(s).has("inside") and int(_plan(s).inside) == 0, "the day's plan gives it no roof")

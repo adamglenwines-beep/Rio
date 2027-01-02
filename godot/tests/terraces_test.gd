@@ -261,7 +261,7 @@ func _many() -> void:
 	print("Terraces: 400 clicks, each way 40 m: ", why)
 	print("Terraces: longest wall from a click: quarter %.0f m, half %.0f m, three quarters %.0f m; off the line at most %.4f m; turn in 4 m at most %.0f degrees; %.1f ms a click, %.1f ms a wall built (%d of them)" % [runs[100], runs[200], runs[300], off, turn, t_us / 400000.0, t_add / 1000.0 / built, built])
 	ok("no line is more than 5 cm off", off < 0.05)
-	ok("no turn of more than 60 degrees", turn <= 62.0, "%.0f" % turn)
+	ok("no turn of more than the limit (limits.turn)", turn <= float(Terraces.cfg.limits.turn) + 2.0, "%.0f" % turn)
 	ok("no foot in the swash", foot >= float(L.foot))
 	# the same heights when many threads ask at once
 	var one := PackedFloat32Array()
@@ -354,4 +354,4 @@ func _cream() -> void:
 			return d.why == "" and (d.along(0, 20.0).ok or d.along(1, 20.0).ok)))
 	print("Terraces: the map of the height lines took %d ms; of %d spots on cream lines %d can begin a wall, of %d on red ones %d" % [took, n[1], can[1], n[0], can[0]])
 	ok("a cream line keeps its promise", n[1] >= 1000 and can[1] >= n[1] * 0.97, "%d of %d" % [can[1], n[1]])
-	ok("and red is red", can[0] <= n[0] * 0.05, "%d of %d" % [can[0], n[0]])
+	ok("and red is red", can[0] <= n[0] * 0.08, "%d of %d" % [can[0], n[0]])      # (DEMO-TERR3: 8, was 5: the looser edge of the rock cuts the lines into more pieces, and the last half metre of each is red on purpose)

@@ -304,6 +304,16 @@
     }
   },
   "build_cards": {
+    "store_yard": {
+      "file": "res://ui/icons/stone.png",
+      "master": "godot/ui/icons/master/stone.png",
+      "size": [
+        96,
+        96
+      ],
+      "shows": "DEMO-STORE: for now the stone stack of the top bar (a store yard: goods in the open); a picture of its own later",
+      "from": "godot/kit/props/resources/stone_stack.glb (Fill2)"
+    },
     "well": {
       "file": "res://ui/icons/well.png",
       "master": "godot/ui/icons/master/well.png",

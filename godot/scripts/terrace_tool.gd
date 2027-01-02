@@ -130,6 +130,8 @@ func hint() -> String:
 		return say("choose")
 	if reshape:
 		return say("pick")
+	if draft == null and Terraces.is_crop(crop):                 # DEMO-TERR3
+		return say("first") + " " + str(FlatFields.C().say.tip)
 	return say("next") if draft != null else say("first")
 
 
@@ -198,10 +200,47 @@ func not_here(p: Vector2) -> String:
 		return say("off")
 	if not f.charted_at(p):
 		return say("sea")
+	if flat_here(p):                                           # DEMO-TERR3: flat ground: a field, no wall
+		return ""
 	var why: String = fits(p)[1]
 	if why == "" and crop != "" and soil_at(crop, p) == Fertility.NONE:      # O13: red ground cannot be planted
 		return soil_no("not_here", crop)
 	return say("not_here") % Terraces.word(why) if why != "" else ""
+
+
+# ---------------------------------------------------------------- DEMO-TERR3: flat fields
+
+## Is a crop chosen, and the ground here flat enough to be sown with no wall?
+func flat_here(p: Vector2) -> bool:
+	return in_hand() and on() and Terraces.is_crop(crop) and not reshape and not plans.up and draft == null and f.charted_at(p) \
+		and FlatFields.may_at(Island.which(p.x, p.y) if Island.n > 0 else -1, p) == ""
+
+
+## Sow a flat field round a spot with the crop chosen. "" when it was, else why not (it has told what happened itself).
+func sow(p: Vector2) -> String:
+	var P := FlatFields.plan(p, crop, _stands(p))
+	if not P.ok:
+		return say("not_here") % Terraces.word(str(P.why))
+	var F := FlatFields.add(P, f.owner_town(p, true))
+	LastActs.did("built: flat field", p)
+	var FS: Dictionary = FlatFields.C().say
+	var g := Terraces.growth(crop, int(F.since))
+	if f.trees != null:
+		f.trees.planted()
+	_changed(str(FS.sown) % [str(Terraces.crop_of(crop).what), int(P.sown), int(g.left)] + (str(FS.half) if int(P.level) == Fertility.HALF else ""))
+	return ""
+
+
+## Delete the flat field under a spot (the tool that deletes things). False: there is none.
+func delete_field(p: Vector2) -> bool:
+	var id := FlatFields.field_at(p)
+	if id == 0:
+		return false
+	FlatFields.remove(id)
+	if f.trees != null:
+		f.trees.planted()
+	_changed(str(FlatFields.C().say.delete))
+	return true
 
 
 # ---------------------------------------------------------------- clicks and keys
@@ -217,6 +256,12 @@ func click() -> void:
 		return
 	if draft != null:
 		finish()
+		return
+	if flat_here(f._hover):                                    # DEMO-TERR3
+		var said_ := sow(f._hover)
+		if said_ != "":
+			_say(said_)
+		_redraw()
 		return
 	var why := not_here(f._hover)
 	if why != "":

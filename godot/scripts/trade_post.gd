@@ -41,6 +41,39 @@ static func can_import(good: String) -> bool:
 	return cfg.goods.has(good) and cfg.goods[good].has("buy")
 
 
+## SHIP1: the ship that calls at a town of so many families whose deepest berth has so much water: its place in cfg.ships.kinds. had = the one that called until now (-1: none yet): it stays until the town has clearly shrunk.
+static func ship_for(families: int, deepest: float, had := -1) -> int:
+	ready()
+	var K: Array = cfg.ships.kinds
+	var out := 0
+	for i in K.size():
+		var want := float(K[i].families) * (float(cfg.ships.stays) if i <= had else 1.0)
+		if float(families) >= want and deepest >= Routes.depth_need(str(K[i].boat)):
+			out = i
+	return out
+
+
+## SHIP1: the kind of the ship that calls at this post, as {"boat", "families", "goods"}. A post nobody has counted the families for yet (a test's) has the biggest.
+static func ship_of(post: Dictionary) -> Dictionary:
+	ready()
+	var K: Array = cfg.ships.kinds
+	return K[clampi(int(post.get("ship", K.size() - 1)), 0, K.size() - 1)]
+
+
+## SHIP1: the smallest ship that brings this good: its place in cfg.ships.kinds (0 for one that stands in no list).
+static func ship_with(good: String) -> int:
+	ready()
+	for i in cfg.ships.kinds.size():
+		if (cfg.ships.kinds[i].goods as Array).has(good):
+			return i
+	return 0
+
+
+## SHIP1: does the ship that calls at this post bring this good?
+static func brings(post: Dictionary, good: String) -> bool:
+	return can_import(good) and ship_with(good) <= int(post.get("ship", cfg.ships.kinds.size() - 1))
+
+
 static func stored(good: String) -> bool:
 	ready()
 	return cfg.goods.has(good) and bool(cfg.goods[good].get("stored", false))
@@ -50,7 +83,7 @@ static func stored(good: String) -> bool:
 static func asked_only(book: Dictionary) -> Dictionary:
 	var out := {}
 	for g in (book.get("post", {}) as Dictionary).get("import", {}):
-		if not stored(g) and str(Trades.cfg.goods[g].get("need", "food")) != "food":
+		if brings(book.post, g) and not stored(g) and str(Trades.cfg.goods[g].get("need", "food")) != "food":
 			out[g] = true
 	return out
 
@@ -106,6 +139,8 @@ static func basket(post: Dictionary, purse: int, less := {}) -> Dictionary:
 	var out := {}
 	var room := int(cfg.ship.hold)
 	for g in cfg.import_order:
+		if not brings(post, str(g)):                            # SHIP1: this ship has none of it
+			continue
 		var price := int(cfg.goods[g].buy)
 		var n := mini(maxi(0, int(post.import.get(g, 0)) - int(less.get(g, 0))), room)
 		n = mini(n, purse / price if price > 0 else n)

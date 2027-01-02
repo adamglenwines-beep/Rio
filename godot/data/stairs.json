@@ -13,7 +13,7 @@
  "along_wall_about": "TERR1 (31 Dec 2026, Adam: where the stairs straight out have no room or would be too long, stairs that run along the terrace's wall are offered). STAIRSHOW1 (the same day): they are seen while he only points, and one click builds them. same = so far along the edge the answer stays the same (metres), slice = how long one picture of the game may go on looking (thousandths of a second), can = the words for those that fit, would = his own choice has no room, but this way has, looking = said meanwhile. At a terrace's wall: most = steps, over = how high a step may stand over the hill, which falls away beside them (they reach the foot of the highest wall), slide = so far along the edge a click looks for room (metres); one, two = what is said where neither side has room (the same reason, or two).",
  "along_wall": {"most": 34, "over": 7.0, "slide": [0.0, 1.0, -1.0, 2.0, -2.0, 3.5, -3.5],
   "one": "No room along the wall either, left or right: %s", "two": "No room along the wall either. Left: %s Right: %s",
-  "same": 0.6, "slice": 3.0, "can": "%s %d steps: %d stone. Click to build them.", "would": "%s This would fit: %s. Click to see it, or R and T turn them.", "looking": "Looking for room along the wall."},
+  "same": 0.6, "slice": 3.0, "can": "%s %d steps: %d stone. Click to build them.", "would": "%s This would fit: %s. Click to see it, or Shift + wheel turns them.", "looking": "Looking for room along the wall."},
  "room_about": "apart = how much room is left between two flights of steps. foot = free ground before the lowest step. door = how near a house's door it may come. wet = its foot may stand this deep in the sea at the most. lane_in = how far it may stand on a road that runs along below. road_steep = a road climbing more than this has no level place for steps to begin.",
  "apart": 0.5, "foot": 0.7, "door": 0.8, "wet": 0.02, "lane_in": 0.6, "road_steep": 0.22,
  "smooth_about": "The way down is square to the edge as it runs over this many metres to each side.",
@@ -72,7 +72,7 @@
  "words": {
   "name": "Stairs",
   "tip": "Point at the edge of a piazza, a quay, a road or a terrace and click: pick the shape of the stairs, and build them. Click your own stairs to change them or take them away.",
-  "hint": "Click the edge of raised ground: a piazza, quay, road or terrace. R and T turn them. Click your own stairs to change them. Esc ends it.",
+  "hint": "Click the edge of raised ground: a piazza, quay, road or terrace. Shift + wheel turns them. Click your own stairs to change them. Esc ends it.",
   "can": "%d steps: %d stone. Click to choose their shape.",
   "built": "Stairs built: %d stone.",
   "own": "Your stairs. Click to change them, or to take them away: %d stone back.",

@@ -79,7 +79,7 @@ static func forget() -> void:
 ## 2. The town's own variables in plot_field.gd.
 const FIELD := [
 	# half done with a tool, and what the pointer was on
-	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_face", "_face_spot", "dry_dir", "dry_way", "dry_payer", "dry_footing", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
+	"drawing", "_road_said", "cart_mode", "place_kind", "place_turn", "place_rest", "place_face", "_face_spot", "dry_dir", "dry_way", "dry_payer", "dry_footing", "dry_at", "dry_quay", "_quay_asked", "well_spot", "_ghost", "press_house", "_presses", "_mouse_at", "_hover", "_hover_ok",
 	"_water_hover", "pz_pts", "pz_keep", "pier_pts", "pier_keep", "wall_pts", "wall_bent", "wall_why", "wall_tint", "edit_drag", "edit_ghost",
 	"edit_ghost_why", "edit_last_ok", "ask_from", "ask_preview", "zd_hover", "zd_drag", "zd_drag_zone", "zd_drag_moved", "_zd_planning",
 	"_zd_spot_shown", "_zd_spot_ms", "_zd_spot_at", "brush_use", "brush_add", "_brush_set", "_brush_skip", "_brush_why", "_paint_dragging", "_paint_pending", "_take_warn",

@@ -123,7 +123,7 @@ func _process(_delta: float) -> void:
 	_fly(dt)
 	why = "off" if not switched else Rules.needs_ground(f)
 	var sliders = main.get_node_or_null("LightSliders")
-	if why == "" and sliders != null and sliders.panel != null and sliders.panel.visible:
+	if why == "" and sliders != null and sliders.seen():
 		why = "light"                                          # F2: he is setting the light: it has to be seen
 	is_on = Rules.wanted(cam.cur_dist, is_on, why == "")
 	if _trying:

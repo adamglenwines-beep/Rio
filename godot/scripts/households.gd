@@ -99,7 +99,9 @@ static func ready() -> void:
 
 
 ## Effort of walking between two spots: metres along, plus extra for every metre climbed or
-## dropped. The same both ways (a trip to the fountain goes there and back).
+## dropped. The same both ways (a trip to the fountain goes there and back). DEMO-EFFORT2 (2 Jan 2027): a one-way trip
+## (Track.effort_of) no longer counts the metres down (effort.down); this, the reach of a need and the lanes' map, still
+## counts effort.climb for each metre up or down: Claude's pick, to check with Adam (claude/jobs/DEMO-EFFORT2.md).
 static func effort(a: Vector2, ya: float, b: Vector2, yb: float, per_metre := 1.0) -> float:
 	ready()
 	return a.distance_to(b) * per_metre + absf(ya - yb) * float(cfg.effort.climb)

@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar"
+const VERSION := "v1.627 · Steps slow everybody down, and nobody going down"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -155,7 +155,7 @@ func _ready() -> void:
 	if field:
 		field.cam = cam
 		cam.over_panel = func(e: InputEvent) -> bool: return field.game_ui != null and field.game_ui.visible and field.game_ui.takes_wheel(e)      # FIT1
-		cam.hand_turns = field.hand_turns                       # R turns what is in hand, or else tilts the camera
+		cam.hand_turns = field.hand_turns                       # DEMO-ROTATE: Shift + wheel turns what is in hand, or else the wheel zooms
 		cam.ground = UnknownSea.ground                          # (FOG1: over an island nobody has seen, the sea: the camera does not rise over a hidden hill)
 		field.feast.sea = valley_sea                            # FEAST1: how high the water is under a light that drifts
 		if valley_sea:                                          # Y5: and never under the water, nor under the crests
@@ -1129,12 +1129,11 @@ func _apply_lighting() -> void:
 	env.ambient_light_sky_contribution = 0.25
 	env.ambient_light_energy = 0.62
 	env.fog_density = 0.0012
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 5.0
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
-	env.fog_aerial_perspective = 0.0
+	LightLook.apply(env)                                     # DEMO-LIGHT2: Filmic or ACES, far haze from the sky (as before: Filmic, 0.0)
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.adjustment_saturation = 1.22
@@ -1390,6 +1389,9 @@ func _ui() -> void:
 		sea2_floor = not sea2_floor
 		sea2_btn.text = " Sea floor at Cala: on " if sea2_floor else " Sea floor at Cala: off "
 		_shore_switch())
+	# DEMO-TEST1 (Adam, 2 Jan 2027: "Sea floor at Cala - always on, remove Test Switch for this"): the button is no longer in
+	# Test tools; the floor is always on (data/water.json sea2.on), and --nosea2 still turns it off for a test.
+	sea2_btn.visible = false
 	row.add_child(sea2_btn)
 	newtime_btn = Button.new()                                # T section: the one switch for the new time
 	newtime_btn.text = " New time: on " if NewTime.on else " New time: off "

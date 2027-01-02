@@ -555,6 +555,34 @@ A new game now begins with a screen of its own, mostly pictures.
 - **The scripted game's rule about coin lying about too long counts for Normal only** (Adam, 30 Dec 2026): the limit was made for it. On Calm and Hard the days are still counted and said (`pile_cards` in `data/fresh_start.json`).
 - Two harmless errors in the log, when a load puts the old screen away, are gone.
 
+## v1.627 · Steps slow everybody down
+
+DEMO-EFFORT3, Adam: "climbing is slower than going down. Going down costs nothing extra." Water carriers, stall sellers and pickers now take the carriers' own time up a hill (`data/households.json` effort: 8 for each metre up, 0 down), each way its own, and keep the normal pace on the level and going down (`movers.gd` `climbs`, `_fit`, `along`; `walker.gd`; `movers_view.gd`). Shoppers: the cap at the need's reach is out of the timing and only chooses the stall (`field_live.gd` `eff_walk`, `_home_eff`); who shops on the quay or fetches furniture has an own time for the way home (`boats_live.gd`, `furniture.gd`, `walk_legs`). Lemon growers leave earlier for the climb; from very high up the lemons are ready later, 15:00 at the latest (`data/gather.json` `climb`). One hillside on Manarola, 12.4 m of steps: carrier, shopper and water carrier 98 s up and 28 s down (the water carrier took 28 s both ways). Nobody is sped up to fit the day, before or after, in four towns. What is in reach of a house is not changed. New: `tests/climb_test.gd`, `tests/qa/effort3_measure.gd`, `tests/qa/effort3_reach.gd` (a report for Adam, in the job file). Not seen on screen.
+
+## v1.626 · Growers pick at the vines and olives, with a stand-in movement
+
+DEMO-TERRPICK (claude/demo-terr3 6965f77): winemakers now pick at the vines and olive growers at the olives (lemon growers already did); both still go home first, so no goods are added or lost. Within 30 m of the camera a picker is drawn as villager.glb playing PickUp_Table back and forth, at most 24 at once (`data/gather.json` "picking"; most = 0 switches it off). A stand-in: Quaternius's free UAL2 clips could not be downloaded (its free file is on itch.io, still refused here). Movements for Adam to film are listed in the job file: picking from a tree, reaching up, picking grapes from a low vine, gathering olives from nets. `movers_view.gd`, `island_trees.gd`, `field/field_harbour.gd`, `why_go.gd`, `data/gather.json`. Checks: gather (26, 8 new), terrace_work, hand_loads, walker, olive_press, trades; qa terrace_pick.gd saw a picker reaching. Pictures: `docs/progress/demo-terrpick/`.
+
+## v1.625 · More terraces, flat fields with no wall, a little less from each crop
+
+DEMO-TERR3 (claude/demo-terr3 d170f3a). **Flat fields:** with a crop chosen in the Terraces tool (I), one click on ground that rises less than 0.18 m a metre sows a field of up to 7 m radius, no wall; it needs 40 m², then works like a planted terrace, and Delete takes it away. **Looser walls:** on the edge of the rock (rock_from 60 to 128, rock_clear 1 to 0), shortest wall 6 to 4 m, sharpest bend 60 to 75 degrees, 2 m from a spring (was 3). **Less from each crop:** lemon and olive growers feed 5 (was 6), winemakers 7 (was 8), 3 at 70 m (was 4): about 15 to 20% less. Manarola's bare land before and after: can be terraced 27.8% to 39.0%; terraced or flat field 27.8% to 40.7%; lemon ground 3,701 to 5,702 m²; vine ground 5,878 to 7,000 m². A 20 m wall keeps about 81 m² behind it. Cliff rock (50,531 m²) is still the main limit. `terraces.gd`, `terrace_tool.gd`, `terrace_view.gd`, `plot_field.gd`, `data/terraces.json`, `data/trades.json`. Checks: flat_fields_test (28, new), terraces, fertility, terrace_crops, grow, trades, why_go, terrace_work, terrace_height, terrace_ground, first_cause; four old checks changed to the new limits (reasons in the job file). A v1.620 save loaded.
+
+## v1.624 · Store houses in four sizes: yards for goods that can stand outside
+
+DEMO-STORE (claude/demo-store 9ebd1ab): Adam's four sizes. **Small and Medium:** a new Store yard (Build, Work and stores), always four corners, no building, a stone stack and a log pile; its space follows its area (0.3 a m², 6 to 100; Small up to 25). **Normal:** the store house placed alone, unchanged. **Large:** the store house on a plot of four corners: the building keeps its space for any good, the yard adds 0.3 a m² over 60 m², at most 100, for outside goods only. Outside goods, by Adam's rule ("only ... goods that could realistically be stored outside"): stone, wood, tiles, clay, fuel, pottery; all 25 goods with a reason each are in the job file. On the card a good that needs a roof is grey with a crossed-out store house, "Needs a roof"; Deliver to greys out a yard for it. A town whose only stores are yards keeps its lime on the loose heap. Yard price: 20 coin + 0.06 a m², upkeep 1, 2 porters. `scripts/store_rules.gd`, `field/field_live.gd`, `stock_live.gd`, `boats_live.gd`, `trades.gd`, `salting.gd`, `carry_choices.gd`, `first_cause.gd`, `store_facts.gd`, `cards/store_card.gd`, `own_plot_tool.gd`; data store_house, trades, households, coin, own_plots, play, ui, icons, cards, suits, who_look. Checks: store_yard_test (74, new) and 19 others.
+
+## v1.623 · Send a boat once, as well as every day
+
+DEMO-TRADE2 (claude/demo-trade2 7664e86): on the dock card's Routes page a picked route has an arrow button beside Pause that opens "Send once" with that route's load; New route has a Trip line with a loop (regular) or an arrow (once). A trip sent once sails at the next dawn, lands its load, comes home, and ends the following dawn through the usual end_route. With no boat of that kind free, a regular route's boat goes: that route shows "Boat sent once", stays home at no cost and sails again after. Ship speeds unchanged (DEMO-TRADE is after the demo). `routes.gd`, `field/field_routes.gd`, `field/field_boats.gd`, `cards/dock_routes.gd`, `cards/dock_facts.gd`, `cards/card_kit.gd`, `data/cards.json`. Checks: one_trip_test (17, new), boats_live (12953, with a save at sea), routes, first_cause, lie_off, works_live; qa dock_card ONCE with real clicks, save and load mid-trip.
+
+## v1.622 · A vegetable plot feeds its nearest houses a little
+
+DEMO-VEG (claude/demo-veg 51dcf5c): a vegetable plot that somebody tends counts as one kind of food, vegetables, for the families of its nearest houses, like Manor Lords' backyard coops. Only for the "two kinds" and "three kinds of food" needs, never level 1's plain "food"; it counts once, and only for a family that ate something. One plot a house, nearest first; an untended plot helps nobody. Numbers in `data/gardens.json` "help": reach 25 m from the plot's middle, a metre of climb counts as 3 m; one house for every 40 m² of plot, 1 to 3 houses (VEG1's harvest stops growing at 120 m²). House card: the food circle the plot fills shows vegetables with a small picture; the plot's card shows a house and "2/3". `scripts/gardens.gd`, `field/field_daily.gd`, `field/field_cards.gd`, `first_cause.gd`, `cards/home_facts.gd`, `cards/home_card.gd`. Checks: gardens_test (31, 15 new), first_cause, house_facts, households, why_go, one_day, food_panel, upgrades.
+
+## v1.621 · Nine new pieces of Italian music, three of them long
+
+DEMO-MUSIC2 (claude/demo-music2 6bd84ae): nine pieces from archive.org, each with its licence file (CC BY-SA, CC BY or public domain), 50 MB. The game now has 19 pieces, 76.6 minutes. Three long ones: Corelli's Concerto grosso in G minor (10.2 min, its two tracks joined), Tartini's Sonata in G minor (8.9), Vivaldi's Motet Larghetto (7.5). Added with `tools/sound/add_music.py`; `data/music.json` reordered so no two of a kind follow each other; `data/credits.json` one credit each. Wikimedia Commons refused the cloud with "too many requests" all session; Musopen is still refused. Checks: music_test (214). Nothing heard: the cloud has no sound.
+
 ## v1.600 · Vegetable gardens feed people
 (VEG1)
 
@@ -692,6 +720,120 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 **To read:** the manual, `docs/manual/README.md`, and `docs/COME-BACK.md` for coming back after a break.
 
 **Not timed on Adam's PC,** and not tried on Windows.
+
+## v1.620 · House card facts, loading tips, song names, shore gulls
+
+Four jobs of session 2, built by helpers side by side and joined here.
+- **DEMO-INFO** (claude/demo-info): the house card shows without hovering: chips on the picture (people, tax, the walk to work by pace), under each need
+  where it comes from and how far ("Well · 40 m"), under the Upgrade bar what is short as have/need. `scripts/cards/home_card.gd`, `data/cards.json` "facts".
+- **DEMO-LOAD1** (claude/demo-loadgulls): 25 short tips on the loading screen, one at a time on a dark band, never the same twice in a row, the next after 6 s.
+  `scripts/loading_screen.gd`, `data/loading.json` "tips".
+- **DEMO-MUSIC1** (claude/demo-music): the piece's name and composer fade in at the bottom left with Skip and Remove; a list in the Menu beside the music switch
+  where pieces are played, taken out and put back (kept in `user://sound.json` "removed"). `scripts/music_screen.gd`, `scripts/music.gd`, `data/music.json`.
+- **DEMO-SOUNDS1** (claude/demo-loadgulls): gulls call now and then over the nearest shore by day, with no boat landing, softer far off; none at night, in a pause,
+  at 5x or 10x. The three gull sounds there were. `scripts/place_sound.gd`, `scripts/place_player.gd`, `data/place_sound.json` "shore_gulls".
+DEMO-MUSIC2 (more music) is not in it: the cloud cannot download from the free music archives. Checks: ui_test, music_test, place_sound_test,
+loading_screen_test, gulls_test, house_facts_test, one_day_test, town_book_test, gaps_test, decor_test, cart_roads_test. Nothing heard: the cloud has no sound.
+
+## v1.619 · Grey buttons until the first water supply
+
+DEMO-TOOM1. Until a well or a cistern stands, only Roads (with Cart road), Plots, Approve plots, Change plots, Build (its tabs Town and water, Work and
+stores, Harbour) and Terraces are bright. The rest are greyed out, cannot be picked by click or key, and on hovering say "Build a water supply first
+(either a Well or Cistern from the Build menu)". The lists, the words and the grey: `data/ui.json` "water_first"; code: `game_ui.gd` (`water_ready`,
+`locked`, `grey`). Checks: ui_test, gaps_test, decor_test, cart_roads_test; the fresh-start game's first 12 days. Not seen on Adam's PC.
+
+## v1.618 · The build icons in your order
+
+DEMO-ICONS1. The bottom row is, left to right: Roads, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production
+(Adam's ICONS1 picture). Cart road is a button in the Roads row (key K as before); Fill a gap is a tab in the Build row, after Decorations (key U as
+before). The order is `data/ui.json` "tools"; a tool with `in` has no button on the bar. Code: `game_ui.gd` (`_gaps_tab`, `inner_shown`).
+Checks: ui_test, gaps_test, decor_test, cart_roads_test, carts_test. Not seen on Adam's PC.
+
+## v1.617 · A Light tab in Menu, Graphics
+
+DEMO-LIGHT2. Menu, Graphics has two tabs: **Settings** (as before) and **Light**. The Light tab holds the light sliders that were in Test tools, Look
+(the three hours, the ten sliders, Old/new, Keep this); their numbers in `data/light.json` are untouched. Two new rows on it: **Colours**
+(Filmic, as before, or ACES) and **Far haze from the sky** (Off, as before, or On: fog aerial perspective 0.5). Both start as the game was and
+are kept for next time (`user://light_look.json`). Words and the number: `data/light_tab.json`; code: `light_look.gd`, `graphics_page.gd`,
+`light_sliders.gd`. The switches left in Test tools, Look are listed in `claude/jobs/DEMO-LIGHT2.md` for Adam to pick which move. Check:
+`tests/qa/light_tab.gd` (PC renderer, real clicks). Not seen on Adam's PC.
+
+## v1.616 · Going downhill costs nothing
+
+DEMO-EFFORT2, Adam's answer to 1a's question: "Going downhill costs nothing [...] It would be realistic for someone to go up steps slower than going
+down." (Built by a helper on claude/demo-effort2, 9341c42.) In the rules a metre down adds no effort (`data/households.json` effort.down = 0; a metre
+up still costs 8), and the way back has its own time: the way out walked backwards (`field_live.gd` back_effort, way_back; `live_fish.gd`,
+`rounds.gd`, `live_day.gd`, `angling.gd`). Walkers climb steps slowly and come down at their level pace. EFFORT1.save: the fish family of zone:12:1
+takes 128.2 s up to stall 2 as before, and now 42.5 s back down in place of 128.2 s (1.40 m/s all the way). Carriers and shoppers are free sooner;
+cards that show a trip's effort show less for a way down. Not changed (a question for Adam): reach of needs still counts every metre up or down.
+Checks in `walker_test.gd`, `rounds_test.gd`; all 253 rule tests on the helper's branch. Not seen on screen.
+
+## v1.615 · R is the camera again; Shift + wheel turns a building to any angle
+
+DEMO-ROTATE (built by a helper on claude/demo-rotate, aed4a60). R always tilts the camera, whatever is in hand (this takes back v1.607's
+R key). **Shift + mouse wheel** turns what is in hand: a building 15 degrees a notch, to any angle (`data/play.json` place.turn_step_deg); stairs,
+a one-house plot's front, a four-corner plot and decorations in their old steps. While something turns, the wheel does not zoom. The angle past
+whole quarters goes in the building's "face" angle, which already drives its footprint, door, terrace, paving before the door, walking outline
+and model. Shift + click for more plot corners was already so. Checks: `tests/r_key_test.gd`, `tests/qa/free_turn.gd` (EFFORT1.save: four
+buildings at 30 degrees, beside a lane and in the open). Not tried with a real mouse wheel on Adam's PC.
+
+## v1.614 · 1x after a pause, a Delete button for terraces, green doors
+
+Session 1b of the demo run, four small jobs together.
+- **DEMO-TIME1:** the pause button and the Space bar always set the game going again at 1x, whatever speed it had before
+  (`field_screens.gd` `pause_or_go`). Clicking 5x or 10x while paused still starts at that speed. Check: `tests/time_after_pause_test.gd`.
+- **DEMO-TERR2:** the Terraces tool has its own **Delete** button (the bin). Then a click on a terrace wall deletes it; half its cost comes back.
+  It was only under Roads, "Delete a path". Words in `data/terraces.json` (say.delete); check: `tests/qa/terrace_height.gd --do=delete`.
+- **DEMO-ENTRY:** the door side of a planned house, and of a building being placed, is a green bar in place of a white one
+  (`data/plot_draw.json` colours.front). Yellow still means no lane reaches it yet.
+- **DEMO-TEST1:** the sea floor at Cala is always on; its two buttons are gone from Test tools ("Sea floor at Cala" and
+  "Sea floor at Cala: dark beds"). Their flags `--nosea2` and `--oldfloor` still turn them off for a test.
+
+Not seen on screen or on Adam's PC.
+
+## v1.613 · The fish numbers add up
+
+DEMO-NUMBERS1. In a small town (EFFORT1.save) fishers sell at their own door. Five faults there: families who had their fish at a door also
+queued at the stall and took its crates, so the two the day's sum sent to the stall went hungry every day (while the records said all were fed);
+a fisher whose door took all its spare fish had no trip, so its own family's meal never landed; "who made" left out the families' own share
+(10 against the day's 12); house cards said food came from "a woodcutter's door" or "the wood store" (firewood counted as food); the map hid what
+was left unsold at a door. Now all ten families are fed every day, "who made" says 12, the door mark reads "3 sold at the door, 2 left there".
+Rules: `trades.gd`, `field_live.gd`; words: `data/track.json`; checks in `quiet_own_test.gd`. The day's sum itself was right and is unchanged.
+
+## v1.612 · Lemons go straight from the terrace
+
+DEMO-LOGI. Picked lemons went to the grower's house first: the picker walked home with them, and the family carried the crates from the house to
+the stall or store house (their crates were even laid at the house before the picking was done). Now the crates lie at the terrace when the
+picking is done, and the family carries them from there to the stall or store. The picker's day is timed so that the picking ends at that hour,
+and he does not walk home with them. The line on the map runs from the terrace to where the lemons go; the card says "From: the lemon terraces".
+Switch: `data/gather.json` `straight`, lemons only. Rules: `gather.gd`, `field_live.gd`, `movers.gd`. Checks in `gather_test.gd`.
+Not changed: cheese and salt (questions for Adam); wine and oil are made at the maker's house, so they have no stop at home.
+
+## v1.611 · Carriers walk the level at a normal pace
+
+DEMO-EFFORT1. A trip's time comes from the effort of its whole way (metres, plus 8 for each metre up or down), and the carrier was drawn at one
+even pace all along it. So a family carrying fish from the beach up 15 m of steps to its stall (EFFORT1.save: 59 m in 128 s) crossed the level
+piazza at 0.46 m/s while others went by at 1.40. Now he walks the level at the rules' pace (1.40) and spends the climb's time on the way up
+(`live_view.gd` `paced`). He arrives at the same moment as before, so no rule and no number changed. A way with no climb, and a trip quicker than
+its metres (shoppers), go at an even pace as before. Checks in `walker_test.gd`. Not changed: the rules still count a metre down as much as a metre
+up, so on a way that only goes down (the same family walking back) the time of those metres is spent on the steps down. That is a question for Adam.
+
+## v1.610 · The fishermen throw their nets again
+
+DEMO-FISH. Nobody was seen throwing a net in a town of drawn plots. The cause: a boat's number in its house was read from its name, and a drawn house is
+called "zone:12:1", so boat 0 of that house was taken for boat 12. Every boat came home 9 seconds early for each of those (`gozzo.json` trip.apart), had
+13 to 22 seconds at its fishing place, and a throw takes about 35. Now the last part of the name is read (`fishing_day.gd` `_nth`); a test in
+`fish_trips_test.gd`. In EFFORT1.save: 0 throws on a day before, 3 now, and the fish lands as its boat comes home (it was 108 s after). In a new town
+(the scripted game, 8 days): 3 throws. At the faster speeds a boat's time at its place is too short for a throw, as before (its rule: he never throws faster).
+
+## v1.609 · Bigger ships for bigger towns
+
+SHIP1. The town's size decides which trading ship calls, and so what it can buy: a gozzo at every town (grain, flour, salt, stone, wood);
+from 12 families a tartana (also clay, lime, fibre, wine, oil, lemons, pottery); from 40 families a leudo (also furniture, clothing, luxuries).
+The bigger two also need a berth deep enough (`routes.json` depth). The bigger ship stays until the town has fewer than three quarters
+of the families. On the trading post's card, what no ship brings yet is grey, with the ship that would and the families it wants.
+Selling is as before, and every ship holds 40. Which ship is looked at once a day. Numbers: `data/trade_post.json` `ships`; rules: `trade_post.gd`
+(`ship_for`, `brings`), `field_routes.gd` `size_ship`. Picks: 12 and 40 families, flour with the gozzo, the same hold for all.
 
 ## v1.608 · Flat cobbles, stairs along a wall seen while pointing, young goats, a shorter tool bar
 (FLAT1, STAIRSHOW1, GOATS1, STONELIM1)

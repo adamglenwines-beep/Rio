@@ -78,6 +78,7 @@ static func mark(name: String, colour: String, px: int) -> Texture2D:
 			"alert": "<path d='M12 3.2L22 20.5H2z' fill='C' stroke-width='1.6'/><path d='M12 9.2v5.4M12 17.6v.2' stroke='#23201b' stroke-width='2.4'/>",   # NUM1: families go without
 			"not_there": "<path d='M2.5 6.5h9v9h-9zM2.5 10.5h9' stroke-width='2'/><path d='M13.5 11h4M20.5 4v14' stroke-width='2.6'/><path d='M2 21h20' stroke-width='1.6'/>",   # NUM1: a crate that is stopped on its way
 			"steps": "<path d='M3 20h5v-5h5v-5h5V5h3.5' stroke-width='2.6'/>",
+			"loop": "<path d='M19.5 12a7.5 7.5 0 1 1-2.2-5.3' stroke-width='2.6'/><path d='M18.6 2.8v4.6H14' stroke-width='2.6'/>", "once": "<path d='M4 6v12M8 12h12M15 6.5l5.5 5.5-5.5 5.5' stroke-width='2.8'/>",   # TRADE2: a route sails again and again / a boat sent once
 			"clock": "<circle cx='12' cy='12' r='8.8' stroke-width='2.2'/><path d='M12 7v5.4l3.6 2.2' stroke-width='2.2'/>",
 			"up_house": "<path d='M3 11.5L12 3.5l9 8M5.8 10.5v10h12.4v-10M12 18v-6M9 14.5l3-3 3 3' stroke-width='2'/>"}
 		var svg := "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='C' stroke-linecap='round' stroke-linejoin='round'>%s</g></svg>" % str(shapes[name])

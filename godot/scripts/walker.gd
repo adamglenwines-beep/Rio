@@ -34,7 +34,10 @@ var n := 0
 var start := 0.0
 var end := 0.0
 var stay := 0.0
-var walks := 1.0                           # seconds for one way
+var walks := 1.0                           # seconds for the way out
+var walks_home := 1.0                      # and for the way back (DEMO-EFFORT3: a climb is slow)
+var out_e := PackedFloat32Array()          # the effort behind each point of the way, out and home (Movers.efforts; empty: an even pace)
+var home_e := PackedFloat32Array()
 var why := 0                               # 1 = gathers, 2 = fetches water, 0 = anything else
 var beat := 0.0
 var sort := "people"
@@ -151,20 +154,21 @@ static func past_at(past: PackedFloat32Array, s: float) -> float:
 ## A trip of the day at `now` (seconds since dawn; it is between start and end).
 func at_time(now: float) -> void:
 	var e := now - start
-	left = (walks if e <= walks else walks + stay if e <= walks + stay else walks * 2.0 + stay) - e
+	left = (walks if e <= walks else walks + stay if e <= walks + stay else walks + walks_home + stay) - e
 	if e <= walks:
-		goes_to(e / walks * length, false, e / walks * length >= length)
+		var s := Movers.along(cum, out_e, length, e, walks, false)
+		goes_to(s, false, s >= length)
 	elif e <= walks + stay:
 		goes_to(length, false, true)
 	else:
-		goes_to((1.0 - (e - walks - stay) / walks) * length, true, false)
+		goes_to(Movers.along(cum, home_e, length, e - walks - stay, walks_home, true), true, false)
 
 
 ## How much of its good it has with it at `now` (Movers.carries), and is that a bucket still to be filled?
 func holds(now: float) -> int:
 	if why == 1:
 		var e := now - start
-		if e <= walks or e > walks * 2.0 + stay:
+		if e <= walks or e > walks + walks_home + stay:
 			return 0
 		if e >= walks + stay:
 			return n
@@ -176,10 +180,7 @@ func holds(now: float) -> int:
 
 ## Has it not put its load down yet? (Half way through its stop it does.)
 func out_yet(now: float) -> bool:
-	return not back and (not still or now < end - walks_plain - stay * 0.5)
-
-
-var walks_plain := 1.0                     # (as `walks`, without its least)
+	return not back and (not still or now < end - walks_home - stay * 0.5)
 
 
 ## How many times as far as it walks it moves here or within a metre from here: it walks beside the middle of the way, so where the way turns sharply it swings round, and where it is steep it goes up as well.

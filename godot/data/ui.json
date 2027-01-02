@@ -25,6 +25,7 @@
    "fish_stall": "fish_stall",
    "wood_store": "wood_store",
    "store_house": "store_house",
+   "store_yard": "store_yard",
    "chapel": "chapel",
    "dock": "dock",
    "pier": "pier",
@@ -163,10 +164,10 @@
   }
  },
  "speed": {
-  "about": "U1 (25 Dec 2026): the buttons for the speed of the game, right of the clock on a small plate that hangs from the top bar's right end (plate = its height in screen points). order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at the speed it had; paused: the word under the bar while the game stands still.",
+  "about": "U1 (25 Dec 2026): the buttons for the speed of the game, right of the clock on a small plate that hangs from the top bar's right end (plate = its height in screen points). order: which speeds, from left to right (data/play.json arrivals.speeds says how fast each is); words: what stands on each ('' = the pause sign, two bars); tips: what the mouse says; width: of each, in screen points; gap: between them; key: stops the game and sets it going again at 1x (DEMO-TIME1, 2 Jan 2027: always 1x after a pause, whatever the speed before); paused: the word under the bar while the game stands still.",
   "order": ["paused", "slow", "fast", "fastest"],
   "words": {"paused": "", "slow": "1x", "fast": "5x", "fastest": "10x"},
-  "tips": {"paused": "Stop the game, or set it going again (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
+  "tips": {"paused": "Stop the game, or set it going again at 1x (Space). You can draw, place and approve while it stands still.", "slow": "The normal speed: a day takes %s.", "fast": "Five times as fast: a day takes %s.", "fastest": "Ten times as fast: a day takes %s."},
   "plate": 38, "tuna": 26, "width": 38,
   "gap": 2,
   "key": "Space",
@@ -301,7 +302,7 @@
   "fuel": "On the island, fuel is wood: make a house near the woods a woodcutter family and build a wood store; families in reach of the store take wood while it lasts.",
   "faith": "Faith climbs in three steps: a level-1 family wants a shrine in reach, a level-2 family a chapel, a level-3 family a church. A higher step also serves the lower ones."
  },
- "_tools_about": "Build-bar plan B1, B2 (v1.272): key = the letter that picks the tool (free letters only: W A S D Q E R F T, M, X, Z, Y and 1 to 9 are taken); icon = its line picture on the square button.",
+ "_tools_about": "Build-bar plan B1, B2 (v1.272): key = the letter that picks the tool (free letters only: W A S D Q E R F T, M, X, Z, Y and 1 to 9 are taken); icon = its line picture on the square button. The order is the tool bar's, left to right (DEMO-ICONS1, 2 Jan 2027: Adam's picture). in = the tool has no button of its own on the bar: it is a choice inside that tool's row above the bar (Cart road inside Roads, Fill a gap inside Build, next to Decorations); its key still picks it.",
  "function_menu": {
   "about": "O17 (28 Dec 2026, Adam: 'smaller building functions menu ... Use Manor Lords as inspiration. It has icons that you can hover over'): the house functions as small squares in two short rows (scripts/function_menu.gd). The square is in the function's own colour, the one its houses are painted in (data/trades.json colours); its picture is ui/icons/functions/<function>.png (tools/icons/make_function_icons.py), else the one of icons.jobs. levels = the groups from left to right, each with as many small house marks above it as its level: the level at which a family first asks for the good. It is an order only and locks nothing. A name that the game does not have yet is left out (furniture_maker waits for O16); a function that no group names goes into the last group. rows = how many squares stand above each other. square, picture = their sides; gap = between squares, group_gap = between groups; mark = the size of a house mark, count = the letters of the number of houses; edge = the bright edge of the chosen one; dim = how much of a square is left when this house cannot be it. cards: what the small card says on hovering: from, to = pictures of what it uses and makes (data/icons.json), line = one short line, no = why this house cannot be it, in a few words. words: hint_one, hint_house, hint_brush = the line above the squares (no house chosen; a house chosen; painting many); no_sea, bad_terrace = the other reasons.",
   "rows": 2, "square": 42, "picture": 36, "gap": 4, "group_gap": 16, "mark": 11, "count": 10, "edge": 3, "dim": 0.3,
@@ -337,6 +338,13 @@
    "olive_grower": {"name": "Olive grower", "from": [], "to": ["olives"], "line": "Needs an olive press", "no": "No olives near"}
   }
  },
+ "water_first": {
+  "_about": "DEMO-TOOM1 (Adam, 2 Jan 2027): before the first water supply (a well or a cistern that is built, not only marked out) only these stay bright; every other tool button, Build tab and Decorations or Fill a gap tab is greyed out and cannot be picked, and on hovering says tip. bar = the tool buttons (ui.json tools ids), groups = the Build tabs (build_groups ids). The rest light up as soon as a water supply stands. dim = how bright a greyed button is, 0 to 1.",
+  "bar": ["draw", "cart", "zone", "approve", "edit", "place", "terrace"],
+  "groups": ["town", "work", "harbour"],
+  "dim": 0.35,
+  "tip": "Build a water supply first (either a Well or Cistern from the Build menu)"
+ },
  "tools": [
   {
    "id": "draw",
@@ -350,7 +358,8 @@
    "key": "K",
    "icon": "res://ui/tools/cart.svg",
    "name": "Cart road",
-   "tip": "Draw a cart road: a lane with no steps, so carts can use it. It is refused where too steep: the ground is shaded green (any way), amber (only across the slope) and red (too steep) while this tool is picked."
+   "tip": "Draw a cart road: a lane with no steps, so carts can use it. It is refused where too steep: the ground is shaded green (any way), amber (only across the slope) and red (too steep) while this tool is picked.",
+   "in": "draw"
   },
   {
    "id": "zone",
@@ -358,13 +367,6 @@
    "icon": "res://ui/tools/plots.svg",
    "name": "Plots",
    "tip": "Draw plots: four clicks round a piece of ground finish the shape (hold Shift for more corners). The game fills it with houses; approve them with the hammer. Only with the switch Draw plots on (Test tools)."
-  },
-  {
-   "id": "terrace",
-   "key": "I",
-   "icon": "res://ui/tools/terraces.svg",
-   "name": "Terraces",
-   "tip": "Build terraces: click where a wall begins, move along the hill, click where it ends. The ground above the wall becomes flat, and vines, lemons or olives can grow on it. 1 stone for each 4 m of wall; planting is free."
   },
   {
    "id": "approve",
@@ -381,27 +383,6 @@
    "tip": "Change the plots the game suggests before you approve them: click plots to pick them, drag a corner, merge, delete, undo, approve."
   },
   {
-   "id": "place",
-   "key": "C",
-   "icon": "res://ui/tools/build.svg",
-   "name": "Build",
-   "tip": "Place a building. Each costs coin."
-  },
-  {
-   "id": "gaps",
-   "key": "U",
-   "icon": "res://ui/tools/gap.svg",
-   "name": "Fill a gap",
-   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people."
-  },
-  {
-   "id": "logistics",
-   "key": "J",
-   "icon": "res://ui/tools/logistics.svg",
-   "name": "Logistics",
-   "tip": "Who carries, and why somebody stands still. And shorter ways: build stairs where you want them, or turn steps into a ramp for carts."
-  },
-  {
    "id": "use",
    "key": "H",
    "icon": "res://ui/tools/functions.svg",
@@ -414,6 +395,35 @@
    "icon": "res://ui/tools/boxes.svg",
    "name": "Boxes view",
    "tip": "Every building as a flat box in the colour of its function."
+  },
+  {
+   "id": "place",
+   "key": "C",
+   "icon": "res://ui/tools/build.svg",
+   "name": "Build",
+   "tip": "Place a building. Each costs coin."
+  },
+  {
+   "id": "gaps",
+   "key": "U",
+   "icon": "res://ui/tools/gap.svg",
+   "name": "Fill a gap",
+   "tip": "Fill bare ground between houses: pots, fishing gear, a lemon tree, a court or a garden. A vegetable garden feeds people.",
+   "in": "place"
+  },
+  {
+   "id": "terrace",
+   "key": "I",
+   "icon": "res://ui/tools/terraces.svg",
+   "name": "Terraces",
+   "tip": "Build terraces: click where a wall begins, move along the hill, click where it ends. The ground above the wall becomes flat, and vines, lemons or olives can grow on it. 1 stone for each 4 m of wall; planting is free."
+  },
+  {
+   "id": "logistics",
+   "key": "J",
+   "icon": "res://ui/tools/logistics.svg",
+   "name": "Logistics",
+   "tip": "Who carries, and why somebody stands still. And shorter ways: build stairs where you want them, or turn steps into a ramp for carts."
   },
   {
    "id": "production",
@@ -500,6 +510,7 @@
    "kinds": [
     "wood_store",
     "store_house",
+    "store_yard",
     "mule_stable",
     "small_mule_stable",
     "cart_shed",

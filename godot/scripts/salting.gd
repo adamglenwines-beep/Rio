@@ -227,7 +227,7 @@ static func night(T: Dictionary) -> void:
 				var got := LiveFish._take(T.places[H.key], 1 << 30, _good())
 				_in_stock(T, got)
 				if StockLive.has(_good()):
-					LiveFish._put(T, StockLive.first(T), got)
+					LiveFish._put(T, StockLive.first_for(T, _good()), got)
 	var last := int(T.day) - int(RealCarry.cfg.fish.spoil_days)
 	for k in T.places:
 		var n := 0

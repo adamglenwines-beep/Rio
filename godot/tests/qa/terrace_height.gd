@@ -1,7 +1,7 @@
 extends "res://tests/qa/terrace_build.gd"
 ## TH1 (29 Dec 2026): the height of a terrace, all with real clicks: a new wall as a plan at each height, dropped, drawn again, built; one that stands made higher and lower,
 ## planted; refused with the reason; two above each other; a game saved with a plan up and while a wall is being made higher, loaded, and a new game.
-##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_height.gd [--do=new,again,no,two,vines,stairs,time,save] [--out=DIR] [--nopics]
+##   --play --plotdraw --askplots --qa=res://tests/qa/terrace_height.gd [--do=new,again,no,two,vines,stairs,time,save,delete] [--out=DIR] [--nopics]
 ## `three` and `beside` are the pictures (the PC renderer). `save` goes last: it loads a game. Lines begin with "Tool"; the last says how many were not right.
 static var _after := {}
 
@@ -135,6 +135,20 @@ func _do_new() -> void:
 		await _ctrl(KEY_Z)
 		await _frames(3)
 		check(Terraces.walls.is_empty() and _stock() == 900 and absf(PlotField.height(p.x, p.y) - bare) < 0.001, "Ctrl+Z takes it back")
+
+
+# ---- DEMO-TERR2: the Terraces tool's own Delete button, then a click on the wall
+func _do_delete() -> void:
+	var K: int = await _begin()
+	await P._in_press("Terrace_Olives")
+	await _wall(K, -14.0, 14.0)
+	await _finish_walls()
+	var w := _stands_()
+	check(not w.is_empty(), "a wall stands")
+	check(await P._in_press("Terrace_Delete") and f.tool == "delete", "the Terraces tool has a Delete button, and it picks the delete tool")
+	await P._in_click(P._in_at(_flat_at_(K, 0.0)))
+	await _frames(5)
+	check(_stands_().is_empty(), "a click on the wall deletes it (%s)" % f.note)
 
 
 # ---- one that stands: higher, lower, Ctrl+Z, planted with olives

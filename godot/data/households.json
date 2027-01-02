@@ -3,6 +3,8 @@
  "effort": {
   "about": "Effort of a walk = metres along the lanes + climb x metres of height gained or lost. off_lane = how much harder each metre is between a door (or a service) and the nearest lane. join = lanes whose points come this close (metres) count as joined. max_off_lane = a house or service further than this from every lane is cut off. C2: cart_span = the metres of lane over which a cart's slope is taken (one step in a level street does not stop it; a flight of steps does). Issue 20 (v1.142): piazza_edge = a door within this many metres of a piazza's edge walks straight across the piazza to its well (metres plus climb, no lane needed); -1 = only along the lanes.",
   "climb": 8.0,
+  "down_about": "DEMO-EFFORT2 (2 Jan 2027, Adam: \"Going downhill costs nothing ... It would be realistic for someone to go up steps slower than going down\"): the effort of each metre of height dropped on a one-way trip (Track.effort_of: a carrier's or a shopper's leg, the way back its own). 0 = going down costs only its metres along; climb (8) = as before v1.614, the same as up. The reach of a need (Households.effort, a trip there and back) still counts climb for each metre up or down: Claude's pick, to check with Adam (claude/jobs/DEMO-EFFORT2.md).",
+  "down": 0.0,
   "off_lane": 2.0,
   "join": 3.5,
   "max_off_lane": 30.0,
@@ -542,6 +544,22 @@
     3.0,
     3.0
    ]
+  },
+  "store_yard": {
+   "about": "DEMO-STORE (3 Jan 2027): a store yard, Small or Medium: no building, only a plot of four corners (data/own_plots.json kinds.store_yard) with a stack of stone and a pile of logs where the porters set their loads down. It takes only what may lie outside (data/store_house.json outside); its space follows its area (store_house.json yard). half = the stacks. whole: its plot is kept clear of other buildings, as a goat pen's.",
+   "door": [0, 1],
+   "name": "store yard",
+   "serves": "storage in the open: stone, timber, tiles, clay, firewood, pottery",
+   "needs_spring": false,
+   "props": [{"prop": "stone_stack", "at": [-0.6, 0, 0], "yaw": 0}, {"prop": "log_pile", "at": [0.8, 0, 0], "yaw": 90}],
+   "half": [1.6, 1.0],
+   "whole": true,
+   "too_steep": 1.2,
+   "pad": 1.0,
+   "pad_material": "rubble",
+   "base_margin": 0.0,
+   "box": [0.6, 0.55, 0.45],
+   "box_name": "grey"
   },
   "chapel": {
    "door": [

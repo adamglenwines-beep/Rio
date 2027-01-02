@@ -365,7 +365,7 @@ static func growing(ids: Array, key: String) -> Dictionary:
 		if not G.is_empty() and (best.is_empty() or bool(G.more) and not bool(best.more) or bool(G.more) == bool(best.more) and int(G.left) < int(best.left)):
 			best = G
 		var B := Towns.book(int(tid))
-		buys = buys or TradePost.can_import(key) and not (TradePost.of(B).import as Dictionary).has(key)
+		buys = buys or TradePost.brings(TradePost.of(B), key) and not (TradePost.of(B).import as Dictionary).has(key)
 	if best.is_empty():
 		return {}
 	var W: Dictionary = CardKit.cfg.production.mend.growing

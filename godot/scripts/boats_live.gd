@@ -223,7 +223,7 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 					return
 				known[str(S.fam)] = true
 				if home.has(str(S.fam).get_slice("/", 0)):
-					_shop_here(S, key, float(way.call(home[str(S.fam).get_slice("/", 0)].m, q)), foods)
+					_shop_here(f, S, key, home[str(S.fam).get_slice("/", 0)].m, q, float(way.call(home[str(S.fam).get_slice("/", 0)].m, q)), foods)
 			if LiveFish.held(T, key) > 0:                          # (a town without a stall: from the day the first food lies on its quay)
 				for hid in home:
 					for i in int(home[hid].get("families", 1)):
@@ -232,7 +232,7 @@ static func _ways_from(f, tid: int, T: Dictionary, P: Dictionary, stores: Array,
 							var e := float(way.call(home[hid].m, q))
 							if not is_inf(e):
 								var S := {"fam": fam, "stall": key, "eff": e, "first": true, "options": []}
-								_shop_here(S, key, e, foods)
+								_shop_here(f, S, key, home[hid].m, q, e, foods)
 								P.shoppers.append(S)
 
 
@@ -244,7 +244,7 @@ static func _by_store(f, P: Dictionary, key: String, q: Vector2, good: String, s
 	for li in P.links:
 		if (li.goods as Array).has(good) and mine.any(func(s): return s[0] == str(li.to)):
 			feeds[str(li.from)] = true
-	var serve := StockLive.by_way(stores.filter(func(s): return feeds.has(str(s[0])) or mine.is_empty()), q, way)
+	var serve := StockLive.by_way(stores.filter(func(s): return (feeds.has(str(s[0])) or mine.is_empty()) and (StoreRules.outside(good) or not (P.get("yards", {}) as Dictionary).has(str(s[0])))), q, way)   # (DEMO-STORE: not a yard for what needs a roof)
 	if serve.is_empty() or Furniture.lasts(GoodsLive.sum_name(good)) <= 0 and mine.is_empty():
 		return false
 	var e := float(way.call(q, serve[0][1]))
@@ -277,9 +277,11 @@ static func _fetch_here(f, tid: int, P: Dictionary, key: String, q: Vector2, goo
 	for e in (P.get("fetch", {}) as Dictionary).get(good, []):
 		var id := str(e[0]).get_slice("/", 0)
 		if not by.has(id):
-			by[id] = float(way.call(home[id].m, q)) if home.has(id) else INF
-		if by[id] <= reach:
-			(e[1] as Array).append([by[id], key])
+			by[id] = [float(way.call(home[id].m, q)) if home.has(id) else INF, key]
+			if by[id][0] <= reach:
+				by[id].append(_home(f, home[id].m, q, by[id][0]))   # (DEMO-EFFORT3: and the walk home)
+		if by[id][0] <= reach:
+			(e[1] as Array).append(by[id])
 
 
 ## TRADE1: so much of what he asked the trading ship for is not needed this time: {good: units} (TradePost.basket less). Of the goods the families buy: what lies unsold in the town; once the town has makers of its own the
@@ -326,13 +328,20 @@ static func _want(T: Dictionary, work: Dictionary, good: String) -> float:
 	return float(by.values().reduce(func(a, x): return a + x, 0))
 
 
-static func _shop_here(S: Dictionary, key: String, eff: float, foods: Array) -> void:
+## DEMO-EFFORT3: the effort of the walk home from the quay at `q` to the door at `door`; `eff` is the walk there. (A test's stand-in for the field does not know: the same.)
+static func _home(f, door: Vector2, q: Vector2, eff: float) -> float:
+	return f._home_eff(door, q, eff) if f.has_method("_home_eff") else eff
+
+
+## (DEMO-EFFORT3: from the door at `door` to the quay at `q` is `eff`; the climb home has its own effort.)
+static func _shop_here(f, S: Dictionary, key: String, door: Vector2, q: Vector2, eff: float, foods: Array) -> void:
 	if is_inf(eff):
 		return
 	if not S.has("options"):
-		S["options"] = [{"stall": str(S.stall), "eff": float(S.eff), "good": ""}]
+		S["options"] = [{"stall": str(S.stall), "eff": float(S.eff), "eff_walk": float(S.get("eff_walk", S.eff)), "eff_home": float(S.get("eff_home", S.eff)), "good": ""}]
+	var home := _home(f, door, q, eff)
 	for g in foods:
-		S.options.append({"stall": key, "eff": eff, "good": g})
+		S.options.append({"stall": key, "eff": eff, "eff_home": home, "good": g})
 
 
 ## To the quay: for each route, for the trading ship, for a founding boat.

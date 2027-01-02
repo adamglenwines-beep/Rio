@@ -56,8 +56,10 @@ static func pairs(from: Vector2, tos: Array, at: Dictionary) -> Array:
 	return out.keys()
 
 
-## Written into the plan: P.hops = {"a>b": [effort on foot, a cart's effort or INF]}, a before b by name. spot(place) = Vector2 or null; way(a, b), cart(a, b) = effort (INF = steps).
-static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable, breathe := Callable()) -> void:
+## Written into the plan: P.hops = {"a>b": [effort on foot, a cart's effort or INF, the same from b to a: on foot, a cart's]}, a before b by name. spot(place) = Vector2 or null;
+## way(a, b), cart(a, b) = effort (INF = steps). DEMO-EFFORT2: back(a, b, cart) = the effort from b to a by that same way (going down costs only its metres), NAN = not known:
+## then, and without it, the same as from a to b.
+static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable, cart: Callable, breathe := Callable(), back := Callable()) -> void:
 	if not on():
 		return
 	var groups := {}                                           # where the round begins (or, for makers, ends) -> [its spot, {the places}]
@@ -92,7 +94,14 @@ static func plan(P: Dictionary, kept: Dictionary, spot: Callable, way: Callable,
 			return
 		var a: Vector2 = at[p[0]]
 		var b: Vector2 = at[p[1]]
-		hops["%s>%s" % p] = [0.0, 0.0] if a.distance_squared_to(b) < 0.25 else [way.call(a, b), cart.call(a, b)]
+		if a.distance_squared_to(b) < 0.25:
+			hops["%s>%s" % p] = [0.0, 0.0, 0.0, 0.0]
+			continue
+		var h := [float(way.call(a, b)), float(cart.call(a, b))]
+		for i in 2:
+			var e: float = back.call(a, b, i == 1) if back.is_valid() and not is_inf(h[i]) else NAN
+			h.append(h[i] if is_nan(e) or is_inf(h[i]) else e)
+		hops["%s>%s" % p] = h
 	P["hops"] = hops
 
 
@@ -283,7 +292,8 @@ static func _hop(D: LiveDay, a: String, b: String, kind: String) -> float:
 	if a == b:
 		return 0.0
 	var h := D.hop(a, b)
-	return INF if h.is_empty() else float(h[1] if WhoCarries.rolls(kind) else h[0])
+	var i := (1 if WhoCarries.rolls(kind) else 0) + (2 if a > b and h.size() >= 4 else 0)   # DEMO-EFFORT2: each way round its own
+	return INF if h.is_empty() else float(h[i])
 
 
 ## The whole round, there and home.
@@ -339,7 +349,9 @@ static func send(T: Dictionary, D: LiveDay, got: Array, items: Array, kind: Stri
 	if land:
 		h += LiveFish._hours(_eff(got[-1][0], kind, land), kind, h)
 		path.append([str(got[0][0].to), h - t])
-	var until := h + LiveFish._hours(_eff(got[0 if land else -1][0], kind, land), kind, h)
+	var last: Variant = got[0 if land else -1][0]                # DEMO-EFFORT2: home by the way he came, walked the other way round: its own effort
+	var home_e := LiveFish.back_eff(T, str(last.key) if land else str(last.base), str(last.to), _eff(last, kind, land), kind)
+	var until := h + LiveFish._hours(home_e, kind, h)
 	var n := 0
 	for q in got:
 		n += int(q[1])
@@ -421,6 +433,7 @@ static func renumber(T: Dictionary, no: Callable) -> void:
 		var a: String = no.call(str(k).get_slice(">", 0))
 		var b: String = no.call(str(k).get_slice(">", 1))
 		if not a.ends_with(":gone") and not b.ends_with(":gone") and a != "" and b != "":
-			hops[("%s>%s" % [a, b]) if a < b else ("%s>%s" % [b, a])] = P.hops[k]
+			var h: Array = P.hops[k]
+			hops[("%s>%s" % [a, b]) if a < b else ("%s>%s" % [b, a])] = h if a < b or h.size() < 4 else [h[2], h[3], h[0], h[1]]   # (DEMO-EFFORT2: the other way round now)
 	if P.has("hops"):
 		P["hops"] = hops

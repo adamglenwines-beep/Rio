@@ -15,6 +15,7 @@ func _init() -> void:
 	_one_way()
 	_basket()
 	_quay()
+	_ships()
 	print("Trade tests: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -134,3 +135,28 @@ func _plan(how: String) -> Dictionary:
 	StockLive.plan(LiveFish.towns[0], f.trade_by[0], P, Towns.book(0).stock, {}, {}, stores, [], f.quay[0], f.quay[0] + Vector2(0, 80), way, func(_h, _g): return "", func(n): return n)
 	BoatsLive.plan(f, 0, f.trade_by[0], P, stores, way)
 	return P
+
+
+## SHIP1: a town of 5, one of 15 and one of 45 families each get their own ship and list; too little water keeps the bigger one away; a ship that has called stays until the town has clearly shrunk.
+func _ships() -> void:
+	var K: Array = TradePost.cfg.ships.kinds
+	var seen := {}
+	for k in K:
+		for g in k.goods:
+			ok(TradePost.can_import(g) and not seen.has(g), "%s comes with one ship and can be bought" % g)
+			seen[g] = true
+	for g in TradePost.cfg.import_order:
+		ok(seen.has(g), "%s comes with some ship" % g)
+	var want := {5: "gozzo", 15: "tartana", 45: "leudo"}
+	for n in want:
+		var book := {"id": 0, "purse": 100000, "stock": {}}
+		var post := TradePost.of(book)
+		post["ship"] = TradePost.ship_for(n, 99.0)
+		ok(str(TradePost.ship_of(post).boat) == want[n], "%d families: a %s calls" % [n, want[n]])
+		for g in TradePost.cfg.import_order:
+			post.import = {g: 5}
+			ok(TradePost.basket(post, 100000).has(g) == (TradePost.ship_with(g) <= int(post.ship)), "%d families: %s comes only with its ship" % [n, g])
+	ok(TradePost.ship_for(45, Routes.depth_need("tartana")) == 1 and TradePost.ship_for(45, 0.0) == 0, "no deep berth, no big ship")
+	ok(TradePost.ship_for(9, 99.0, 1) == 1 and TradePost.ship_for(8, 99.0, 1) == 0 and TradePost.ship_for(11, 99.0, 0) == 0, "a ship that called stays above three quarters")
+	ok(TradePost.ship_for(30, 99.0, 2) == 2 and TradePost.ship_for(29, 99.0, 2) == 1, "and so does the biggest")
+	ok(TradePost.brings({}, "luxuries"), "a post nobody has looked at yet has the biggest ship")

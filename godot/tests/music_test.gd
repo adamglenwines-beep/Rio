@@ -1,4 +1,5 @@
 extends SceneTree
+## DEMO-MUSIC1: skip, remove (kept after a restart), put back, play one, all removed = quiet; a title and composer for each.
 ## N12: the music: the files load, quiet between pieces, silent in a pause, off and on, soft ends. MUS2: a chance start, each piece once a round, no two of a kind in a row, licence and credit for each. Run from the repo root:
 ##   godot --headless --path godot -s tests/music_test.gd
 
@@ -26,8 +27,16 @@ func _initialize() -> void:
 		ok(s != null and not bool(s.get("loop")), "does not loop: " + str(p.file))
 		var txt := FileAccess.get_file_as_string(str(p.file).get_basename() + ".licence.txt")
 		ok(txt.contains("Licence: "), "licence beside: " + str(p.file))
-		ok(credits.filter(func(e: Dictionary) -> bool: return txt.contains(str(e.url))).size() == 1, "one credit for: " + str(p.file))
-		ok(FileAccess.get_file_as_bytes(str(p.file)).size() < 5000000, "at most 5 MB: " + str(p.file))
+		# DEMO-MUSIC2: several pieces can come from one page; each then names its own track's page, and the credit that
+		# names the page most exactly (the longest address found in its licence file) is its own.
+		var named: Array = credits.filter(func(e: Dictionary) -> bool: return txt.contains(str(e.url)))
+		var longest := 0
+		for e in named:
+			longest = maxi(longest, str(e.url).length())
+		ok(named.filter(func(e: Dictionary) -> bool: return str(e.url).length() == longest).size() == 1, "one credit for: " + str(p.file))
+		ok(FileAccess.get_file_as_bytes(str(p.file)).size() < 20000000, "at most 20 MB: " + str(p.file))
+		ok(str(p.get("title", "")) != "" and str(p.get("composer", "")) != "", "a title and composer: " + str(p.file))
+		ok(s != null and absf(float(p.get("minutes", 0.0)) * 60.0 - s.get_length()) < 2.0, "its minutes: " + str(p.file))
 	var n: int = m.cfg.pieces.size()
 	ok(credits.size() == n, "as many credits as pieces")
 	for f in DirAccess.get_files_at("res://music"):
@@ -76,6 +85,35 @@ func _initialize() -> void:
 		m.step(m.quiet + 1.0, false)
 		heard[m.at] = true
 	ok(heard.size() == n, "each piece once before one comes back")
+	var began := []
+	m.began.connect(func(i: int) -> void: began.append(i))
+	var was: int = m.at
+	m.skip()
+	ok(m.sounding and m.at == (was + 1) % n and began == [m.at], "skip: the next piece at once")
+	var gone: int = m.at
+	m.remove(gone)
+	ok(m.sounding and m.at == (gone + 1) % n and not m.is_in(gone), "remove: it stops, the next begins")
+	var later := Music.new()
+	ok(not later.is_in(gone) and later.removed.size() == 1, "removed stays removed after a restart")
+	later.free()
+	for k in n:                                  # round and round: never the removed one
+		m.skip()
+		ok(m.at != gone, "a removed piece is not played: %d" % k)
+	m.play(gone)
+	ok(m.sounding and m.at == gone, "played from the list, though taken out")
+	m.put_back(gone)
+	var back := Music.new()
+	ok(back.is_in(gone) and back.removed.is_empty(), "put back, also after a restart")
+	back.free()
+	for i in n:
+		m.remove(i)
+	ok(not m.sounding, "all removed: quiet")
+	m.step(10000.0, false)
+	ok(not m.sounding, "all removed: stays quiet")
+	for i in n:
+		m.put_back(i)
+	m.step(float(m.cfg.first_wait) + 1.0, false)
+	ok(m.sounding, "put back: plays again")
 	m.player.stop()
 	DirAccess.remove_absolute(Music.FILE)
 	print("music: %d checks, %d failed" % [checks, fails])

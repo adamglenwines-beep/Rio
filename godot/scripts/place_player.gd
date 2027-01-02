@@ -134,19 +134,20 @@ func _points(all: float, delta: float) -> void:
 			if not spots.has(s.key):
 				if all <= 0.0:
 					continue
-				spots[s.key] = {"kind": s.kind, "p": null, "g": 0.0, "wait": _rng.randf_range(0.0, 1.5), "n": _rng.randi() % 3, "near": 0.0, "at": s.at}
+				var first: Array = cfg[_of(s.kind)].get("first", [0.0, 1.5])     # (DEMO-SOUNDS1: the shore's gulls let one wait a while first)
+				spots[s.key] = {"kind": s.kind, "p": null, "g": 0.0, "wait": _rng.randf_range(float(first[0]), float(first[1])), "n": _rng.randi() % 3, "near": 0.0, "at": s.at}
 			spots[s.key].merge({"kind": s.kind, "near": s.near, "at": s.at}, true)
 	for key in spots.keys():
 		var P: Dictionary = spots[key]
 		var kind := str(P.get("plays", P.kind))
 		P.g = move_toward(float(P.g), float(P.near) if here.has(key) and all > 0.0 else 0.0, delta / float(cfg.mix[kind].s))
 		if P.p != null:
-			P.p.volume_db = linear_to_db(maxf(float(P.g) * all * db_to_linear(float(cfg.mix[kind].db)), 0.0001))
+			P.p.volume_db = linear_to_db(maxf(float(P.g) * all * db_to_linear(float(cfg.mix[kind].db) + float(P.get("vary", 0.0))), 0.0001))
 			P.p.global_position = P.at
 			if not P.p.playing or float(P.g) <= 0.0 or all <= 0.0:
 				_away(P.p)
 				P.p = null
-				var gap: Array = cfg[{"hooves": "hooves", "gulls": "gulls"}.get(P.kind, "work")].gap
+				var gap: Array = cfg[_of(str(P.kind))].gap
 				P.wait = _rng.randf_range(float(gap[0]), float(gap[1]))
 		elif not here.has(key) or all <= 0.0:
 			spots.erase(key)
@@ -154,6 +155,11 @@ func _points(all: float, delta: float) -> void:
 			P.wait = float(P.wait) - delta
 			if float(P.wait) <= 0.0:
 				_phrase(P)
+
+
+## The part of data/place_sound.json that says how often a kind of spot sounds.
+static func _of(kind: String) -> String:
+	return {"hooves": "hooves", "gulls": "gulls", "shore_gulls": "shore_gulls"}.get(kind, "work")
 
 
 ## Some blows, some steps, some calls: another take than the one before.
@@ -168,6 +174,10 @@ func _phrase(P: Dictionary) -> void:
 	P.p = _at_a_place()
 	P.p.stream = _file(str(files[i]), false)
 	P.p.volume_db = -80.0                                      # (its loudness comes with the next picture, softly)
+	var D: Dictionary = cfg[_of(str(P.kind))]
+	if D.has("pitch"):                                         # DEMO-SOUNDS1: each call a little higher or lower, a little louder or softer
+		P.p.pitch_scale = _rng.randf_range(float(D.pitch[0]), float(D.pitch[1]))
+	P["vary"] = _rng.randf_range(float(D.vary[0]), float(D.vary[1])) if D.has("vary") else 0.0
 	P.g = 0.0
 	add_child(P.p)
 	P.p.global_position = P.at

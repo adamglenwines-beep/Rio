@@ -9,12 +9,14 @@
     "step": 0.7, "flat": 0.12, "apron": 0.5, "road": 0.15, "words": "A road cannot go through a terrace's wall: go round its end, or build stairs."},
   "limits": {
     "about": "Where a wall may run, looked at every metre. least_deep / most_deep = how deep the flat ground behind it is (metres): less has no room for one row, more is gentle ground that needs no terrace. least_long / most_long = the wall between its two ends (metres), in one go; a longer one is joined on. foot = its foot is at least this high above the sea. front / behind = the strip that must be free runs from this far in front of the foot to this far behind the flat. turn / turn_over = it stops where the height line turns more than this many degrees within this many metres each way. rock_clear = metres it keeps from the cliffs' rock (ground of which rock covers more than rock_from of 255 parts), old_clear = from the terraces the island had, lane_clear = from a lane's edge, stones_clear / ends_clear = and so far again nothing of the town stands before the wall itself, and beyond its ends with their boulders (its stones are left out on trodden earth), run_out = metres over which the flat goes down to the hill where it ends, spring_clear = from a spring. keep_off = kinds of areas of the island it may not be built in. join = two walls on the same line this near (metres) become one.",
-    "least_deep": 2.0, "most_deep": 21.0, "least_long": 6.0, "most_long": 60.0, "foot": 1.2, "front": 0.8, "behind": 1.0,
-    "turn": 60.0, "turn_over": 4.0, "rock_clear": 1.0, "rock_from": 60, "old_clear": 2.0, "lane_clear": 0.5, "stones_clear": 1.7, "ends_clear": 3.0, "run_out": 4.0, "spring_clear": 3.0,
-    "keep_off": ["stone", "clay", "woods"], "join": 3.0
+    "least_deep": 2.0, "most_deep": 21.0, "least_long": 4.0, "most_long": 60.0, "foot": 1.2, "front": 0.8, "behind": 1.0,
+    "turn": 75.0, "turn_over": 4.0, "rock_clear": 0.0, "rock_from": 128, "old_clear": 2.0, "lane_clear": 0.5, "stones_clear": 1.7, "ends_clear": 3.0, "run_out": 4.0, "spring_clear": 2.0,
+    "keep_off": ["stone", "clay", "woods"], "join": 3.0,
+    "terr3": "DEMO-TERR3 (3 Jan 2027, Adam: 'Probs need to loosen terrace restriction', 'Real cinque terre regions have a lot of terraces'): loosened, Claude's pick, numbers in claude/jobs/DEMO-TERR3.md. rock_from 60 -> 128 and rock_clear 1 -> 0: a wall may stand on the thin edge of the cliffs' rock (where it covers up to half of the ground) and right beside it; most of Manarola's steep hill is rock, and the real one is terraced to the top. least_long 6 -> 4: short walls in broken ground, as the real ones are. turn 60 -> 75: walls follow the hill round sharper bends. spring_clear 3 -> 2."
   },
   "words": {
     "about": "Why a wall stops or cannot begin, in plain words: 'It stops at ...' or 'Not here: ...'.",
+    "sloped": "too steep for a field without a wall: build a terrace here", "field": "a field", "crop": "choose what to plant first", "soil": "nothing chosen grows here", "small": "too little flat ground here",
     "deep": "the hill is too gentle for a wall; go to where it is steeper, along a cream line", "steep": "too steep a slope, the flat would be too narrow", "rock": "rock", "low": "too near the sea", "turn": "a sharp bend in the hill",
     "old": "an old terrace", "wall": "another wall", "wall_works": "a wall that is still being built", "spring": "a spring", "off": "the edge of the island", "short": "there is no room for a wall of 6 m", "stone": "the quarry", "clay": "the clay pit", "woods": "the woods", "lane": "a lane", "pad": "levelled ground", "ramp": "a ramp"
   },
@@ -31,6 +33,13 @@
       "olives": {"name": "Olives", "what": "olive trees", "patch": "terrace planted with olive trees", "icon": "res://ui/icons/olives.png", "trade": "olive_grower", "bears": [0.0, 0.0, 1.0], "tip": "Plants rows of olive trees. Olive grower families that live near can work there. Planting is free. They bear after {years} years ({all} sunrises).",
         "tree": "olive", "along": 5.2, "row": 4.4, "edge": 1.3, "back": 1.3, "crown": 4.0, "size": [0.5, 0.66], "least": 0.33, "nudge": 0.35, "missing": 0.03}
     }
+  },
+  "fields": {
+    "about": "DEMO-TERR3 (3 Jan 2027, Adam: 'regions that are flat enough and fertile don't need terraces'): a field or orchard sown straight on flat ground, no wall (scripts/flat_fields.gd). In the Terraces tool with a crop chosen, one click on flat ground sows it; planting is free. most_rise = ground that rises less than this (metres for each metre along, evened out over smooth metres each way) needs no wall: Claude's pick from the game's own numbers: between two rows of lemon trees (crops.kinds.lemons.row, 3.6 m) the ground then rises less than levels.step (0.7 m), the least step the game calls a wall; and from 2.4 m / 21 m = 0.11 (a wall of the normal height, limits.most_deep) the game says the hill is too gentle for a wall, so the two overlap and no ground is left between them. radius = every square metre within so many metres of the click that is as flat, where the crop grows and that the town has not taken, is sown (it needs crops.least_area of them). vines = how the vines of a field stand (trees have theirs in crops.kinds): metres along a row, between rows, how far each may stand off. patch = what it is called. say = words.",
+    "most_rise": 0.18, "smooth": 1.5, "radius": 7.0,
+    "vines": {"along": 1.6, "row": 2.2, "nudge": 0.12},
+    "patch": "flat field planted with %s",
+    "say": {"sown": "Sowed a flat field with %s: %d m². First harvest after %d sunrises.", "half": " Half a harvest here.", "delete": "Deleted the flat field.", "tip": "Flat ground: one click sows a field, no wall.", "card": "Flat field of %s, %d m². %s families within %d m of it can work here."}
   },
   "cost": {"about": "stone_per_m = stone for a metre of wall of the normal height (1 for 4 m; planting is free, no coin); a higher or lower one takes more or less in proportion.", "stone_per_m": 0.25},
   "build": {
@@ -55,7 +64,7 @@
   "say": {
     "about": "What the tool and the card of a wall say. In `plan`: metres of wall, depth of the flat, stone, what it is deep enough for.",
     "first": "Click where the wall begins. It runs along the height lines, and the ground above it becomes flat.",
-    "choose": "Choose a height, then build.", "pick": "Click a terrace to make it higher or lower.", "height": "Height", "height_tip": "Makes a terrace that stands higher or lower: click it, then choose.", "no_wall": "No terrace here.",
+    "choose": "Choose a height, then build.", "pick": "Click a terrace to make it higher or lower.", "height": "Height", "height_tip": "Makes a terrace that stands higher or lower: click it, then choose.", "delete": "Delete", "delete_tip": "Then click a terrace wall to delete it. Half its cost comes back. Esc: done.", "no_wall": "No terrace here.",
     "high_tip": "%s m high", "now": " (as it is now)", "build_tip": "Build it (Enter)", "drop_tip": "Drop the plan (Esc)", "stone_tip": "Stone it takes", "back_tip": "Stone that comes back", "flat_tip": "Flat ground", "goes_tip": "What has to go", "free": "Drawing again.",
     "at_works": "It is being built: wait until it is finished.", "holds_high": "Its height cannot be changed: %s stands on it.",
     "high_no": {"deep": "the flat would be more than 14 m deep", "steep": "the flat would be too narrow", "wall": "it would reach the terrace above", "wall_works": "it would reach a terrace that is being built", "short": "there would be no room"},

@@ -95,7 +95,7 @@ static func _say(what: String, n: int, more := {}) -> String:
 
 
 ## The marks and lines for one town. F (all optional):
-##  makers [{at, made}], users [{at, used}], stalls [{at, stock, sold}], stores [{at, n}], doors [{at, sold}],
+##  makers [{at, made}], users [{at, used}], stalls [{at, stock, sold}], stores [{at, n}], doors [{at, sold, stock}],
 ##  pool {at, n} (a stored good's heap), sites [{at, n}], queue [{at, n}] (lying at a maker's house),
 ##  idle [{at, reason, n, words, soft}], reasons {reason: short words},
 ##  hauls [{path: PackedVector2Array, n, sea}].
@@ -161,8 +161,9 @@ static func marks(F: Dictionary) -> Dictionary:
 		if int(s.n) > 0:
 			add.call(s.at, "holder", _say("store", int(s.n)), false, int(s.n))
 	for d in F.get("doors", []):
-		if int(d.get("sold", 0)) > 0:
-			add.call(d.at, "holder", _say("door", int(d.sold)), false)
+		if int(d.get("sold", 0)) > 0:                         # DEMO-NUMBERS1: and what nobody took there (it spoils: the Production screen counts it)
+			var dl := int(d.get("stock", 0)) - int(d.sold)
+			add.call(d.at, "holder", _say("door_left", int(d.sold), {"left": dl}) if dl > 0 else _say("door", int(d.sold)), false)
 	var pool: Dictionary = F.get("pool", {})
 	if not pool.is_empty() and int(pool.n) > 0:
 		add.call(pool.at, "holder", _say("pool", int(pool.n)), false, int(pool.n))
@@ -395,15 +396,18 @@ static func _seg_key(a: Vector2, b: Vector2, sea: bool) -> String:
 
 
 ## Live goods L1: the effort of walking a way, one way: metres along it plus the climb (households.json
-## effort.climb for every metre up or down). `ys` = the ground height at each point of the path.
+## effort.climb for every metre up; DEMO-EFFORT2: effort.down for every metre down, 0 = going down costs nothing
+## but its metres). `ys` = the ground height at each point of the path. So the way back has its own effort.
 static func effort_of(path: PackedVector2Array, ys: PackedFloat32Array) -> float:
 	Households.ready()
 	var climb := float(Households.cfg.effort.climb)
+	var down := float(Households.cfg.effort.get("down", climb))
 	var e := 0.0
 	for i in path.size() - 1:
 		e += path[i].distance_to(path[i + 1]) * preload("res://scripts/stair_round.gd").metre(path[i], path[i + 1])      # (ST3: a spiral is slower)
 		if i + 1 < ys.size():
-			e += absf(ys[i + 1] - ys[i]) * climb
+			var d := ys[i + 1] - ys[i]
+			e += d * climb if d > 0.0 else -d * down
 	return e
 
 

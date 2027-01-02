@@ -12,6 +12,15 @@
    "lie_off": 9.0
   }
  },
+ "ships": {
+  "about": "SHIP1 (31 Dec 2026, Adam: 'Size of town dictates what goods can be imported'): which ship calls at a town, smallest first. boat = its kind (routes.json boats: what depth of water its berth needs). families = how many the town must have. goods = what this ship brings besides what the smaller ones bring. It is about buying only: every ship buys all the town sells, and every ship holds as much. Flour stands in no list of Adam's: it comes with the smallest, beside the grain, so that nobody can get stuck without it. stays = a ship that has called goes on calling until the town has fewer than this part of its families.",
+  "stays": 0.75,
+  "kinds": [
+   {"boat": "gozzo", "families": 0, "goods": ["grain", "flour", "salt", "stone", "wood"]},
+   {"boat": "tartana", "families": 12, "goods": ["clay", "lime", "fibre", "wine", "oil", "lemons", "pottery"]},
+   {"boat": "leudo", "families": 40, "goods": ["furniture", "clothing", "luxuries"]}
+  ]
+ },
  "goods": {
   "fish": {
    "name": "fish",

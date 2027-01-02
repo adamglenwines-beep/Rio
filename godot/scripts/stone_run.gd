@@ -30,6 +30,8 @@ static func set_on(what: String, yes: bool) -> void:
 static func buttons(row: Node, changed: Callable) -> void:
 	ready()
 	for k in cfg.switches:
+		if bool(cfg.switches[k].get("no_button", false)):     # DEMO-TEST1: always as set, only its flag is left
+			continue
 		var b := Button.new()
 		var words := str(cfg.switches[k].button)
 		b.text = " %s: %s " % [words, "on" if on(k) else "off"]

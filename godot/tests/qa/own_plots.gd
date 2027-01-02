@@ -2,7 +2,7 @@ extends RefCounted
 ## YARD1: buildings on plots of four corners (the chapel, the store house, the cottage with its cistern), built as Adam does it: the Build menu, the picture button over the tool bar, four clicks
 ## on the ground. Lines begin with "Plots4"; the last one counts what was wrong.
 ##   --play --plotdraw --askplots --qa=res://tests/qa/own_plots.gd        (without a window; it begins a new town of its own)
-##   --kinds=chapel,cistern and --sizes=S,M,L,steep: only these. --tries=N: places looked at for each (400). --lanes=N: lanes drawn across each plot (5)
+##   --kinds=chapel,cistern (also store_yard, DEMO-STORE) and --sizes=S,M,L,steep: only these. --tries=N: places looked at for each (400). --lanes=N: lanes drawn across each plot (5)
 ##   --here: with --qasave=<slot>: in that town instead of a new one
 ##   --save=<slot>, and then --qasave=<slot> --loaded: is all of it there again after a load?
 ##   --out=<dir>: pictures too (PC renderer); --tool: also of the tool in hand; --near: also close by; --hour=11, --round=25: the hour, and from which side
@@ -306,6 +306,10 @@ func run(m_) -> void:
 			await frames(3)
 			f.finish_steps()
 			right(kind, s, words(G))
+			if StoreRules.is_kind(kind):                                # DEMO-STORE: its size and space follow the plot
+				var yard := StoreRules.yard_space(kind, float(s.own_plot.area))
+				say(StoreRules.yard_of(s) == yard and yard > 0 and StoreRules.space_of(s) == StoreRules.inside_of(s) + yard, "%s %s: %s, %d spaces, %d of them outside (%d m2)" % [kind, S[3],
+					StoreRules.size_of(kind, float(s.own_plot.area)), StoreRules.space_of(s), yard, roundi(float(s.own_plot.area))])
 			built.append([kind, G, s, S[3]])
 			if QA.has("fine"):                                          # what drawing its ground costs, by part
 				var V = f.gaps().view

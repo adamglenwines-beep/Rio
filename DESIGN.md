@@ -79,6 +79,8 @@ A **Manor Lords-style hybrid**:
   pines. **Terraces appear only where the player builds or farms.** They are a system
   (`src/terraces.js`) that can be laid on any slope: the ground is re-cut into level treads
   held by dry-stone walls that follow the contours. The demo lays a few around the town.
+- **Flat fertile ground needs no terrace** (DEMO-TERR3, Adam, 3 Jan 2027: "regions that are flat enough and fertile don't need terraces"): there
+  the player sows a flat field or orchard with one click (`scripts/flat_fields.gd`); on a slope the crop still needs a wall.
 - **Rock** is layered sandstone and shale dipping about 55° inland, as at Riomaggiore: on
   the cliffs either side of the harbour the strata run diagonally. Rock shows where the
   ground is too steep to build on; soil and scrub cover gentler ground, blended by slope.
@@ -278,6 +280,7 @@ A **Manor Lords-style hybrid**:
 - **Vegetable gardens feed people** (VEG1, 30 Dec 2026): every vegetable plot in a gap and the garden of the cottage with its cistern. The cottage's family tends its own; a plot in a gap is tended by the nearest home,
   beside its own trade, one garden to a home; with nobody near there is no harvest. A crate a sunrise for every 60 m², two at most, half in winter. The family eats first, the rest is sold at the lemon stall.
   Fish stays the backbone: with every gap filled vegetables were 4 to 7% of the food eaten (measured in two large towns); they should never be more than about a third. Numbers: `gardens.json`.
+- **A vegetable plot helps the houses nearest to it** (DEMO-VEG, 3 Jan 2027, Adam: "Veg plots remove the need for 1 food from nearby houses (limited by plot size)", "not too generous just a little boost like manor lords chicken coops"): a tended plot counts as one kind of food (vegetables) for the families of the nearest houses within about 25 m, one house for every 40 m² of plot, one to three, one plot to a house. It helps the needs two and three kinds of food only: every family still has to eat, and to find its other kinds at the stalls. Numbers: `gardens.json` help.
 - **A placed building stands halfway up its slope** (N26, Adam, 27 Dec 2026: "Yes, add it"): its floor is halfway between the lowest and the highest ground under it, the hill behind is cut away and held by a low
   stone wall, and in front it stands on a walled stone terrace with steps or a level way in. Churches, the kiln, trade post and outpost keep their own ways. Ground he has planted is never paved over.
 - **A boat ramp stands out over the water** (KA5, Adam, 26 Dec 2026: it had "gone too far over road and into ground area"). Its flat part, with the winch, ends about at the water's edge and its slope begins 2.5 to 5 m
@@ -601,7 +604,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   A larger plot gets more, and costs a little coin and stone for each square metre. **For looks only:** no second house, no
   goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
   `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
-  follow, or not, once Adam has tried these three.
+  follow, or not, once Adam has tried these three. (Since DEMO-STORE the store house on a plot is the exception: its yard holds goods.)
+- **Stores in four sizes (DEMO-STORE, Adam, 2 Jan 2027).** Small and Medium = a **store yard**: four corners, no building, its
+  space from its area (Small up to 25, Medium up to 100). Normal = the store house placed alone, as before. Large = the store house
+  on a plot: its building for any good, and its yard adds outside space. Outside, Adam's rule: "it should only hold materials or
+  goods that could realistically be stored outside (eg not Cheese or fish, but stone and wood ok)": stone, timber, tiles, clay,
+  firewood and pottery. Everything else needs a roof; a yard refuses it, and its card shows a little store house crossed out.
+  Numbers in `data/store_house.json` (outside, yard); rules in `scripts/store_rules.gd`. Random sheds and piles in a yard: version 2.
 - **Goats and cheese (GOAT1, Adam, 30 Dec 2026: "CHEESE!!!").** The fourth building on four corners is a goat pen, and it has no other form. Its ground is **not**
   levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate of slats that opens for whoever goes through; a low shed stands on a small
   level floor with a trough and hay, and there are rocks to climb on. One goat for about every 40 m2, three to twelve: they graze, walk, climb, lie down at noon and spend the
@@ -836,6 +845,7 @@ what is seen and what is counted are the same thing. Off = the old short day, an
   what nobody came for, not what waits for a full load. All of it only reads; who carries what is decided by `who_carries.gd` alone. Rules `carriers_now.gd`, words and sizes `data/logistics.json`.
   In the dock window each route shows its trips and crates of the last four weeks (`routes.json` `log_days`), and "New route" shows how much of each good lies here and what the other town is short of.
   Where the player chooses among pictures ("Supplied by", "Deliver to") they keep their places until he is done.
+- **A boat can be sent once (DEMO-TRADE2, 3 Jan 2027).** A trip sent once sails at the next dawn with its load, comes home, and is gone; it does not count as one of the town's routes. With no boat of that kind free, the boat of one of the town's regular routes goes (a paused route's boat first), and that route waits at home, costing nothing, until the trip is over. Never by land. Rules: `routes.gd` (`once`, `lent`, `done_once`); the end of the trip: `field_routes.gd` `routes_day`.
 - **The lighthouse (LH1, 30 Dec 2026).** Without a lit lighthouse, boats that would tie up after dark wait off the harbour until first light (dusk is the season's: WINTER1). A free grown-up keeps the light, at night only.
 - **Placing a building (PL1, 28 Dec 2026, Adam).** A building with levels (dockhouse, store house, boatyard, lighthouse) is placed at the level the player picks: the
   whole price of all the steps, the room of that level, and any rule a level ever gets counts here too (`place_rules.gd`). A right-click in the Build menu looks at
@@ -965,6 +975,7 @@ Behind one switch (Test tools "New time", `data/time.json` `on`, `--newtime`); o
   each day with the sending town's unsold surplus. **Trade post** (v1.93): a building by a dock; a ship from beyond
   the islands calls every second day, buys chosen surplus and sells ordered imports. Numbers in `routes.json`,
   `trade_post.json`.
+- **Bigger ships for bigger towns (SHIP1, v1.609).** A gozzo calls at any town, a tartana from 12 families, a leudo from 40, each where a berth is deep enough. Each brings more kinds of goods than the last; all buy whatever the town sells. Numbers: `ships` in `godot/data/trade_post.json`.
 - **What a town cannot make yet, it can buy (TRADE1, 29 Dec 2026).** The trading ship also sells lemons, wine, oil, pottery, clothing and
   furniture, at about three times what it pays for them, in whole coin: it helps a town through, and making it yourself pays. Nothing is bought
   by itself. A good is sold or asked for, never both. The ship brings what was asked for less what still lies unsold in the town; once

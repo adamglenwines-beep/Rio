@@ -107,7 +107,7 @@ static func places(f, h: Dictionary) -> Array:
 		var e: float = f.way_effort(from, sv.at)
 		var door: float = f.way_effort(h.m, sv.at)                 # (in reach along the lanes from his door, as the trade counts it)
 		out.append({"name_at": Choices.name_at("store" if store else "stall", sv.at), "at": sv.at, "i": i, "kind": str(sv.kind), "effort": e, "pace": Track.pace_of(e),
-			"why": "no_way" if is_inf(e) or is_inf(door) else "far" if door > reach else "closed" if not store and not open.has(i) else ""})
+			"why": "roof" if store and not StoreRules.kind_takes(str(sv.kind), good) else "no_way" if is_inf(e) or is_inf(door) else "far" if door > reach else "closed" if not store and not open.has(i) else ""})   # (DEMO-STORE: a yard takes only what may lie outside)
 	out.sort_custom(func(x, y): return [str(x.why) != "", x.effort, x.name_at] < [str(y.why) != "", y.effort, y.name_at])
 	return out
 

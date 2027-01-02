@@ -541,7 +541,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	var level := PlaceRules.picked(kind)                      # PL1: the level he has picked for it (1 for a kind without levels)
 	dry_payer = -1
 	dry_footing = 0
-	dry_quay = OnQuay.fit(self, kind, at, place_turn)         # KA9: on a quay it goes to the nearest spot with room, its door towards the paving
+	dry_quay = OnQuay.fit(self, kind, at, place_turn, place_rest)   # KA9: on a quay it goes to the nearest spot with room, its door towards the paving (DEMO-ROTATE: turned by hand as far as he turned it)
 	var on_quay := not dry_quay.is_empty()
 	if on_quay:
 		_quay_asked = at
@@ -550,11 +550,14 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 		if str(dry_quay.why) != "":
 			return str(dry_quay.why)
 	var clicked := at
-	var turn := place_turn if can_turn(kind) or on_quay else 0            # issue 14: R / T turn a whole building a quarter at a time
+	var turn := place_turn if can_turn(kind) or on_quay else 0            # issue 14, DEMO-ROTATE: Shift + wheel turns a whole building, in quarter turns ...
+	var rest := place_rest if can_turn(kind) or on_quay else 0.0          # ... and what is left over (radians): any angle
 	# R8: the facing place_spot worked out for this very spot (door to the lane), or none
 	var face := place_face if (faces_lane(kind) and not is_nan(place_face) and at.distance_to(_face_spot) < 0.01) else NAN
 	if on_quay:
-		face = float(dry_quay.face)
+		face = float(dry_quay.face)                            # (OnQuay.fit has put the turn by hand in it)
+	elif rest != 0.0:                                          # DEMO-ROTATE: not square: it keeps a facing, as one beside a lane does
+		face = (0.0 if is_nan(face) else face) + rest
 	var as_placed := func(spot: Vector2, more: float) -> Array:
 		if is_nan(face):
 			return service_keep(kind, spot, more, turn)
@@ -648,7 +651,7 @@ func _place_service(kind: String, at: Vector2, take_plots := false, dry := false
 	if on_quay and extra.has("dir"):                          # KA9: (a trade post) its door as on any quay
 		extra.dir = door_dir(kind, face + turn * PI * 0.5)
 	if at.distance_to(clicked) > 0.01:
-		face = NAN                                               # it was moved by a rule of its own: not where the facing was worked out
+		face = NAN if rest == 0.0 or on_quay else rest           # it was moved by a rule of its own: not where the facing was worked out (DEMO-ROTATE: the turn by hand stays)
 	var own: Array = as_placed.call(at, 0.0) if on_deck.is_empty() else dockhouse_rect({"at": at, "dir": on_deck.dir, "level": level})
 	if kind == "slipway" and extra.has("out"):                # KA5: with its flat part
 		own = service_shape({"kind": kind, "at": at, "dir": extra.dir, "out": extra.out})
@@ -885,14 +888,15 @@ func _update_ghost() -> void:
 		own_plots().hover()
 		return
 	var spot := place_spot(place_kind, _hover)
-	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
+	if not _ghost.is_empty() and str(_ghost.kind) == place_kind and int(_ghost.turn) == place_turn and float(_ghost.get("rest", 0.0)) == place_rest and (_ghost.hover as Vector2).distance_to(_hover) < float(Play.cfg.get("place", {}).get("ghost_step", 0.4)):
 		return
 	dry_at = spot
 	well_spot = false
 	dry_stand = {}
 	dry_way = Vector2.ZERO
 	var why := place_service(place_kind, spot, false, true)
-	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "why": why, "hover": _hover}
+	_ghost = {"kind": place_kind, "at": dry_at, "turn": place_turn, "rest": place_rest, "why": why, "hover": _hover}
+	var rest := place_rest if can_turn(place_kind) else 0.0   # DEMO-ROTATE
 	if not dry_stand.is_empty():
 		_ghost["own_stand"] = dry_stand
 	if place_kind == "dockhouse" and dry_dir != Vector2.ZERO:   # H3: its footprint on the pier
@@ -902,7 +906,9 @@ func _update_ghost() -> void:
 		_ghost["face"] = dry_quay.face
 		_ghost["deck_y"] = float(dry_quay.quay.y_deck)
 	elif faces_lane(place_kind) and not is_nan(place_face) and dry_at.distance_to(_face_spot) < 0.01:
-		_ghost["face"] = place_face
+		_ghost["face"] = place_face + rest
+	elif rest != 0.0:                                          # DEMO-ROTATE: turned by hand to an angle that is not square
+		_ghost["face"] = rest
 	_ghost["town"] = dry_payer                               # PL1
 	_ghost["footing"] = dry_footing
 	if PlaceRules.most(place_kind) > 1 and dry_way != Vector2.ZERO:
@@ -938,6 +944,9 @@ func place_spot(kind: String, at: Vector2) -> Vector2:
 		return spot
 	var face := place_face
 	var turn := place_turn if can_turn(kind) else 0
+	var rest := place_rest if can_turn(kind) else 0.0          # DEMO-ROTATE
+	if rest != 0.0:
+		face = (0.0 if is_nan(face) else face) + rest
 	var own := func(q: Vector2) -> Array:
 		return service_keep(kind, q, 0.0, turn) if is_nan(face) else service_shape({"kind": kind, "at": q, "face": face, "turn": turn})
 	var way := Vector2.ZERO
@@ -981,22 +990,26 @@ func _place_spot(kind: String, at: Vector2) -> Vector2:
 		return at
 	dir = dir.normalized()
 	var t := place_turn if can_turn(kind) else 0
+	var rest := place_rest if can_turn(kind) else 0.0          # DEMO-ROTATE: the turn by hand past the quarters
 	if facing:
-		# R8: turned to the lane's own angle there, door towards it; R / T add quarter turns to that
+		# R8: turned to the lane's own angle there, door towards it; Shift + wheel adds the turn by hand to that
 		var d: Array = S.get("door", [0, 1])
 		var yaw0 := atan2(-dir.x, -dir.y) - atan2(float(d[0]), float(d[1]))
-		var yaw := yaw0 + t * PI * 0.5
+		var yaw := yaw0 + t * PI * 0.5 + rest
 		var hf := svc_half(kind)
 		var deep := absf(dir.dot(Vector2(cos(yaw), -sin(yaw)))) * float(hf[0]) + absf(dir.dot(Vector2(sin(yaw), cos(yaw)))) * float(hf[1])
 		place_face = yaw0
 		_face_spot = q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + deep)
-		var s := {"kind": kind, "at": _face_spot, "face": yaw0, "turn": t}
+		var s := {"kind": kind, "at": _face_spot, "face": yaw0 + rest, "turn": t}
 		if hill and Stands.knows(s):                              # N26: on a slope room for the terrace before its door, as far as there is some
 			_face_spot = Stands.set_back(self, s, dir, float(P.get("snap_gap", 0.6)))
 		return _face_spot
 	var hx := float(S.half[t % 2])
 	var hz := float(S.half[(t + 1) % 2])
 	var reach := absf(dir.x) * hx + absf(dir.y) * hz            # how far the footprint reaches towards the lane
+	if rest != 0.0:                                             # DEMO-ROTATE: turned to any angle: as far as its nearest corner reaches
+		var y := t * PI * 0.5 + rest
+		reach = absf(dir.dot(Vector2(cos(y), -sin(y)))) * float(S.half[0]) + absf(dir.dot(Vector2(sin(y), cos(y)))) * float(S.half[1])
 	return q + dir * (plots.half_w + float(P.get("snap_gap", 0.6)) + reach)
 
 
@@ -1399,7 +1412,8 @@ func _piazzetta_click() -> void:
 
 var place_face := NAN                       # R8: the facing place_spot last worked out (radians), or NAN
 var _face_spot := Vector2.INF
-var place_turn := 0                         # issue 14: quarter turns for the next building placed (R / T)
+var place_turn := 0                         # issue 14: quarter turns for the next building placed (DEMO-ROTATE: Shift + wheel)
+var place_rest := 0.0                       # DEMO-ROTATE: and the turn past those quarters, radians, 0 up to a quarter (0 = square)
 var dry_dir := Vector2.ZERO                 # H3: the way a dockhouse on a pier would run, from the last dry run
 var well_spot := false                       # N37c: that run found the ground right for a well
 var dry_quay := {}                          # KA9: and how it would stand on a quay there (OnQuay.fit)

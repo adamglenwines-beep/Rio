@@ -59,6 +59,12 @@ static func first(T: Dictionary) -> String:
 	return str(T.get("plan", {}).get("stock_at", HEAP))
 
 
+## The same for one good: what needs a roof lies on the heap while the town has only store yards (DEMO-STORE), until a store house can take it.
+static func first_for(T: Dictionary, good: String) -> String:
+	var k := first(T)
+	return HEAP if k != HEAP and not StoreRules.outside(good) and (T.get("plan", {}).get("yards", {}) as Dictionary).has(k) else k
+
+
 ## good -> how many crates of it are the stock's: in the store houses, on the heap, and on their way from one of these to another.
 static func in_stores(T: Dictionary) -> Dictionary:
 	var n := {}
@@ -143,7 +149,7 @@ static func settle(T: Dictionary, book: Dictionary) -> void:
 	for g in goods():
 		var d := Stock.lying(book, g) - int(there.get(g, 0))
 		if d > 0:
-			LiveFish._put(T, first(T), [[d, int(T.day), g]])
+			LiveFish._put(T, first_for(T, g), [[d, int(T.day), g]])
 			T.count.start = int(T.count.start) + d
 			other = true
 		elif d < 0:
@@ -192,7 +198,7 @@ static func _sweep(T: Dictionary) -> bool:
 		for g in goods():
 			var got := LiveFish._take(T.places[k], 1 << 30, g)
 			if not got.is_empty():
-				LiveFish._put(T, first(T), got)
+				LiveFish._put(T, first_for(T, g), got)
 				some = true
 	return some
 
@@ -363,9 +369,11 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 	if not (P.places as Array).has(HEAP):
 		P.places.append(HEAP)
 	var by_quay := by_way(stores, quay, way)
-	P["stock_at"] = str(by_quay[0][0]) if not by_quay.is_empty() else HEAP
+	var roofed := by_quay.filter(func(o): return not (P.get("yards", {}) as Dictionary).has(str(o[0])))   # (DEMO-STORE: a store with a roof first, for what must not lie outside)
+	P["stock_at"] = str(roofed[0][0]) if not roofed.is_empty() else str(by_quay[0][0]) if not by_quay.is_empty() else HEAP
 	# 1. the makers
 	var by := {}
+	var fit := func(good: String) -> Array: return stores if StoreRules.outside(good) else stores.filter(func(o): return not (P.get("yards", {}) as Dictionary).has(str(o[0])))
 	var land := func(house: String, good: String) -> Dictionary:
 		var k := house + "#" + good
 		if not by.has(k):
@@ -375,10 +383,10 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 			if own.begins_with("store:") and at_key.has(own):
 				to = own
 				eff = way.call(at_of[house], at_key[own])
-			elif stores.is_empty():
+			elif fit.call(good).is_empty():                     # (DEMO-STORE: no store yet, or only yards for what needs a roof: the heap)
 				eff = way.call(at_of[house], heap)
 			else:
-				var s: Array = by_way(stores, at_of[house], way, house)[0]
+				var s: Array = by_way(fit.call(good), at_of[house], way, house)[0]
 				to = str(s[0])
 				eff = way.call(at_of[house], s[1])
 			by[k] = {"house": k, "at": at_of[house], "n": 0, "own": [], "fams": 1, "to": to, "good": good, "park": "house", "row": 0.0, "eff": eff, "hour": LiveFish.ready_hour(house, good),
@@ -405,7 +413,7 @@ static func plan(T: Dictionary, w: Dictionary, P: Dictionary, stock: Dictionary,
 			if breathe.is_valid() and await breathe.call():
 				return
 			if not P.links.any(func(li): return str(li.to) == sk and (li.goods as Array).has(g)):   # (no store house within its reach of this stall: the nearest one serves it, as the day's sum did)
-				var near := by_way(from, at_key[sk], way)
+				var near := by_way(from, at_key[sk], way).filter(func(o): return StoreRules.outside(g) or not (P.get("yards", {}) as Dictionary).has(str(o[0])))   # (DEMO-STORE: a yard never holds it)
 				if P.has("book"):                                      # O12: not one he has switched off
 					near = near.filter(func(o): return Choices.allows(P.book, g, Choices.name_at("store", o[1]) if is_store(str(o[0])) and str(o[0]) != HEAP else str(o[0]), Choices.name_at("stall", at_key[sk])))
 				if near.is_empty():
@@ -437,7 +445,8 @@ static func supply(T: Dictionary, P: Dictionary, stores: Array, key: String, spo
 	(P.get_or_add("spots", {}) as Dictionary)[key] = spot
 	if not (P.places as Array).has(key):
 		P.places.append(key)
-	var from := by_way(stores if not stores.is_empty() else [[HEAP, P.heap_at]], spot, way)
+	var src := stores if StoreRules.outside(good) else stores.filter(func(o): return not (P.get("yards", {}) as Dictionary).has(str(o[0])))   # (DEMO-STORE: a yard never holds it; with only yards it lies on the heap)
+	var from := by_way(src if not src.is_empty() else [[HEAP, P.heap_at]], spot, way)
 	if P.has("book"):                                            # O12: only from where the player lets it come
 		from = from.filter(func(s): return Choices.allows(P.book, good, Choices.name_at("store", s[1]) if str(s[0]) != HEAP else HEAP, key))
 		if from.is_empty():

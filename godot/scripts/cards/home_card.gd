@@ -4,6 +4,8 @@ extends SideCard
 ## house itself with the work picker on it, its families and what each is doing, its needs as round pictures, the bar to upgrade it and what the next level will
 ## want. Everything else (who works where, the walks, the larder, tax, where goods go, mules, what it is waiting for) is in the box beside it, which is only
 ## worked out when it opens. What it says comes from HouseFacts (field.card_facts, card_tabs) and HomeFacts; sizes and words: data/cards.json house.
+## DEMO-INFO (2 Jan 2027): the most useful of those also stand on the card itself, without pointing: people, tax and the walk to work as chips on the picture, where
+## each need comes from and how far, and what the upgrade still lacks as have/need (data/cards.json house.facts).
 ## It lives in the field's pop-up. While it is open it looks twice a second at what changes by itself; the rest is made anew when the town was (field._fill_picker).
 
 var h: Dictionary
@@ -165,6 +167,7 @@ func _picture(many: bool) -> void:
 	box.add_child(shade)
 	var pips := CardKit.pips(box, int(F.level), Households.top_level(), int(F.top))
 	pips.position = Vector2(20, high - 38)
+	_strip(box)
 	point(box, "house", _house_box)
 	var use := str(h.get("use", "home"))
 	var w := CardKit.bare(box, "Work", Callable(), CardKit.box_style("plate", "edge", 2), CardKit.box_style("plate", "gold", 2))
@@ -179,6 +182,44 @@ func _picture(many: bool) -> void:
 			close_side()
 		else:
 			open_side("pick", true))
+
+
+## DEMO-INFO: at the top of the picture, as small chips: how many live here, their tax, and the walk to work, coloured by its pace. Pointing at the picture tells more.
+func _strip(box: Control) -> void:
+	if not bool(C().facts.get("strip", false)) or fams.is_empty():
+		return
+	var r := CardKit.row(box, 5)
+	r.name = "FactStrip"
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.position = Vector2(10, 8)
+	_chip(r, "Fact_people", _pic("families"), say("chip_people") % int(F.people.n), "ink")
+	_chip(r, "Fact_tax", _pic("coin"), say("chip_tax") % int(F.tax.n), "gold")
+	var HW: Dictionary = GameUI.cfg.house_card.new.words
+	for w in F.walks:
+		var band := str(w.band)
+		if str(w.key) != "work" or band == "late" or (not is_inf(float(w.effort)) and float(w.effort) <= 0.0):
+			continue
+		var said := str(HW.walk_idle) if str(w.words) == str(HW.walk_idle) else say("no_way") if band == "none" else str((HW.pace as Dictionary).get(band, band))
+		_chip(r, "Fact_work", _pic(str(h.get("use", "home"))), HouseFacts.cap(said), "bad" if str(w.words) == str(HW.walk_idle) else str(BAND.get(band, "bad")))
+
+
+## One chip of the strip: a picture and a short word or number.
+func _chip(r: HBoxContainer, nm: String, pic: Texture2D, text: String, colour: String) -> void:
+	var Q: Dictionary = C().facts
+	var p := PanelContainer.new()
+	p.name = nm
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := CardKit.box_style("plate", "edge_dim", 1)
+	sb.set_corner_radius_all(5)
+	sb.content_margin_left = 4
+	sb.content_margin_right = 7
+	p.add_theme_stylebox_override("panel", sb)
+	p.custom_minimum_size.y = float(Q.chip)
+	r.add_child(p)
+	var l := CardKit.row(p, 4)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	CardKit.picture(l, pic, int(Q.chip_pic))
+	CardKit.label(l, text, 16, "800", colour)
 
 
 ## A picture by any name the game has for it: the cards' own, else the icon the rest of the game shows.
@@ -354,9 +395,20 @@ func _needs(rows: Array, many: bool) -> void:
 			c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.add_child(c)
 		var n := CardKit.row(c, 11)
-		if said.is_empty():
+		var far := _far(r) if said.is_empty() and not many and bool(C().facts.get("far", false)) else {}
+		if said.is_empty() and far.is_empty():
 			CardKit.label(n, str(r.name), 20 if many else 21, "700")
 			CardKit.spacer(n)
+		elif said.is_empty():                                   # DEMO-INFO: where it comes from, and how far
+			var col := CardKit.column(n, -4)
+			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			col.alignment = BoxContainer.ALIGNMENT_CENTER
+			CardKit.label(col, str(r.name), 21, "700")
+			WhyGo.ready()
+			var fl := CardKit.label(col, str(far.words), int(WhyGo.cfg.size), "500", str(far.colour))
+			fl.name = "Far"
+			fl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			fl.custom_minimum_size.x = 60
 		else:
 			var col := CardKit.column(n, -4)
 			col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -367,6 +419,28 @@ func _needs(rows: Array, many: bool) -> void:
 			var b := CardKit.round_pic(n, "Need_" + str(s.need), str(s.pic), str(s.state), Callable(), str(s.count), int(C().tight.pic) if _tight else 42 if many else 46)
 			b.set_meta(&"state", str(s.state))
 			point(b, "need_" + str(s.need), _need_box.bind(s))
+			if bool(s.get("plot", false)):                        # DEMO-VEG: a vegetable plot near meets this kind: a small picture of it
+				var vp := CardKit.picture(n, _pic(Gardens.good()), 22)
+				vp.name = "VegPlot"
+				vp.tooltip_text = Gardens.words("plot_tip")
+				vp.mouse_filter = Control.MOUSE_FILTER_PASS
+
+
+## DEMO-INFO: the place a need is met at, and how far it is: {"words", "colour"}; red where there is no way, or the walk is longer than the need allows. {} = nothing to say.
+func _far(r: Dictionary) -> Dictionary:
+	var s: Dictionary = r.slots[0]
+	var need := str(s.need)
+	if need in ["food2", "food3"] or (need == "water" and str(s.state) != "not" and str(f.cistern_words(h)) != ""):
+		return {}
+	var P := HomeFacts.place(f, h, need, str(s.good))
+	if P.is_empty():
+		return {}
+	var far := int(P.metres)
+	if far < 0:
+		return {"words": say("far_none") % str(P.name), "colour": "bad"}
+	var R := _row_of(need)
+	var e := float(R.home.effort) if R.has("home") and R.home.has("effort") and not is_inf(float(R.home.effort)) else float(P.effort)
+	return {"words": say("far") % [str(P.name), far], "colour": "bad" if float(P.most) > 0.0 and e > float(P.most) else "quiet"}
 
 
 func _row_of(need: String) -> Dictionary:
@@ -397,6 +471,8 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 				CardKit.fact(v, "gozzo", say("own"), HouseFacts.cap(str(R.own_catch)))
 	elif need == "food" and str(s.state) == "not":
 		CardKit.fact(v, "food", say("today"), say("never"), "bad")
+	if bool(s.get("plot", false)):                              # DEMO-VEG
+		CardKit.fact(v, Gardens.good(), Gardens.words("plot_tip"), "")
 	var P := HomeFacts.place(f, h, need, str(s.good)) if s.good != "" or need != "food2" and need != "food3" else {}
 	var why := str(R.get("why", ""))
 	if need == "water" and bool(R.get("met", false)) and str(f.cistern_words(h)) != "":
@@ -465,6 +541,9 @@ func _upgrade() -> void:
 		b.add_theme_color_override("font_color", CardKit.col("gold"))
 		b.add_theme_color_override("font_hover_color", CardKit.col("gold"))
 		point(b, "works", _works_box, 340.0)
+		if not bool(W.supplied):
+			var rows: Array = (W.get("rows", []) as Array).map(func(r): return {"pic": str(r.name).to_lower().replace(" ", "_"), "have": int(r.came), "need": int(r.need)})
+			_short_row(rows, "wait")
 	elif bool(U.at_top):
 		b = CardKit.bar(m, "TopLevel", say("top"), "no", Callable(), 48)
 		b.disabled = false
@@ -482,9 +561,28 @@ func _upgrade() -> void:
 		i.position = Vector2(12, 10)
 		if not ready:
 			_missing(b)
+			var goods: Array = (U.get("costs", []) as Array).map(func(c): return str(c.key))
+			_short_row(HomeFacts.price(f, h, F, fams).filter(func(r): return goods.has(str(r.key))), "bad")
 		b.disabled = false                                          # (a dark one opens the box too)
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if ready else Control.CURSOR_ARROW
 		point(b, "up", _up_box, 0.0, not ready)
+
+
+## DEMO-INFO: under the bar, what is still short, each as its picture and have/need (the most of data/cards.json house.facts, the rest as +n).
+func _short_row(rows: Array, colour: String) -> void:
+	var short := rows.filter(func(r): return int(r.have) < int(r.need))
+	if short.is_empty():
+		return
+	var most := int(C().facts.most_missing)
+	var r := CardKit.row(margin(column, float(S().pad) + 8.0, 4.0), 14)
+	r.name = "ShortRow"
+	for i in mini(most, short.size()):
+		var e := CardKit.row(r, 3)
+		e.name = "Short_" + str(short[i].pic)
+		CardKit.picture(e, _pic(str(short[i].pic)), 24)
+		CardKit.label(e, say("of") % [int(short[i].have), int(short[i].need)], 17, "800", colour).name = "UpNum"
+	if short.size() > most:
+		CardKit.label(r, say("more_missing") % (short.size() - most), 17, "800", "quiet")
 
 
 ## WHY2: on the dark bar, at its right: the pictures of the goods that are missing (the needs that are not met stand above, each with its cause).
@@ -496,10 +594,14 @@ func _missing(b: Button) -> void:
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.alignment = BoxContainer.ALIGNMENT_END
 	var goods: Array = (F.upgrade.get("costs", []) as Array).map(func(c): return str(c.key))
+	var numbers := int(C().facts.get("most_missing", 0)) > 0          # DEMO-INFO: then the pictures stand under the bar, with their numbers
+	var short := 0
 	for r in HomeFacts.price(f, h, F, fams):
-		if int(r.have) < int(r.need) and goods.has(str(r.key)) and row.get_child_count() < 4:
-			CardKit.picture(row, str(r.pic), 26)
-	if row.get_child_count() > 0:
+		if int(r.have) < int(r.need) and goods.has(str(r.key)) and short < 4:
+			short += 1
+			if not numbers:
+				CardKit.picture(row, str(r.pic), 26)
+	if short > 0:
 		CardKit.picture(row, CardKit.mark("cross", "bad", 18), 18)
 		row.move_child(row.get_child(-1), 0)
 

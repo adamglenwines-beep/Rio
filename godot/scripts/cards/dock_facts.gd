@@ -30,11 +30,12 @@ static func routes(f, tid: int) -> Array:
 	for r in Routes.from_town(tid):
 		var k := Routes.key_of(r)
 		if not by.has(k):
-			by[k] = {"key": k, "routes": [], "to": int(r.to), "good": str(r.good), "boat": str(r.boat), "land": Routes.is_land(r), "every": Routes.every(r), "paused": Routes.paused(r), "stuck": "", "load": 0, "hold": 0, "name": str(names.get(int(r.to), "?")),
+			by[k] = {"key": k, "routes": [], "to": int(r.to), "good": str(r.good), "boat": str(r.boat), "land": Routes.is_land(r), "every": Routes.every(r), "paused": bool(r.get("paused", false)), "once": Routes.once(r), "lent": false, "stuck": "", "load": 0, "hold": 0, "name": str(names.get(int(r.to), "?")),
 				"last": 0, "aboard": 0, "waiting": 0, "short": 0, "costs": 0, "there": "", "trips": 0, "brought": 0, "from_store": str(r.get("from_store", "")), "to_store": str(r.get("to_store", ""))}
 			out.append(by[k])
 		var g: Dictionary = by[k]
 		g.routes.append(r)
+		g.lent = g.lent or Routes.lent(r)                        # TRADE2: one of its boats is away, sent once
 		g.last += int(r.get("last", 0))
 		g.waiting += int(r.get("waiting", 0))
 		g.short += int(r.get("short", 0))
@@ -95,12 +96,12 @@ static func others(f, tid: int) -> Array:
 
 
 ## Why no new route can be begun at all, short, or "".
-static func no_new(f, tid: int) -> String:
+static func no_new(f, tid: int, once := false) -> String:
 	if not bool(Routes.cfg.on):
 		return _say("off")
 	if others(f, tid).is_empty():
 		return _say("no_other")
-	if Routes.sent(tid) >= int(Routes.cfg.most_routes):
+	if Routes.sent(tid) >= int(Routes.cfg.most_routes) and not once:   # (TRADE2: a trip sent once is not one of the routes)
 		return _say("full") % int(Routes.cfg.most_routes)
 	return ""
 
@@ -166,7 +167,8 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 	if Haul.roads_on and not is_inf(eff):                      # carts plan D3: along the roads
 		eff = float(f.land_way_between(tid, to, str(P.from_store), str(P.to_store)).effort)
 	var coin := Routes.is_coin(str(P.good))
-	O["land"] = {"can": Haul.on and not is_inf(eff), "effort": eff, "why": _say("why.coin") if coin else ""}
+	var once := bool(P.get("once", false))                     # TRADE2: a boat sent once (never by land)
+	O["land"] = {"can": Haul.on and not is_inf(eff) and not once, "effort": eff, "why": _say("why.coin") if coin else ""}
 	if not bool(O.land.can) or coin:
 		P.land = false
 	# the store houses at both ends: only for what is sold day by day
@@ -191,6 +193,8 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 			why = _say("why.depth") % str(O.names.get(shallow, "?"))
 		else:
 			why = no_boat(f, tid, str(k))
+			if why != "" and once and not Routes.lendable(tid, str(k)).is_empty():   # TRADE2: the boat of a regular route can go once
+				why = ""
 		O.boats.append([str(k), why])
 	if not bool(P.land):                                      # one that can go is taken for him, the smallest first
 		var now: Array = O.boats.filter(func(b): return b[0] == str(P.boat))
@@ -202,6 +206,8 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 	O["days"] = int(Routes.cfg.boats[P.boat].days)
 	P.every = clampi(int(P.every), int(O.days), int(Routes.cfg.every_most))
 	var opts := {"every": int(P.every), "names": O.names}
+	if once:
+		opts["once"] = true
 	if site:
 		opts["site"] = true
 		if not bool(P.land) and beached:
@@ -219,7 +225,7 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 		var why := ""
 		if site and day_good(str(g)):
 			why = _say("why.nobody")
-		elif Routes.list.any(func(r): return int(r.from) == tid and int(r.to) == to and str(r.good) == str(g) and Routes.is_land(r) == bool(P.land) and str(r.get("from_store", "")) == (str(P.from_store) if day_good(str(g)) else "") and str(r.get("to_store", "")) == (str(P.to_store) if day_good(str(g)) else "")):
+		elif not once and Routes.list.any(func(r): return not Routes.once(r) and int(r.from) == tid and int(r.to) == to and str(r.good) == str(g) and Routes.is_land(r) == bool(P.land) and str(r.get("from_store", "")) == (str(P.from_store) if day_good(str(g)) else "") and str(r.get("to_store", "")) == (str(P.to_store) if day_good(str(g)) else "")):
 			why = _say("why.twice")
 		elif bool(P.land) and Routes.is_coin(str(g)):
 			why = _say("why.coin")
@@ -227,9 +233,11 @@ static func offer(f, tid: int, P: Dictionary) -> Dictionary:
 	O["whole"] = Routes.cannot(tid, to, str(P.good), str(P.boat), docks, opts)
 	if O.whole == "" and not bool(P.land):                    # S3: the route needs a boat of the town's
 		O.whole = f.boat_free_why(tid, str(P.boat))
+		if once and O.whole != "" and not Routes.lendable(tid, str(P.boat)).is_empty():
+			O.whole = ""                                         # TRADE2: the boat of a regular route goes
 	O["why"] = ""
 	if O.whole != "":
-		O.why = no_new(f, tid)
+		O.why = no_new(f, tid, once)
 		for e in [[O.goods, str(P.good)], [O.boats if not bool(P.land) else [], str(P.boat)]]:
 			for x in e[0]:
 				if O.why == "" and x[0] == e[1]:
@@ -351,7 +359,7 @@ static func _on_routes(f, tid: int) -> Array:
 	var docks: Dictionary = f.docks_by_town()
 	var names: Dictionary = f.town_names()
 	for r in Routes.from_town(tid):
-		if Routes.is_land(r):
+		if Routes.is_land(r) or Routes.lent(r):                 # (TRADE2: that boat is the one on the trip sent once)
 			continue
 		var N: Dictionary = f.route_now(r)
 		var st := str(N.get("st", "moored"))

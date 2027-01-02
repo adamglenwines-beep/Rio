@@ -66,6 +66,7 @@ static func reset() -> void:
 	_boxes = {}                                                # (LEVELS: kept for a version, and those begin at 0 again)
 	_boxes_for = -1
 	_next = 1
+	FlatFields.reset()                                         # DEMO-TERR3
 
 
 # ---------------------------------------------------------------- the ground
@@ -1708,6 +1709,8 @@ static func grounds(kind := "") -> Array:
 		for w in walls:
 			if kind == "" or str(w.crop) == kind:
 				out.append_array(fields(w))
+	if FlatFields.any():                                       # DEMO-TERR3: fields sown on flat ground, no wall
+		out.append_array(FlatFields.grounds(kind))
 	if kind in ["", "salt"]:                                   # O14: his salt pans
 		out.append_array(SaltPans.grounds())
 	if kind in ["", "goats"]:                                  # GOAT1: his goat pens
@@ -2171,6 +2174,7 @@ static func growing_all() -> Array:
 	for w in walls:
 		if young(w):
 			out.append_array(_fields(w).filter(func(r): return float(r.bears) <= 0.0))
+	out.append_array(FlatFields.growing_all())                 # DEMO-TERR3
 	return out
 
 
@@ -2182,7 +2186,7 @@ static func mark() -> int:
 
 
 static func to_save() -> Dictionary:
-	return {"next": _next, "walls": walls.map(func(w):
+	return {"next": _next, "flats": FlatFields.to_save(), "walls": walls.map(func(w):
 		var o := {"id": w.id, "isle": str(Island.isles[w.isle].name), "K": w.K, "high": high_of(w), "line": w.line, "built": w.built, "crop": w.crop, "root": w.get("root", w.line[0]), "paid": w.paid, "site": w.site, "town": w.town}
 		for k in ["laying", "next_crop", "skip", "far", "kind", "at", "instead", "less"]:      # N17: of one that is being built
 			if under_way(w) and w.has(k):
@@ -2201,6 +2205,7 @@ static func from_save(d) -> void:
 	if not d is Dictionary or not (d as Dictionary).has("walls") or not Island.ready():
 		return
 	ready()
+	FlatFields.from_save((d as Dictionary).get("flats"))      # DEMO-TERR3 (a save before v1.621 has none)
 	for o in d.walls:
 		var w: Dictionary = (o as Dictionary).duplicate(true)
 		w["isle"] = Island.index_of(str(w.isle))

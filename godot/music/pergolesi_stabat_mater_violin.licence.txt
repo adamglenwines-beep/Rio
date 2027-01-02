@@ -1,0 +1,14 @@
+File: pergolesi_stabat_mater_violin.mp3
+Work: Giovanni Battista Pergolesi (1710-1736), Stabat Mater, an extract, set for solo violin by Johan Helmich Roman (1694-1758)
+Players: Tania-Lio Faucon-Cohen, violin; Conservatoire national supérieur de musique et de danse de Paris, under the direction of Pascal Duc. Recorded for Open Book Publishers (2016)
+Licence: CC BY 4.0
+         https://creativecommons.org/licenses/by/4.0/
+         The recording, and this copy of it, stay under this licence.
+Licence read on the file's own page (3 January 2027): https://archive.org/details/PERGOLESIStabatMaterExtract
+Changed: made into mp3, 160kbit/s. Not cut, not mixed, nothing else.
+The page gives the recording's DOI: 10.11647/OBP.0044.10
+Original file: PERGOLESI - Stabat Mater-extract.mp3
+SHA-1 of the original: 0aea74a2eff50e594de9dea4d22f73f8c999df1e
+SHA-1 of this file: 2a6a7801566751b623b47154af8012fd62786427
+Measured: -22.8 LUFS, peak -4.6 dBFS; played -4.7 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

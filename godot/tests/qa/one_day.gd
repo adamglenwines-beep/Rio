@@ -51,8 +51,7 @@ func _truth(P: Dictionary) -> Array:
 		var t: Dictionary = P.trip
 		if Coin.clock < float(t.start) or Coin.clock > float(t.end):
 			return ["in"]
-		var go := float(t.len) / float(t.speed)
-		return ["out" if Coin.clock <= float(t.start) + go else "back" if Coin.clock > float(t.end) - go else "at"]
+		return ["out" if Coin.clock <= float(t.start) + Movers.go_of(t) else "back" if Coin.clock > float(t.end) - Movers.home_of(t) else "at"]
 	var T: Dictionary = LiveFish.towns[P.tid]
 	for ld in T.loads:
 		if str(ld.carrier) == P.id and float(ld.left) <= hour:

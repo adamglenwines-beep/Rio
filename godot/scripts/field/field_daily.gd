@@ -78,6 +78,8 @@ func _point_uses_here() -> void:
 		Households.steepest = feet().steepest
 		Households.no_way = feet().note
 		Movers.across = feet().across
+		LiveFish.both_legs = walk_legs                         # DEMO-EFFORT3
+		LiveFish.back_way = way_back                           # DEMO-EFFORT2: the way back has its own effort (going down costs nothing)
 
 
 func _touches_piazza(h: Dictionary) -> bool:
@@ -1117,16 +1119,17 @@ func _households_trades() -> void:
 	for fk in trade.fed:                                   # food the settlers brought is one kind
 		if not kinds.has(fk):
 			kinds[fk] = 1
+	var veg := Gardens.good()                              # DEMO-VEG: a vegetable plot near stands for one kind of food (vegetables), once
+	for fk in kinds:
+		if Gardens.helps(str(fk)) and not (trade.get("had", {}).get(veg, {}) as Dictionary).has(fk):
+			kinds[fk] = int(kinds[fk]) + 1
 	for want in [2, 3]:
 		var got := {}
 		if NewTime.all_live() and LiveFish.on():             # T6: kinds eaten over the family's last `want` sunrises (one crate a sunrise)
 			for ltid in LiveFish.towns:
 				var logs: Dictionary = LiveFish.towns[ltid].get("ate_log", {})
 				for fk in logs:
-					var lg: Array = logs[fk]
-					var u := {}
-					for i in range(maxi(0, lg.size() - want), lg.size()):
-						u[lg[i]] = true
+					var u := Gardens.kinds_over(str(fk), logs[fk], want)   # (DEMO-VEG: with a vegetable plot near, vegetables are one of them)
 					if u.size() >= want:
 						got[fk] = "%d kinds of food over its last %d weeks" % [u.size(), want]
 		else:

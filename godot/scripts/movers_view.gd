@@ -53,6 +53,9 @@ func _ready() -> void:
 	hands.name = "HandLoads"
 	hands.wait = false
 	add_child(hands)
+	pickers = PickerView.new()                                 # DEMO-TERRPICK: who picks at a terrace reaches out in a loop
+	pickers.name = "Pickers"
+	add_child(pickers)
 	for kind in walkers:
 		_mm[kind] = []
 		_first[kind] = _row.size()
@@ -187,8 +190,10 @@ func _walkers_of_trips() -> void:
 		w.start = float(t.start)
 		w.end = float(t.end)
 		w.stay = float(t.stay)
-		w.walks_plain = w.length / maxf(0.1, float(t.speed))
-		w.walks = maxf(0.01, w.walks_plain)
+		w.walks = Movers.go_of(t)                                 # DEMO-EFFORT3
+		w.walks_home = Movers.home_of(t)
+		w.out_e = t.get("out_e", Movers.EVEN)
+		w.home_e = t.get("home_e", Movers.EVEN)
 		w.why = {"gather": 1, "water": 2}.get(t.get("why"), 0)
 		w.beat = float(t.get("beat", 0.0))
 		w.n = int(t.get("n", 0))
@@ -251,9 +256,14 @@ func placed(w: Walker) -> void:
 
 
 var _dots := 0.0012
+var pickers: PickerView = null            # DEMO-TERRPICK
+
+
 ## A walker who only walks along, as it stands: with what it carries.
 func _draw_walker(w: Walker, n: int, good: String, near_sq: float, cart_n: int) -> void:
 	if Quality.too_far(w.off2) and not w.led:                              # GS1
+		return
+	if w.why == 1 and w.still and w.folk and pickers != null and w.off2 <= PickerView.near_sq() and pickers.put(w.where, good, w.beat):      # DEMO-TERRPICK: picking, near by
 		return
 	var a := w.on_
 	if n > 0 and w.folk:                                      # E2: what it has with it, and its arms round it
@@ -479,7 +489,9 @@ func _build() -> void:
 		var key: int = hash(t.path)
 		if not ys_of.has(key):
 			ys_of[key] = field.walk_heights(t.path, t.cum)        # a curb or a step is taken over a stride, not in a jump
+			ys_of[key].merge(Movers.efforts(t.cum, ys_of[key].ys))
 		t.merge(ys_of[key])                                       # "ys" and "treads" (G1)
+		Movers.climbs(t)                                          # DEMO-EFFORT3: now that the climb is known: slow up the steps, each way its own time
 		var rkey := "%d %s" % [key, t.kind]
 		if not room_of.has(rkey):
 			room_of[rkey] = _room(t.path, {"people": 0.32, "mule": 0.55, "cart": 0.8}[t.kind], walls)
@@ -596,6 +608,8 @@ func _walk_all(_delta: float) -> void:
 	_room_for_all()
 	look_out()
 	_out = {"people": 0, "mule": 0, "cart": 0}
+	if pickers != null:
+		pickers.begin()
 	for q in _dim:                                             # Y8: (those of the last frame are whole again unless told otherwise)
 		(q[0] as MultiMesh).set_instance_color(q[1], Color.WHITE)
 	_dim.clear()
@@ -689,6 +703,8 @@ func _walk_all(_delta: float) -> void:
 	loads.done()
 	carts.done()
 	hands.done()
+	if pickers != null:
+		pickers.done()
 	_some = _all_put() or not _by.is_empty()
 	for q in _dim:                                             # Y8
 		(q[0] as MultiMesh).set_instance_color(q[1], Color(1.0, 1.0, 1.0, q[2]))

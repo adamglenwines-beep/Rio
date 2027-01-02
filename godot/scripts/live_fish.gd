@@ -20,6 +20,12 @@ static var off := false                # --nolivefish
 static var towns := {}                 # town id -> T
 static var moments := 0                # FPS2: goes up with each moment of a live day that is worked out: whoever is under way can only have changed then
 static var plans := 0                  # H1: goes up when any town's plan changes (the boats read their landings again)
+static var back_way := Callable()      # DEMO-EFFORT2: (T, from, to, eff, who) -> the effort of walking back from `to` to `from` (set by the field: PlotField.way_back); unset = the same as the way out
+static var both_legs := Callable()     # DEMO-EFFORT3: (T, from, to, effort as the reach of a need counts it) -> [the walk there, the walk back] (set by the field: PlotField.walk_legs)
+
+
+static func legs(T: Dictionary, from: String, to: String, eff: float) -> Array:
+	return both_legs.call(T, from, to, eff) if both_legs.is_valid() else [eff, eff]
 
 
 static func ready() -> void:
@@ -1091,7 +1097,7 @@ static func _shop_old(T: Dictionary, P: Dictionary, t: float) -> void:
 		T.waiting[sk] = int(T.waiting.get(sk, 0)) + 1           # set aside when they set out
 		T.shopped[f] = true
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk,
-			"left": t, "arrive": t + _hours(float(S.eff), "person", t), "eff": float(S.eff), "fam": f, "leg": "out"})
+			"left": t, "arrive": t + _hours(float(S.get("eff_walk", S.eff)), "person", t), "eff": float(S.eff), "eff_home": float(S.get("eff_home", S.eff)), "fam": f, "leg": "out"})
 
 
 ## T2/T3/T5/T6: the shopping with the new time. Who goes first: an empty larder, then those on their spare, then the
@@ -1211,9 +1217,9 @@ static func _shop_new(T: Dictionary, P: Dictionary, t: float) -> bool:
 		T.shopped[f] = true
 		if caps:
 			_cap_note(T, sk2, g2, "sold", 1)
-		var there := t + _hours(float(pick.eff), "person", t)
+		var there := t + _hours(float(pick.get("eff_walk", pick.eff)), "person", t)   # DEMO-EFFORT3: the whole of the walk, climb and all
 		T.loads.append({"id": _id(T), "who": "shopper", "carrier": "p2:" + f, "n": 0, "items": [], "from": "home:" + f, "to": sk2,
-			"left": t, "arrive": there, "eff": float(pick.eff), "fam": f, "leg": "out", "good": g2})
+			"left": t, "arrive": there, "eff": float(pick.eff), "eff_home": float(pick.get("eff_home", pick.eff)), "fam": f, "leg": "out", "good": g2})
 		OneDay.note(T, T.loads[-1])
 		D.sent(there)
 		D.family_changed(f)
@@ -1309,7 +1315,8 @@ static func _kinds_eaten(T: Dictionary, f: String) -> int:
 	return u.size()
 
 
-## T5: a shopper's choices: [{"stall", "eff", "good"}] (the old plans name one stall and any food).
+## T5: a shopper's choices: [{"stall", "eff", "good"}] (the old plans name one stall and any food). DEMO-EFFORT3: "eff" = how near it counts as (held to the need's reach), for choosing;
+## "eff_walk", "eff_home" = the effort of the walk there and of the walk home, which take the time (without them: eff).
 static func _options(S: Dictionary) -> Array:
 	if S.has("options"):
 		return S.options
@@ -1356,9 +1363,18 @@ static func _send(T: Dictionary, items: Array, from: String, to: String, eff: fl
 	if items.is_empty():
 		return
 	var h := _hours(eff, who, t)
-	var until := (t + h + _hours(eff, who, t + h)) if NewTime.on else t + h * 2.0
+	var until := (t + h + _hours(back_eff(T, from, to, eff, who), who, t + h)) if NewTime.on else t + h * 2.0   # DEMO-EFFORT2: the way back takes its own time
 	WhoCarries.goes(T, carrier, until, WhoCarries.counts(who, _sum(items), food_of(items[0])))                         # busy until it is back
 	set_off(T, items, from, to, eff, who, carrier, t, t + h, until, more)
+
+
+## DEMO-EFFORT2 (2 Jan 2027): the effort of walking back empty from `to` to `from` after a trip of `eff` the other way (households.json effort.down: going down
+## costs only its metres). Without the field (tests of the rules alone): `eff`, the same as the way out.
+static func back_eff(T: Dictionary, from: String, to: String, eff: float, who: String) -> float:
+	if not back_way.is_valid():
+		return eff
+	var e = back_way.call(T, from, to, eff, who)
+	return float(e) if e is float and not is_nan(e) else eff
 
 
 ## One load is on the road from now on. (O6: a round has one for each stop; first = the first of them, which counts as the trip.)
@@ -1401,7 +1417,7 @@ static func _arrive(T: Dictionary, ld: Dictionary) -> bool:
 			GoodsLive.walk(T, LiveDay.of(T), str(ld.fam))         # O11: the rest of its shopping
 			ld.leg = "home"
 			ld.left = float(ld.arrive) if NewTime.on else float(ld.left)   # T1: the walk home is its own leg
-			ld.arrive = float(ld.arrive) + _hours(float(ld.eff), "person", float(ld.arrive))
+			ld.arrive = float(ld.arrive) + _hours(float(ld.get("eff_home", ld.eff)), "person", float(ld.arrive))   # DEMO-EFFORT2: the way home its own effort
 			ld.from = to
 			ld.to = "home:" + str(ld.fam)
 			return true

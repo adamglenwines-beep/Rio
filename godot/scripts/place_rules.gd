@@ -177,3 +177,18 @@ static func tour(list: Array, from: Vector2) -> Array:
 		at = left[k].at
 		left.remove_at(k)
 	return out
+
+
+## DEMO-ROTATE (2 Jan 2027): a building in hand turned one notch more (`by` = +1 or -1) by `step_deg` degrees. The turn is kept as
+## [quarter turns 0..3, radians past them, from 0 up to a quarter]: the quarters are what the old R turned (the "turn" a placed building keeps),
+## the rest goes into its facing ("face"). A whole number of degrees stays exact, so 24 notches of 15 come back to [0, 0.0].
+static func turned(turn: int, rest: float, by: int, step_deg: float) -> Array:
+	var deg := fposmod(turn * 90.0 + rad_to_deg(rest) + by * step_deg, 360.0)
+	deg = snappedf(deg, 0.001)
+	if deg >= 359.9995:
+		deg = 0.0
+	var q := int(floor(deg / 90.0 + 0.00001)) % 4
+	var left := maxf(0.0, deg - q * 90.0)
+	if left < 0.0005:
+		left = 0.0
+	return [q, deg_to_rad(left)]

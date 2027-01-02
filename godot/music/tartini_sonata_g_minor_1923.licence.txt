@@ -1,0 +1,12 @@
+File: tartini_sonata_g_minor_1923.mp3
+Work: Giuseppe Tartini (1692-1770), Sonata in G minor for violin
+Players: Renée Chemet, violin. Victor record 6349, sides A and B (joined into one take by the uploader), 1923
+Licence: Public Domain Mark 1.0 (no known copyright)
+         https://creativecommons.org/publicdomain/mark/1.0/
+Licence read on the file's own page (3 January 2027): https://archive.org/details/1923-sonata-in-g-minor-tartini-renee-chemet-vic-6349-a-b
+Changed: made into mp3, 128kbit/s, with a 2-second fade in. Not cut, not mixed, nothing else.
+Original file: 1923 Sonata in G Minor - Tartini - Renee Chemet - VIC 6349 A-B.flac
+SHA-1 of the original: 20b0205255139bc3b08ea5753055ab7b1ad85c7e
+SHA-1 of this file: 22857f9acd9085372eb284edd2009847c0478d02
+Measured: -28.5 LUFS, peak -5.1 dBFS; played +1.0 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

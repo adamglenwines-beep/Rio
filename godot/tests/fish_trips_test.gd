@@ -29,8 +29,19 @@ func _init() -> void:
 	StoneRun.set_on("net", net)
 	_night()
 	_day()
+	_nth()
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## DEMO-FISH (2 Jan 2027): a drawn house is called "zone:12:1", so a boat's place is "fish:zone:12:1:0". Its number in its house is the last part:
+## read as the third part it was 12, and the boat came home 12 x 9 seconds early, with no time left to throw its net.
+func _nth() -> void:
+	var b := Node3D.new()
+	for k in [["fish:zone:12:1:0", 0], ["fish:zone:3:7:1", 1], ["fish:h4:0", 0], ["fish:h4:2", 2]]:
+		b.set_meta("place", k[0])
+		ok(FishingDay._nth(b) == int(k[1]), "the boat %s is boat %d of its house (got %d)" % [k[0], k[1], FishingDay._nth(b)])
+	b.free()
 
 
 func _way() -> void:
