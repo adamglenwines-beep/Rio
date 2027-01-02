@@ -65,6 +65,17 @@ func _initialize() -> void:
 			fed_homes += 1
 	ok(fed_homes == feeds, "5 other families eat fish, and the fishing family besides (%d)" % fed_homes)
 	ok(str(w.supplied.food.get("fish/0", "")) == str(F.own), "the fishing family's food is '%s', not the stall's" % str(F.own))
+	var made_sum := 0
+	for mk in w.makers:
+		made_sum += int(mk.made) if str(mk.good) == "fish" else 0
+	ok(made_sum == int(w.goods.fish.caught), "DEMO-NUMBERS1: the makers' list adds up to the day's made, the own share with it (%d, caught %d)" % [made_sum, int(w.goods.fish.caught)])
+	town.merge({"direct": true, "live": {"fish": true}}, true)       # DEMO-NUMBERS1: the neighbours take all the spare catch at the door
+	var w2: Dictionary = T.work(town, hh)
+	var trip0: Array = w2.trips.filter(func(tr): return str(tr.id) == "fish" and str(tr.good) == "fish")
+	ok(int(w2.goods.fish.get("door", 0)) == feeds and trip0.size() == 1 and int(trip0[0].n) == 0,
+		"DEMO-NUMBERS1: all %d sold at the door, yet the live fish keeps its trip (n 0) for the family's own meal: door %d, trips %s" % [feeds, int(w2.goods.fish.get("door", 0)), trip0])
+	town.erase("direct")
+	town.erase("live")
 
 	# 3. the same at every level: a house of N fishing families feeds its N quietly and leaves N x 5
 	for n in [2, 3, 4]:

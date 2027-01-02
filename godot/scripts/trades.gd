@@ -746,7 +746,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var quiet := 1 if bool(T.get("own_quiet", false)) and not quiet_own_off and left_over > 0 else 0
 		G.makers += fishers
 		G.caught += left_over + fishers * quiet
-		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": left_over, "can": fishers * maxi(0, each - 1 + quiet)})   # (TRADE1: can = for the others, when nobody rests)
+		out.makers.append({"good": str(T.good), "stored": false, "job": job, "id": h.id, "at": h.at, "n": fishers, "made": left_over + fishers * quiet, "can": fishers * maxi(0, each - 1 + quiet)})   # (TRADE1: can = for the others, when nobody rests; DEMO-NUMBERS1: made = what it adds to caught, its own family's share too, so the makers add up to the day's made)
 		G.own += fishers
 		if quiet == 1:
 			G["own_quiet"] = int(G.get("own_quiet", 0)) + fishers
@@ -756,6 +756,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			if not out.supplied[need_of].has("%s/%d" % [h.id, f + f0]):
 				out.supplied[need_of]["%s/%d" % [h.id, f + f0]] = str(T.own)
 		var spare := left_over - fishers * (1 - quiet)
+		var sold_door := 0                                     # DEMO-NUMBERS1: what its door took: then it still needs its trip for its own table, as when it rests
 		if direct and spare > 0 and not garden:              # A2 (VEG1: a garden sells at the stall only): the neighbours in reach of this door take theirs first
 			var dmap := hh.effort_map(["door"], [{"kind": "door", "at": h.at, "y": float(h.get("y", 0.0))}])
 			var dreach := float(Households.cfg.needs[need_of].reach)
@@ -790,6 +791,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 				doors.append({"door": h.id, "at": h.at, "good": str(T.good), "stock": put, "sold": 0, "staffed": true, "eff": deff,
 					"from": str(cfg.direct.get("from", "a %s's door")) % job})
 				spare -= put
+				sold_door = put
 		if direct and direct_want.has(T.good) and spare > 0 and not garden:     # O8, O9
 			var asked := mini(spare, int(direct_want[T.good]))
 			direct_want[T.good] = int(direct_want[T.good]) - asked
@@ -822,7 +824,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			stores[store].stock[T.good] = int(stores[store].stock.get(T.good, 0)) + spare
 			stores[store].carriers += 1
 			G.carried += spare
-			if spare > 0 or (live and (rest_n > 0 or garden)):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
+			if spare > 0 or (live and (rest_n > 0 or garden or sold_door > 0)):              # (O8: a live food needs its trip, if only for the makers' own table)   # live goods L1: each trip, for the map's arrows
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "store": int(stores[store].service)})
 		elif to < 0 and live and GoodsLive.has(GoodsLive.key_of(str(T.good))):   # O11: nobody can fetch it by land: it lies at the maker's door (until there is enough) for a boat or the trading ship
 			G.no_stall += spare
@@ -846,7 +848,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 			stalls[to].stock += spare
 			stalls[to].carriers += 1
 			G.carried += spare
-			if spare > 0 or (live and (rest_n > 0 or garden)):
+			if spare > 0 or (live and (rest_n > 0 or garden or sold_door > 0)):
 				out.trips.append({"id": h.id, "good": str(T.good), "n": spare, "stall": int(stalls[to].service)})
 	# 2b. each store passes what it holds to the stalls it supplies, shared evenly (A2)
 	for st in stores:

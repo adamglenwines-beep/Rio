@@ -581,6 +581,8 @@ func _live_join(tid: int, w: Dictionary) -> void:
 			w.had.fish[str(fk)] = str(LiveFish.cfg.words.get("source", "fish from the larder"))
 	var food := {}
 	for g0 in w.had:
+		if str(Trades.cfg.goods.get(g0, {}).get("need", "") if Trades.cfg.goods.get(g0, {}) is Dictionary else "") != "food":
+			continue                                              # DEMO-NUMBERS1: (firewood is no meal: a house card said its food came from "a woodcutter's door")
 		for fk in w.had[g0]:
 			if fed.has(fk) and (g0 == "fish" or NewTime.on):
 				food[str(fk)] = w.had[g0][fk]
@@ -745,8 +747,11 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 					be = e
 					best = k
 			var fs: Dictionary = w.get("fish_sum", {})
+			var at_door: Dictionary = w.get("door_had", {}).get("fish", {})
 			for f in int(h.get("families", 1)):                   # L6: a family the daily sum reaches with fish shops too, by the nearest stall,
 				var fk := "%s/%d" % [hid, f]                          # even where the lanes alone are longer than the reach (the piazza is open ground)
+				if at_door.has(fk):
+					continue                                          # DEMO-NUMBERS1: it had its fish at the fisher's door today (_live_join): the stall's crates are for those the sum sent there
 				if best != "" and (be <= reach or fs.has(fk)):
 					plan.shoppers.append({"fam": fk, "stall": best, "eff": minf(be, reach), "first": fs.has(fk)})
 		var firsts: Array = plan.shoppers.filter(func(x): return bool(x.first))   # L6: those the daily sum would feed fish set out first
