@@ -23,6 +23,8 @@ func _carry_place(key: String, _tid: int) -> String:
 		return _carry_place(StockLive.OWN[0] + ":" + key.get_slice(":", 2).get_slice("#", 0), _tid)
 	if key.begins_with("land:"):                              # O11 step 8: only what came by boat starts at a boat; all else at its maker's house
 		for L in LiveFish.towns.get(_tid, {}).get("plan", {}).get("landings", []):
+			if "land:" + str(L.house) == key and L.has("picked"):         # DEMO-LOGI: from the trees where it was picked
+				return _trees_of(str(L.get("good", "")))
 			if "land:" + str(L.house) == key and str(L.get("park", "anchor")) == "house":
 				return _house_of(key.substr(5).get_slice("#", 0))
 		return str(RealCarry.cfg.card.landing)
@@ -43,6 +45,15 @@ func _carry_place(key: String, _tid: int) -> String:
 					return _house_of(house_id(h))
 			return str(RealCarry.cfg.card.workshop)
 	return "the " + str(Households.cfg.services[str(services[i].kind)].name).to_lower() if i >= 0 and i < services.size() else "a building"
+
+
+## DEMO-LOGI: the card's words for the ground a good is picked on ("the lemon terraces"): the near_name of the trade that makes it (trades.json).
+func _trees_of(good: String) -> String:
+	for k in Trades.cfg.trades:
+		var t = Trades.cfg.trades[k]
+		if t is Dictionary and str(t.get("good", "")) == good and t.has("near_name"):
+			return str(t.near_name)
+	return str(RealCarry.cfg.card.picked)
 
 
 func _cart_way(a: Vector2, b: Vector2) -> bool:
@@ -930,7 +941,7 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 		var out := {}
 		var ask := []
 		for k: String in keys:
-			var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" else INF
+			var e := float(known[k].get(str(L.house).get_slice("#", 0), INF)) if str(L.get("park", "")) == "house" and not L.has("picked") else INF   # (DEMO-LOGI: not from the trees)
 			out[k] = float(L.eff) if k == str(L.to) else e if not is_inf(e) else float(_way_cache.get(_eff_key(L.at, at_key[k]), INF))
 			if is_inf(out[k]):
 				ask.append([(at_key[k] as Vector2).distance_squared_to(L.at), k])
@@ -1192,6 +1203,10 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 				have["goods"] = (have.get("goods", ["fish"]) as Array) + [g]
 	var use_of := {}
 	var at_fams := {}
+	var picked := {}                                          # DEMO-LOGI: "<house>#<good>" -> its picker of today (gatherers), for the goods that go straight from the trees
+	for gt in gatherers(tid):
+		if gt.has("ready"):
+			picked[str(gt.id) + "#" + str(gt.good)] = gt
 	for h in plots.houses:
 		if str(h.get("kind", "")) != "annex":
 			use_of[house_id(h)] = str(h.get("use", "home"))
@@ -1222,6 +1237,10 @@ func _live_plan_foods(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key
 			"park": "house", "row": 0.0, "eff": INF, "hour": LiveFish.ready_hour(hid, g)}
 		if g == Gardens.good():
 			L["garden"] = true
+		if picked.has(hid + "#" + g):                             # DEMO-LOGI (Adam: "carry from point of harvest to point of delivery"): it lies at the trees when the picking is done, and goes on from there
+			L.at = picked[hid + "#" + g].spot
+			L.hour = float(picked[hid + "#" + g].ready)
+			L["picked"] = true
 		var boat := {}                                           # K3: what a boat brings starts at the boat. Tuna comes with the fish of its house, in the same hour
 		for F in plan.landings:
 			if str(F.house) == hid and g == "tuna":
@@ -1548,6 +1567,8 @@ func gatherers(tid: int) -> Array:
 			out.append({"home": m.at, "spot": sp, "good": g, "n": total, "id": str(m.id)})
 			if Terraces.some:                                      # K7: round the walls of the player's terraces
 				out[-1]["way"] = track_way(m.at, sp)
+			if Gather.straight(g) and LiveFish.on():                # DEMO-LOGI: done picking at this hour; the goods lie at the trees from then on (_live_plan_foods). By the straight
+				out[-1]["ready"] = Gather.done_hour(g, (m.at as Vector2).distance_to(sp))   # distance, so that the plan and the picker always agree (Movers.day fits his walk to it)
 	return out
 
 

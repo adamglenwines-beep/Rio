@@ -383,7 +383,7 @@ func track_facts(tid: int, key: String) -> Dictionary:
 				if Records.day_key(str(gk).get_slice("/", 0)) == key and k < stalls.size() and int(stalls[k].service) < idx.size() and int(so.gave[gk]) > 0:
 					F.hauls.append({"path": track_way(oat, services[idx[int(stalls[k].service)]].at), "n": int(so.gave[gk])})
 		for gt in gatherers(tid):                              # v1.281: from the trees to the house that picked there
-			if Records.day_key(str(gt.good)) == key:
+			if Records.day_key(str(gt.good)) == key and not (live and gt.has("ready")):   # (DEMO-LOGI: a straight good's line runs from the trees to where it goes, with the carriers')
 				F.hauls.append({"path": track_way(gt.spot, gt.home), "n": int(gt.n), "kind": "gather"})
 		for d in work.get("doors", []):
 			if Records.day_key(str(d.good)) == key:

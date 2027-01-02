@@ -49,5 +49,16 @@ func _init() -> void:
 		var w := Movers.where(g, float(g.start) + float(g.len) / float(g.speed) + 1.0)
 		ok(bool(w.seen) and (w.at as Vector2).distance_to(Vector2(60, 0)) < 1.0, "it stands at the trees while it picks")
 		ok(float(g.end) <= float(Coin.cfg.rent.every_seconds) + 0.01, "home by dawn: %.0f s" % float(g.end))   # v1.290: at the half pace a 60 m way no longer ends before dusk
+	# DEMO-LOGI (2 Jan 2027, Adam: "They should carry from point of harvest to point of delivery"): lemons are left at the trees when the picking is done
+	ok(Gather.straight("lemons") and not Gather.straight("cheese") and not Gather.straight("bread"), "lemons go straight on from the trees; cheese still goes home first")
+	var ready := Gather.done_hour("lemons", 60.0)
+	var tr2 := Movers.day(hh, [], [], 3, [{"home": Vector2(0, 0), "spot": Vector2(60, 0), "good": "lemons", "n": 6, "id": "h1", "ready": ready}])
+	ok(tr2.size() == 1 and bool(tr2[0].get("one_way", false)), "with a ready hour the picker's trip ends at the trees")
+	if tr2.size() == 1:
+		var g2: Dictionary = tr2[0]
+		var go2 := float(g2.len) / float(g2.speed)
+		ok(absf(float(g2.start) + go2 + float(g2.stay) - Movers.secs(ready)) < 0.5 and absf(float(g2.end) - Movers.secs(ready)) < 0.5, "done picking at the hour the lemons lie there (%.2f): %.0f s" % [ready, float(g2.end)])
+		ok(trips.size() == 1 and absf(float(g2.stay) - float(trips[0].stay)) < 0.5, "and picks for as long as without it: %.0f s" % float(g2.stay))
+		ok(bool(Movers.where(g2, float(g2.end) - 1.0).seen) and not bool(Movers.where(g2, float(g2.end) + 1.0).seen), "nobody walks home from the trees with them")
 	print("%d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
