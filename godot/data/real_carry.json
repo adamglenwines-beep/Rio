@@ -170,7 +170,7 @@
   "to": "To: {place}",
   "landing": "the boat",
   "quay": "the quay",
-  "house_of": "the {job}'s house",
+  "house_of": "the {job}'s house", "picked": "where it was picked",
   "home": "home",
   "back": "On the way back",
   "market": "To buy food for the family"

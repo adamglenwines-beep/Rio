@@ -180,7 +180,8 @@ static func day_way(hh: Households, a: Vector2, b: Vector2, grade: float) -> Pac
 
 ## The day's trips for one town. `houses`: [{"at", "water_at" (its well, or null)}]; `sellers`:
 ## [{"home", "stall"}]. `seed` keeps the times the same from day to day. (O11: who carries goods is no trip of these: he is one of the live carriers.)
-## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home.
+## v1.281: `gatherers`: [{"home", "spot", "good", "n", "id"}]: a picker walks to the resource's ground, picks, walks home. DEMO-LOGI: with "ready" (an hour), the
+## picking is done at that hour and the trip ends there ("one_way"): the good is left at the trees for the family to carry on.
 static func day(hh: Households, houses: Array, sellers: Array, seed: int, gatherers := [], cache := {}, asked = null) -> Array:   # (N5c: `cache` = ways found ahead, `asked` = a list: which others it needs is only written down there, and what it gives back is worth nothing)
 	ready()
 	var out := []
@@ -219,6 +220,13 @@ static func day(hh: Households, houses: Array, sellers: Array, seed: int, gather
 		if p4.size() < 2:                                    # no lane that way: straight over the ground
 			p4 = _fine(across.call(gt.home, gt.spot) if across.is_valid() else PackedVector2Array([gt.home, gt.spot]))
 		var tg := _trip("people", p4, rng_g.randf_range(float(G.out_h[0]), float(G.out_h[1])), float(G.pick_h))
+		if gt.has("ready"):                                   # DEMO-LOGI: a straight good: the picking is done when the plan has it lie at the trees, and the family carries it on from there (the live carriers):
+			var go := float(tg.len) / float(tg.speed)          # he does not walk home with it (where() shows nobody after the picking)
+			var done := secs(float(gt.ready))
+			tg.start = maxf(0.0, done - go - float(tg.stay))
+			tg.stay = maxf(0.0, done - go - float(tg.start))
+			tg.end = float(tg.start) + go + float(tg.stay)
+			tg["one_way"] = true
 		tg["why"] = "gather"
 		tg["good"] = str(gt.good)
 		tg["n"] = int(gt.n)
@@ -232,7 +240,7 @@ static func day(hh: Households, houses: Array, sellers: Array, seed: int, gather
 static func where(t: Dictionary, now: float) -> Dictionary:
 	var go := maxf(0.01, float(t.len) / maxf(0.1, float(t.speed)))   # seconds to walk it
 	var e := now - float(t.start)
-	if e < 0.0 or e > go * 2.0 + float(t.stay):
+	if e < 0.0 or e > go * (1.0 if t.get("one_way", false) else 2.0) + float(t.stay):   # (DEMO-LOGI: a picker of a straight good has no walk home)
 		return {"seen": false}
 	var s: float
 	var back := false

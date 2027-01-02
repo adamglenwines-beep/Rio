@@ -300,7 +300,7 @@ static func _is_home(P: Dictionary, place: String, T: Dictionary, f) -> bool:
 		return false
 	for L in T.get("plan", {}).get("landings", []):            # (the crates of wine or clay lie at the door of the house that makes them)
 		if str(L.house) == place.substr(5):
-			return str(L.get("park", "anchor")) == "house"
+			return str(L.get("park", "anchor")) == "house" and not L.has("picked")   # (DEMO-LOGI: lemons lie at the trees)
 	return false
 
 
