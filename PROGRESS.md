@@ -325,3 +325,10 @@ Started at Adam's word ("Start 1b please", 2 Jan). TEMP1 is out of it, his word:
 - **v1.615:** DEMO-ROTATE (R is the camera's; Shift + wheel turns what is in hand, a building to any angle in 15 degree steps). Helper on claude/demo-rotate, aed4a60. Five questions for Adam in the job file.
 - **v1.616:** DEMO-EFFORT2 (going downhill costs nothing in the rules; the way back has its own time). Helper on claude/demo-effort2, 9341c42. EFFORT1.save: way back down 128.2 s -> 42.5 s. One question for Adam (reach of needs).
 - **v1.617:** DEMO-LIGHT2 (Menu, Graphics, Light: the light sliders, Filmic or ACES, far haze from the sky; 39 Look switches listed for Adam to pick). End of session 1b.
+
+## Demo run, session 2 (Screens): ICONS1, TOOM1, INFO, LOAD1, MUSIC1, MUSIC2, SOUNDS1 (from 2 Jan 2027)
+
+Started at Adam's word ("Yes ok to start", 2 Jan, 10:59 PM Sydney), though he has not played session 1 yet: he can't play for a week. His word on MUSIC2: "Add the music straight away instead".
+- **Rollback point: `8c2f789`** (v1.617) on `godot-v1` and `main`.
+- Helpers, side by side: DEMO-INFO (claude/demo-info), DEMO-MUSIC1 and MUSIC2 (claude/demo-music), DEMO-LOAD1 and SOUNDS1 (claude/demo-loadgulls). ICONS1 and TOOM1 by the lead (they change the same buttons).
+- **v1.618:** DEMO-ICONS1 (the bottom row in Adam's order; Cart road inside Roads, Fill a gap inside Build).

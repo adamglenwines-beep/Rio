@@ -25,6 +25,11 @@ func _cartroad_test() -> void:
 		await game.get_tree().process_frame
 	# 1. the tool, from the tool bar
 	var paths0: int = game.field.plots.paths.size()
+	var roads := game.field.game_ui.find_child("Tool_draw", true, false) as Control   # DEMO-ICONS1: Cart road is a choice inside Roads
+	if roads != null and roads.is_visible_in_tree():
+		await _in_click(roads.get_global_rect().get_center())
+		for i in 4:
+			await game.get_tree().process_frame
 	var btn := game.field.game_ui.find_child("Tool_cart", true, false) as Control
 	var there: bool = btn != null and btn.is_visible_in_tree()
 	if there:

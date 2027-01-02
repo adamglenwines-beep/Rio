@@ -636,7 +636,10 @@ func tool_press(id: String) -> void:
 			production.open()
 	elif id == "boxes":
 		field.set_view("houses" if field.view == "boxes" else "boxes")
-	elif id == "place" and field.tool == "decor":           # DECO1: a tab of the Build menu
+	elif id == "place" and (field.tool == "decor" or field.tool == "gaps"):   # DECO1, DEMO-ICONS1: tabs of the Build menu
+		field.set_tool("select")
+	elif id == "draw" and field.tool == "draw":             # DEMO-ICONS1: Roads again puts the road down, a cart road too
+		field.set_cart_mode(false)
 		field.set_tool("select")
 	elif id == "draw" or id == "cart":                      # carts plan D1: two road tools; the chosen one again = back to looking
 		var cart: bool = id == "cart"
@@ -653,10 +656,17 @@ func tool_key(code: int) -> bool:
 	if not visible:
 		return false
 	for t in cfg.tools:
-		if tool_buttons.has(t.id) and ((tool_buttons[t.id] as Control).visible or str(t.id) == "approve") and OS.find_keycode_from_string(str(t.key)) == code:
+		if (tool_buttons.has(t.id) and ((tool_buttons[t.id] as Control).visible or str(t.id) == "approve") or t.has("in") and inner_shown(str(t.id))) and OS.find_keycode_from_string(str(t.key)) == code:
 			tool_press(str(t.id))
 			return true
 	return false
+
+
+## DEMO-ICONS1: a tool with no button on the bar can be picked by its key where its choice would show in its row.
+func inner_shown(id: String) -> bool:
+	if id == "cart":
+		return CartRoads.on and field.land == "island"
+	return true
 
 
 ## A square picture button's look: a thin frame, lit when chosen. tint: colour a line picture (the models' pictures keep theirs).
@@ -813,6 +823,8 @@ func _tool_bar() -> void:
 	tool_bar.add_child(row)
 	for t in cfg.tools:
 		if str(t.id) == "edit" and not PlotEdit.on():        # plan G1: its off switch
+			continue
+		if t.has("in"):                                        # DEMO-ICONS1: a choice inside another tool's row (Cart road in Roads, Fill a gap in Build)
 			continue
 		var draws: bool = str(t.id) == "zone"                  # plot drawing: shown only with the switch on
 		var b := _button(row, "", "%s (%s)\n%s" % [str(t.name), str(t.key), wrap_tip(str(t.tip))], tool_press.bind(str(t.id)))
@@ -1177,13 +1189,11 @@ func _words_tools() -> void:
 
 
 func _tool_style(id: String) -> void:
-	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool and not (id == "draw" and field.cart_mode)) or (id == "place" and field.tool == "decor") or (id == "cart" and field.tool == "draw" and field.cart_mode) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
+	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "place" and (field.tool == "decor" or field.tool == "gaps")) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
 	var as_ := [chosen, col("accent"), col("raised"), col("text")]
 	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
 		tool_buttons[id].set_meta(&"styled", as_)
 		square_style(tool_buttons[id], chosen, true)
-	if id == "cart":                                       # carts plan D1: the tool is there only while cart roads are on
-		tool_buttons[id].visible = CartRoads.on and field.land == "island"
 	if id == "terrace":                                    # K7
 		tool_buttons[id].visible = TerraceTool.on()
 
@@ -1238,6 +1248,17 @@ func _fill_strip() -> void:
 				_key_hint(["Enter", "Right-click"], "Finish", field.finish_path)
 				_key_hint(["Backspace"], "Undo point", field.undo_point)
 				_key_hint(["Esc"], "Give up", field.cancel_path)
+			if t == "draw" and inner_shown("cart"):              # DEMO-ICONS1: Cart road is a choice inside Roads
+				var ct: Dictionary = _tool_cfg("cart")
+				var cb := _button(strip_box, str(ct.name), "%s (%s)\n%s" % [str(ct.name), str(ct.key), wrap_tip(str(ct.tip))], func():
+					field.set_cart_mode(not field.cart_mode)
+					_strip_for = ""
+					update())
+				cb.name = "Tool_cart"
+				cb.icon = load(str(ct.icon))
+				cb.expand_icon = true
+				cb.add_theme_constant_override("icon_max_width", 26)
+				style_button(cb, field.cart_mode)
 			var del := _button(strip_box, "Delete a path", "Then click a lane, a placed thing or a terrace wall to delete it (half its cost comes back).", func():
 				field.set_tool("draw" if field.tool == "delete" else "delete")
 				update())
@@ -1289,12 +1310,6 @@ func _fill_strip() -> void:
 			cb.add_theme_constant_override("icon_max_width", 26)
 			cb.custom_minimum_size = Vector2(150, 0)
 			style_button(cb, carriers_here().wanted)
-			_key_hint(["Esc"], "Done", func():
-				field.set_tool("select")
-				update())
-		elif t == "gaps":                                      # N14, N15: the choosing is done beside the gap itself
-			if not field.gaps().last.is_empty():
-				_key_hint(["Ctrl+Z"], "Take the last one back", field.gaps().take_back)
 			_key_hint(["Esc"], "Done", func():
 				field.set_tool("select")
 				update())
@@ -1426,12 +1441,12 @@ func _fill_strip() -> void:
 				update())
 		elif t == "use" or t == "paint":                       # one house at a time, or a brush for many (A4)
 			pass                                               # O17: function_menu below, made once and kept
-		elif t == "place" or t == "decor":                     # F3: one slim row of groups; a group's cards open above it
+		elif t == "place" or t == "decor" or t == "gaps":      # F3: one slim row of groups; a group's cards open above it (DEMO-ICONS1: Fill a gap is a tab too)
 			Households.ready()
 			for g in build_groups():
 				var gb := _button(strip_box, str(g.name), "%s: %s" % [str(g.name), ", ".join(PackedStringArray((g.kinds as Array).map(func(k): return str(Households.cfg.services[k].name))))], func():
-					cards_open = not (cards_open and build_group == str(g.id)) or field.tool == "decor"
-					if field.tool == "decor":                       # DECO1
+					cards_open = not (cards_open and build_group == str(g.id)) or field.tool == "decor" or field.tool == "gaps"
+					if field.tool == "decor" or field.tool == "gaps":   # DECO1, DEMO-ICONS1
 						field.set_tool("place")
 					build_group = str(g.id)
 					update())
@@ -1458,8 +1473,15 @@ func _fill_strip() -> void:
 			if not cards_open and (field.quays().drawing() and Quay.on() or field.wall_drawing()):
 				_quay_row()
 			DecorBar.tab(self)                                       # DECO1
+			_gaps_tab(t)                                             # DEMO-ICONS1: next to Decorations
 			if t == "decor":
 				DecorBar.cards(self)
+			elif t == "gaps":                                        # N14, N15: the choosing is done beside the gap itself
+				if not field.gaps().last.is_empty():
+					_key_hint(["Ctrl+Z"], "Take the last one back", field.gaps().take_back)
+				_key_hint(["Esc"], "Done", func():
+					field.set_tool("select")
+					update())
 			elif not cards_open:                                     # YARD1, PL1
 				field.own_plots().buttons(strip_cards)
 				field.place_help.level_row(strip_cards)
@@ -1472,6 +1494,30 @@ func _fill_strip() -> void:
 	strip_hint.custom_minimum_size.x = 0.0 if function_menu.visible else 620.0
 	strip_hint.visible = t != "decor" or strip_hint.text != ""      # DECO1
 	strip_cards.add_theme_constant_override("separation", 4 if t == "decor" else 8)
+
+
+## DEMO-ICONS1: the tool's line in ui.json "tools".
+func _tool_cfg(id: String) -> Dictionary:
+	for t in cfg.tools:
+		if str(t.id) == id:
+			return t
+	return {}
+
+
+## DEMO-ICONS1: Fill a gap as a tab of the Build row, beside Decorations: its picture, its words on hovering.
+func _gaps_tab(t: String) -> void:
+	var gt := _tool_cfg("gaps")
+	var b := _button(strip_box, "", "%s (%s)\n%s" % [str(gt.name), str(gt.key), wrap_tip(str(gt.tip))], func():
+		cards_open = false
+		field.set_tool("place" if field.tool == "gaps" else "gaps")
+		update())
+	b.name = "Tool_gaps"
+	b.icon = load(str(gt.icon))
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.add_theme_constant_override("icon_max_width", int(cfg.bar.group_w) - 24)
+	b.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
+	square_style(b, t == "gaps", true)
 
 
 ## O17: how much higher than one row the strip stands while the house functions are open: the house card keeps clear of it too.

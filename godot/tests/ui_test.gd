@@ -30,9 +30,11 @@ func _init() -> void:
 			failed += 1
 			print("FAIL: ui.json has no ", key)
 	checks += 1
-	if (cfg.tools as Array).size() != 12 or str(cfg.tools[7].id) != "gaps" or not (cfg.tools as Array).any(func(k): return str(k.id) == "logistics") or str(cfg.tools[1].id) != "cart" or str(cfg.tools[2].id) != "zone" or str(cfg.tools[3].id) != "terrace" or str(cfg.tools[4].id) != "approve" or str(cfg.tools[5].id) != "edit":   # K7: Terraces beside Plots; carts plan D1 (v1.194): Cart road, beside Roads; plan G1 (v1.204): Change plots, beside Approve plots; plot drawing (v1.231): Plots before them (shown with the switch on); R1: Logistics
+	var ids: Array = (cfg.tools as Array).map(func(k): return str(k.id))
+	var bar: Array = (cfg.tools as Array).filter(func(k): return not k.has("in")).map(func(k): return str(k.id))
+	if ids.size() != 12 or bar != ["draw", "zone", "approve", "edit", "use", "boxes", "place", "terrace", "logistics", "production"] or str(_tool(cfg, "cart").get("in", "")) != "draw" or str(_tool(cfg, "gaps").get("in", "")) != "place":   # DEMO-ICONS1 (2 Jan 2027): Adam's picture; Cart road inside Roads, Fill a gap inside Build; Plots shown with its switch, Change plots beside Approve plots
 		failed += 1
-		print("FAIL: the tool bar should have twelve tools, Logistics among them, Fill a gap (N14, N15) before it, Cart road second, Plots third, Terraces fourth, Change plots after Approve plots")
+		print("FAIL: the tool bar should be Roads, Plots, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production (DEMO-ICONS1), with Cart road inside Roads and Fill a gap inside Build: %s" % str(bar))
 	# F3: the Build groups. Every placeable thing of the game is in one group and only one
 	var play: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/play.json"))
 	var hh: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/households.json"))
@@ -79,3 +81,10 @@ func _init() -> void:
 			print("FAIL: the Build card for %s has no picture (%s)" % [k, pic])
 	print("UI tests: %d checks, %d failed" % [checks, failed])
 	quit(1 if failed > 0 else 0)
+
+
+static func _tool(cfg: Dictionary, id: String) -> Dictionary:
+	for t in cfg.tools:
+		if str(t.id) == id:
+			return t
+	return {}

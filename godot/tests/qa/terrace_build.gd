@@ -21,7 +21,10 @@ func _shot(name: String) -> void:
 func _cart() -> void:
 	if not (f.tool == "draw" and f.cart_mode):
 		await _frames(6)
-		await P._in_click((f.game_ui.tool_buttons["cart"] as Control).get_global_rect().get_center())
+		if f.tool != "draw":                                   # DEMO-ICONS1: Cart road is a choice inside Roads
+			await P._in_click((f.game_ui.tool_buttons["draw"] as Control).get_global_rect().get_center())
+			await _frames(6)
+		await P._in_click((f.game_ui.find_child("Tool_cart", true, false) as Control).get_global_rect().get_center())
 		await _frames(6)
 	check(f.tool == "draw" and f.cart_mode, "the Cart road tool is in hand")
 

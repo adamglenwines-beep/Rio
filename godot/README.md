@@ -693,6 +693,13 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.618 · The build icons in your order
+
+DEMO-ICONS1. The bottom row is, left to right: Roads, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production
+(Adam's ICONS1 picture). Cart road is a button in the Roads row (key K as before); Fill a gap is a tab in the Build row, after Decorations (key U as
+before). The order is `data/ui.json` "tools"; a tool with `in` has no button on the bar. Code: `game_ui.gd` (`_gaps_tab`, `inner_shown`).
+Checks: ui_test, gaps_test, decor_test, cart_roads_test, carts_test. Not seen on Adam's PC.
+
 ## v1.617 · A Light tab in Menu, Graphics
 
 DEMO-LIGHT2. Menu, Graphics has two tabs: **Settings** (as before) and **Light**. The Light tab holds the light sliders that were in Test tools, Look
