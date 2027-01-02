@@ -555,6 +555,10 @@ A new game now begins with a screen of its own, mostly pictures.
 - **The scripted game's rule about coin lying about too long counts for Normal only** (Adam, 30 Dec 2026): the limit was made for it. On Calm and Hard the days are still counted and said (`pile_cards` in `data/fresh_start.json`).
 - Two harmless errors in the log, when a load puts the old screen away, are gone.
 
+## v1.629 · The harbour's code in two files
+
+ARCH2. Nothing in the game changes: code was only moved. Breakwalls and boat ramps went out of `scripts/field/field_harbour.gd` (115 KB, now 59) into `scripts/field/field_shore.gd` (56). The list of all the field's files: top of `field_base.gd`.
+
 ## v1.628 · The screen's code in four files
 
 ARCH2, Adam: "Go ahead if safe". Nothing in the game changes: code was only moved. `scripts/game_ui.gd` (131 KB) is now four files, each built on the one before: `scripts/ui/ui_base.gd` (what they share: pictures, colours, styles), `ui_bar.gd` (the top bar), `ui_menu.gd` (the Menu, map layers, Test tools window) and `game_ui.gd` (65 KB: goal box, tool bar, messages, pop-up). From outside there is still only `GameUI`. Proof that no line was lost: `tools/run/split_check.py`.
