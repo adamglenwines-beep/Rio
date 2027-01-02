@@ -693,6 +693,14 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.610 · The fishermen throw their nets again
+
+DEMO-FISH. Nobody was seen throwing a net in a town of drawn plots. The cause: a boat's number in its house was read from its name, and a drawn house is
+called "zone:12:1", so boat 0 of that house was taken for boat 12. Every boat came home 9 seconds early for each of those (`gozzo.json` trip.apart), had
+13 to 22 seconds at its fishing place, and a throw takes about 35. Now the last part of the name is read (`fishing_day.gd` `_nth`); a test in
+`fish_trips_test.gd`. In EFFORT1.save: 0 throws on a day before, 3 now, and the fish lands as its boat comes home (it was 108 s after). In a new town
+(the scripted game, 8 days): 3 throws. At the faster speeds a boat's time at its place is too short for a throw, as before (its rule: he never throws faster).
+
 ## v1.609 · Bigger ships for bigger towns
 
 SHIP1. The town's size decides which trading ship calls, and so what it can buy: a gozzo at every town (grain, flour, salt, stone, wood);
