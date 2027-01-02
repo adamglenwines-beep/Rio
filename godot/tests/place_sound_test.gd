@@ -1,5 +1,5 @@
 extends SceneTree
-## SOUND1: the sound of the place: each sound only when its thing is there, each stop, pause, 5x and 10x, a new game, a load, a town left, a church taken down, the off switch, nothing left over at closing.
+## SOUND1: the sound of the place: each sound only when its thing is there, each stop, pause, 5x and 10x, a new game, a load, a town left, a church taken down, the off switch, nothing left over at closing. DEMO-SOUNDS1: gulls over the shore by day, now and then.
 ## The town here is a small one made up for the test (class Town); the island is the real one. Run from the repo root:
 ##   godot --headless --path godot -s tests/place_sound_test.gd
 
@@ -127,6 +127,61 @@ func _initialize() -> void:
 	view(inland, 8.0, 5.0)
 	go(8.0)
 	ok(lv("open") + lv("cove") < near_cove * 0.35, "inland the sea is faint")
+
+	# DEMO-SOUNDS1: gulls over the shore by day, with no boat landing
+	var gull := func() -> float:
+		var g := R.spots.filter(func(x): return x.kind == "shore_gulls")
+		return float(g[0].near) if not g.is_empty() else 0.0
+	var inland_gull: float = gull.call()
+	view(shore[0][0], 6.0)
+	go(1.0)
+	var low: float = gull.call()
+	view(shore[0][0], 160.0)
+	go(1.0)
+	var high: float = gull.call()
+	print("shore gulls: %.2f by the shore, %.2f high over it, %.2f inland (%.0f m from the coast)" % [low, high, inland_gull, Island.coast(inland.x, inland.y)])
+	ok(low > 0.7, "by the shore, low down: gulls are clear")
+	ok(high > 0.0 and high < 0.35 and inland_gull < 0.3, "high up or inland: faint")
+	view(shore[0][0], 6.0)
+	for hr in [23.0, 2.0, 5.5, 19.5]:
+		T.hour = hr
+		go(0.5)
+		ok(gull.call() == 0.0, "no gulls at %.1f in the night" % hr)
+	var calls := func(seconds: float, times := 1.0) -> Array:        # [how many calls began, their pitches]
+		var n := 0
+		var pitch := []
+		var was = P.spots.get("shore", {}).get("p")
+		var on := 0.0
+		for i in int(seconds * 10.0):
+			if i % 40 == 0:
+				R.look_round(mid, cam)
+			P.step(0.1, times)
+			var sp = P.spots.get("shore")
+			if sp != null and sp.p != null and sp.p != was:
+				n += 1
+				pitch.append(sp.p.pitch_scale)
+				on = 0.0
+			was = sp.p if sp != null else null
+			on += 0.1
+			if was != null and on >= was.stream.get_length() / was.pitch_scale:
+				was.stop()                                         # (without a sound card nothing ends by itself)
+		return [n, pitch]
+	T.hour = 10.0
+	var ten: Array = calls.call(600.0)
+	var G: Dictionary = C.shore_gulls
+	var most := 600.0 / float(G.gap[0])
+	var least := 600.0 / (float(G.gap[1]) + 9.0) - 1.0
+	print("shore gulls: %d calls in 10 minutes by day (planned %.0f to %.0f), pitches %s" % [ten[0], least, most, str(ten[1].map(func(x): return snappedf(x, 0.01)))])
+	ok(ten[0] >= least and ten[0] <= most, "by day, now and then: %d calls in 10 minutes" % ten[0])
+	ok(ten[1].all(func(x): return x >= float(G.pitch[0]) and x <= float(G.pitch[1])) and ten[1].min() < ten[1].max(), "each call a little higher or lower")
+	T.hour = 22.0
+	ok(calls.call(120.0)[0] == 0, "none at night")
+	T.hour = 12.0
+	ok(calls.call(60.0, 0.0)[0] == 0, "none in a pause")
+	G.on = false                                              # (the rest of this test counts what else is heard)
+	go(2.0)
+	view(inland, 8.0, 5.0)
+	go(3.0)
 	ok(R.spots.is_empty() and lv("people") == 0.0 and lv("cicadas") == 0.0 and lv("crickets") == 0.0 and P.ringing.is_empty(), "an empty place is quiet")
 	var quiet := playing()
 

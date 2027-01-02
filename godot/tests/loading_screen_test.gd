@@ -1,5 +1,6 @@
 extends SceneTree
 ## LOAD1: a picture is picked, never the same twice in a row; a missing or broken one is no error; a scripted game never sees the screen.
+## DEMO-LOAD1: a tip is picked the same way, each one short, and the next one comes after a while.
 ##   godot --headless --path godot -s tests/loading_screen_test.gd
 ## With a window and --shots=FOLDER after "--": one picture of each painting.
 var n := 0
@@ -33,6 +34,36 @@ func _init() -> void:
 	s.make("", null)
 	ok(s.file == "", "the screen stands without a picture too")
 	s.free()
+	# DEMO-LOAD1: the tips
+	var tips: Array = LoadingScreen.cfg.tips
+	ok(tips.size() >= 15 and tips.size() <= 25, "15 to 25 tips: %d" % tips.size())
+	for t in tips:
+		ok(str(t).length() <= 64 and not str(t).contains("\n"), "one short line: " + str(t))
+	var was := -1
+	var seen := {}
+	var wrong := 0
+	for i in 200:
+		var k := LoadingScreen.pick_tip(tips.size(), was)
+		if k < 0 or k >= tips.size() or k == was:
+			wrong += 1
+		seen[k] = true
+		was = k
+	ok(wrong == 0, "200 tips one after another, never the same twice in a row: %d wrong" % wrong)
+	ok(seen.size() == tips.size(), "in time every tip comes: %d of %d" % [seen.size(), tips.size()])
+	ok(LoadingScreen.pick_tip(1, 0) == 0 and LoadingScreen.pick_tip(0, -1) == -1 and LoadingScreen.pick_tip(3, 7) in [0, 1, 2], "one tip, none, or a lost one: no error")
+	s = LoadingScreen.new()
+	s.tip_at = 2
+	s.make("", null)
+	root.add_child(s)
+	ok(s._tip != null and s._tip.text == str(tips[2]), "the tip that was picked is shown")
+	var first := s._tip.text
+	s.next_tip()
+	await create_timer(float(LoadingScreen.cfg.tip_fade_s) + 0.2).timeout
+	ok(s._tip.text != first and tips.has(s._tip.text), "after a while the next one")
+	for t in tips:
+		s._tip.text = str(t)
+		ok(s._band.get_combined_minimum_size().x < 1200.0, "fits a small screen (%.0f points): %s" % [s._band.get_combined_minimum_size().x, t])
+	s.queue_free()
 	LoadingScreen.due = true
 	ok(DisplayServer.get_name() != "headless" or not LoadingScreen.wanted(false), "a run without a window does not see it")
 	for a in OS.get_cmdline_user_args():

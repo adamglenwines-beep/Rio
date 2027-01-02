@@ -5,7 +5,7 @@ extends RefCounted
 ##
 ## look() does one small part each time, so that no picture has to wait for it (the parts: PARTS). What it finds:
 ##   level   {"cove", "open", "far", "wind", "cicadas", "crickets", "people": 0 to 1}: the sounds that go on, how strong
-##   spots   [{"key", "kind": stone / wood / hooves / gulls, "at": Vector3, "near": 0 to 1}]: the sounds of a place, the nearest first
+##   spots   [{"key", "kind": stone / wood / hooves / gulls / shore_gulls, "at": Vector3, "near": 0 to 1}]: the sounds of a place, the nearest first (of each part)
 ##   bell    {"file", "at", "near", "first"} once, when it rings; whoever plays it takes it away (take_bell)
 ## People, mules and boats are counted from the rules (LiveFish, Movers' trips), never from who is drawn.
 
@@ -89,7 +89,11 @@ func look_round(middle: Vector3, cam: Vector3) -> void:
 func _put(part: String, list: Array) -> void:
 	list.sort_custom(func(a, b): return a.near > b.near)
 	_by[part] = list.slice(0, int(cfg[{"work": "work", "mules": "hooves", "boats": "gulls"}[part]].get("most", 1)))
-	spots = _by.get("work", []) + _by.get("mules", []) + _by.get("boats", [])
+	_all_spots()
+
+
+func _all_spots() -> void:
+	spots = _by.get("work", []) + _by.get("mules", []) + _by.get("boats", []) + _by.get("shore", [])
 
 
 func _night(C: Dictionary) -> float:
@@ -115,6 +119,21 @@ func _look_sea() -> void:
 	var F: Array = C.far
 	var hi := smoothstep(float(F[0]), float(F[1]), h) * minf(1.0, 2.0 * float(F[1]) / maxf(1.0, h))
 	level["far"] = hi * n * (1.0 - smoothstep(0.0, float(C.land), maxf(0.0, c)))
+	_look_shore_gulls(c > -900.0 and not UnknownSea.hides(p))
+
+
+## DEMO-SOUNDS1 (2 Jan 2027, Adam: "Add the sound of seagulls"): gulls now and then over the nearest shore by day, with no boat landing. One spot, a few
+## metres over that shore: heard well from close by and low, faintly from high up or inland, not at all at night (data: shore_gulls).
+func _look_shore_gulls(known: bool) -> void:
+	var C: Dictionary = cfg.shore_gulls
+	var out := []
+	var day := hours(C, field.day_hour()) if bool(C.on) and known and not season() in C.none else 0.0
+	if day > 0.0:
+		_spot(out, "shore", "shore_gulls", _shore, C, float(C.high))
+		for s in out:
+			s.near *= day
+	_by["shore"] = out
+	_all_spots()
 
 
 ## How open the shore is there that is nearest: how far the sea is free, all round. Each square of the coast once.
