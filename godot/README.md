@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.617 · A Light tab in Menu, Graphics
+
+DEMO-LIGHT2. Menu, Graphics has two tabs: **Settings** (as before) and **Light**. The Light tab holds the light sliders that were in Test tools, Look
+(the three hours, the ten sliders, Old/new, Keep this); their numbers in `data/light.json` are untouched. Two new rows on it: **Colours**
+(Filmic, as before, or ACES) and **Far haze from the sky** (Off, as before, or On: fog aerial perspective 0.5). Both start as the game was and
+are kept for next time (`user://light_look.json`). Words and the number: `data/light_tab.json`; code: `light_look.gd`, `graphics_page.gd`,
+`light_sliders.gd`. The switches left in Test tools, Look are listed in `claude/jobs/DEMO-LIGHT2.md` for Adam to pick which move. Check:
+`tests/qa/light_tab.gd` (PC renderer, real clicks). Not seen on Adam's PC.
+
 ## v1.616 · Going downhill costs nothing
 
 DEMO-EFFORT2, Adam's answer to 1a's question: "Going downhill costs nothing [...] It would be realistic for someone to go up steps slower than going

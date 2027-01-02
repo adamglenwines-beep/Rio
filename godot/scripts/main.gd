@@ -2,7 +2,7 @@ extends "res://scripts/main_land.gd"
 ## The scene of the game: the island (or the valley, the test ground), its sea, light and sky, and the test
 ## switches (_ui). The game itself is `field` (scripts/plot_field.gd).
 
-const VERSION := "v1.616 · Going downhill costs nothing"
+const VERSION := "v1.617 · A Light tab in Menu, Graphics"
 static var keep_view := {}
 static var keep_time := -1.0     # remembers the hour when the scene is rebuilt
 static var _opened := false      # has the game been opened yet? (a rebuild of the scene is no opening)
@@ -1129,12 +1129,11 @@ func _apply_lighting() -> void:
 	env.ambient_light_sky_contribution = 0.25
 	env.ambient_light_energy = 0.62
 	env.fog_density = 0.0012
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_white = 5.0
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
 	env.ssao_intensity = 2.2
-	env.fog_aerial_perspective = 0.0
+	LightLook.apply(env)                                     # DEMO-LIGHT2: Filmic or ACES, far haze from the sky (as before: Filmic, 0.0)
 	env.glow_intensity = 0.35
 	env.glow_bloom = 0.04
 	env.adjustment_saturation = 1.22

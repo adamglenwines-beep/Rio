@@ -1,0 +1,13 @@
+{
+ "about": "DEMO-LIGHT2 (Adam, 2 Jan 2027): the Light tab in Menu, Graphics (scripts/graphics_page.gd, scripts/light_look.gd). It holds the light sliders that were in Test tools, Look (scripts/light_sliders.gd; their numbers stay in data/light.json, untouched), and two switches. Where the switches stand is the player's, kept in user://light_look.json, never in a saved game. tabs: the words on the two tabs. tone: the colour handling (Godot's tone mapper): filmic is what the game had until now (main.gd), aces is the other he asked to try. haze: far haze tinted by the sky (Godot's fog aerial perspective): off = 0, what the game had until now; on = haze_on, a share from 0 to 1 of how much the far fog takes the sky's colour (Claude's pick, easy to change). Both start as the game was, so nothing looks different until he changes them.",
+ "tabs": {"settings": "Settings", "light": "Light"},
+ "tone": {"start": "filmic", "choices": {"filmic": {"word": "Filmic", "tip": "The colour handling the game has had until now."}, "aces": {"word": "ACES", "tip": "Another colour handling: stronger contrast, brights roll off more softly. Try it at noon and late."}}},
+ "haze": {"start": false, "haze_on": 0.5},
+ "words": {
+  "tone": "Colours",
+  "tone_tip": "How the game turns light into screen colours. Filmic is as before.",
+  "haze": "Far haze from the sky",
+  "haze_tip": "Far headlands fade into the colour of the sky. Off is as before.",
+  "on": "On", "off": "Off"
+ }
+}

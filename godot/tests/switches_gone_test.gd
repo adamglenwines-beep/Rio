@@ -4,7 +4,8 @@ extends SceneTree
 ## godot --headless --path godot --script tests/switches_gone_test.gd
 const GONE := {
 	"Lighting: new": ["lighting_full", "LIGHTING_NEW_BY_DEFAULT", "--fulllight", "_lighting_base"],
-	"Tone": ["tone_idx", "TONES", "TONE_MAPPER_ACES", "TONE_MAPPER_AGX", "tonemap_agx_contrast", "--tone="],
+	# DEMO-LIGHT2 (Adam, 2 Jan 2027): ACES is back, as a choice on the Light tab of Menu, Graphics (light_look.gd), so it is no longer named here.
+	"Tone": ["tone_idx", "TONES", "TONE_MAPPER_AGX", "tonemap_agx_contrast", "--tone="],
 	"PC water": ["pc_water", "--nopcwater", "rough_far", "uniform float mirror", "uniform float glow;"],
 	"Stains": ["wall_stains", "walls_stained", "--nostains", "stain_a", "stain_b"],
 	"See-through buildings": ["ViewFader", "view_fader", "--nofade", "See-through buildings"],
@@ -17,7 +18,8 @@ const GONE := {
 }
 ## [file, words]: what stands in the place of each switch.
 const KEPT := [
-	["res://scripts/main.gd", "env.tonemap_mode = Environment.TONE_MAPPER_FILMIC"],
+	["res://scripts/light_look.gd", "else Environment.TONE_MAPPER_FILMIC"],        # DEMO-LIGHT2: Filmic unless he picks ACES
+	["res://scripts/main.gd", "LightLook.apply(env)"],
 	["res://scripts/main.gd", "sun.light_energy = 1.7"],
 	["res://shaders/plaster.gdshader", "ALBEDO"],
 	["res://shaders/water.gdshader", "polish_on"],

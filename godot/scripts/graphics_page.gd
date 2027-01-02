@@ -8,6 +8,9 @@ var counter: Label
 var _rows := {}                          # setting -> {"buttons": {choice: Button}, "cost": Label}
 var _levels := {}                        # level -> Button
 var _beat: Timer
+var tabs: TabContainer                   # DEMO-LIGHT2: Settings and Light
+var light_box: VBoxContainer             # the Light tab: LightSliders puts its sliders here (light_sliders.gd)
+var _look := {}                          # DEMO-LIGHT2: "tone_filmic", "haze_on" ... -> Button
 
 
 func setup(game_ui) -> void:
@@ -33,6 +36,19 @@ func setup(game_ui) -> void:
 	v.add_child(head)
 	head.add_child(h)
 	_button(head, "×", str(W.close), "CloseGraphics", func(): visible = false)
+	LightLook.ready()
+	var TW: Dictionary = LightLook.cfg.tabs
+	tabs = TabContainer.new()                                     # DEMO-LIGHT2
+	tabs.name = "GraphicsTabs"
+	v.add_child(tabs)
+	var page := VBoxContainer.new()
+	page.name = "Settings"
+	page.add_theme_constant_override("separation", 5)
+	tabs.add_child(page)
+	tabs.set_tab_title(0, str(TW.settings))
+	_light_tab()
+	tabs.set_tab_title(1, str(TW.light))
+	v = page
 	var top := HBoxContainer.new()
 	top.name = "Levels"
 	v.add_child(top)
@@ -84,6 +100,64 @@ func setup(game_ui) -> void:
 		if ui.menu.visible:
 			visible = false)
 	graphics_changed.call_deferred([])                            # (a timer cannot start before it stands in the scene)
+
+
+## DEMO-LIGHT2: the Light tab: the two switches (light_look.gd), then the light sliders, which light_sliders.gd puts in light_box.
+func _light_tab() -> void:
+	var L: Dictionary = LightLook.cfg
+	var LW: Dictionary = L.words
+	light_box = VBoxContainer.new()
+	light_box.name = "Light"
+	light_box.add_theme_constant_override("separation", 5)
+	tabs.add_child(light_box)
+	var g := GridContainer.new()
+	g.name = "LightSwitches"
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 12)
+	light_box.add_child(g)
+	var tn := GameUI.style_label(Label.new())
+	tn.text = str(LW.tone)
+	tn.tooltip_text = str(LW.tone_tip)
+	tn.mouse_filter = Control.MOUSE_FILTER_STOP
+	g.add_child(tn)
+	var tr := HBoxContainer.new()
+	g.add_child(tr)
+	for t in L.tone.choices:
+		var C: Dictionary = L.tone.choices[t]
+		_look["tone_" + t] = _button(tr, str(C.word), str(C.tip), "Tone_" + t, func():
+			LightLook.set_tone(t, _env())
+			_say_look())
+	var hn := GameUI.style_label(Label.new())
+	hn.text = str(LW.haze)
+	hn.tooltip_text = str(LW.haze_tip)
+	hn.mouse_filter = Control.MOUSE_FILTER_STOP
+	g.add_child(hn)
+	var hr := HBoxContainer.new()
+	g.add_child(hr)
+	for o in [false, true]:
+		_look["haze_" + ("on" if o else "off")] = _button(hr, str(LW.on if o else LW.off), str(LW.haze_tip), "Haze_" + ("on" if o else "off"), func():
+			LightLook.set_haze(o, _env())
+			_say_look())
+	light_box.add_child(HSeparator.new())
+	_say_look()
+
+
+func _env() -> Environment:
+	var m = ui.field.get_parent() if ui != null and ui.field != null else null
+	return m.env if m != null and m.get("env") is Environment else null
+
+
+func _say_look() -> void:
+	for t in LightLook.cfg.tone.choices:
+		_tight(GameUI.style_button(_look["tone_" + t], LightLook.tone == t))
+	_tight(GameUI.style_button(_look.haze_on, LightLook.haze))
+	_tight(GameUI.style_button(_look.haze_off, not LightLook.haze))
+
+
+## The Graphics page at its Light tab.
+func open_light() -> void:
+	open()
+	tabs.current_tab = 1
 
 
 func _button(to: Control, text: String, tip: String, called: String, does: Callable) -> Button:

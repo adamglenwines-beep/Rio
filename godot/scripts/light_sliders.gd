@@ -25,6 +25,7 @@ var _held := {}                            # the sun as it was before it was hel
 var _drag := false                         # he has a slider in hand: the hour may not change the set under it
 var _aside := false                        # out of the way of the open Test tools
 var _busy := false                         # the pictures are being taken
+var _host: GraphicsPage                    # DEMO-LIGHT2: the sliders lie on the Light tab of Menu, Graphics (null: the old panel at the side)
 
 
 static func start(m: Node3D, f: PlotField) -> void:
@@ -49,6 +50,16 @@ func _into_test_tools() -> void:
 	if u.test_tabs == null or not is_inside_tree():
 		return
 	var W: Dictionary = LightSet.cfg.words
+	var page := u.test_tabs.get_node("Look").get_child(0)
+	if u.graphics_page != null:                                # DEMO-LIGHT2 (Adam, 2 Jan 2027): the sliders move to Menu, Graphics, Light
+		_into_graphics(u.graphics_page)
+	else:
+		_test_button(u, page, W)
+	_rest_of_look(u, page, W)
+
+
+## The old way in, where there is no Graphics page: a button in Test tools, Look, opens the panel at the side.
+func _test_button(u: GameUI, page: Node, W: Dictionary) -> void:
 	test_btn = Button.new()
 	test_btn.name = "LightSlidersButton"
 	test_btn.text = " %s " % W.button
@@ -57,23 +68,47 @@ func _into_test_tools() -> void:
 	test_btn.pressed.connect(func() -> void:
 		u.set_test(false)                                       # that window lies over the middle of the town
 		open())
-	var page := u.test_tabs.get_node("Look").get_child(0)
 	page.add_child(test_btn)
 	page.move_child(test_btn, 0)
+
+
+## DEMO-LIGHT2: the panel goes on the Light tab, without its own frame and Close; it counts as open while that tab is seen.
+func _into_graphics(g: GraphicsPage) -> void:
+	_host = g
+	_build()
+	remove_child(panel)
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	panel.grow_vertical = Control.GROW_DIRECTION_END
+	g.light_box.add_child(panel)
+	var x := panel.find_child("Close", true, false)
+	if x != null:
+		x.visible = false
+	panel.visibility_changed.connect(func() -> void:
+		if _busy:
+			return
+		if panel.is_visible_in_tree():
+			_show()
+		else:
+			_let_go()
+			LightSet.write())
+
+
+func _rest_of_look(u: GameUI, page: Node, W: Dictionary) -> void:
 	before_btn = Button.new()
 	before_btn.name = "LightBeforeButton"
 	before_btn.tooltip_text = str(W.before_tip)
 	before_btn.focus_mode = Control.FOCUS_NONE
 	before_btn.pressed.connect(func() -> void: _to_before(not LightSet.before))
 	page.add_child(before_btn)
-	page.move_child(before_btn, 1)
+	page.move_child(before_btn, 0 if test_btn == null else 1)
 	first_btn = Button.new()                                   # LIGHT3
 	first_btn.name = "LightFirstButton"
 	first_btn.tooltip_text = str(W.first_tip)
 	first_btn.focus_mode = Control.FOCUS_NONE
 	first_btn.pressed.connect(func() -> void: _to_before(false, not LightSet.first))
 	page.add_child(first_btn)
-	page.move_child(first_btn, 2)
+	page.move_child(first_btn, 1 if test_btn == null else 2)
 	_to_before(LightSet.before, LightSet.first)
 	var map: ShadeMap = main.get_node_or_null("ShadeMap")      # LIGHT2
 	if map != null:
@@ -114,13 +149,26 @@ func _to_before(on: bool, first := false) -> void:
 # ---------------------------------------------------------------- the panel
 
 func open() -> void:
+	if _host != null:                                          # DEMO-LIGHT2: Menu, Graphics, at its Light tab
+		_host.open_light()
+		_show()
+		return
 	if panel == null:
 		_build()
 	panel.visible = true
 	_show()
 
 
+## The sliders can be seen: the panel at the side is open, or the Light tab is.
+func seen() -> bool:
+	return panel != null and panel.is_visible_in_tree()
+
+
 func close() -> void:
+	if _host != null:
+		if not _busy:
+			_host.visible = false                                # (its visibility_changed lets the sun go and writes)
+		return
 	if panel != null and not _busy:
 		panel.visible = false
 		_let_go()
@@ -130,7 +178,7 @@ func close() -> void:
 ## The Test tools open: where there is no room for both, the panel would lie over their buttons (Dusk). It steps aside until they are closed; a sun it holds stays held.
 func _one_of_two() -> void:
 	var w: Control = main.field.game_ui.test_window
-	if panel == null or _busy:
+	if panel == null or _busy or _host != null:
 		return
 	if not w.visible:
 		if _aside:
@@ -434,7 +482,7 @@ func _process(_d: float) -> void:
 		_new = false
 		main._apply_time()
 		_show()
-	if panel != null and panel.visible and not _busy:
+	if panel != null and panel.is_visible_in_tree() and not _busy:
 		if _held.is_empty() and not _drag and LightSet.set_of(float(main.light_h)) != shown:       # the day goes on: the sliders of the hour it is
 			_before = {}
 			_show()
@@ -478,7 +526,10 @@ func keep() -> void:
 		return
 	_to_before(false)
 	_busy = true
-	panel.visible = false
+	if _host != null:                                          # DEMO-LIGHT2: the pictures are of the town, without the Graphics page
+		_host.visible = false
+	else:
+		panel.visible = false
 	var was := {"old": LightSet.old, "held": not _held.is_empty(), "shown": shown}
 	var more := {}
 	var pairs := []
@@ -505,7 +556,10 @@ func keep() -> void:
 	else:
 		_let_go()
 	_busy = false
-	panel.visible = true
+	if _host != null:
+		_host.open_light()
+	else:
+		panel.visible = true
 	_new = true
 	_one_of_two()                                              # (opened while the pictures were being taken)
 

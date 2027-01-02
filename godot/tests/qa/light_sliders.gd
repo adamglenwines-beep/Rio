@@ -120,10 +120,14 @@ func _clicks() -> void:
 	m.sun_follows = true
 	await _frames(5)
 	ok(not LightSet.moved(), "nothing is moved in a game never opened before")
-	u.set_test(true)
-	await _frames(4)
-	await _click(s.test_btn)
-	ok(s.panel != null and s.panel.visible and not u.test_window.visible, "the button in Test tools opens the panel, and that window goes")
+	if s.test_btn != null:                                      # (no Graphics page: the old button in Test tools)
+		u.set_test(true)
+		await _frames(4)
+		await _click(s.test_btn)
+	else:                                                       # DEMO-LIGHT2: Menu, Graphics, Light
+		s.open()
+		await _frames(4)
+	ok(s.seen() and not u.test_window.visible, "the Light tab (or the button in Test tools) shows the sliders, and Test tools are closed")
 	var clock: float = m.time_h
 	var before := _now()
 	await _frames(5)
