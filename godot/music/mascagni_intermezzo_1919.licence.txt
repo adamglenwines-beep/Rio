@@ -1,0 +1,13 @@
+File: mascagni_intermezzo_1919.mp3
+Work: Pietro Mascagni (1863-1945), Cavalleria rusticana (1890), Intermezzo; arranged by Theodore Moses Tobani
+Players: Victor Herbert's Orchestra; Victor Herbert, conductor. Victor matrix B-12107/12, 2 May 1919
+Licence: Public Domain Mark 1.0 (no known copyright)
+         https://creativecommons.org/publicdomain/mark/1.0/
+Licence read on the file's own page (3 January 2027): https://archive.org/details/loc-jukebox-131907-cavalleria-rusticana-intermezzo
+The page is the copy in the Internet Archive of the Library of Congress National Jukebox: https://www.loc.gov/item/jukebox-131907/
+Changed: made into mp3, 160kbit/s, with a 2-second fade in and a 4-second fade out. Not cut, not mixed, nothing else.
+Original file: jukebox-131907_cavalleria-rusticana-intermezzo.mp3
+SHA-1 of the original: 2c4619d6c613b8241308d74e8fd58b4ecefb8d6b
+SHA-1 of this file: 8e7001af798589e017cdd44dff1e16f59b17a1d6
+Measured: -27.5 LUFS, peak -12.1 dBFS; played +0.0 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

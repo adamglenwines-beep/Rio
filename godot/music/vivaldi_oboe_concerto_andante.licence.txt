@@ -1,0 +1,14 @@
+File: vivaldi_oboe_concerto_andante.mp3
+Work: Antonio Vivaldi (1678-1741), Concerto in C major for oboe and orchestra, Andante
+Players: the Advent Chamber Orchestra; Edino Biaggi, oboe; Roxanna Pavel Goldstein, musical director. Season 2005-2006
+Licence: CC BY-SA 3.0 US
+         https://creativecommons.org/licenses/by-sa/3.0/us/
+         The recording, and this copy of it, stay under this licence.
+Licence read on the file's own page (3 January 2027): https://archive.org/details/Selections_from_the_2005-2006_Season-12519
+This track's own page there: https://archive.org/details/Selections_from_the_2005-2006_Season-12519/Advent_Chamber_Orchestra_-_08_-_Vivaldi_-_Concerto_in_C_Major_for_Oboe_and_Orchestra_andante.mp3
+Changed: made into mp3, 160kbit/s. Not cut, not mixed, nothing else.
+Original file: Advent_Chamber_Orchestra_-_08_-_Vivaldi_-_Concerto_in_C_Major_for_Oboe_and_Orchestra_andante.mp3 (track 8)
+SHA-1 of the original: bd7d0e37cde868e700fad15745a6d439617938d1
+SHA-1 of this file: a44051ca37feaf6f8ced790bf871e0c98b4e70cf
+Measured: -19.9 LUFS, peak -3.5 dBFS; played -7.6 dB in the game to sit with the others.
+In the game it is only played: faded in and out and turned down or up.

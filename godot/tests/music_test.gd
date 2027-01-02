@@ -27,7 +27,13 @@ func _initialize() -> void:
 		ok(s != null and not bool(s.get("loop")), "does not loop: " + str(p.file))
 		var txt := FileAccess.get_file_as_string(str(p.file).get_basename() + ".licence.txt")
 		ok(txt.contains("Licence: "), "licence beside: " + str(p.file))
-		ok(credits.filter(func(e: Dictionary) -> bool: return txt.contains(str(e.url))).size() == 1, "one credit for: " + str(p.file))
+		# DEMO-MUSIC2: several pieces can come from one page; each then names its own track's page, and the credit that
+		# names the page most exactly (the longest address found in its licence file) is its own.
+		var named: Array = credits.filter(func(e: Dictionary) -> bool: return txt.contains(str(e.url)))
+		var longest := 0
+		for e in named:
+			longest = maxi(longest, str(e.url).length())
+		ok(named.filter(func(e: Dictionary) -> bool: return str(e.url).length() == longest).size() == 1, "one credit for: " + str(p.file))
 		ok(FileAccess.get_file_as_bytes(str(p.file)).size() < 20000000, "at most 20 MB: " + str(p.file))
 		ok(str(p.get("title", "")) != "" and str(p.get("composer", "")) != "", "a title and composer: " + str(p.file))
 		ok(s != null and absf(float(p.get("minutes", 0.0)) * 60.0 - s.get_length()) < 2.0, "its minutes: " + str(p.file))
