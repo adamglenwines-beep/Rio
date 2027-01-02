@@ -693,6 +693,20 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.620 · House card facts, loading tips, song names, shore gulls
+
+Four jobs of session 2, built by helpers side by side and joined here.
+- **DEMO-INFO** (claude/demo-info): the house card shows without hovering: chips on the picture (people, tax, the walk to work by pace), under each need
+  where it comes from and how far ("Well · 40 m"), under the Upgrade bar what is short as have/need. `scripts/cards/home_card.gd`, `data/cards.json` "facts".
+- **DEMO-LOAD1** (claude/demo-loadgulls): 25 short tips on the loading screen, one at a time on a dark band, never the same twice in a row, the next after 6 s.
+  `scripts/loading_screen.gd`, `data/loading.json` "tips".
+- **DEMO-MUSIC1** (claude/demo-music): the piece's name and composer fade in at the bottom left with Skip and Remove; a list in the Menu beside the music switch
+  where pieces are played, taken out and put back (kept in `user://sound.json` "removed"). `scripts/music_screen.gd`, `scripts/music.gd`, `data/music.json`.
+- **DEMO-SOUNDS1** (claude/demo-loadgulls): gulls call now and then over the nearest shore by day, with no boat landing, softer far off; none at night, in a pause,
+  at 5x or 10x. The three gull sounds there were. `scripts/place_sound.gd`, `scripts/place_player.gd`, `data/place_sound.json` "shore_gulls".
+DEMO-MUSIC2 (more music) is not in it: the cloud cannot download from the free music archives. Checks: ui_test, music_test, place_sound_test,
+loading_screen_test, gulls_test, house_facts_test, one_day_test, town_book_test, gaps_test, decor_test, cart_roads_test. Nothing heard: the cloud has no sound.
+
 ## v1.619 · Grey buttons until the first water supply
 
 DEMO-TOOM1. Until a well or a cistern stands, only Roads (with Cart road), Plots, Approve plots, Change plots, Build (its tabs Town and water, Work and

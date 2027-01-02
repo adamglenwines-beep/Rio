@@ -1,7 +1,7 @@
-# What to test next week (sessions 1a and 1b)
+# What to test next week (sessions 1a, 1b and 2)
 
 Adam, 2 Jan 2027: "I won't be able to play for a week. Ask these tests that you do this week i will test then."
-One list for everything in sessions 1a and 1b. Each line: what to try, where to click, what to look for. Nothing here was seen on your PC yet.
+One list for everything in sessions 1a, 1b and 2. Each line: what to try, where to click, what to look for. Nothing here was seen on your PC yet.
 
 **Before you start:** in GitHub Desktop pull `godot-v1` (or `main`: both hold the same), open `godot/project.godot` in Godot 4.8 and press F5.
 The label at the top of the game should show the newest version named below. The saves are in `claude/jobs/demo/saves/`.
@@ -27,3 +27,7 @@ The label at the top of the game should show the newest version named below. The
 
 12. **Build icons (DEMO-ICONS1, v1.618).** Look at the bottom row. Look for: Roads, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production. Click **Roads**: a **Cart road** button sits beside Delete a path (K still works). Click **Build**: the little garden wall after Decorations is **Fill a gap** (U still works). Draw a cart road and fill a gap to see both still work.
 13. **Grey buttons (DEMO-TOOM1, v1.619).** Start a new game. Look for: only Roads, Plots, Approve plots, Change plots, Build and Terraces bright; in Build only Town and water, Work and stores, Harbour. Hover over a grey one: "Build a water supply first…". Build a well: everything lights up.
+14. **House card (DEMO-INFO, v1.620).** Load EFFORT1.save and click a house. Look for: small chips on the picture (people, tax, the walk to work: green Quick, red when far). Under each need, where it comes from and how far, like "Well · 40 m". Under the Upgrade bar, what is short, like "0/1". Enough, or too much?
+15. **Loading tips (DEMO-LOAD1, v1.620).** Start the game, then load a saved town. Look for: one short tip on a dark band near the bottom of the painting, a different one each time. Easy to read?
+16. **Song name (DEMO-MUSIC1, v1.620).** About 20 seconds after the start, the piece's name and composer fade in at the bottom left. Click the two arrows to skip, or the cross to take the piece out. Menu: the list button beside the music switch shows every piece; play one, untick one, tick it again. Restart: a piece taken out stays out.
+17. **Gulls by the shore (DEMO-SOUNDS1, v1.620).** At 1x by day, bring the camera low over the shore and listen for a minute or two. Look for: a gull now and then (every 30 to 80 seconds), softer inland or high up, none at night or at 5x and 10x. Annoying after 10 minutes?

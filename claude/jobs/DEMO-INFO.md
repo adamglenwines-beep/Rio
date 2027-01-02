@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built, not yet published (branch claude/demo-info)
+- **Status:** ✅ done, v1.620 (a look: Adam judges; two questions)
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 2 Screens, order 3
-- **Version run:** not yet
+- **Version run:** v1.620
 
 ## Adam's words (Details)
 
@@ -54,3 +54,4 @@ Everything else stays in the hover boxes, as before.
 
 1. Is this the right amount? What else from the hover boxes do you want on the card itself (for example the larder, or what each family lacks)?
 2. The walk chip says only the pace ("Quick"). Would you rather see the number, or where they work?
+- 2 Jan 2027: published as v1.620.

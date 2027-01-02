@@ -42,13 +42,13 @@ func _init() -> void:
 	var was := -1
 	var seen := {}
 	var wrong := 0
-	for i in 200:
+	for i in 2000:                                             # (by chance: 200 missed one of 25 about once in 200 runs)
 		var k := LoadingScreen.pick_tip(tips.size(), was)
 		if k < 0 or k >= tips.size() or k == was:
 			wrong += 1
 		seen[k] = true
 		was = k
-	ok(wrong == 0, "200 tips one after another, never the same twice in a row: %d wrong" % wrong)
+	ok(wrong == 0, "2000 tips one after another, never the same twice in a row: %d wrong" % wrong)
 	ok(seen.size() == tips.size(), "in time every tip comes: %d of %d" % [seen.size(), tips.size()])
 	ok(LoadingScreen.pick_tip(1, 0) == 0 and LoadingScreen.pick_tip(0, -1) == -1 and LoadingScreen.pick_tip(3, 7) in [0, 1, 2], "one tip, none, or a lost one: no error")
 	s = LoadingScreen.new()

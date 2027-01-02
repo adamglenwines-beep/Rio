@@ -2,7 +2,7 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Stuck: no music added. This machine cannot download from archive.org or commons.wikimedia.org (both refused by its network settings, 2 Jan 2027)
+- **Status:** Stuck, left out: no music added. The cloud machine cannot reach archive.org, Wikimedia Commons or Musopen (its network settings refuse them, 2 Jan 2027). Needs Adam's answer (see Questions)
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 2 Screens, order 6
@@ -48,3 +48,4 @@ Not yet found: pieces of 8 to 12 minutes with a free recording. Most free old re
 ## Questions for Adam
 
 1. The cloud machine cannot reach archive.org or Wikimedia Commons. Can these two be allowed in its network settings? If not, the pieces would have to be downloaded on your PC.
+- 2 Jan 2027: left out of session 2 (stuck: the cloud machine's network settings refuse archive.org, commons.wikimedia.org, upload.wikimedia.org and musopen.org). The helper `tools/sound/add_music.py` is ready for when pieces can be downloaded.

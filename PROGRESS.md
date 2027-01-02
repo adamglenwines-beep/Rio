@@ -333,3 +333,4 @@ Started at Adam's word ("Yes ok to start", 2 Jan, 10:59 PM Sydney), though he ha
 - Helpers, side by side: DEMO-INFO (claude/demo-info), DEMO-MUSIC1 and MUSIC2 (claude/demo-music), DEMO-LOAD1 and SOUNDS1 (claude/demo-loadgulls). ICONS1 and TOOM1 by the lead (they change the same buttons).
 - **v1.618:** DEMO-ICONS1 (the bottom row in Adam's order; Cart road inside Roads, Fill a gap inside Build).
 - **v1.619:** DEMO-TOOM1 (greyed-out buttons and Build tabs until the first well or cistern stands, with his hover words). Two questions for Adam.
+- **v1.620:** DEMO-INFO (house card facts; claude/demo-info 0742d23), DEMO-LOAD1 and DEMO-SOUNDS1 (loading tips, shore gulls; claude/demo-loadgulls 09b0762), DEMO-MUSIC1 (song name, Skip, Remove, the list; claude/demo-music 328b130). DEMO-MUSIC2 stuck: the network settings refuse archive.org, Wikimedia Commons and Musopen. End of session 2.

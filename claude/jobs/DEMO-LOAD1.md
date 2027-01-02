@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** built, not yet published
+- **Status:** ✅ done, v1.620 (two questions for Adam)
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** S
 - **Session:** 2 Screens, order 4
-- **Version run:** not yet
+- **Version run:** v1.620
 
 ## Adam's words (Details)
 
@@ -46,3 +46,4 @@ A different tip shows each time. Text is readable over the painting.
 
 - 2 Jan 2027: put in the repo from the sheet. Nothing built yet.
 - 2 Jan 2027: built on branch claude/demo-loadgulls (session 2, Screens). Not yet published.
+- 2 Jan 2027: published as v1.620.

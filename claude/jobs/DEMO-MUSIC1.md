@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built, not yet published (branch claude/demo-music)
+- **Status:** ✅ done, v1.620 (three questions for Adam; not heard in the cloud)
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 2 Screens, order 5
-- **Version run:** not yet
+- **Version run:** v1.620
 
 ## Adam's words (Details)
 
@@ -48,3 +48,4 @@ Removed songs stay away after a restart and can be put back.
 1. **Remove** now also skips to the next piece at once. Or should it let the piece finish first?
 2. The name stays 8 seconds and then goes. Should it stay the whole time a piece plays? (The number is `"stay"` in `godot/data/music.json`.)
 3. "Library of songs that player can augment": this version lets you take pieces out and put them back. Did you also mean adding your own music files (for example a folder the game reads)?
+- 2 Jan 2027: published as v1.620.
