@@ -148,7 +148,7 @@
   },
   "store_house": {
    "name": "Store house with a working yard",
-   "tip": "Four corners: the store house to one side, a wide gate, and a yard that fills up with crates, timber and stone the larger it is.",
+   "tip": "Large store house. Four corners: the store house to one side, a wide gate, and a yard that fills up with crates, timber and stone the larger it is. The yard adds outside space: stone, timber, tiles, clay, firewood and pottery only.",
    "aside": 1.0, "sideways": 0.6,
    "court": [0.25, 2.2, 6.0],
    "margin": 0.7,
@@ -183,6 +183,23 @@
      ]
     }
    ]
+  },
+  "store_yard": {
+   "name": "Store yard",
+   "tip": "Four corners, no building: goods in the open. Small holds up to 25, Medium up to 100, by its size. Only stone, timber, tiles, clay, firewood and pottery: all else needs a roof.",
+   "always": true,
+   "aside": 1.0, "sideways": 0.6,
+   "court": [0.25, 2.2, 6.0],
+   "margin": 0.7,
+   "gate": 3.2,
+   "path": 1.6,
+   "sea_off": 0.6,
+   "above_sea": 0.45,
+   "house": [0.9, 1.1, "along"],
+   "coin_m2": 0.06,
+   "stone_m2": 0.0,
+   "look": {"name": "Store yard", "floor": "earth"},
+   "parts": [{"id": "yard", "where": "all", "mat": "earth", "things": []}]
   },
   "cistern": {
    "name": "Country cottage with a cistern and a garden",
@@ -236,6 +253,7 @@
    ]
   }
  },
+ "about_store_yard": "DEMO-STORE (3 Jan 2027, Adam: 'Small would be plot only for up to 25 goods, medium would be 25-100 goods but exterior only'): a store yard, always on its plot. Its stone stack and log pile (households.json services.store_yard) stand `court` back from the gate; the rest is trodden earth. Its space and what it takes: data/store_house.json yard and outside. Random sheds and piles in it are for a version 2 (not built). coin_m2 = the ground's price, no stone. tag_store, tag_large = the words beside the pointer for a store yard and for a store house on a plot (Large).",
  "about_goat_pen": "GOAT1 (30 Dec 2026): always = never without a plot (no picture buttons for that). slope = its ground is NOT levelled; pen: area_least = the smallest plot in m2; steep_most = as steep as it may be on the whole (metres up for one along); step_most and broken_most = at most this share of it may break off more steeply than that (a cliff, a terrace's wall). rock_most = at most this share of it may lie under a cliff's rock; the goats are counted for the rest. The shed's floor: apron = metres before its door, hop_most = the ground in front of it lies at most so much higher or lower, beside, behind; cut_most, fill_most = how deep it is cut into the hill, how high it stands over it. gate_free = kept free inside the gate. stone_m = stone for a metre of wall. before = what stands before the shed (side: 1, -1 = the one end or the other). rocks = one for so many m2, how large, how far from the wall and from the floor. wall_high = the pen's wall. How many goats: data/goats.json. parts is only the list of models to fetch ahead.",
  "about_kinds": "aside = where along the front the building stands: 0 in the middle, 1 at one end (the higher one). sideways = the same for one whose door looks along the lane and not at it (that is taken where the hill asks for less digging that way, or only so is there room): 1 = right at the side with the gate. court = how far it stands back from the front: a share of the plot's depth, at least and at most so many metres. margin = kept free between its walls and the plot's edge. gate = the opening in the wall; path = half the width kept free from the gate to its door. sea_off = no part of the plot is nearer to the water. house = the building in the preview: how high its eaves and its ridge are, and whether the ridge runs along the front. coin_m2, stone_m2 = the price of the ground, for each m2 that the building does not cover. parts = the ground in pieces, each with its floor (cobbles or trodden earth) and what stands on it: where = court (before the building), rest (what no other part took), all, beds and orchard (a cottage's garden: the first `first` m2 are all beds, of what is more a `share`, between `deep` metres wide; gap = kept free along the house, before = kept free before its door; a side smaller than `least` m2 stays yard). things = as in data/gaps.json fills, and: from = only on a part of at least so many m2; pair = two, left and right of the gate or the door, `off` from the middle and `in` metres inwards; line = along the plot's wall (side, all), one every `apart` metres, `in` from it; grid = stacks in rows in the open middle; trees = an orchard of these kinds, so many of each in turn, the big ones only from `big` m2 on.",
  "words": {
@@ -266,6 +284,9 @@
   "built": "%s: %d m².",
   "family": "A family lives there.",
   "back": "Taken back.",
-  "tag": "%s  %d m²"
+  "tag": "%s  %d m²",
+  "tag_store": "%s  %d m²  %d spaces",
+  "alone_store": "Normal store house: any good, under its roof.",
+  "tag_large": "%s  %d m²  +%d outside"
  }
 }

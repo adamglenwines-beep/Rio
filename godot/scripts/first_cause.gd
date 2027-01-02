@@ -681,11 +681,11 @@ static func _range_cause(C: Dictionary, w: Dictionary, g: String) -> String:
 	var mine: Array = [str(w.to)] + (w.get("tos", []) as Array)
 	var some := false
 	for k in S:
-		if not (S[k].get("never", {}) as Dictionary).has(g):
+		if not StoreRules.barred(S[k], g):                      # (DEMO-STORE: a yard bars what needs a roof)
 			some = some or mine.has(k)
 		elif mine.has(k):
 			return "store_forbids"
-	return "store_range" if some or not S.values().any(func(q): return (q.get("never", {}) as Dictionary).has(g)) else "store_forbids"
+	return "store_range" if some or not S.values().any(func(q): return StoreRules.barred(q, g)) else "store_forbids"
 
 
 static func _in_stores(C: Dictionary, g: String) -> int:

@@ -244,7 +244,7 @@ static func _by_store(f, P: Dictionary, key: String, q: Vector2, good: String, s
 	for li in P.links:
 		if (li.goods as Array).has(good) and mine.any(func(s): return s[0] == str(li.to)):
 			feeds[str(li.from)] = true
-	var serve := StockLive.by_way(stores.filter(func(s): return feeds.has(str(s[0])) or mine.is_empty()), q, way)
+	var serve := StockLive.by_way(stores.filter(func(s): return (feeds.has(str(s[0])) or mine.is_empty()) and (StoreRules.outside(good) or not (P.get("yards", {}) as Dictionary).has(str(s[0])))), q, way)   # (DEMO-STORE: not a yard for what needs a roof)
 	if serve.is_empty() or Furniture.lasts(GoodsLive.sum_name(good)) <= 0 and mine.is_empty():
 		return false
 	var e := float(way.call(q, serve[0][1]))

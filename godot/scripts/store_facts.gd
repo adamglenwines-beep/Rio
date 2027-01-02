@@ -21,7 +21,8 @@ static func of(f, s: Dictionary) -> Dictionary:
 	var key := key_of(f, s)
 	var nm := name_of(s)
 	var lv := int(s.get("level", 1))
-	var out := {"tid": tid, "key": key, "name": nm, "level": lv, "levels": StoreRules.levels(str(s.kind)), "most": StoreRules.space(str(s.kind), lv), "used": 0, "goods": []}
+	var out := {"tid": tid, "key": key, "name": nm, "level": lv, "levels": StoreRules.levels(str(s.kind)), "most": StoreRules.space_of(s), "used": 0, "goods": [],
+		"inside": StoreRules.inside_of(s), "yard": StoreRules.yard_of(s), "size": StoreRules.size_of(str(s.kind), StoreRules.area_of(s))}   # DEMO-STORE: under a roof, outside, Small ... Large
 	var here := {}
 	for q in T.get("places", {}).get(key, []):
 		var g := LiveFish.food_of(q)
@@ -57,10 +58,12 @@ static func of(f, s: Dictionary) -> Dictionary:
 	var S: Dictionary = T.get("plan", {}).get("stores", {})
 	var there: Dictionary = StoreRules.tally(T, {key: true})[key] if S.has(key) else {}
 	for g in all:
-		var R := StoreRules.range_of(b, nm, g, int(out.most))
-		var yes := StoreRules.allowed(b, nm, g)
+		var most_g: int = out.inside if int(out.yard) > 0 and not StoreRules.outside(g) else out.most   # (DEMO-STORE: what needs a roof has only the space under it)
+		var roof := not StoreRules.kind_takes(str(s.kind), g)
+		var R := StoreRules.range_of(b, nm, g, most_g)
+		var yes := StoreRules.allowed(b, nm, g) and not roof
 		var n := int(here.get(g, 0))
-		out.goods.append({"good": g, "n": n, "low": int(R[0]), "high": int(R[1]), "yes": yes, "set": M.get("range", {}).has(g) or not yes, "coming": int(coming.get(g, 0)),
+		out.goods.append({"good": g, "n": n, "low": int(R[0]), "high": int(R[1]), "yes": yes, "roof": roof, "most": most_g, "set": M.get("range", {}).has(g) or (not yes and not roof), "coming": int(coming.get(g, 0)),
 			"wanted": StoreRules.room_of(T, key, g, there, false) if yes and made.has(g) and S.has(key) else 0, "made": made.has(g), "used": used.has(g), "known": n > 0 or coming.has(g) or made.has(g) or used.has(g)})
 	out["warn"] = _warn(f, out)
 	out["crew"] = crew(f, s, T, b)

@@ -809,7 +809,7 @@ static func work(town: Dictionary, hh: Households) -> Dictionary:
 		var store := -1                                      # a store house in reach takes it first (A2)
 		var sd := float(T.carry_reach)
 		for k in stores.size():
-			if store_eff[k][h.id] <= sd:
+			if store_eff[k][h.id] <= sd and StoreRules.kind_takes(str(stores[k].kind), GoodsLive.key_of(str(T.good))):   # (DEMO-STORE: not a yard for what needs a roof)
 				sd = store_eff[k][h.id]
 				store = k
 		var live := bool(town.get("live", {}).has(str(T.good)))   # L2: a live good is carried by its own loads, not out of the day's sum

@@ -602,7 +602,13 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   A larger plot gets more, and costs a little coin and stone for each square metre. **For looks only:** no second house, no
   goods and no bonus from it. The cottage stands only where no well reaches, and its cistern is for that home alone. Numbers in
   `data/own_plots.json`; rules in `scripts/own_plot.gd`; the tool in `scripts/own_plot_tool.gd`. The other placed buildings
-  follow, or not, once Adam has tried these three.
+  follow, or not, once Adam has tried these three. (Since DEMO-STORE the store house on a plot is the exception: its yard holds goods.)
+- **Stores in four sizes (DEMO-STORE, Adam, 2 Jan 2027).** Small and Medium = a **store yard**: four corners, no building, its
+  space from its area (Small up to 25, Medium up to 100). Normal = the store house placed alone, as before. Large = the store house
+  on a plot: its building for any good, and its yard adds outside space. Outside, Adam's rule: "it should only hold materials or
+  goods that could realistically be stored outside (eg not Cheese or fish, but stone and wood ok)": stone, timber, tiles, clay,
+  firewood and pottery. Everything else needs a roof; a yard refuses it, and its card shows a little store house crossed out.
+  Numbers in `data/store_house.json` (outside, yard); rules in `scripts/store_rules.gd`. Random sheds and piles in a yard: version 2.
 - **Goats and cheese (GOAT1, Adam, 30 Dec 2026: "CHEESE!!!").** The fourth building on four corners is a goat pen, and it has no other form. Its ground is **not**
   levelled: it may lie where the other three find it too steep (about a metre up for a metre along). A dry-stone wall follows the hill, with a gate of slats that opens for whoever goes through; a low shed stands on a small
   level floor with a trough and hay, and there are rocks to climb on. One goat for about every 40 m2, three to twelve: they graze, walk, climb, lie down at noon and spend the

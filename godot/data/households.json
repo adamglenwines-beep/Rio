@@ -545,6 +545,22 @@
     3.0
    ]
   },
+  "store_yard": {
+   "about": "DEMO-STORE (3 Jan 2027): a store yard, Small or Medium: no building, only a plot of four corners (data/own_plots.json kinds.store_yard) with a stack of stone and a pile of logs where the porters set their loads down. It takes only what may lie outside (data/store_house.json outside); its space follows its area (store_house.json yard). half = the stacks. whole: its plot is kept clear of other buildings, as a goat pen's.",
+   "door": [0, 1],
+   "name": "store yard",
+   "serves": "storage in the open: stone, timber, tiles, clay, firewood, pottery",
+   "needs_spring": false,
+   "props": [{"prop": "stone_stack", "at": [-0.6, 0, 0], "yaw": 0}, {"prop": "log_pile", "at": [0.8, 0, 0], "yaw": 90}],
+   "half": [1.6, 1.0],
+   "whole": true,
+   "too_steep": 1.2,
+   "pad": 1.0,
+   "pad_material": "rubble",
+   "base_margin": 0.0,
+   "box": [0.6, 0.55, 0.45],
+   "box_name": "grey"
+  },
   "chapel": {
    "door": [
     0,
