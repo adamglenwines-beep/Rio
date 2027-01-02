@@ -334,3 +334,10 @@ Started at Adam's word ("Yes ok to start", 2 Jan, 10:59 PM Sydney), though he ha
 - **v1.618:** DEMO-ICONS1 (the bottom row in Adam's order; Cart road inside Roads, Fill a gap inside Build).
 - **v1.619:** DEMO-TOOM1 (greyed-out buttons and Build tabs until the first well or cistern stands, with his hover words). Two questions for Adam.
 - **v1.620:** DEMO-INFO (house card facts; claude/demo-info 0742d23), DEMO-LOAD1 and DEMO-SOUNDS1 (loading tips, shore gulls; claude/demo-loadgulls 09b0762), DEMO-MUSIC1 (song name, Skip, Remove, the list; claude/demo-music 328b130). DEMO-MUSIC2 stuck: the network settings refuse archive.org, Wikimedia Commons and Musopen. End of session 2.
+
+## Demo run, session 2b (Rules and music): STORE, VEG, TERR3, TRADE2, MUSIC2, TERRPICK (from 3 Jan 2027)
+
+Started at Adam's word (attached to the brief: STORE and TRADE2 "approved for build", VEG and TERR3 "you decide", TERRPICK "Go on", music sites allowed), 3 Jan 2027, about midnight Sydney. He can't play for a week.
+- **Rollback point: `316621b`** (v1.620) on `godot-v1` and `main`.
+- Five helpers side by side, each on a branch of its own: claude/demo-store, demo-veg, demo-terr3 (TERR3 then TERRPICK), demo-trade2, demo-music2. Joined together first as a trial: no conflicts, all 257 tests passed, fresh_start PASS. Then published one version a job.
+- **v1.621:** DEMO-MUSIC2 (nine pieces from archive.org, 50 MB, three long; claude/demo-music2 6bd84ae).

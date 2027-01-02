@@ -26,7 +26,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-INFO](DEMO-INFO.md) | ✅ done, v1.620 (a look: Adam judges) | 2 Screens 3 | House card info has lots of good info, but a lot of this needs to be discovered by hoverin |
 | [DEMO-LOAD1](DEMO-LOAD1.md) | ✅ done, v1.620 | 2 Screens 4 | Have series of tips displayed at start up on loading screen |
 | [DEMO-MUSIC1](DEMO-MUSIC1.md) | ✅ done, v1.620 (three questions for Adam) | 2 Screens 5 | When music plays, have name of song and composer fade in over second in bottom left.  |
-| [DEMO-MUSIC2](DEMO-MUSIC2.md) | Stuck: downloads refused in the cloud (question for Adam) | 2 Screens 6 | Find more music, including some longer pieces (eg 10 minutes). Focus should be relaxing, I |
+| [DEMO-MUSIC2](DEMO-MUSIC2.md) | ✅ done, v1.621 (Adam listens) | 2 Screens 6 | Find more music, including some longer pieces (eg 10 minutes). Focus should be relaxing, I |
 | [DEMO-SOUNDS1](DEMO-SOUNDS1.md) | ✅ done, v1.620 | 2 Screens 7 | Add the sound of seagulls |
 | [DEMO-TERR1](DEMO-TERR1.md) | Ready | 3 Ground 1 | See save slot - terrace above town joins terribly to road |
 | [DEMO-TERR4](DEMO-TERR4.md) | Ready | 3 Ground 2 | Make terraces look the same as the other walls in the game (eg walls made by roads or piaz |

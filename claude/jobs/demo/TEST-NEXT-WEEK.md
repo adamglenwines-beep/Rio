@@ -31,3 +31,7 @@ The label at the top of the game should show the newest version named below. The
 15. **Loading tips (DEMO-LOAD1, v1.620).** Start the game, then load a saved town. Look for: one short tip on a dark band near the bottom of the painting, a different one each time. Easy to read?
 16. **Song name (DEMO-MUSIC1, v1.620).** About 20 seconds after the start, the piece's name and composer fade in at the bottom left. Click the two arrows to skip, or the cross to take the piece out. Menu: the list button beside the music switch shows every piece; play one, untick one, tick it again. Restart: a piece taken out stays out.
 17. **Gulls by the shore (DEMO-SOUNDS1, v1.620).** At 1x by day, bring the camera low over the shore and listen for a minute or two. Look for: a gull now and then (every 30 to 80 seconds), softer inland or high up, none at night or at 5x and 10x. Annoying after 10 minutes?
+
+## Session 2b (Rules and music, from v1.621)
+
+18. **New music (DEMO-MUSIC2, v1.621).** Menu, the music list: 19 pieces, among them Spring Largo, Autumn Adagio, Oboe concerto Andante, Stabat Mater, Cavalleria Intermezzo, Minuet, Tartini Sonata, Motet Larghetto, Concerto grosso in G minor. Press Play on the Concerto grosso (10 min), the Tartini (9) and the Motet (7.5): does each play to its end, as loud as the rest? Remove any you don't like. Menu, Credits: each new piece is listed with its licence.

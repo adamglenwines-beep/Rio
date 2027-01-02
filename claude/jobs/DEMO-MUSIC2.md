@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built on branch claude/demo-music2, not yet published (3 Jan 2027). Nine pieces added, three of them long (7.5 to 10 minutes)
+- **Status:** ✅ done, v1.621: nine pieces added, three of them long (7.5 to 10 minutes). Nobody has listened yet.
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 2 Screens, order 6
-- **Version run:** not yet (built on v1.620)
+- **Version run:** v1.621
 
 ## Adam's words (Details)
 
