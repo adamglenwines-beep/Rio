@@ -44,7 +44,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-GOZZO](DEMO-GOZZO.md) | After demo | Later - | Likely ties in with ROUGH or harbour, but if village doesn't have enough places to store b |
 | [DEMO-LHOUSE](DEMO-LHOUSE.md) | After demo | Later - | Loosen lighthouse building restrictions - can place in many more places, BUT if placed in  |
 | [DEMO-TRADE](DEMO-TRADE.md) | After demo | Later - | Slow ships down - I want it to take longer to get to another island BUT don't want to slow |
-| [DEMO-TRADE2](DEMO-TRADE2.md) | After demo | Later - | Can send boats as one off rather than regular |
+| [DEMO-TRADE2](DEMO-TRADE2.md) | ✅ done, v1.623 (three questions for Adam) | Later - | Can send boats as one off rather than regular |
 | [DEMO-TREE](DEMO-TREE.md) | After demo | Later - | Add in ability to draw trees like that Reddit post?? Eg draw branches |
 | [DEMO-LIGHT1](DEMO-LIGHT1.md) | No build | - - | Upload Gemini light report |
 | [DEMO-QOINS](DEMO-QOINS.md) | No build | - - | New qoins not in game??? |

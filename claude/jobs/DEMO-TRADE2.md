@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built on branch `claude/demo-trade2`, not yet published (3 Jan 2027)
+- **Status:** ✅ done, v1.623: boats can be sent once from the dock card. Three questions for Adam.
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** Later, order -
-- **Version run:** not yet (built on v1.620)
+- **Version run:** v1.623
 
 ## Adam's words (Details)
 
