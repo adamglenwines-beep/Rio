@@ -7,7 +7,7 @@
   "green": {"uses": ["lemon_grower", "winemaker", "olive_grower", "fibre_gatherer", "cheesemaker"], "services": ["lemon_stall", "oil_stall", "goat_pen"], "crops": 14.0},
   "social": {"uses": ["osteria_house", "baker", "shop"], "services": ["osteria", "piazzetta", "well", "second_well", "fountain", "market_stall", "bread_stall"]},
   "quiet": {"uses": [], "services": ["chapel", "church", "church_rustic", "shrine"]},
-  "work": {"uses": ["workshop", "woodcutter", "quarry", "clay_digger", "potter", "clothing_workshop", "olive_press"], "services": ["lime_kiln", "store_house", "mule_stable", "small_mule_stable", "cart_shed", "trade_post", "wood_store", "pottery_stall"]}
+  "work": {"uses": ["workshop", "woodcutter", "quarry", "clay_digger", "potter", "clothing_workshop", "olive_press"], "services": ["lime_kiln", "store_house", "store_yard", "mule_stable", "small_mule_stable", "cart_shed", "trade_post", "wood_store", "pottery_stall"]}
  },
  "about_tags": "What the houses and buildings near by speak for. Each counts more the nearer it is; shore, crops = also the sea itself, or the player's planted terraces, within so many metres.",
  "gap": 0.07,

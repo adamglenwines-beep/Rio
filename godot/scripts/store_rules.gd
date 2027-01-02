@@ -10,6 +10,10 @@ extends RefCounted
 ## What he has set is in the town's book, by where the store stands (Choices.name_at): book.stores = {place: {"range": {good: [low, high]}, "never": {good: true}}}; its level is the building's own (services[i].level).
 ## Where goods come from and go to is Choices (O12): one table. Every plan has plan.stores = {"store:<n>": {"most", "range" (what he has set), "never", "times", "low" ...}}; without it (tests, old rules) everything fits.
 ## T.rest = {"store:<n>|<good>": true}: it has reached its high number and is not fetched before it is below the low one.
+##
+## DEMO-STORE (3 Jan 2027, Adam): four sizes. Small and Medium = a store yard (kind "store_yard"), a plot with no building: its space follows its area, and it takes only the goods that may lie
+## outside (cfg.outside: "not Cheese or fish, but stone and wood ok"). Normal = the store house placed alone, as before. Large = a store house on a plot: its building's space for any good, and its
+## yard's space (from the plot's area) for outside goods only. A store's plan has "inside" (spaces under a roof) when it has a yard; inside goods never take more than that.
 
 static var cfg := {}
 
@@ -40,6 +44,87 @@ static func space(kind: String, level: int) -> int:
 	ready()
 	var L: Array = cfg.space.get(kind, cfg.space.store_house)
 	return int(L[clampi(level - 1, 0, L.size() - 1)])
+
+
+# ---------------------------------------------------------------- DEMO-STORE: yards and what may lie outside
+
+## May this good lie in the open (a yard)?
+static func outside(good: String) -> bool:
+	ready()
+	return (cfg.outside.goods as Array).has(good)
+
+
+## A store kind with no building of its own (a store yard)?
+static func no_roof(kind: String) -> bool:
+	ready()
+	return (cfg.yard.kinds as Array).has(kind)
+
+
+## Does a store of this kind take this good at all? (An inside good never goes to a yard.)
+static func kind_takes(kind: String, good: String) -> bool:
+	return not no_roof(kind) or outside(good)
+
+
+## The outside spaces of a store of this kind on a plot of this area (0: none). Store yard: Small and Medium; store house on a plot: Large.
+static func yard_space(kind: String, area: float) -> int:
+	ready()
+	var Y: Dictionary = cfg.yard
+	if no_roof(kind):
+		return clampi(roundi(area * float(Y.per_m2)), int(Y.least), int(Y.most))
+	if kind == "store_house" and area > 0.0:
+		return clampi(roundi((area - float(Y.large_from)) * float(Y.large_per_m2)), 0, int(Y.large_most))
+	return 0
+
+
+## The area of its own plot (0: none).
+static func area_of(s: Dictionary) -> float:
+	return float((s.get("own_plot", {}) as Dictionary).get("area", 0.0))
+
+
+## Spaces under a roof (any good), outside (outside goods only), and all of them.
+static func inside_of(s: Dictionary) -> int:
+	return 0 if no_roof(str(s.kind)) else space(str(s.kind), int(s.get("level", 1)))
+
+
+static func yard_of(s: Dictionary) -> int:
+	return yard_space(str(s.kind), area_of(s)) if s.has("own_plot") or no_roof(str(s.kind)) else 0
+
+
+static func space_of(s: Dictionary) -> int:
+	return inside_of(s) + yard_of(s)
+
+
+## "small", "medium", "normal" or "large" (the words: data/cards.json store.sizes).
+static func size_of(kind: String, area: float) -> String:
+	ready()
+	if no_roof(kind):
+		return "small" if yard_space(kind, area) <= int(cfg.yard.small_most) else "medium"
+	return "large" if kind == "store_house" and area > 0.0 else "normal"
+
+
+## This store of the plan never takes this good: he has said never, or it needs a roof and the store has none.
+static func barred(S: Dictionary, good: String) -> bool:
+	return (S.get("never", {}) as Dictionary).has(good) or (S.has("inside") and int(S.inside) <= 0 and not outside(good))
+
+
+## The spaces that inside goods take of these crates ({good: crates}, as tally gives them).
+static func inside_used(h: Dictionary) -> int:
+	var n := 0
+	for g: String in h:
+		if g != "" and not outside(g):
+			n += int(h[g]) * takes(g)
+	return n
+
+
+## The same from what lies there now and is on its way (while the day goes on).
+static func _inside_now(D: LiveDay, store: String) -> int:
+	var h := (D.have(store) as Dictionary).duplicate()
+	ready()
+	for g: String in cfg.range.goods:
+		var r := D.on_road(store + "|" + g)
+		if r > 0:
+			h[g] = int(h.get(g, 0)) + r
+	return inside_used(h)
 
 
 static func takes(good: String) -> int:
@@ -132,9 +217,15 @@ static func next_cost(kind: String, level: int) -> Dictionary:
 # ---------------------------------------------------------------- the plan
 
 ## A store as the day's plan has it.
-static func in_plan(book: Dictionary, place: String, kind: String, level: int) -> Dictionary:
+## sv = the building itself (DEMO-STORE: a yard's space follows its plot); {} = as a store of this kind and level placed alone.
+static func in_plan(book: Dictionary, place: String, kind: String, level: int, sv := {}) -> Dictionary:
 	var M := of(book, place)
-	return {"most": space(kind, level), "range": (M.get("range", {}) as Dictionary).duplicate(true), "never": (M.get("never", {}) as Dictionary).duplicate(), "back": book.get("reserves", {})}
+	var S := {"most": space(kind, level), "range": (M.get("range", {}) as Dictionary).duplicate(true), "never": (M.get("never", {}) as Dictionary).duplicate(), "back": book.get("reserves", {})}
+	var yard := yard_of(sv) if not sv.is_empty() else yard_space(kind, 0.0) if no_roof(kind) else 0
+	if yard > 0 or no_roof(kind):
+		S["inside"] = 0 if no_roof(kind) else int(S.most)
+		S.most = int(S.inside) + yard
+	return S
 
 
 ## What lies in each store of this plan and is on its way there: {store: {good: crates, "": spaces taken}}. For choosing while the plan is made (counted once).
@@ -168,25 +259,37 @@ static func choose(T: Dictionary, P: Dictionary, there: Dictionary, stores: Arra
 			var full: bool = not S.is_empty() and used >= int(S.most)
 			if full and (not u or used == int(S.most)):         # (as in room: nobody need count what is kept free)
 				continue
-			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), used, _kept(S, h, good) if not S.is_empty() and not full else Vector2i.ZERO, u) > 0:
+			if fits(S, T.get("rest", {}), str(s[0]), good, int(h.get(good, 0)), used, _kept(S, h, good) if not S.is_empty() and not full else Vector2i.ZERO, u, inside_used(h)) > 0:
 				return s
+	for s in stores:                                           # (DEMO-STORE: never a yard for a good that needs a roof, while another store may take it)
+		if not barred(P.stores.get(str(s[0]), {}), good):
+			return s
 	return stores[0]
 
 
 ## How many crates of a good fit into this store: S = plan.stores[key], there = crates of it there and on their way, used = the spaces taken. urgent: up to the high number, also while nobody would set out for it
 ## (what lies on a quay; a maker who has no room left). kept = the spaces kept free for the others (_kept): x once there is enough of this one, y (their first few crates) always.
-static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, kept := Vector2i.ZERO, urgent := false) -> int:
+## in_used = the spaces that goods needing a roof take there (DEMO-STORE: they never take more than S.inside).
+static func fits(S: Dictionary, rest: Dictionary, key: String, good: String, there: int, used: int, kept := Vector2i.ZERO, urgent := false, in_used := 0) -> int:
 	if S.is_empty():
 		return 1 << 30
-	if S.never.has(good):
+	if barred(S, good):
 		return 0
 	var R := _range(S, good)
 	if there >= int(R[1]) or (not urgent and there >= int(R[0]) and rest.has(key + "|" + good)):
 		return 0
 	var w := takes(good)
 	var free_ := int(S.most) - used
+	var roof := 1 << 30                                        # (DEMO-STORE: what is left under the roof, for a good that needs one)
+	if S.has("inside") and not outside(good):
+		roof = floori(float(int(S.inside) - in_used) / w)
+		if roof <= 0:
+			return 0
+		free_ = mini(free_, int(S.inside) - in_used)
+		var yard_free := maxi(0, int(S.most) - int(S.inside) - (used - in_used))   # (the room kept for the others may lie in the yard)
+		kept = Vector2i(maxi(0, kept.x - yard_free), maxi(0, kept.y - yard_free))
 	if free_ < 0 and urgent:                                  # (it holds more than its space, from before there was one: that does not keep the others out for good, each comes in up to its first number)
-		return maxi(0, int(R[0]) - there)
+		return maxi(0, mini(roof, int(R[0]) - there))
 	var first := mini(first_of(S, good) - there, floori(float(free_) / w))
 	var low := mini(int(R[0]) - there, floori(float(free_ - kept.y) / w))
 	return maxi(0, mini(int(R[1]) - there, maxi(maxi(first, low), floori(float(free_ - kept.x) / w))))
@@ -200,8 +303,13 @@ static func first_of(S: Dictionary, good: String) -> int:
 ## The range of a good in a store of the plan (looked up once a plan).
 static func _range(S: Dictionary, good: String) -> Array:
 	if not S.range.has(good):
-		S.range[good] = usual(good, int(S.most), int(S.get("back", {}).get(good, 0)))
+		S.range[good] = usual(good, most_for(S, good), int(S.get("back", {}).get(good, 0)))
 	return S.range[good]
+
+
+## The spaces a good may use in this store of the plan: a good that needs a roof only those under it (DEMO-STORE).
+static func most_for(S: Dictionary, good: String) -> int:
+	return int(S.inside) if S.has("inside") and not outside(good) else int(S.most)
 
 
 ## Is this good brought here? (what the space kept free is for)
@@ -243,7 +351,7 @@ static func _lows(S: Dictionary, before: String) -> Array:
 	if bool(cfg.range.keep_free):
 		var G: Dictionary = S.get("goods", {})
 		for g: String in G.keys() + (S.get("first", {}) as Dictionary).keys().filter(func(x): return not G.has(x)):
-			if not S.never.has(g):
+			if not barred(S, g):
 				var f := first_of(S, g)
 				out.append([g, int(_range(S, g)[0]) if G.has(g) else f, before + g, takes(g), f])
 	return out
@@ -270,7 +378,7 @@ static func room(T: Dictionary, D: LiveDay, store: String, good: String, urgent 
 	var used: int = D.used(store)
 	if used >= int(S.most) and (not urgent or used == int(S.most)):   # (full: nobody need count what is kept free)
 		return 0
-	return fits(S, rest, store, good, there, used, _kept_now(S, D, store, good) if used < int(S.most) else Vector2i.ZERO, urgent)
+	return fits(S, rest, store, good, there, used, _kept_now(S, D, store, good) if used < int(S.most) else Vector2i.ZERO, urgent, _inside_now(D, store) if S.has("inside") and not outside(good) else 0)
 
 
 ## The spaces that are free there, all goods together.
@@ -296,8 +404,8 @@ static func why_waits(T: Dictionary, D: LiveDay, e: LiveDay.Land, n: int, t: flo
 			return "fill" if n < LiveFish.load_of("person", e.good) and not part(T, D, e.key, k, e.good, stops, t) else ""
 		if T.plan.stores.has(k):                                # (there is enough of it, or he does not want it there; else the store is what is too small)
 			var R := _range(T.plan.stores[k], e.good)
-			enough = enough or (not T.plan.stores[k].never.has(e.good) and ((T.get("rest", {}) as Dictionary).has(str(k) + "|" + e.good) or D.have(k).get(e.good, 0) + D.on_road(str(k) + "|" + e.good) >= int(R[1])))
-			full = full or not T.plan.stores[k].never.has(e.good)
+			enough = enough or (not barred(T.plan.stores[k], e.good) and ((T.get("rest", {}) as Dictionary).has(str(k) + "|" + e.good) or D.have(k).get(e.good, 0) + D.on_road(str(k) + "|" + e.good) >= int(R[1])))
+			full = full or not barred(T.plan.stores[k], e.good)
 	return "rest" if enough or not full else "full"
 
 
@@ -310,7 +418,7 @@ static func room_at(T: Dictionary, store: String, good: String, urgent := true) 
 
 ## The same with what is there already counted (tally).
 static func room_of(T: Dictionary, store: String, good: String, there: Dictionary, urgent := true) -> int:
-	return fits(T.plan.stores[store], T.get("rest", {}), store, good, int(there.get(good, 0)), int(there[""]), _kept(T.plan.stores[store], there, good), urgent)
+	return fits(T.plan.stores[store], T.get("rest", {}), store, good, int(there.get(good, 0)), int(there[""]), _kept(T.plan.stores[store], there, good), urgent, inside_used(there))
 
 
 ## Somebody has set out for a store: has it all it wants of this good now?

@@ -221,6 +221,13 @@ func _ghost() -> void:
 		"more": {"coin": int(now.get("coin", 0)), "stone": int(now.get("stone", 0))}, "title": OwnPlot.words("tag") % [OwnPlot.size_name(float(now.area)), roundi(float(now.area))]}
 	if now.has("goats"):                                         # GOAT1
 		f._ghost["title"] = OwnPlot.words("tag_goats") % [OwnPlot.size_name(float(now.area)), roundi(float(now.area)), int(now.goats)]
+	var yard := StoreRules.yard_space(f.place_kind, float(now.area)) if StoreRules.on() else 0   # DEMO-STORE: which size of store, and its space
+	if yard > 0:
+		var nm := str(CardKit.say("store.sizes." + StoreRules.size_of(f.place_kind, float(now.area))))
+		if StoreRules.no_roof(f.place_kind):
+			f._ghost["title"] = OwnPlot.words("tag_store") % [nm, roundi(float(now.area)), yard]
+		else:
+			f._ghost["title"] = OwnPlot.words("tag_large") % [nm, roundi(float(now.area)), yard]
 	if now.has("y"):
 		f._ghost["deck_y"] = float(now.get("cist_y", now.y))
 
@@ -609,6 +616,8 @@ func buttons(row: HBoxContainer) -> void:
 	var ui = f.game_ui
 	for plot: bool in [false, true] if not always(kind) else []:
 		var tip := OwnPlot.words("alone") if not plot else "%s\n%s" % [OwnPlot.words("plot"), str(OwnPlot.cfg.kinds[kind].tip)]
+		if not plot and StoreRules.is_kind(kind) and StoreRules.on():       # DEMO-STORE: the Normal size
+			tip = "%s\n%s" % [tip, OwnPlot.words("alone_store")]
 		var b: Button = ui._button(row, "", GameUI.wrap_tip(tip), pick.bind(kind, plot))
 		b.name = "OwnPlot_plot" if plot else "OwnPlot_alone"
 		b.icon = load("res://ui/tools/%s.svg" % ("own_plot" if plot else "own_alone"))

@@ -25,6 +25,7 @@
    "fish_stall": "fish_stall",
    "wood_store": "wood_store",
    "store_house": "store_house",
+   "store_yard": "store_yard",
    "chapel": "chapel",
    "dock": "dock",
    "pier": "pier",
@@ -509,6 +510,7 @@
    "kinds": [
     "wood_store",
     "store_house",
+    "store_yard",
     "mule_stable",
     "small_mule_stable",
     "cart_shed",

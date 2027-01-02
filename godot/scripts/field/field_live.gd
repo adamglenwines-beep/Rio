@@ -844,9 +844,12 @@ func _live_plan_of(tid: int, out: Dictionary, breathe: Callable) -> void:
 				plan.links.append({"from": fk, "to": tk, "eff": e0, "cart": _cart_way(at_key[fk], at_key[tk]), "goods": [GoodsLive.key_of(str(stalls[ks].good))]})
 		if NewTime.on and not StockLive.goods().is_empty():   # O11 step 4: stone, timber, clay and all else of the stock
 			var stores := []
+			plan["yards"] = {}                                     # DEMO-STORE: the stores with no roof (they take only what may lie outside)
 			for so in w.get("stores", []):
 				if int(so.service) < idx.size():
 					stores.append([key_of.call("store", int(so.service)), services[idx[int(so.service)]].at, so.get("way_from", {})])
+					if StoreRules.no_roof(str(services[idx[int(so.service)]].kind)):
+						plan.yards[stores[-1][0]] = true
 			var stall_keys := []
 			for st in stalls:
 				if bool(st.get("staffed", false)) and int(st.service) < idx.size():
@@ -953,7 +956,7 @@ func _lay_stores(tid: int, w: Dictionary, plan: Dictionary, idx: Array, key_of: 
 			var k: String = key_of.call("store", int(so.service))
 			var sv: Dictionary = services[idx[int(so.service)]]
 			name_[k] = Choices.name_at("store", sv.at)
-			plan.stores[k] = StoreRules.in_plan(b, name_[k], str(sv.kind), int(sv.get("level", 1)))
+			plan.stores[k] = StoreRules.in_plan(b, name_[k], str(sv.kind), int(sv.get("level", 1)), sv)
 			known[k] = so.get("way_from", {})
 	if plan.stores.is_empty():
 		return

@@ -74,6 +74,9 @@ func _build() -> void:
 	_bar.size = Vector2(wide - 36.0, 30.0)
 	pic.add_child(_bar)
 	_bar.draw.connect(_draw_space)
+	if int(D.get("yard", 0)) > 0:                                # DEMO-STORE: how the space is shared
+		_bar.mouse_filter = Control.MOUSE_FILTER_STOP
+		CardKit.tip(_bar, "%s %d  ·  %s %d" % [CardKit.say("store.inside"), int(D.inside), CardKit.say("store.outside"), int(D.yard)])
 	var m := MarginContainer.new()
 	for k in ["left", "right"]:
 		m.add_theme_constant_override("margin_" + k, 18)
@@ -188,7 +191,7 @@ func _tile(grid: Control, g: String) -> void:
 	var b := CardKit.bare(grid, "Good_" + g, func() -> void: beside({"what": "good", "good": g}), StyleBoxEmpty.new())
 	b.custom_minimum_size = Vector2(85, 78)
 	_tiles[g] = b
-	CardKit.tip(b, StoreFacts.good_name(g))
+	CardKit.tip(b, StoreFacts.good_name(g) + ("\n" + CardKit.say("store.roof") if good_(g).get("roof", false) else ""))
 	b.draw.connect(func() -> void:
 		var o := good_(g)
 		if o.is_empty():
@@ -208,6 +211,12 @@ func _tile(grid: Control, g: String) -> void:
 			var at := Vector2(b.size.x - 6.0 - w, 44.0)
 			b.draw_string_outline(CardKit.font("800"), at, str(int(o.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 6, Color(0, 0, 0, 0.8))
 			b.draw_string(CardKit.font("800"), at, str(int(o.n)), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, CardKit.col("bad" if low else "ink"))
+		if o.get("roof", false):                                 # DEMO-STORE: no roof here: a little store house in its corner, greyed
+			var rt := CardKit.pic("store_house")
+			if rt != null:
+				b.draw_texture_rect(rt, Rect2(b.size.x - 40.0, 4, 36, 36), false, Color(1, 1, 1, 0.9))
+			b.draw_line(Vector2(b.size.x - 40.0, 40), Vector2(b.size.x - 4.0, 4), CardKit.col("bad"), 3.0, true)
+			return
 		if not o.yes:
 			var c := Vector2(30, 29)
 			b.draw_arc(c, 15.0, 0, TAU, 40, CardKit.col("bad"), 3.5, true)
@@ -283,7 +292,8 @@ func _show() -> void:
 	_bar.queue_redraw()
 	for g in _tiles:
 		(_tiles[g] as Control).queue_redraw()
-	(_parts.Level[0] as Label).text = CardKit.say("store.level") % int(D.level)
+	var sz := CardKit.say("store.sizes." + str(D.get("size", "normal")))          # DEMO-STORE: Small yard, Medium yard, Large
+	(_parts.Level[0] as Label).text = sz if StoreRules.no_roof(str(s.kind)) else (CardKit.say("store.level") % int(D.level)) + ("  ·  " + sz.to_upper() if sz != "" else "")
 	(_parts.Warn[0] as Control).visible = not (D.warn as Array).is_empty()
 	var anew := false
 	for k in ["from", "to"]:
@@ -516,7 +526,7 @@ func _up(box: Control) -> void:
 			CardKit.picture(no, CardKit.mark("cross", "bad", 22), 22)
 			CardKit.label(no, PlotField.no_room_words(str(D.no_room)), 20, "800", "bad")
 		CardKit.rule(v, true)
-		CardKit.fact(v, "store_house", CardKit.say("store.space"), "%d > %d" % [int(D.most), StoreRules.space(str(s.kind), int(D.level) + 1)], "good")
+		CardKit.fact(v, "store_house", CardKit.say("store.space"), "%d > %d" % [int(D.most), StoreRules.space(str(s.kind), int(D.level) + 1) + int(D.get("yard", 0))], "good")
 		CardKit.fact(v, "porter", CardKit.say("store.crew.porter"), "%d > %d" % [int(D.crew.porter[1]), StoreRules.places_for(str(s.kind), int(D.level) + 1)], "good"), 340.0)
 
 
@@ -527,7 +537,7 @@ func _beside() -> void:
 	match str(open_.get("what", "")):
 		"good":
 			var o := good_(open_.good)
-			said += str([o.yes, o.low, o.high, o.set, D.most])
+			said += str([o.yes, o.low, o.high, o.set, D.most, o.get("roof", false)])
 		"warn":
 			said += str(D.warn)
 			if (D.warn as Array).is_empty():
@@ -589,6 +599,11 @@ func _side_good(v: Control) -> void:
 	_here = CardKit.label(_side_top(v, StoreFacts.good_name(g)), CardKit.say("store.here") % int(o.n), 20, "700", "gold")
 	_here.name = "Here"
 	CardKit.rule(v, true)
+	if o.get("roof", false):                                     # DEMO-STORE: a yard takes only what may lie outside
+		var fr := CardKit.fact(v, "store_house", CardKit.say("store.roof"), "", "bad")
+		fr.name = "Roof"
+		CardKit.tip(fr, CardKit.say("store.roof_tip"))
+		return
 	if o.yes:
 		var r := RangeBar.new()
 		r.card = self
@@ -605,7 +620,7 @@ func _side_good(v: Control) -> void:
 			var l := CardKit.label(h, str(now), 22, "800")
 			l.custom_minimum_size.x = 42
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			CardKit.square(h, "More%d" % end, "plus", func() -> void: set_range(g, end, step(now, 1)), now < int(D.most) / StoreRules.takes(g), 36)
+			CardKit.square(h, "More%d" % end, "plus", func() -> void: set_range(g, end, step(now, 1)), now < int(o.get("most", D.most)) / StoreRules.takes(g), 36)
 	var n := CardKit.small(v, "Never", CardKit.say("store.never" if o.yes else "store.again"), func() -> void:
 		StoreRules.allow(book(), D.name, g, not o.yes)
 		changed(), "bad" if o.yes else "good")
@@ -621,7 +636,7 @@ static func step(n: int, by: int) -> int:
 
 
 func set_range(g: String, end: int, n: int) -> void:
-	StoreRules.set_range(book(), D.name, g, end, n, int(D.most))
+	StoreRules.set_range(book(), D.name, g, end, n, int(good_(g).get("most", D.most)))
 	changed()
 
 
@@ -701,7 +716,7 @@ class RangeBar extends Control:
 	var at := 0
 
 	func _top() -> float:
-		return float(card.D.most) / StoreRules.takes(good)
+		return float(card.good_(good).get("most", card.D.most)) / StoreRules.takes(good)
 
 	func _x(n: float) -> float:
 		return 8.0 + (size.x - 16.0) * clampf(n / _top(), 0.0, 1.0)

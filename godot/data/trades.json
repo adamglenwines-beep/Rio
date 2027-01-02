@@ -1038,6 +1038,10 @@
   "store_house": {
    "supply_reach": 320.0
   },
+  "store_yard": {
+   "about": "DEMO-STORE: a store yard (no building): as a store house, for the goods that may lie outside (store_house.json outside).",
+   "supply_reach": 320.0
+  },
   "loose_stone": 6,
   "dockhouse": {
    "supply_reach": 320.0

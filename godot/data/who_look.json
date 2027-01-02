@@ -11,6 +11,6 @@
  "words": {"done": "Done", 
   "button": "Deliver to", "button_tip": "Choose on the map where this house takes what it brings.",
   "ask": "Where shall the {good} go?", "nearest": "Nearest", "easy": "easy", "long": "long", "hard": "hard",
-  "far": "Too far", "no_way": "No way", "closed": "Closed", "steps": "Steps on this route"
+  "far": "Too far", "no_way": "No way", "closed": "Closed", "steps": "Steps on this route", "roof": "Needs a roof"
  }
 }

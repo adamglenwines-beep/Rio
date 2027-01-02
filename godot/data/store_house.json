@@ -15,7 +15,35 @@
   ],
   "takes": {
    "stone": 2
-  }
+  },
+  "store_yard": [
+   0
+  ],
+  "about_store_yard": "DEMO-STORE: a store yard has no building, so no space under a roof; its space is all outside and follows its area (yard below)."
+ },
+ "outside": {
+  "about": "DEMO-STORE (3 Jan 2027, Adam: outside storage 'should only hold materials or goods that could realistically be stored outside (eg not Cheese or fish, but stone and wood ok)'). The goods that may lie in the open: in a store yard, and in the yard of a large store house. Every other good needs a roof (the space of a store house's own building). Each good and why: claude/jobs/DEMO-STORE.md. wood = timber, fuel = firewood.",
+  "goods": [
+   "stone",
+   "wood",
+   "tiles",
+   "clay",
+   "fuel",
+   "pottery"
+  ]
+ },
+ "yard": {
+  "about": "DEMO-STORE: store yards (Claude's pick). Small and Medium: a plot of four corners with no building (own_plots.json kinds.store_yard); its space is per_m2 spaces for each m2 of the plot, at least least, at most most; up to small_most it is called Small, above it Medium. Large: a store house drawn on a plot (kinds.store_house) keeps its building's space for any good, and its yard adds large_per_m2 spaces for each m2 of the plot over large_from m2 (the building and the way to its door), at most large_most, for outside goods only. kinds = the store kinds with no building of their own. Normal (the store house placed alone) has no yard.",
+  "per_m2": 0.3,
+  "least": 6,
+  "most": 100,
+  "small_most": 25,
+  "large_per_m2": 0.3,
+  "large_from": 60.0,
+  "large_most": 100,
+  "kinds": [
+   "store_yard"
+  ]
  },
  "range": {
   "about": "[fetch below, fill to] for each good while the player has set nothing, at level 1; at other levels times the store's space / the space of a level 1 store house. Below the first number it is fetched, up to the second one; between the two nobody sets out for it. The space that the other goods brought here still need to reach their first number is kept free for them (keep_free), so that no good fills the store alone and none is shut out. first: so many crates of every good that a works of the town uses, or that no stall sells, always find room, also where another store gets it: the other goods never take these spaces. Claude's pick; stone and wood are what a growing town uses most of. step = one click on - or +.",
@@ -138,6 +166,9 @@
  "workers": {
   "about": "How many porters can be given to one store, by its level (Claude's pick: 3, and 2 more at level 2). Mules and carts: as many as the town has.",
   "porter": {
+   "store_yard": [
+    2
+   ],
    "store_house": [
     3,
     5
