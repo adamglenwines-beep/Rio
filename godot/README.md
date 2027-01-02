@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.613 · The fish numbers add up
+
+DEMO-NUMBERS1. In a small town (EFFORT1.save) fishers sell at their own door. Five faults there: families who had their fish at a door also
+queued at the stall and took its crates, so the two the day's sum sent to the stall went hungry every day (while the records said all were fed);
+a fisher whose door took all its spare fish had no trip, so its own family's meal never landed; "who made" left out the families' own share
+(10 against the day's 12); house cards said food came from "a woodcutter's door" or "the wood store" (firewood counted as food); the map hid what
+was left unsold at a door. Now all ten families are fed every day, "who made" says 12, the door mark reads "3 sold at the door, 2 left there".
+Rules: `trades.gd`, `field_live.gd`; words: `data/track.json`; checks in `quiet_own_test.gd`. The day's sum itself was right and is unchanged.
+
 ## v1.612 · Lemons go straight from the terrace
 
 DEMO-LOGI. Picked lemons went to the grower's house first: the picker walked home with them, and the family carried the crates from the house to
