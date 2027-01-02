@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** built on branch `claude/demo-veg`, not yet published
+- **Status:** ✅ done, v1.622: a plot helps 1 to 3 nearby houses with one kind of food. Three questions for Adam.
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** M
 - **Session:** 4 Rules, order 5
-- **Version run:** not yet (built on v1.620)
+- **Version run:** v1.622
 
 ## Adam's words (Details)
 

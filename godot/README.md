@@ -555,6 +555,10 @@ A new game now begins with a screen of its own, mostly pictures.
 - **The scripted game's rule about coin lying about too long counts for Normal only** (Adam, 30 Dec 2026): the limit was made for it. On Calm and Hard the days are still counted and said (`pile_cards` in `data/fresh_start.json`).
 - Two harmless errors in the log, when a load puts the old screen away, are gone.
 
+## v1.622 · A vegetable plot feeds its nearest houses a little
+
+DEMO-VEG (claude/demo-veg 51dcf5c): a vegetable plot that somebody tends counts as one kind of food, vegetables, for the families of its nearest houses, like Manor Lords' backyard coops. Only for the "two kinds" and "three kinds of food" needs, never level 1's plain "food"; it counts once, and only for a family that ate something. One plot a house, nearest first; an untended plot helps nobody. Numbers in `data/gardens.json` "help": reach 25 m from the plot's middle, a metre of climb counts as 3 m; one house for every 40 m² of plot, 1 to 3 houses (VEG1's harvest stops growing at 120 m²). House card: the food circle the plot fills shows vegetables with a small picture; the plot's card shows a house and "2/3". `scripts/gardens.gd`, `field/field_daily.gd`, `field/field_cards.gd`, `first_cause.gd`, `cards/home_facts.gd`, `cards/home_card.gd`. Checks: gardens_test (31, 15 new), first_cause, house_facts, households, why_go, one_day, food_panel, upgrades.
+
 ## v1.621 · Nine new pieces of Italian music, three of them long
 
 DEMO-MUSIC2 (claude/demo-music2 6bd84ae): nine pieces from archive.org, each with its licence file (CC BY-SA, CC BY or public domain), 50 MB. The game now has 19 pieces, 76.6 minutes. Three long ones: Corelli's Concerto grosso in G minor (10.2 min, its two tracks joined), Tartini's Sonata in G minor (8.9), Vivaldi's Motet Larghetto (7.5). Added with `tools/sound/add_music.py`; `data/music.json` reordered so no two of a kind follow each other; `data/credits.json` one credit each. Wikimedia Commons refused the cloud with "too many requests" all session; Musopen is still refused. Checks: music_test (214). Nothing heard: the cloud has no sound.

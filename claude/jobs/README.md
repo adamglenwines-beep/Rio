@@ -36,7 +36,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-STORE](DEMO-STORE.md) | Talk first | 4 Rules 2 | Loosen size restrictions on Storehouse, so can place small one but this builds goods stora |
 | [DEMO-FAITH](DEMO-FAITH.md) | Talk first | 4 Rules 3 | Everyone needs shrine in reach - more shrines needed generally (but these will be connecte |
 | [DEMO-TERR3](DEMO-TERR3.md) | Talk first | 4 Rules 4 | Probs need to loosen terrace restriction for growing crops AND make crops less productive |
-| [DEMO-VEG](DEMO-VEG.md) | Talk first | 4 Rules 5 | Veg plots remove the need for 1 food from nearby houses (limited by plot size) |
+| [DEMO-VEG](DEMO-VEG.md) | ✅ done, v1.622 (three questions for Adam) | 4 Rules 5 | Veg plots remove the need for 1 food from nearby houses (limited by plot size) |
 | [DEMO-CONNECT](DEMO-CONNECT.md) | Talk first | 4 Rules 6 | ?? Placed buildings need to connect to roads? |
 | [DEMO-MARX](DEMO-MARX.md) | Talk first | 4 Rules 7 | Workers wont START new jobs after certain time (eg my porters are still carrying stones at |
 | [DEMO-ACCOUNT](DEMO-ACCOUNT.md) | After demo | Later - | Create new persona - 3 accountants who think this is an accounting game. What are their in |

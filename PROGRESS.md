@@ -341,3 +341,4 @@ Started at Adam's word (attached to the brief: STORE and TRADE2 "approved for bu
 - **Rollback point: `316621b`** (v1.620) on `godot-v1` and `main`.
 - Five helpers side by side, each on a branch of its own: claude/demo-store, demo-veg, demo-terr3 (TERR3 then TERRPICK), demo-trade2, demo-music2. Joined together first as a trial: no conflicts, all 257 tests passed, fresh_start PASS. Then published one version a job.
 - **v1.621:** DEMO-MUSIC2 (nine pieces from archive.org, 50 MB, three long; claude/demo-music2 6bd84ae).
+- **v1.622:** DEMO-VEG (a plot helps 1 to 3 houses within 25 m with one kind of food; claude/demo-veg 51dcf5c). Three questions for Adam.
