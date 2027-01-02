@@ -2,7 +2,7 @@
 
 From Adam's answer to DEMO-LOGI's questions (2 Jan 2027, 9:30 PM), word for word: "Terrace food should be picked at the terrace. For now, search for free animations online that w can use. You may even have one already in the github".
 
-- **Status:** Search done (2 Jan 2027). Waiting for Adam to pick which animation to use. Nothing downloaded or built.
+- **Status:** Built on branch claude/demo-terr3 (3 Jan 2027), after DEMO-TERR3, not yet published. Nothing downloaded.
 - **What it is for:** vines and olives (wine and oil appear at the maker's house today; nobody is seen picking at those terraces), and lemons.
 - **Version run:** not yet
 
@@ -36,7 +36,54 @@ UAL2's free Standard file: **Farm_Harvest** for vines, **Walk_Carry_Loop** for c
 
 **Question for Adam:** should the next run download UAL2 Standard (free) and use these clips? Or is buying the Source version for Farm_PickingTree worth it to you? (Nothing is bought or downloaded until you say.)
 
+## Adam's later words (3 Jan 2027)
+
+"Any animations that you need but can't get online for free as a rule for the game i will film myself doing those actions". UAL2 could not be had: it is not in Rio or in Rio-reference, and quaternius.com is refused by the network here. So nothing was downloaded, and the build uses what the repo has.
+
+## What was built (3 Jan 2027)
+
+1. **Grapes and olives are picked at the terrace too** (data/gather.json): winemakers walk out to their vines and olive growers to their olives (terrace or flat field, whichever is nearest and greenest, as for lemons), pick there for 2.5 hours, and walk home with the day's goods. Lemons were already picked at the trees (DEMO-LOGI) and still go straight on from there. Claude's pick: grapes and olives go home first (the cellar and the press are at the house), so what is made, when and where, is exactly as before: looks only. No crate is added or lost (checked: the picker has the day's 7, and then they are at the house, as before).
+2. **Who picks moves while picking** (new scripts/picker_view.gd, numbers in data/gather.json picking). Within 30 m of the camera, somebody who stands picking at a terrace or field is drawn as the test villager (kit/people/test/villager.glb, UAL1, CC0) playing a looped reach, out and back (PickUp_Table, played slowly back and forth). At most 24 at once; further off, or more than that, they stand still as before. The walk out and home is the game's own figure as before.
+   - Why the villager: the game's own man and woman are baked moments of a walk (kit/people/people.res), so they cannot play a new movement without making them again in Blender (needs bpy, numpy and scipy, which are not here and may not be downloaded). The rope man's bones (Y9) need the same tools. The villager has the UAL1 skeleton and its clips inside, so Godot can play them directly. First try, it played (checked in the game).
+   - Tree picking uses the same reach, a little slower: the best there is (UAL1 has no reach up).
+
+## Stand-ins, for Adam to film himself
+
+Each of these is drawn with a movement that is not the right one. A short clip of each, filmed from the side, about 3 to 5 seconds, looped start to end:
+
+1. **Picking from a tree (lemons, olives)**: stand facing the tree, reach up to head height or a little above with one hand, twist a fruit off, bring it down to a basket held against the hip or hung from the other arm, and reach up again. Now: the waist-height reach (PickUp_Table).
+2. **Reaching up** (high branches): both arms up above the head, pulling a branch down a little with one hand and picking with the other. Now: the waist-height reach.
+3. **Picking grapes from a low vine**: bend at the knees and the waist, hold the bunch with one hand, cut it with a small knife or shears with the other, put it in a basket on the ground, step along the row. Now: PickUp_Table, a reach forward to waist height.
+4. **Gathering olives from nets on the ground** (later, if wanted): crouch, gather olives off a net into a basket. Now: not shown (the olive picker uses the tree reach).
+5. **The figure itself**: while picking, the picker is the test villager (red cap, white shirt), not the game's own man or woman, so the figure changes when it stops to pick. The real fix is the movements above made on the game's own man and woman.
+
+## What was checked, and how
+
+- tests/gather_test.gd (26 checks, all pass; 8 new): winemakers pick at the vines and olive growers at the olives; both go home first, lemons still go straight; the spot is the one the terrace or field gives; none lost and none more (the day's 7 in hand, then at the house); he stands at the vines while picking; which reach each good's picker makes; the model has every movement asked for.
+- tests/hand_loads_test.gd passes.
+- The game itself (tests/qa/terrace_pick.gd, with a save made in v1.620): a flat field of lemons and a lemon grower family beside it; at the middle of the picking the camera goes there: the picker stands at the field, reaching, playing PickUp_Table, with 2 lemons in hand so far.
+- Pictures (the cloud's simple renderer, not Forward+): docs/progress/demo-terrpick/picker-side-a.png and picker-side-b.png: the picker stands beside the lemon tree, on the ground, at a person's size, reaching towards it. A first picture showed him standing in the trunk: the flat field now gives picking spots half a row off the trees (scripts/flat_fields.gd spots; checked in tests/flat_fields_test.gd).
+
+## What is not proved
+
+- How it looks on Adam's PC (Forward+), and on a walled terrace (only a flat field was pictured).
+- The speed on his PC with many pickers near the camera (each is a figure with its own skeleton; at most 24).
+- Grapes and olives are carried home as "wine" and "oil" in the hands (the hand loads the game has), not as baskets of grapes and olives.
+
+## Questions for Adam
+
+1. Should grapes go straight from the vines to a press house or cellar, and olives to the olive press, as lemons go straight to the stall? (Now both go home first, as before.)
+2. Is the villager all right as a stand-in until you have filmed the movements, or would you rather the pickers just stand still until then? (One switch: data/gather.json, picking, most = 0.)
+
+## To test next week
+
+1. Open a town with a lemon, vine or olive terrace (or sow a flat field: Terraces, key I, choose Lemons, click once on flat green ground) and make a house near it a grower family (Functions).
+2. Play to the morning, about 8 to 10 o'clock: the grower walks out to the terrace. Zoom in close (within about 30 m): while picking, the figure reaches out and back, over and over.
+3. Say whether the villager figure and the reach look acceptable as a stand-in, and which of the movements above you will film.
+4. A winemaker or olive grower walks home again after picking; a lemon grower leaves the lemons at the trees for the carriers, as before.
+
 ## Log
 
 - 2 Jan 2027: made from Adam's answer. Nothing searched or built yet.
 - 2 Jan 2027: searched the repo and online (list above). Nothing downloaded or built.
+- 3 Jan 2027: built on branch claude/demo-terr3 with what the repo has (villager.glb, PickUp_Table); grapes and olives picked at the terrace too. Nothing downloaded. Not yet published.

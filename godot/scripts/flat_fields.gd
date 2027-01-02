@@ -169,7 +169,14 @@ static func ground_of(F: Dictionary) -> Dictionary:
 	var sl := soil(F)
 	var area := float((F.squares as PackedInt32Array).size())
 	return {"kind": str(F.crop), "name": str(C().patch) % str(Terraces.crop_of(str(F.crop)).what), "at": F.at, "radius": sqrt(area / PI), "isle": int(F.isle), "wall": 0,
-		"field": int(F.id), "spots": rows(F).map(func(t): return t.at).slice(0, 3), "soil": sl * float(g.bears), "ground": sl, "bears": float(g.bears), "left": int(g.left)}
+		"field": int(F.id), "spots": spots(F), "soil": sl * float(g.bears), "ground": sl, "bears": float(g.bears), "left": int(g.left)}
+
+
+## Where a picker stands (Gather.spot): half a row off its first few trees or vines, between the rows (DEMO-TERRPICK: not in the trunk).
+static func spots(F: Dictionary) -> Array:
+	var Ck := Terraces.crop_of(str(F.crop))
+	var half := float(Ck.get("row", C().vines.row)) * 0.5
+	return rows(F).slice(0, 3).map(func(t): return (t.at as Vector2) + Vector2(0.0, half))
 
 
 ## Those that bear (Terraces.grounds), of one crop or of all ("").
