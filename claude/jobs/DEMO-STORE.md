@@ -2,11 +2,11 @@
 
 From Adam's sheet Feedback-v2.xlsx (2 Jan 2027), its JOB LIST tab, word for word. The sheet is in `claude/jobs/demo/`.
 
-- **Status:** Built on branch claude/demo-store, not yet published (3 Jan 2027). Adam approved it for build.
+- **Status:** ✅ done, v1.624: Small and Medium store yards, Normal as before, Large with a yard. Six questions for Adam.
 - **Priority (as stated by Adam):** -
 - **Size (as judged by Claude):** L
 - **Session:** 4 Rules, order 2
-- **Version run:** built on v1.620, not yet published
+- **Version run:** v1.624
 
 ## Adam's words (Details)
 
