@@ -34,3 +34,9 @@ Harvest goes from the terrace to the stall or store without a stop at home.
   2. Salt from the salt pans has the same fault (picked, carried home, then to the store). Should it go straight too?
   3. Cheese also goes home first. It is made at home, so is that right, or should it go straight too?
   4. Vines and olives: should pickers be seen at those terraces at all? Today wine and oil just appear at the house where they are made. That would be something new.
+
+## Adam's answers (2 Jan 2027, 9:30 PM), his words
+- "Salt flag for now only": salt keeps going home first; flagged here, nothing built.
+- Cheese (goes home first, as it is made at home): "Cheese yes". It stays as it is.
+- "Terrace food should be picked at the terrace. For now, search for free animations online that w can use. You may even have one already in the github": a job of its own, [DEMO-TERRPICK](DEMO-TERRPICK.md).
+- Still open: after the last load, should the lemon family walk home from the stall or store, not back to the terrace?
