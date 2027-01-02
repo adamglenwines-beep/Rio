@@ -337,6 +337,13 @@
    "olive_grower": {"name": "Olive grower", "from": [], "to": ["olives"], "line": "Needs an olive press", "no": "No olives near"}
   }
  },
+ "water_first": {
+  "_about": "DEMO-TOOM1 (Adam, 2 Jan 2027): before the first water supply (a well or a cistern that is built, not only marked out) only these stay bright; every other tool button, Build tab and Decorations or Fill a gap tab is greyed out and cannot be picked, and on hovering says tip. bar = the tool buttons (ui.json tools ids), groups = the Build tabs (build_groups ids). The rest light up as soon as a water supply stands. dim = how bright a greyed button is, 0 to 1.",
+  "bar": ["draw", "cart", "zone", "approve", "edit", "place", "terrace"],
+  "groups": ["town", "work", "harbour"],
+  "dim": 0.35,
+  "tip": "Build a water supply first (either a Well or Cistern from the Build menu)"
+ },
  "tools": [
   {
    "id": "draw",

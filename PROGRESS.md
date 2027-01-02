@@ -332,3 +332,4 @@ Started at Adam's word ("Yes ok to start", 2 Jan, 10:59 PM Sydney), though he ha
 - **Rollback point: `8c2f789`** (v1.617) on `godot-v1` and `main`.
 - Helpers, side by side: DEMO-INFO (claude/demo-info), DEMO-MUSIC1 and MUSIC2 (claude/demo-music), DEMO-LOAD1 and SOUNDS1 (claude/demo-loadgulls). ICONS1 and TOOM1 by the lead (they change the same buttons).
 - **v1.618:** DEMO-ICONS1 (the bottom row in Adam's order; Cart road inside Roads, Fill a gap inside Build).
+- **v1.619:** DEMO-TOOM1 (greyed-out buttons and Build tabs until the first well or cistern stands, with his hover words). Two questions for Adam.

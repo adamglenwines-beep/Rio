@@ -693,6 +693,13 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.619 · Grey buttons until the first water supply
+
+DEMO-TOOM1. Until a well or a cistern stands, only Roads (with Cart road), Plots, Approve plots, Change plots, Build (its tabs Town and water, Work and
+stores, Harbour) and Terraces are bright. The rest are greyed out, cannot be picked by click or key, and on hovering say "Build a water supply first
+(either a Well or Cistern from the Build menu)". The lists, the words and the grey: `data/ui.json` "water_first"; code: `game_ui.gd` (`water_ready`,
+`locked`, `grey`). Checks: ui_test, gaps_test, decor_test, cart_roads_test; the fresh-start game's first 12 days. Not seen on Adam's PC.
+
 ## v1.618 · The build icons in your order
 
 DEMO-ICONS1. The bottom row is, left to right: Roads, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production

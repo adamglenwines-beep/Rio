@@ -628,6 +628,8 @@ static func wrap_tip(t: String) -> String:
 
 ## Pick a tool, by its button or its key; the chosen one again puts it away.
 func tool_press(id: String) -> void:
+	if locked(id):                                             # DEMO-TOOM1
+		return
 	if id == "production":                                 # P2: the production screen opens over the game
 		if production.visible or chain.visible:
 			production.close()
@@ -657,9 +659,44 @@ func tool_key(code: int) -> bool:
 		return false
 	for t in cfg.tools:
 		if (tool_buttons.has(t.id) and ((tool_buttons[t.id] as Control).visible or str(t.id) == "approve") or t.has("in") and inner_shown(str(t.id))) and OS.find_keycode_from_string(str(t.key)) == code:
+			if locked(str(t.id)):                                  # DEMO-TOOM1: not before the first water supply (the key is still taken)
+				return true
 			tool_press(str(t.id))
 			return true
 	return false
+
+
+## DEMO-TOOM1: is there a water supply yet, a well or a cistern that stands (not only marked out)? Until then most tools are greyed out.
+func water_ready() -> bool:
+	if field == null:
+		return true
+	for s in field.services:
+		if not s.has("site") and (Towns.is_well(str(s.kind)) or str(s.kind) == "cistern"):
+			return true
+	return false
+
+
+## DEMO-TOOM1: a tool (ui.json tools id) or, with group, a Build tab (build_groups id, or "decor", "gaps") that is greyed out now.
+func locked(id: String, group := false) -> bool:
+	var w: Dictionary = cfg.get("water_first", {})
+	if w.is_empty() or (w.groups if group else w.bar as Array).has(id):
+		return false
+	return not water_ready()
+
+
+## DEMO-TOOM1: the grey look of a button that cannot be picked yet, with the words why; false puts it back as it was.
+func grey(b: Button, on: bool) -> void:
+	var w: Dictionary = cfg.get("water_first", {})
+	if on:
+		if not b.has_meta(&"tip_was"):
+			b.set_meta(&"tip_was", b.tooltip_text)
+		b.tooltip_text = str(w.get("tip", ""))
+		b.modulate = Color(1, 1, 1, float(w.get("dim", 0.35)))
+	elif b.has_meta(&"tip_was"):
+		b.tooltip_text = str(b.get_meta(&"tip_was"))
+		b.remove_meta(&"tip_was")
+		b.modulate = Color.WHITE
+	b.disabled = on
 
 
 ## DEMO-ICONS1: a tool with no button on the bar can be picked by its key where its choice would show in its row.
@@ -1190,6 +1227,9 @@ func _words_tools() -> void:
 
 func _tool_style(id: String) -> void:
 	var chosen: bool = (id == "production" and production.visible) or (id == "boxes" and field.view == "boxes") or (id == field.tool) or (id == "place" and (field.tool == "decor" or field.tool == "gaps")) or (id == "draw" and field.tool == "delete") or (id == "use" and field.tool == "paint")
+	var lock := locked(id)                                     # DEMO-TOOM1
+	if lock != (tool_buttons[id] as Button).disabled:
+		grey(tool_buttons[id], lock)
 	var as_ := [chosen, col("accent"), col("raised"), col("text")]
 	if tool_buttons[id].get_meta(&"styled", []) != as_:        # FPS2: (only when it looks otherwise than it does)
 		tool_buttons[id].set_meta(&"styled", as_)
@@ -1234,7 +1274,7 @@ func carriers_here() -> CarrierList:
 ## The row above the tool bar: the buttons and the hint that go with the chosen tool.
 func _fill_strip() -> void:
 	var t: String = field.tool
-	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.own_plots().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open)
+	var key := t + "|" + field.edit_key() + "|" + field.zd_ui_key() + "|" + field.quays().ui_key() + "|" + field.ramps().ui_key() + field.stairs().ui_key() + field.gaps().ui_key() + field.own_plots().ui_key() + field.decor().ui_key() + "|" + field.terraces().ui_key() + "|" + field.brush_use + "|" + field.place_kind + str(PlaceRules.picked(field.place_kind)) + "|" + str(field.brush_add) + "|" + str(Coin.purse) + "|" + str(Trades.stock.get("stone", 0)) + "|" + str(Trades.stock.get("wood", 0)) + "|" + build_group + "|" + str(cards_open) + "|" + str(water_ready())
 	if key != _strip_for:
 		_strip_for = key
 		for c in strip_cards.get_children():
@@ -1457,6 +1497,8 @@ func _fill_strip() -> void:
 				gb.custom_minimum_size = Vector2(float(cfg.bar.group_w), float(cfg.bar.group_h))
 				gb.tooltip_text = "%s\n%s" % [str(g.name), wrap_tip(gb.tooltip_text.get_slice(": ", 1))]
 				square_style(gb, build_group == str(g.id) and t == "place", false)
+				if locked(str(g.id), true):                        # DEMO-TOOM1
+					grey(gb, true)
 				if cards_open and build_group == str(g.id) and t == "place":
 					for k in g.kinds:
 						var s: Dictionary = Households.cfg.services[k]
@@ -1474,6 +1516,10 @@ func _fill_strip() -> void:
 				_quay_row()
 			DecorBar.tab(self)                                       # DECO1
 			_gaps_tab(t)                                             # DEMO-ICONS1: next to Decorations
+			for tab in ["decor", "gaps"]:                            # DEMO-TOOM1
+				var tb := strip_box.get_node_or_null("Group_decor" if tab == "decor" else "Tool_gaps") as Button
+				if tb != null and locked(tab, true):
+					grey(tb, true)
 			if t == "decor":
 				DecorBar.cards(self)
 			elif t == "gaps":                                        # N14, N15: the choosing is done beside the gap itself

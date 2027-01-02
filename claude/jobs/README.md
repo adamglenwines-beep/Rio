@@ -22,7 +22,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | [DEMO-LIGHT2](DEMO-LIGHT2.md) | ✅ done, v1.617 (part c: Adam picks) | 1 Faults (1b) | A Light tab in Menu, Graphics with the light sliders; Filmic or ACES; far haze from the sky; a list of the Look switches |
 | [DEMO-TEMP1](DEMO-TEMP1.md) | Ready | 1 Faults 10 | Graphics temperature consistently high - has caused problems and freezes (eg Graphics now  |
 | [DEMO-ICONS1](DEMO-ICONS1.md) | ✅ done, v1.618 (a look: Adam judges; two questions) | 2 Screens 1 | Change buid icons in bottom row - see ICONS1 tab for pic |
-| [DEMO-TOOM1](DEMO-TOOM1.md) | Ready | 2 Screens 2 | Restrict icons at start - only have those icons display that player has unlocked - eg befo |
+| [DEMO-TOOM1](DEMO-TOOM1.md) | ✅ done, v1.619 (two questions for Adam) | 2 Screens 2 | Restrict icons at start - only have those icons display that player has unlocked - eg befo |
 | [DEMO-INFO](DEMO-INFO.md) | Ready | 2 Screens 3 | House card info has lots of good info, but a lot of this needs to be discovered by hoverin |
 | [DEMO-LOAD1](DEMO-LOAD1.md) | Ready | 2 Screens 4 | Have series of tips displayed at start up on loading screen |
 | [DEMO-MUSIC1](DEMO-MUSIC1.md) | Ready | 2 Screens 5 | When music plays, have name of song and composer fade in over second in bottom left.  |

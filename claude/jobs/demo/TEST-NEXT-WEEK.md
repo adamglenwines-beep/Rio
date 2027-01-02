@@ -26,3 +26,4 @@ The label at the top of the game should show the newest version named below. The
 ## Session 2 (Screens, from v1.618)
 
 12. **Build icons (DEMO-ICONS1, v1.618).** Look at the bottom row. Look for: Roads, Approve plots, Change plots, Functions, Boxes, Build, Terraces, Logistics, Production. Click **Roads**: a **Cart road** button sits beside Delete a path (K still works). Click **Build**: the little garden wall after Decorations is **Fill a gap** (U still works). Draw a cart road and fill a gap to see both still work.
+13. **Grey buttons (DEMO-TOOM1, v1.619).** Start a new game. Look for: only Roads, Plots, Approve plots, Change plots, Build and Terraces bright; in Build only Town and water, Work and stores, Harbour. Hover over a grey one: "Build a water supply first…". Build a well: everything lights up.
