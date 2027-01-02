@@ -693,6 +693,15 @@ Pictures: `docs/progress/adam-feedback-2026-12-30/brush1-*.jpg`, and in this ver
 
 **Not timed on Adam's PC,** and not tried on Windows.
 
+## v1.611 · Carriers walk the level at a normal pace
+
+DEMO-EFFORT1. A trip's time comes from the effort of its whole way (metres, plus 8 for each metre up or down), and the carrier was drawn at one
+even pace all along it. So a family carrying fish from the beach up 15 m of steps to its stall (EFFORT1.save: 59 m in 128 s) crossed the level
+piazza at 0.46 m/s while others went by at 1.40. Now he walks the level at the rules' pace (1.40) and spends the climb's time on the way up
+(`live_view.gd` `paced`). He arrives at the same moment as before, so no rule and no number changed. A way with no climb, and a trip quicker than
+its metres (shoppers), go at an even pace as before. Checks in `walker_test.gd`. Not changed: the rules still count a metre down as much as a metre
+up, so on a way that only goes down (the same family walking back) the time of those metres is spent on the steps down. That is a question for Adam.
+
 ## v1.610 · The fishermen throw their nets again
 
 DEMO-FISH. Nobody was seen throwing a net in a town of drawn plots. The cause: a boat's number in its house was read from its name, and a drawn house is

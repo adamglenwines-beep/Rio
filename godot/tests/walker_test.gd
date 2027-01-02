@@ -24,7 +24,26 @@ func _was(t: Dictionary, w: Dictionary, folk: bool) -> Transform3D:
 	return Transform3D(b, Vector3(at.x, float(w.y), at.y))
 
 
+## DEMO-EFFORT1 (2 Jan 2027): a carrier walks the level at the rules' pace and is slow only where the way climbs, and is there on time.
+func _paced() -> void:
+	RealCarry.ready()
+	RealCarry.on = true
+	RealCarry.apply()
+	var sp := float(NewTime.cfg.speed.person)
+	var cum := PackedFloat32Array([0.0, 40.0, 50.0, 60.0])     # 40 m level, 10 m of steps 5 m up, 10 m level
+	var W := {"cum": cum, "len": 60.0, "ys": PackedFloat32Array([0.0, 0.0, 5.0, 5.0])}
+	var secs := 60.0 / sp + 5.0 * 8.0 / sp                      # as the rules reckon it: metres and 8 for each metre up
+	var at_level := LiveView.paced(W, (40.0 / sp) / secs, secs, "person") * 60.0
+	ok(absf(at_level - 40.0) < 0.05, "the level part at the rules' pace: at 40 m when 40 m of time has gone (%.2f)" % at_level)
+	ok(absf(LiveView.paced(W, 0.999999, secs, "person") - 1.0) < 0.001, "there on time")
+	var on_steps := LiveView.paced(W, (40.0 / sp + 0.5 * (10.0 / sp + 40.0 / sp)) / secs, secs, "person") * 60.0
+	ok(absf(on_steps - 45.0) < 0.05, "half way up the steps at half of their time (%.2f)" % on_steps)
+	ok(absf(LiveView.paced({"cum": cum, "len": 60.0, "ys": PackedFloat32Array([0.0, 0.0, 0.0, 0.0])}, 0.3, 60.0 / sp, "person") - 0.3) < 0.0001, "a level way: an even pace, as before")
+	ok(absf(LiveView.paced(W, 0.3, 30.0 / sp, "person") - 0.3) < 0.0001, "a trip quicker than its metres (a shopper's): an even pace, as before")
+
+
 func _initialize() -> void:
+	_paced()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
 	var most := 0.0

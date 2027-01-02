@@ -9,7 +9,7 @@ Adam's sheet Feedback-v2.xlsx is the brief: read [DEMO-RUN-PLAN](DEMO-RUN-PLAN.m
 | Job | Status | Session, order | Adam's words, the start |
 |---|---|---|---|
 | [DEMO-FISH](DEMO-FISH.md) | ✅ done, v1.610 | 1 Faults 1 | Seem to have lost fishing animation?!!! |
-| [DEMO-EFFORT1](DEMO-EFFORT1.md) | Ready | 1 Faults 2 | Appears walkers calculate difficulty of entire walk, rather than sections (so if walk is d |
+| [DEMO-EFFORT1](DEMO-EFFORT1.md) | v1.611 (downhill: question for Adam) | 1 Faults 2 | Appears walkers calculate difficulty of entire walk, rather than sections (so if walk is d |
 | [DEMO-NUMBERS1](DEMO-NUMBERS1.md) | Ready | 1 Faults 3 | See also EFFORT1.save, appears numbers of fish caught and transported and fed to ppl don't |
 | [DEMO-LOGI](DEMO-LOGI.md) | Ready | 1 Faults 4 | Appears lemon harvesters carry lemons from the terraces, to their homes, then to the store |
 | [DEMO-TIME1](DEMO-TIME1.md) | Ready | 1 Faults 5 | If time paused, when it is unpaused it goes back to 1 x speed (regardless of speed it was  |

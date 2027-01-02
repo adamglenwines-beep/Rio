@@ -223,6 +223,8 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 		u = clampf((hour - R.left) / maxf(0.0001, R.arrive - R.left), 0.0, 1.0)
 	if R.has("W"):
 		var W: Dictionary = R.W
+		if R.has("takes"):                                     # DEMO-EFFORT1: the rules' pace on the level, slower where it climbs; he is there at the same moment
+			u = paced(W, u, float(R.takes), str((R.get("ld", {}) as Dictionary).get("who", "person")))
 		if R.deck != "" and _at_a_deck(R.deck):               # Y8: he sets off slowly from the boat, and comes to a stop beside it
 			var far := float(W.len)
 			var joins := minf(float(Berthing.cfg.fade.joins), far * 0.5)
@@ -237,6 +239,52 @@ func _rides_at(R: Dictionary, hour: float) -> Dictionary:
 		return {"at": w.at, "w": w, "by": R.by}
 	var p: PackedVector2Array = R.p
 	return {"at": BoatRoutes.along(p, u).at if p.size() >= 2 else (R.a as Vector2).lerp(R.b, u)}
+
+
+## DEMO-EFFORT1 (2 Jan 2027): how much of his way is behind him when `u` of his time has gone by. The rules give a trip its time from the effort
+## of the whole way (metres plus households.json effort.climb for each metre up or down: Track.effort_of, NewTime.trip_hours). Until now he was
+## drawn at one even pace all along it, so a trip with a flight of steps in it was slow on the level piazza too. Now he walks the level at the
+## rules' own pace (NewTime speed), and the time the climb costs is spent where the way climbs: uphill, or only where there is no uphill, downhill.
+## He is there at the same moment as before. A trip shorter than its metres at that pace (a shopper's), or a way with no climb: an even pace as before.
+## secs: the real seconds the trip takes; who: whose pace ("person", "mule", ...).
+static func paced(W: Dictionary, u: float, secs: float, who: String) -> float:
+	if u <= 0.0 or u >= 1.0 or not W.has("ys") or secs <= 0.0:
+		return u
+	if not W.has("rise"):                                    # the metres climbed, and dropped, up to each point of the way: worked out once
+		var ys: PackedFloat32Array = W.ys
+		var up := PackedFloat32Array([0.0])
+		var down := PackedFloat32Array([0.0])
+		for i in range(1, (W.cum as PackedFloat32Array).size()):
+			var d := ys[i] - ys[i - 1] if i < ys.size() else 0.0
+			up.append(up[i - 1] + maxf(0.0, d))
+			down.append(down[i - 1] + maxf(0.0, -d))
+		W["rise"] = up
+		W["drop"] = down
+	var cum: PackedFloat32Array = W.cum
+	var sp := float((NewTime.cfg.get("speed", {}) as Dictionary).get("child" if who == "child" else who, (NewTime.cfg.get("speed", {}) as Dictionary).get("person", 0.0)))
+	if sp <= 0.0:
+		return u
+	var n := cum.size()
+	var ln := cum[n - 1]
+	var extra := secs - ln / sp                              # the seconds the climb costs
+	var by: PackedFloat32Array = W.rise if (W.rise as PackedFloat32Array)[n - 1] > 0.05 else W.drop
+	var climb := by[n - 1]
+	if extra <= 0.0 or climb <= 0.05 or ln <= 0.0001:
+		return u
+	var per := extra / climb                                  # seconds for each metre climbed
+	var t := u * secs
+	var lo := 0
+	var hi := n - 1
+	while hi - lo > 1:                                        # the last point he has passed
+		var mid := (lo + hi) / 2
+		if cum[mid] / sp + by[mid] * per <= t:
+			lo = mid
+		else:
+			hi = mid
+	var t0 := cum[lo] / sp + by[lo] * per
+	var t1 := cum[hi] / sp + by[hi] * per
+	var k := clampf((t - t0) / maxf(0.00001, t1 - t0), 0.0, 1.0)
+	return clampf(lerpf(cum[lo], cum[hi], k) / float(W.len), 0.0, 1.0)
 
 
 ## How high a way (as Movers.where reads it) is after so many metres; past its end as at its end.

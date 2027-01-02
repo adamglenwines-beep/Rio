@@ -312,3 +312,4 @@ Brief: Adam's sheet, `claude/jobs/DEMO-RUN-PLAN.md` and the `claude/jobs/DEMO-*.
 - **Rollback point: `c823dca`** (v1.609) on `godot-v1` and `main`. To go back: put the files of `c823dca` back as a new version.
 - Checked before starting: no push to the repo since 31 Dec 10:07 UTC, so no other session is changing the game.
 - **DEMO-FISH, v1.610:** the net was never thrown in a town of drawn plots: each boat came home 9 s early for every number in its house's name ("zone:12:1"), too soon for a throw. Mended in `fishing_day.gd`; EFFORT1.save 0 throws a day before, 3 now.
+- **DEMO-EFFORT1, v1.611:** carriers walk the level at the rules' pace and slow down only where the way climbs; same arrival times (`live_view.gd` `paced`). EFFORT1.save: the fish family on the piazza 0.46 -> 1.40 m/s. Downhill in the rules: a question for Adam.
