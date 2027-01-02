@@ -36,7 +36,7 @@ func fill() -> void:
 func _state() -> String:
 	var bits := []
 	for g in rows:
-		bits.append([g.key, g.routes.size(), g.every, g.paused, g.stuck, g.load, g.hold, g.waiting, g.short, g.there, g.name, g.trips, g.brought])
+		bits.append([g.key, g.routes.size(), g.every, g.paused, g.stuck, g.load, g.hold, g.waiting, g.short, g.there, g.name, g.trips, g.brought, g.once, g.lent])
 	return str([bits, DockFacts.no_new(f, card.tid), Chart.version, f.town_sites().keys(), DockFacts.no_boat(f, card.tid, str(picked().get("boat", "gozzo")))])
 
 
@@ -57,6 +57,10 @@ func when(g: Dictionary) -> String:
 		return g.stuck
 	if g.paused:
 		return CardKit.say("paused")
+	if g.once:                                                 # TRADE2
+		return CardKit.say("once")
+	if g.lent:
+		return CardKit.say("lent")
 	return CardKit.say("land") if g.land else every(int(g.every))
 
 
@@ -86,7 +90,11 @@ func _list() -> void:
 		var t := CardKit.label(v, g.name, 22, "800", ink)
 		t.clip_text = true
 		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		CardKit.label(v, when(g), 18, "500", ink)
+		var wr := CardKit.row(v, 5)                                # TRADE2: a loop = it sails again and again; an arrow = once
+		wr.name = "When"
+		if not g.land:
+			CardKit.picture(wr, CardKit.mark("once" if g.once or g.lent else "loop", "quiet", 17), 17)
+		CardKit.label(wr, when(g), 18, "500", ink)
 		var did := CardKit.row(v, 5)                               # IDLE1: its trips and what they brought, over the last four weeks
 		did.name = "Did"
 		CardKit.picture(did, CardKit.mark("trips", "quiet", 17), 17)
@@ -110,6 +118,7 @@ func _list() -> void:
 	var no := DockFacts.no_new(f, card.tid)
 	var nb := CardKit.bar(card.under_list, "RouteNew", CardKit.say("new_route"), "gold" if no == "" else "no", func() -> void:
 		f.dock_box = "" if str(f.dock_box) == "new" else "new"
+		f.route_pick["once"] = false                             # (TRADE2: a new route sails again and again, unless the player picks once)
 		_box(), 56)
 	if no != "":
 		CardKit.why(nb, no)
@@ -179,6 +188,10 @@ func _foot() -> void:
 		for x in C.parts if bool(C.can) else [{"who": "carriers"}]:   # UI5: who carries it: a cart as far as the road goes, then a mule
 			CardKit.picture(card.foot, str(x.who), 58)
 		CardKit.label(card.foot, CardKit.say("land"), 20, "700")
+	elif g.once:                                               # TRADE2: one trip: no more boats, no how often
+		CardKit.picture(card.foot, CardKit.mark("once", "ink", 30), 30)
+		CardKit.picture(card.foot, g.boat, 58)
+		CardKit.label(card.foot, CardKit.say("once"), 20, "700").name = "RouteOnceSays"
 	else:
 		var h := CardKit.row(card.foot, 6)
 		var n: int = g.routes.size()
@@ -204,6 +217,7 @@ func _foot() -> void:
 		gap.custom_minimum_size.x = 2
 		card.foot.add_child(gap)
 		var e := CardKit.row(card.foot, 6)
+		CardKit.picture(e, CardKit.mark("loop", "ink", 26), 26)    # TRADE2: it sails again and again
 		var fewest := int(Routes.cfg.boats[g.boat].days)
 		var most := int(Routes.cfg.every_most)
 		var step := func(by: int) -> void:
@@ -226,6 +240,11 @@ func _foot() -> void:
 			CardKit.why(seldom, CardKit.say("why.most") % most)
 	CardKit.spacer(card.foot)
 	var ends := CardKit.row(card.foot, 8)
+	if not g.land and not g.once:                              # TRADE2: send this boat once: the box for it, with this route's load
+		CardKit.tip(CardKit.square(ends, "RouteOnce", "once", func() -> void:
+			(f.route_pick as Dictionary).merge({"to": int(g.to), "good": str(g.good), "boat": str(g.boat), "land": false, "once": true, "from_store": str(g.from_store), "to_store": str(g.to_store), "from_route": str(g.key)}, true)
+			f.dock_box = "new"
+			_box(), DockFacts.no_new(f, card.tid, true) == "", 48), CardKit.say("send_once"))
 	CardKit.tip(CardKit.square(ends, "RoutePause", "play" if g.paused else "pause", func() -> void:
 		for r in g.routes:
 			Routes.pause(r, not g.paused)
@@ -322,13 +341,14 @@ func _box() -> void:
 		old.queue_free()
 	if str(f.dock_box) != "new":
 		return
-	if DockFacts.no_new(f, card.tid) != "":
+	var P: Dictionary = f.route_pick
+	var once := bool(P.get("once", false))                     # TRADE2
+	if DockFacts.no_new(f, card.tid, once) != "":
 		f.dock_box = ""
 		return
-	var P: Dictionary = f.route_pick
 	var O := DockFacts.offer(f, card.tid, P)
 	var M := "make."
-	var all := CardKit.over_box(card.over, "NewRoute", CardKit.say("new_route"), 800.0, func() -> void:
+	var all := CardKit.over_box(card.over, "NewRoute", CardKit.say("send_once" if once else "new_route"), 800.0, func() -> void:
 		f.dock_box = ""
 		_box())
 	var cols := CardKit.row(all, 26)
@@ -395,6 +415,13 @@ func _box() -> void:
 				var n := DockFacts.here_now(f, card.tid, g)
 				if n >= 0:
 					CardKit.fact(box, "", CardKit.say(M + "has"), str(n)))
+	# TRADE2: again and again, or once
+	var th := CardKit.row(right, 8)
+	th.name = "RouteTrip"
+	CardKit.label(th, CardKit.say(M + "trip"), 20, "700")
+	CardKit.spacer(th)
+	CardKit.tip(_toggle(th, "RouteRegular", "loop", not once, _take.bind({"once": false})), CardKit.say("regular_tip"))
+	CardKit.tip(_toggle(th, "RouteOnceOnly", "once", once, _take.bind({"once": true, "land": false})), CardKit.say("once_tip"))
 	# by which boat, or by land
 	CardKit.heading(right, CardKit.say(M + "by"))
 	var bg := GridContainer.new()
@@ -416,7 +443,7 @@ func _box() -> void:
 			CardKit.why(b, str(O.land.why))
 		elif not bool(P.land):
 			CardKit.hover(b, _compares.bind("land"), 240.0)
-	if not bool(P.land):
+	if not bool(P.land) and not once:
 		var h := CardKit.row(right, 6)
 		CardKit.label(h, CardKit.say(M + "sails"), 20, "700")
 		CardKit.spacer(h)
@@ -444,8 +471,16 @@ func _box() -> void:
 	var facts := CardKit.column(right, 0)
 	facts.name = "RouteFacts"
 	_compares(facts, "land" if bool(P.land) else str(P.boat))
-	var go := CardKit.bar(all, "RouteAdd", CardKit.say(M + "go") if O.why == "" else str(O.why), "go" if O.why == "" else "no", func() -> void:
-		var got := Routes.add(card.tid, int(P.to), str(P.good), str(P.boat), f.docks_by_town(), O.opts)
+	if once and f.boat_free_why(card.tid, str(P.boat)) != "" and O.why == "":   # TRADE2: no boat of that kind is free: one of a regular route goes, and that route waits
+		var lr := Routes.lendable(card.tid, str(P.boat), str(P.get("from_route", "")))
+		if not lr.is_empty():
+			var bw := CardKit.row(right, 6)
+			bw.name = "RouteBorrow"
+			CardKit.picture(bw, CardKit.mark("loop", "quiet", 20), 20)
+			CardKit.label(bw, CardKit.say(M + "borrow"), 18, "500", "quiet")
+			CardKit.label(bw, str(f.town_names().get(int(lr.to), "?")), 18, "700", "quiet")
+	var go := CardKit.bar(all, "RouteAdd", CardKit.say(M + ("go_once" if once else "go")) if O.why == "" else str(O.why), "go" if O.why == "" else "no", func() -> void:
+		var got: Dictionary = f.send_once(card.tid, P, O.opts, str(P.get("from_route", ""))) if once else Routes.add(card.tid, int(P.to), str(P.good), str(P.boat), f.docks_by_town(), O.opts)
 		if str(got.why) != "":
 			if f.game_ui:
 				f.game_ui.toast(str(got.why))
@@ -458,6 +493,16 @@ func _box() -> void:
 	var p := all.get_parent() as Control
 	p.reset_size()
 	p.position = Vector2(580.0, float(CardKit.cfg.dock.height) - 20.0 - p.size.y)
+
+
+## TRADE2: a small square to choose with a mark on it, lit when it is the one.
+static func _toggle(parent: Node, name: String, sign: String, lit: bool, action: Callable) -> Button:
+	var b := CardKit.bare(parent, name, action, CardKit.box_style("gold_wash" if lit else "well", "gold" if lit else "edge", 2), CardKit.box_style("over", "gold", 2))
+	b.custom_minimum_size = Vector2(44, 44)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var t := CardKit.picture(b, CardKit.mark(sign, "ink", 24), 24)
+	t.position = Vector2(10, 10)
+	return b
 
 
 static func _first_big(t: String) -> String:

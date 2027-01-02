@@ -27,6 +27,8 @@ If Pull complains about files you changed yourself, see **Undo** in part 2: keep
 
 **What does a route bring?** In the dock window, under each route: its trips and its crates of the last four weeks. **New route** shows how much of each good lies here, and what the other town is short of; click one of those to choose it.
 
+**Send a boat once (DEMO-TRADE2).** In the dock window, Routes: pick a route and press the arrow button beside Pause, or in **New route** press the arrow beside the loop under Trip. The loop means the boat sails again and again; the arrow means one trip. The boat sails at the next dawn, lands its load, comes home, and the trip is gone from the list. If no boat of that kind is free, the boat of one of the town's routes goes, and that route shows "Boat sent once" and waits until it is back.
+
 **Hints.** A new game shows small notes with an arrow when you do not get on. A click takes one away for good. **Menu**, **Hints** switches them on or off, **Show them all again** starts them anew. A town saved before has none. Their words and times are in `godot/data/hints.json`.
 
 ### Without Godot: the program

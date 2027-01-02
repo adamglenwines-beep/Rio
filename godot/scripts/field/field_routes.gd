@@ -808,6 +808,8 @@ func routes_day() -> String:
 	if not bool(Routes.cfg.on) or Routes.list.is_empty():
 		return ""
 	_routes_ashore(INF)                                        # (whatever is still at sea is there first)
+	for r in Routes.done_once():                               # TRADE2: a boat sent once has made its trip: the trip is over, and a route whose boat it was goes on
+		end_route(r)
 	var built := town_sites()                                  # N37: towns still being built can be sent goods
 	for r in Routes.list.duplicate():
 		if not Towns.ids().has(int(r.to)) and not built.has(int(r.to)):   # (its site was taken away)
@@ -933,6 +935,23 @@ func route_more(r: Dictionary) -> String:
 	if str(got.why) == "" and Routes.paused(r):
 		Routes.pause(got.route, true)
 	return str(got.why)
+
+
+## TRADE2: send a boat once: P as field.route_pick (to, good, boat), opts as DockFacts.offer gives them. A free boat of that kind goes; with none free, the boat of
+## one of the town's regular routes (that one waits at home for it). `prefer` = the key of the route the player started from. {"why", "route"}.
+func send_once(tid: int, P: Dictionary, opts: Dictionary, prefer := "") -> Dictionary:
+	var o := opts.duplicate()
+	o["once"] = true
+	o.erase("land")
+	if boat_free_why(tid, str(P.boat)) != "":
+		var r := Routes.lendable(tid, str(P.boat), prefer)
+		if r.is_empty():
+			return {"why": boat_free_why(tid, str(P.boat)), "route": {}}
+		o["borrow"] = int(r.id)
+	var got := Routes.add(tid, int(P.to), str(P.good), str(P.boat), docks_by_town(), o)
+	if str(got.why) == "":
+		live_replan(tid)
+	return got
 
 
 ## UI5: the same for an outpost's boat: {"st": "home" / "out" / "camp" / "back" (Outposts.at), "at", "there", "home": seconds from now, "leaves": the same, "way"}. {} = its town has no dock.
@@ -1107,7 +1126,7 @@ func _sail_route_boats() -> void:
 	for r in Routes.list:
 		var da = _dock_of(int(r.from))
 		var db = _dock_of(int(r.to))
-		if da == null or Routes.is_land(r):
+		if da == null or Routes.is_land(r) or Routes.lent(r):    # (TRADE2: its boat is the one away on a trip sent once)
 			continue
 		var a: Vector2 = (da.at as Vector2) + (da.get("dir", Vector2(1, 0)) as Vector2).normalized() * (dock_reach(da) + 5.0 + 3.0 * (int(r.id) % 3))
 		var bdir: Vector2 = (db.get("dir", Vector2(1, 0)) as Vector2).normalized() if db != null else (Towns.book(int(r.to)).at as Vector2).direction_to(a)

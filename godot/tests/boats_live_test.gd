@@ -152,6 +152,9 @@ func dawn(day: int, opts := {}) -> void:
 		hours(t, 7.0)
 	for r in Routes.list:
 		BoatsLive.ashore(f, r)
+	for r in Routes.done_once():                               # TRADE2: as Field.routes_day and end_route
+		BoatsLive.turn_back(f, r)
+		Routes.remove(int(r.id), Towns.books)
 	var o := {"by_sea": true, "live": {0: true, 1: true}, "docks": f.docks}
 	o.merge(opts, true)
 	for t in [0, 1]:
@@ -190,6 +193,7 @@ func _init() -> void:
 	_share()
 	_would_rot()
 	_over_the_limit()
+	_sent_once()
 	print("boats_live_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -554,3 +558,28 @@ func _over_the_limit() -> void:
 	ok(int(b.stock.stone) == 82 and int(StockLive.outside(A).get("stone", 0)) == 0, "all 82 are in the stock, over the limit, none lost: %d" % int(b.stock.stone))
 	Stock.take(b, "stone", 23, "test")
 	ok(int(b.stock.stone) == 59 and cut.call() == 1, "with room for one again it cuts one, not more")
+
+
+## TRADE2: the boat of a regular route is sent once with stone, a save is made while it is at sea, it lands, and its route goes on. No crate lost or doubled.
+func _sent_once() -> void:
+	setup()
+	give(0, "stone", 100)
+	var reg: Dictionary = Routes.add(0, 1, "stone", "tartana", f.docks).route
+	var one: Dictionary = Routes.add(0, 1, "stone", "tartana", f.docks, {"once": true, "borrow": int(reg.id)}).route
+	ok(Routes.once(one) and Routes.lent(reg) and Routes.paused(reg), "sent once: the regular route's boat is lent to it, and that route waits")
+	dawn(1)
+	ok(bool(one.get("went", false)) and bool(one.get("loading", false)) and not bool(reg.get("sails", false)), "at dawn the boat sent once loads; its route stays at home")
+	day_on(9.0)
+	var first := int(one.get("aboard", 0))
+	ok(first > 0, "it casts off with stone: %d" % first)
+	LiveFish.from_save(str_to_var(var_to_str(LiveFish.to_save())))   # a save made with it at sea
+	Routes.list = str_to_var(var_to_str(Routes.list))
+	Towns.books = str_to_var(var_to_str(Towns.books))
+	ok(Routes.list.size() == 2 and Routes.once(Routes.list[1]) and Routes.lent(Routes.list[0]), "loaded again: still the trip sent once, and the route that waits for it")
+	day_on(31.0, 9.0)
+	ok(int(Towns.book(1).stock.get("stone", 0)) == first and all_of("stone") == 100, "its load is in the other town's store house, no more and no less: %d, all %d" % [int(Towns.book(1).stock.get("stone", 0)), all_of("stone")])
+	dawn(2)
+	ok(Routes.list.size() == 1 and not Routes.lent(Routes.list[0]) and not Routes.once(Routes.list[0]), "the next dawn the trip is over, and the route has its boat again")
+	day_on()
+	ok(bool(Routes.list[0].get("sails", false)) and all_of("stone") == 100, "and it sails as before (all %d)" % all_of("stone"))
+	ok(int(Towns.book(1).stock.get("stone", 0)) > first, "its load comes too: %d" % int(Towns.book(1).stock.get("stone", 0)))

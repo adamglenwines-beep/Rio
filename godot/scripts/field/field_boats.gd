@@ -39,7 +39,7 @@ func boat_book(tid: int) -> Dictionary:
 func boats_held(tid: int, skip = null) -> Dictionary:
 	var used := {}
 	for r in Routes.from_town(tid):
-		if not Routes.is_land(r):
+		if not Routes.is_land(r) and not Routes.lent(r):        # (TRADE2: a route whose boat is away on a trip sent once: that trip holds it)
 			used[str(r.boat)] = int(used.get(str(r.boat), 0)) + 1
 	for sv in services:
 		if sv.has("outpost") and int(sv.outpost.home) == tid and not (skip != null and is_same(sv, skip)):
