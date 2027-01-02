@@ -437,6 +437,9 @@ func _music_row(mb: Control) -> void:
 		note.draw_line(Vector2(9, 19), Vector2(9, 5), c, 2.0)
 		note.draw_line(Vector2(21, 17), Vector2(21, 3), c, 2.0)
 		note.draw_line(Vector2(8, 6), Vector2(22, 4), c, 4.0), music)
+	var screen := MusicScreen.new()                          # DEMO-MUSIC1: the name at the bottom left, Skip, Remove, the list
+	add_child(screen)
+	screen.setup(self, music, row.get_node("MusicOn"), row)
 	place_sounds = PlacePlayer.new()                         # SOUND1
 	place_sounds.setup(field, music)
 	add_child(place_sounds)
