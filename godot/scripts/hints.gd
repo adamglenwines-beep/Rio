@@ -4,7 +4,7 @@ extends RefCounted
 ## The goal box (goal_box.gd) says WHAT comes next, from the finder of the first cause; a hint shows WHERE. Nothing here changes the game, and nothing runs once every hint has been seen or the switch is off.
 ##   Hints.needs(field, rows, homes, slow)  -> {id: {"step": which of its words, "what": fills in {what}, "pic": instead of the data's, "at": place}}; rows = the goal box's, homes = the bar's facts about new homes
 ##   a step "busy": the need is still there, but he is at a card: nothing is said meanwhile
-##   a place: {"card": a button of the open card}, {"tool": id} a button of the tool bar, {"round": name} one of the round buttons by a shape, {"bar": id} an item of the top bar, {"map": Vector2, "up": metres over the ground}
+##   a place: {"maps": [[Vector2, metres over the ground], ...]} any one of these spots, the one he has in his picture; {"card": a button of the open card}, {"tool": id} a button of the tool bar, {"round": name} one of the round buttons by a shape, {"bar": id} an item of the top bar, {"map": Vector2, "up": metres over the ground}
 ##   Hints.did(field, id)                   -> the player has done it by himself: it need never be said
 
 static var cfg := {}
@@ -160,7 +160,7 @@ static func needs(f, rows: Array, homes: Dictionary) -> Dictionary:
 		if h != null:
 			out["work"] = at_it if picked else {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}} if free else {"step": "tool", "at": {"tool": "use"}}
 	if not (homes.get("need", {}) as Dictionary).is_empty() and not bool(homes.waits):
-		var G: Dictionary = homes.get("go", {})
+		var G: Dictionary = (ids.get("homes", {}) as Dictionary).get("go", homes.get("go", {}))   # (the box knows one thing more: with no family free for it, one with another work that could do it)
 		var use := str(G.get("use", ""))
 		var at = G.at if str(G.get("do", "")) == "use" else null
 		if str(G.get("do", "")) == "work":
@@ -379,40 +379,85 @@ static func _near_piazza(f, tid: int, kind: String):
 	return tight
 
 
-## The first family that has a way to what it needs, but too long a one.
+## The families that have a way to what they need, but too long a one: of the thing that is too far for the most of them.
 static func _far(f, tid: int) -> Dictionary:
+	var by := {}                                               # the building that is too far -> {house: true}
 	for fam in f.fams_by.get(tid, []):
 		for need in fam.needs:
 			var e: Dictionary = fam.needs[need]
 			if bool(e.met) or float(e.reach) <= 0.0 or is_inf(float(e.effort)) or float(e.effort) <= float(e.reach):
 				continue
 			var kind := WhyGo.seller(f, str(need), "")
-			var h = _house(f, str(fam.house))
-			if kind != "" and h != null:
-				return {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}, "what": WhyGo.place_name(kind), "pic": kind}
-	return {}
+			if kind != "":
+				(by.get_or_add(kind, {}) as Dictionary)[str(fam.house)] = true
+	var most := ""
+	for kind in by:
+		if most == "" or (by[kind] as Dictionary).size() > (by[most] as Dictionary).size():
+			most = kind
+	var at := _houses_at(f, by.get(most, {}))
+	return {} if at.is_empty() else {"step": "steep" if _steep(f, tid, by[most], most) else "spot", "at": {"maps": at}, "what": WhyGo.place_name(most), "pic": most}
 
 
-static func _house(f, id: String):
-	for h in f.plots.houses:
-		if str(h.get("kind", "")) != "annex" and f.house_id(h) == id:
-			return h
-	return null
-
-
-## A way that has goods and people on it, but a cart cannot take it: the first steps on it.
-static func _steps(f, tid: int) -> Dictionary:
-	var P: Dictionary = (LiveFish.towns.get(tid, {}) as Dictionary).get("plan", {})
-	var spots: Dictionary = P.get("spots", {})
-	for L in P.get("links", []):
-		if bool(L.get("cart", true)) or is_inf(float(L.get("eff", INF))) or not spots.get(str(L.from)) is Vector2 or not spots.get(str(L.to)) is Vector2 or f.late(spots[str(L.from)], spots[str(L.to)]):
+## Is it the climb and not the distance? The same question as the goal box's (first_cause.gd), so that the two never give two answers : what holds for the most of them.
+static func _steep(f, tid: int, ids: Dictionary, kind: String) -> bool:
+	FirstCause.ready()
+	var steep := 0
+	for fam in f.fams_by.get(tid, []):
+		if not ids.has(str(fam.house)):
 			continue
-		var way: PackedVector2Array = f.track_way(spots[str(L.from)], spots[str(L.to)])
-		for q in way:
+		var h: Array = f.plots.houses.filter(func(q): return str(q.get("kind", "")) != "annex" and f.house_id(q) == str(fam.house))
+		var near := INF
+		for s in f.services:
+			if str(s.kind) == kind and int(s.get("town", 0)) == tid and not h.is_empty():
+				near = minf(near, (s.at as Vector2).distance_to(h[0].m))
+		for need in fam.needs:
+			var e: Dictionary = fam.needs[need]
+			if not bool(e.met) and float(e.effort) > float(e.reach) and not is_inf(float(e.effort)) and WhyGo.seller(f, str(need), "") == kind:
+				steep += 1 if near <= float(e.reach) and near * FirstCause.num("climb_ratio") < float(e.effort) else -1
+	return steep > 0
+
+
+## Where these houses stand, for the arrow.
+static func _houses_at(f, ids: Dictionary) -> Array:
+	return f.plots.houses.filter(func(h): return not ids.is_empty() and str(h.get("kind", "")) != "annex" and ids.has(f.house_id(h))).map(func(h): return [h.m, _half_up(h)])
+
+
+## The ways on which goods go here today that a cart cannot take: where the steps on them begin. (HELP1 v2: the ends of a way are asked of the field, as for the pills on the map. The plan's own "spots" hold only
+## heaps and quays, never a stall, a store house or a boat's landing, so this hint could not come.)
+static func _steps(f, tid: int) -> Dictionary:
+	var T: Dictionary = LiveFish.towns.get(tid, {})
+	var P: Dictionary = T.get("plan", {})
+	var ways := []
+	for L in P.get("links", []):
+		if not is_inf(float(L.get("eff", INF))):
+			ways.append([f.live_spot(str(L.from), T), f.live_spot(str(L.to), T)])
+	for L in P.get("landings", []):
+		if str(L.get("crew", "")) != "rod" and not bool(L.get("there", false)) and str(L.get("to", "")) != "" and not is_inf(float(L.get("eff", INF))):
+			ways.append([L.at, f.live_spot(str(L.to), T)])
+	var at := []
+	for w in ways:
+		if at.size() >= int(cfg.steps_most):
+			break
+		if not w[0] is Vector2 or not w[1] is Vector2 or f.late(w[0], w[1]) or f._cart_way(w[0], w[1]):
+			continue
+		var s = _first_step(f, f.track_way(w[0], w[1]))
+		if s != null and not at.any(func(e): return e[0] == s):
+			at.append([s, 0.5])
+	return {} if at.is_empty() else {"step": "spot", "at": {"maps": at}}
+
+
+## Along a way, metre by metre (its points may lie far apart): the first steps, of a lane or stairs of his own. null = none (too steep for a cart without steps: then nothing is said of steps).
+static func _first_step(f, way: PackedVector2Array):
+	for i in way.size() - 1:
+		var n := maxi(1, ceili(way[i].distance_to(way[i + 1])))
+		for k in n:
+			var q := way[i].lerp(way[i + 1], float(k) / n)
 			var at = _step_at(f, q)
 			if at != null:
-				return {"step": "spot", "at": {"map": at, "up": 0.5}}
-	return {}
+				return at
+			if f.stairs().over(q, way[i].lerp(way[i + 1], float(k + 1) / n)):   # (stairs he has put there himself)
+				return q
+	return null
 
 
 ## The stepped piece of a lane beside this point of a way (null = the lane is smooth there).
@@ -428,15 +473,14 @@ static func _step_at(f, q: Vector2):
 	return null
 
 
-## A house that may move up, and the town can pay it now ("ready" alone meant nothing to four newcomers: they looked at red crosses).
+## The houses that may move up, and the town can pay it now ("ready" alone meant nothing to four newcomers: they looked at red crosses).
 static func _grow(f, tid: int) -> Dictionary:
+	var ids := {}
 	for id in Upgrades.ready:
 		if int(f.house_town.get(id, 0)) != tid or BuildingWorks.has(str(id)):
 			continue
 		var P: Dictionary = f.upgrade_price(str(id), int(Upgrades.ready[id].level))
-		if str(P.short) != "" or not WhyGo.lacking(P.cost, Towns.book(tid).stock, int(P.coin), int(Towns.book(tid).purse)).is_empty():
-			continue
-		var h = _house(f, str(id))
-		if h != null:
-			return {"step": "spot", "at": {"map": h.m, "up": _half_up(h)}}
-	return {}
+		if str(P.short) == "" and WhyGo.lacking(P.cost, Towns.book(tid).stock, int(P.coin), int(Towns.book(tid).purse)).is_empty():
+			ids[str(id)] = true
+	var at := _houses_at(f, ids)
+	return {} if at.is_empty() else {"step": "spot", "at": {"maps": at}}

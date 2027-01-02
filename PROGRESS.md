@@ -71,3 +71,9 @@ Adam's go for the week run: "Yes, start and keep going until I say stop"; his te
 Adam: "Go ahead if safe". Moving only; details in `claude/jobs/ARCH2.md`.
 - **Rollback point: `0db24110`** (v1.627) on `godot-v1` and `main`.
 - **v1.628:** the screen's code in four files. **v1.629:** breakwalls and boat ramps in a file of their own. Then the four long notes in parts.
+
+## The week run: session B, hints and exploring by ship (3 Jan 2027)
+
+Adam's go: "Missing hints: Approve", "Explore by ship: Approve", "Start the week run: Yes, start and keep going until I say stop".
+- **Rollback point: `3f76bdde`** (v1.629) on `godot-v1` and `main`.
+- **v1.630:** HELP1 version 2, the four hints that never came up.

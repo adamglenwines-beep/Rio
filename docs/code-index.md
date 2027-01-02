@@ -1049,26 +1049,26 @@ godot/scripts/cards/goal_rows.gd:200 static func pill(P: Dictionary) -> PanelCon
 ```
 
 ## godot/scripts/cards/hint_view.gd
-17.7 KB, 442 lines. HELP1 (30 Dec 2026): a hint on the screen: a small pale note with a picture and a few words, and a short arrow to the thing itself. One at a time. Which one and when it is over: hints.gd, data/hints.json.
+18.3 KB, 458 lines. HELP1 (30 Dec 2026): a hint on the screen: a small pale note with a picture and a few words, and a short arrow to the thing itself. One at a time. Which one and when it is over: hints.gd, data/hints.json.
 ```
-godot/scripts/cards/hint_view.gd:35 func _init() -> void
-godot/scripts/cards/hint_view.gd:47 func forget() -> void
-godot/scripts/cards/hint_view.gd:63 func _process(delta: float) -> void
-godot/scripts/cards/hint_view.gd:80 func _mouse(d: float) -> void
-godot/scripts/cards/hint_view.gd:106 func _look(d: float) -> void
-godot/scripts/cards/hint_view.gd:166 func _drop(pause: float) -> void
-godot/scripts/cards/hint_view.gd:177 func away() -> void
-godot/scripts/cards/hint_view.gd:186 func _button() -> Control
-godot/scripts/cards/hint_view.gd:206 func _spot() -> Vector2
-godot/scripts/cards/hint_view.gd:222 func _at_screen(m: Vector2, up: float) -> Vector2
-godot/scripts/cards/hint_view.gd:232 func _rects() -> void
-godot/scripts/cards/hint_view.gd:275 func _room() -> bool
-godot/scripts/cards/hint_view.gd:330 static func _edge_of(r: Rect2, p: Vector2) -> Vector2
-godot/scripts/cards/hint_view.gd:340 static func _short_of(from: Vector2, thing: Rect2, p: Vector2) -> Vector2
-godot/scripts/cards/hint_view.gd:350 static func _crosses(r: Rect2, a: Vector2, b: Vector2) -> bool
-godot/scripts/cards/hint_view.gd:357 func _place() -> void
-godot/scripts/cards/hint_view.gd:376 func _fill() -> bool
-godot/scripts/cards/hint_view.gd:427 func _draw() -> void
+godot/scripts/cards/hint_view.gd:36 func _init() -> void
+godot/scripts/cards/hint_view.gd:48 func forget() -> void
+godot/scripts/cards/hint_view.gd:64 func _process(delta: float) -> void
+godot/scripts/cards/hint_view.gd:81 func _mouse(d: float) -> void
+godot/scripts/cards/hint_view.gd:107 func _look(d: float) -> void
+godot/scripts/cards/hint_view.gd:167 func _drop(pause: float) -> void
+godot/scripts/cards/hint_view.gd:178 func away() -> void
+godot/scripts/cards/hint_view.gd:187 func _button() -> Control
+godot/scripts/cards/hint_view.gd:207 func _spot() -> Vector2
+godot/scripts/cards/hint_view.gd:238 func _at_screen(m: Vector2, up: float) -> Vector2
+godot/scripts/cards/hint_view.gd:248 func _rects() -> void
+godot/scripts/cards/hint_view.gd:291 func _room() -> bool
+godot/scripts/cards/hint_view.gd:346 static func _edge_of(r: Rect2, p: Vector2) -> Vector2
+godot/scripts/cards/hint_view.gd:356 static func _short_of(from: Vector2, thing: Rect2, p: Vector2) -> Vector2
+godot/scripts/cards/hint_view.gd:366 static func _crosses(r: Rect2, a: Vector2, b: Vector2) -> bool
+godot/scripts/cards/hint_view.gd:373 func _place() -> void
+godot/scripts/cards/hint_view.gd:392 func _fill() -> bool
+godot/scripts/cards/hint_view.gd:443 func _draw() -> void
 ```
 
 ## godot/scripts/cards/home_card.gd
@@ -4882,7 +4882,7 @@ godot/scripts/hill_plants.gd:356 static func _agave(b: Leaves, K: Dictionary, rn
 ```
 
 ## godot/scripts/hints.gd
-20.3 KB, 442 lines. HELP1 (30 Dec 2026): small hints at the moment they are needed. The rules: which need there is now, and where its thing is. Words, order and times: data/hints.json. Drawing, placing and the click: cards/hint_view.gd.
+23.1 KB, 486 lines. HELP1 (30 Dec 2026): small hints at the moment they are needed. The rules: which need there is now, and where its thing is. Words, order and times: data/hints.json. Drawing, placing and the click: cards/hint_view.gd.
 ```
 godot/scripts/hints.gd:19 static func ready() -> void
 godot/scripts/hints.gd:25 static func reset() -> void
@@ -4912,10 +4912,12 @@ godot/scripts/hints.gd:348 static func _stalls() -> Array
 godot/scripts/hints.gd:356 static func _lies(T: Dictionary, good: String) -> bool
 godot/scripts/hints.gd:361 static func _near_piazza(f, tid: int, kind: String)
 godot/scripts/hints.gd:383 static func _far(f, tid: int) -> Dictionary
-godot/scripts/hints.gd:396 static func _house(f, id: String)
-godot/scripts/hints.gd:404 static func _steps(f, tid: int) -> Dictionary
-godot/scripts/hints.gd:419 static func _step_at(f, q: Vector2)
-godot/scripts/hints.gd:432 static func _grow(f, tid: int) -> Dictionary
+godot/scripts/hints.gd:402 static func _steep(f, tid: int, ids: Dictionary, kind: String) -> bool
+godot/scripts/hints.gd:421 static func _houses_at(f, ids: Dictionary) -> Array
+godot/scripts/hints.gd:427 static func _steps(f, tid: int) -> Dictionary
+godot/scripts/hints.gd:450 static func _first_step(f, way: PackedVector2Array)
+godot/scripts/hints.gd:464 static func _step_at(f, q: Vector2)
+godot/scripts/hints.gd:477 static func _grow(f, tid: int) -> Dictionary
 ```
 
 ## godot/scripts/hoist.gd

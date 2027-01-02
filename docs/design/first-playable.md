@@ -352,6 +352,6 @@ The rules the game is played by today. Every number is a first guess, kept in `g
   After the last goal the box names the town's next level and shows in pictures what it still wants, from the numbers of the town's own panel; a click opens that panel. At the highest level it says so for one day,
   and from then on only what holds the families up (GOAL2, 31 Dec 2026).
 - **Small hints show where** (HELP1, 30 Dec 2026): the box says what comes next, a hint beside the button, the house or the ground shows where. Twelve at most, one at a time, each once, by need and not by the clock:
-  only when nothing has got on for some seconds, or a click did nothing. On in a new game, off in a town saved before; the Menu switches them. All of it in `godot/data/hints.json`.
+  only when nothing has got on for some seconds, or a click did nothing. On in a new game, off in a town saved before; the Menu switches them. All of it in `godot/data/hints.json`. A hint about one of several houses shows one that is in the picture, and gives the same reason as the goal box (v1.630).
 - **A boxes view** shows every building as a flat coloured box by function, for planning.
 - Agreed for later, not built: woodcutter, store house, shops, a bulk brush, door-to-door selling.

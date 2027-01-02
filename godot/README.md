@@ -41,6 +41,16 @@ Install the software Vulkan driver (`apt-get install mesa-vulkan-drivers`), then
 It is slow (about a minute per view). `--views=` limits which preset views are saved and
 `--basic` forces the original lighting. `screenshots/forward-plus/` holds before/after pairs.
 
+## v1.630 · The four hints that never came up
+
+HELP1, version 2, Adam: "Missing hints: Approve". Why each of the four never showed in a played new game, and what was mended (`scripts/hints.gd`, `scripts/cards/hint_view.gd`, `data/hints.json`):
+- **Steps that stop a cart: a fault.** The ends of a way were looked for in the plan's list of heaps and quays, where no stall, store house or landing ever stands, so nothing was ever found. They are asked of the field now, and the way is looked along metre by metre, over stairs of his own too.
+- **Too far to walk: the moment was not reached, and it pointed badly.** It showed only the first such house, often outside the picture. Now any of them that is in the picture. Where it is the climb and not the distance it says "Too steep a walk", as the goal box does.
+- **A house that may grow: the moment was not reached** (the first lime comes after ten families), **and it pointed badly** in the same way.
+- **A family that could bring what is missing: the moment was not reached** (a Normal start has wood for about ten homes), **and one case was missed:** with no family free it said nothing; now it shows one whose work can be changed.
+
+The words still hold after the rules for climbing, vegetable plots, store yards and terraces. Tests: `tests/hints_later_test.gd` (14, on a made-up town), and `tests/qa/hints_later.gd`: two saved towns are brought to each moment, and the hint comes, points at the right house or steps, and goes, with real clicks. The first hints once more in a new game: `tests/qa/hints.gd`, 8 families, 0 wrong. Not seen on Adam's PC.
+
 ## v1.629 · The harbour's code in two files
 
 ARCH2. Nothing in the game changes: code was only moved. Breakwalls and boat ramps went out of `scripts/field/field_harbour.gd` (115 KB, now 59) into `scripts/field/field_shore.gd` (56). The list of all the field's files: top of `field_base.gd`.

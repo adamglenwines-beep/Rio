@@ -77,7 +77,7 @@ Nothing here is a go by itself: he plays version 1 first. When one is taken up, 
 | Flat cobbles in Fill a gap ([FLAT1](FLAT1.md)) | v1.608 | his own stairs cannot start from the edge of the cobbles, so not right through them yet |
 | The R key and the gulls | v1.607: R turns what is in hand and leaves the camera alone; gulls whose boat has gone fly away | not tried by hand on his PC |
 | Rough seas (ROUGH1; its words are in the archive) | v1.606 | spray and sounds, a look at long piers in open water. Ships that sink are a job of their own: [HARD1](HARD1.md) |
-| Hints in a new game (HELP1; its words are in the archive) | v1.606 | four hints never came up in a test game: a family that could bring what is missing, too far to walk, steps that stop a cart, a house that may grow |
+| Hints in a new game (HELP1; its words are in the archive) | v1.606; version 2 v1.630 | nothing. The four hints that never came up (a family that could bring what is missing, too far to walk, steps that stop a cart, a house that may grow) are mended and proved: `godot/README.md`, v1.630 |
 | Brush marks (BRUSH1; its words are in the archive) | v1.604, a row in Menu, Graphics since v1.606 | his word on how strong they are, their speed on his PC |
 | Decorations ([DECO1](DECO1.md), [DECO2](DECO2.md)) | round 1 v1.570 and v1.583, round 2 v1.605 | statues, the wrecks, what else DECO1.md names; the trees of his sheet (DECO2). A line of washing goes red only beyond about 9 m between its ends |
 | What is coming (COMING1) | v1.592 | the half-built breakwall in it: left out for now, his word (30 Dec) |

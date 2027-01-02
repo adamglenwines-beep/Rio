@@ -29,6 +29,7 @@ var _modal := false
 var _way := -1                                                 # which side it stands on: it stays there while it can
 var _tip := Vector2.INF                                        # the arrow's point
 var _ring := Rect2()                                           # round the button it means
+var _mark = null                                               # of several spots that would do: the one it shows
 var _drawn := ""
 
 
@@ -207,6 +208,21 @@ func _spot() -> Vector2:
 	var A: Dictionary = N.get("at", {})
 	if A.has("map"):
 		return _at_screen(A.map, float(A.up))
+	if A.has("maps"):                                           # one of several: the one it shows already, while that is in the picture, else the nearest to the middle
+		var of := Vector2.INF
+		var mid_ := get_viewport_rect().size * 0.5
+		var to = null
+		for e in A.maps:
+			var p := _at_screen(e[0], float(e[1]))
+			if p == Vector2.INF:
+				continue
+			if e[0] == _mark:
+				return p
+			if of == Vector2.INF or p.distance_to(mid_) < of.distance_to(mid_):
+				of = p
+				to = e[0]
+		_mark = to
+		return of
 	if A.has("springs"):                                        # the spring nearest the middle of the picture
 		var best := Vector2.INF
 		var mid := get_viewport_rect().size * 0.5
