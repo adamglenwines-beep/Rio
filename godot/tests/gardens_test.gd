@@ -116,5 +116,47 @@ func _init() -> void:
 	L = {"house": "g#vegetables", "good": "vegetables", "n": 0, "own": ["g/0"], "to": "", "garden": true}
 	OwnFood.share(Q, L)
 	ok(int(L.n) == 0 and L.own.is_empty(), "full larder and nobody to fetch it: not picked")
+
+	# 5. DEMO-VEG: a tended plot stands for one kind of food for the houses nearest to it, as many as its size allows, one plot to a house
+	var HP: Dictionary = Gardens.cfg.help
+	var each := float(HP.each_m2)
+	ok(Gardens.houses_of(each * 0.3) == 1 and Gardens.houses_of(each) == 1 and Gardens.houses_of(each + 1.0) == 2 and Gardens.houses_of(each * 20.0) == int(HP.most), "one house a plot at least, one more for each each_m2, at most most")
+	Fills.reset()
+	Fills.add(garden(10, each * 2.0))                          # its middle at (14, 15): two houses
+	var reach := float(HP.reach_m)
+	var HH := [house("a", 14), house("b", 20), house("c", 24), house("far", 14 + reach + 5.0), house("none", 15, "home", 0), house("town 7", 16, "home", 1, 7)]
+	var up := house("up", 15)
+	up.y = reach / float(HP.climb)                             # (that high above the plot: the climb alone is the whole reach)
+	HH.append(up)
+	Gardens.know(HH, [])
+	ok(Gardens.list[0].helps == ["a", "b"], "the two nearest: %s" % str(Gardens.list[0].helps))
+	ok(not Gardens.helps_house("c") and not Gardens.helps_house("far") and not Gardens.helps_house("none") and not Gardens.helps_house("town 7") and not Gardens.helps_house("up"),
+		"not past its size, nor too far, nor empty, nor of another town, nor up a climb")
+	ok(Gardens.helps("a/0") and Gardens.helps("a/1") and not Gardens.helps("c/0"), "every family of a helped house")
+	Fills.add(garden(12, each))                                # a second, small plot beside it: "a" is not helped twice, so it helps the next
+	Gardens.know(HH, [])
+	var all_helps: Array = Gardens.list[0].helps + Gardens.list[1].helps
+	ok(all_helps.count("a") == 1 and all_helps.size() == 3 and all_helps.has("c"), "one plot to a house: %s" % str(all_helps))
+	Fills.reset()
+	var C2 := garden(100, each * 3.0, "own:cistern")
+	C2["of"] = Vector2(100, 5)
+	Fills.add(C2)
+	Gardens.know([house("n1", 104)], [{"kind": "cistern", "at": Vector2(100, 5), "own_plot": {"home": "gone"}}])
+	ok(Gardens.list[0].home == "" and (Gardens.list[0].helps as Array).is_empty() and not Gardens.helps_house("n1"), "a plot nobody tends helps nobody")
+	Fills.reset()
+	Fills.add(garden(10, each))
+	Gardens.know(HH, [])
+	# the kinds it had: vegetables once, only beside what it ate, and never in place of its other foods
+	ok(Gardens.kinds_over("a/0", ["fish", "fish"], 2).size() == 2 and Gardens.kinds_over("b/0", ["fish", "fish"], 2).size() == 1, "a helped family of two kinds needs one only: %s" % str(Gardens.kinds_over("a/0", ["fish", "fish"], 2)))
+	ok(Gardens.kinds_over("a/0", ["fish", "fish", "fish"], 3).size() == 2 and Gardens.kinds_over("a/0", ["fish", "bread", "fish"], 3).size() == 3, "three kinds: it still needs two of its own")
+	ok(Gardens.kinds_over("a/0", ["vegetables", "fish"], 2).size() == 2 and Gardens.kinds_over("a/0", ["vegetables", "fish"], 3).size() == 2, "vegetables it ate count once")
+	ok(Gardens.kinds_over("a/0", [], 2).is_empty(), "a family that ate nothing has nothing")
+	Gardens.cfg.help.on = false
+	Gardens.know(HH + [house("new", 300)], [])
+	ok(Gardens.helped.is_empty() and Gardens.houses_of(each) == 0, "switched off: no plot helps")
+	Gardens.cfg.help.on = true
+	Fills.reset()
+	Gardens.know([], [])
+	ok(Gardens.helped.is_empty(), "no plots: nobody helped")
 	print("gardens_test: %d checks, %d failed" % [checks, fails])
 	quit(1 if fails else 0)

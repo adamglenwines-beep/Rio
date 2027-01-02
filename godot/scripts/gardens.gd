@@ -10,6 +10,7 @@ const Fills := preload("res://scripts/gap_fills.gd")
 static var cfg := {}
 static var list: Array = []                  # [{"m": the filled gap, "at", "y", "area", "town", "home": who tends it ("" = nobody), "cottage": has it a cottage of its own?}]
 static var _key := 0
+static var helped := {}                      # DEMO-VEG: house id -> the garden (of list) that stands for one kind of food for its families
 
 
 static func ready() -> void:
@@ -20,6 +21,7 @@ static func ready() -> void:
 static func reset() -> void:
 	list = []
 	_key = 0
+	helped = {}
 
 
 static func good() -> String:
@@ -78,6 +80,7 @@ static func know(houses: Array, services: Array) -> void:
 	if Fills.made.is_empty():
 		list = []
 		_key = 0
+		helped = {}
 		return
 	var key := hash([Fills.version, houses.map(func(h): return [h.id, int(h.get("home_floors", 1)) > 0, h.get("town", 0)]),
 		services.map(func(s): return s.own_plot.get("home", "") if s.has("own_plot") else "").filter(func(x): return x != "")])
@@ -91,6 +94,7 @@ static func know(houses: Array, services: Array) -> void:
 			if a > 0.0:
 				list.append({"m": m, "at": m.at, "y": float(m.floors[0].y), "area": a, "town": int(m.town), "home": "", "cottage": m.has("of")})
 	_tend(houses, services)
+	_help(houses)
 
 
 static func _tend(houses: Array, services: Array) -> void:
@@ -123,6 +127,65 @@ static func _tend(houses: Array, services: Array) -> void:
 		if list[p[1]].home == "" and not busy.has(p[2]):
 			list[p[1]].home = p[2]
 			busy[p[2]] = true
+
+
+## DEMO-VEG: how many houses a plot of so many m2 helps (data/gardens.json help).
+static func houses_of(area: float) -> int:
+	ready()
+	var H: Dictionary = cfg.get("help", {})
+	if H.is_empty() or not bool(H.get("on", true)):
+		return 0
+	return clampi(ceili(area / float(H.each_m2) - 0.0001), 1, int(H.most))
+
+
+## DEMO-VEG: the houses each tended plot helps, the nearest first, one plot to a house. Lived houses of its own town only.
+static func _help(houses: Array) -> void:
+	helped = {}
+	var H: Dictionary = cfg.get("help", {})
+	for g in list:
+		g["helps"] = []
+	if H.is_empty() or not bool(H.get("on", true)) or not bool(cfg.on):
+		return
+	var near := float(H.reach_m)
+	var pairs := []
+	for k in list.size():
+		var g: Dictionary = list[k]
+		if str(g.home) == "":                                  # (nobody tends it: no harvest, no help)
+			continue
+		for h in houses:
+			if int(h.get("home_floors", 1)) <= 0 or int(h.get("town", 0)) != int(g.town) or absf(h.at.x - g.at.x) > near or absf(h.at.y - g.at.y) > near:
+				continue
+			var d: float = (h.at as Vector2).distance_to(g.at) + absf(float(h.get("y", 0.0)) - float(g.y)) * float(H.climb)
+			if d <= near:
+				pairs.append([d, k, str(h.id)])
+	pairs.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1] if a[1] != b[1] else str(a[2]) < str(b[2]))
+	for p in pairs:
+		var g: Dictionary = list[p[1]]
+		if helped.has(p[2]) or (g.helps as Array).size() >= houses_of(float(g.area)):
+			continue
+		(g.helps as Array).append(p[2])
+		helped[p[2]] = g
+
+
+## DEMO-VEG: does a plot stand for one kind of food for this family? fk = "house id/floor".
+static func helps(fk: String) -> bool:
+	return not helped.is_empty() and fk.contains("/") and helped.has(fk.substr(0, fk.rfind("/")))
+
+
+## The kinds of food a family ate over its last `want` sunrises (ate: its ate_log, the last at the end): {good: true}. DEMO-VEG: a plot that helps it
+## adds vegetables, once, and only beside something it ate (it still has to eat).
+static func kinds_over(fk: String, ate: Array, want: int) -> Dictionary:
+	var u := {}
+	for i in range(maxi(0, ate.size() - want), ate.size()):
+		u[ate[i]] = true
+	if not u.is_empty() and helps(fk):
+		u[good()] = true
+	return u
+
+
+## DEMO-VEG: the same for a whole house, by its id.
+static func helps_house(id: String) -> bool:
+	return helped.has(id)
 
 
 ## The garden this house tends, or {}.

@@ -419,6 +419,11 @@ func _needs(rows: Array, many: bool) -> void:
 			var b := CardKit.round_pic(n, "Need_" + str(s.need), str(s.pic), str(s.state), Callable(), str(s.count), int(C().tight.pic) if _tight else 42 if many else 46)
 			b.set_meta(&"state", str(s.state))
 			point(b, "need_" + str(s.need), _need_box.bind(s))
+			if bool(s.get("plot", false)):                        # DEMO-VEG: a vegetable plot near meets this kind: a small picture of it
+				var vp := CardKit.picture(n, _pic(Gardens.good()), 22)
+				vp.name = "VegPlot"
+				vp.tooltip_text = Gardens.words("plot_tip")
+				vp.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## DEMO-INFO: the place a need is met at, and how far it is: {"words", "colour"}; red where there is no way, or the walk is longer than the need allows. {} = nothing to say.
@@ -466,6 +471,8 @@ func _need_box(v: VBoxContainer, s: Dictionary) -> void:
 				CardKit.fact(v, "gozzo", say("own"), HouseFacts.cap(str(R.own_catch)))
 	elif need == "food" and str(s.state) == "not":
 		CardKit.fact(v, "food", say("today"), say("never"), "bad")
+	if bool(s.get("plot", false)):                              # DEMO-VEG
+		CardKit.fact(v, Gardens.good(), Gardens.words("plot_tip"), "")
 	var P := HomeFacts.place(f, h, need, str(s.good)) if s.good != "" or need != "food2" and need != "food3" else {}
 	var why := str(R.get("why", ""))
 	if need == "water" and bool(R.get("met", false)) and str(f.cistern_words(h)) != "":
